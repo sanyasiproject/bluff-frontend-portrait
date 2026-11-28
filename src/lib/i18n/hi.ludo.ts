@@ -1,8 +1,8 @@
 import type { Dict, Pattern } from './types';
+import { who } from './translate';
 
 // Ludo table, podium and looks
 const MODES: Record<string, string> = { Classic: 'क्लासिक', Quick: 'क्विक', Timed: 'टाइम्ड', Master: 'मास्टर' };
-const you = (n: string) => (n === 'You' ? 'आप' : n);
 
 export const D: Dict = {
   Ludo: 'लूडो',
@@ -21,7 +21,6 @@ export const D: Dict = {
   'knocked off': 'ने काटा',
   'See results': 'नतीजे देखें',
   '🎲 Ludo looks': '🎲 लूडो लुक',
-  'Only on this phone. Higher levels unlock more.': 'सिर्फ़ इस फ़ोन पर। ऊँचे लेवल पर और खुलते हैं।',
   Board: 'बोर्ड',
   Gotis: 'गोटियाँ',
   Dice: 'पासा',
@@ -37,9 +36,9 @@ export const P: Pattern[] = [
   [/^Ludo · (Classic|Quick|Timed|Master)$/, (m) => `लूडो · ${MODES[m[1]]}`],
   [/^(.+) is rolling…$/, '$1 पासा फेंक रहे हैं…'],
   [/^(.+) is moving…$/, '$1 गोटी चल रहे हैं…'],
-  [/^💥 Kill! (.+) knocked off (.+)$/, (m) => `💥 कट गई! ${you(m[1])} ने ${you(m[2])} की गोटी काटी`],
-  [/^Three 6s! (.+) loses? the turn$/, (m) => `तीन छक्के! ${you(m[1])} की बारी गई`],
-  [/^🤝 (.+) moves? for (.+)$/, (m) => `🤝 ${you(m[1])} ${m[2]} की गोटियाँ चला रहे हैं`],
+  [/^💥 Kill! (.+) knocked off (.+)$/, (m) => `💥 कट गई! ${who(m[1])} ने ${who(m[2])} की गोटी काटी`],
+  [/^Three 6s! (.+) loses? the turn$/, (m) => `तीन छक्के! ${who(m[1])} की बारी गई`],
+  [/^🤝 (.+) moves? for (.+)$/, (m) => `🤝 ${who(m[1])} ${m[2]} की गोटियाँ चला रहे हैं`],
   [/^(\d+) pts$/, '$1 अंक'],
   [/^🔒 Level (\d+)$/, '🔒 लेवल $1'],
 ];

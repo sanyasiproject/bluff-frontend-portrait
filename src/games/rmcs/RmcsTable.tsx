@@ -11,14 +11,14 @@ import { GameOver } from '../../components/Overlays';
 import { LevelUp } from '../../components/LevelUp';
 import { QuickChat } from '../../components/QuickChat';
 import { LiveVoiceButtons, LiveVoiceNotice } from '../../components/LiveVoice';
-import { Seat, SeatSheet, useOnChange } from '../../components/Table';
+import { Seat, SeatSheet, useOnChange } from '../../components/tableParts';
 import type { PluggedTableProps } from '../registry';
 import { LudoMenus, type Panel } from '../ludo/Menus';
 import { Chit, type Spot } from './Chit';
 import { RmcsPodium } from './Podium';
 import '../../styles/rmcs.css';
+import { BUBBLE_MS } from '../../lib/common';
 
-const BUBBLE_MS = 4000;
 /** seats clockwise from me at the bottom */
 const SPOTS: Spot[] = ['bottom', 'left', 'top', 'right'];
 

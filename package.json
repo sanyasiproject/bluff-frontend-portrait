@@ -2,7 +2,7 @@
   "name": "bluff-frontend-portrait",
   "private": true,
   "version": "1.0.0",
-  "description": "Bluff card game client, portrait (upright) version",
+  "description": "Game Baithak Upright: the portrait game client",
   "type": "module",
   "scripts": {
     "dev": "vite --host",

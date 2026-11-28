@@ -11,7 +11,7 @@ import { GameOver } from '../../components/Overlays';
 import { LevelUp } from '../../components/LevelUp';
 import { QuickChat } from '../../components/QuickChat';
 import { LiveVoiceButtons, LiveVoiceNotice } from '../../components/LiveVoice';
-import { SeatSheet, useOnChange } from '../../components/Table';
+import { SeatSheet, useOnChange } from '../../components/tableParts';
 import type { PluggedTableProps } from '../registry';
 import { LudoMenus, type Panel } from '../ludo/Menus';
 import { ArcadePodium, partyColor, placesByScore, SeatStrip } from './arcade';

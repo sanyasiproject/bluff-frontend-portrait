@@ -4,8 +4,6 @@ import type { FruitKind } from '../../types';
 
 /** size of each kind against the base radius */
 export const SIZE: Record<FruitKind, number> = { apple: 1, orange: 1, melon: 1.3, banana: 1.12, mango: 1.05, grapes: 1.05, bomb: 0.95 };
-/** the inside, shown on the cut face of each half */
-export const FLESH: Record<FruitKind, string> = { apple: '#fff3c4', orange: '#ffb74d', melon: '#ff4d5e', banana: '#fff8c8', mango: '#ffc93c', grapes: '#cde8a8', bomb: '#333' };
 /** the rind round the cut face */
 export const RIND: Record<FruitKind, string> = { apple: '#d50000', orange: '#ef6c00', melon: '#2e7d32', banana: '#f9a825', mango: '#f57c00', grapes: '#6a1b9a', bomb: '#111' };
 /** juice drops and the splat on the floor */

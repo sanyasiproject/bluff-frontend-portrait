@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTimeouts } from '../../lib/useTimeouts';
 import { cx } from '../../lib/cards';
 import { sfx, unlockAudio } from '../../lib/sounds';
-import { useOnChange } from '../../components/Table';
+import { useOnChange } from '../../components/tableParts';
 import type { UtttMark, UtttView } from '../../types';
 import { useTurnEndsAt } from '../../components/TurnTimer';
 import type { PluggedTableProps } from '../registry';

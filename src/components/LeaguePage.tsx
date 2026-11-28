@@ -8,11 +8,9 @@ import type { Auth } from '../useAuth';
 import { Avatar } from './Avatar';
 import { FullPage } from './FullPage';
 import { LevelBadge } from './LevelBadge';
+import { plural } from '../lib/common';
 
 type Crown = (typeof LEAGUE_CROWNS)[number];
-
-/** "1 game", "3 games" */
-const plural = (n: number, one: string, many = `${one}s`) => `${formatCoins(n)} ${n === 1 ? one : many}`;
 
 /** time left as "2d 5h", "5h 20m" or "20m" */
 function timeLeft(ms: number): string {

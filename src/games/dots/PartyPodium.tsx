@@ -4,10 +4,9 @@ import { confetti } from '../../lib/motion';
 import type { RoomView } from '../../types';
 import { Backdrop } from '../../components/Overlays';
 import { initialOf } from './party';
+import { MEDAL } from '../../lib/common';
 
 // Game over for Darts, Dots and Boxes and Colour Wars: a podium of colour badges with fireworks, then the game's recap
-
-const MEDAL = ['🥇', '🥈', '🥉', '4th'];
 
 export function PartyPodium({ view, ranking, colorOf, sub, recap, onDone }: { view: RoomView; ranking: string[]; colorOf: (id: string) => string; sub: (id: string) => string; recap: ReactNode; onDone: () => void }) {
   const box = useRef<HTMLDivElement>(null);

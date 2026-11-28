@@ -65,50 +65,9 @@
 
 /* the warning: a striped red band over the line, the launcher in the gutter, the big countdown */
 .sp-warning { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
-.sp-count {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  border-radius: 2cqw;
-  background: repeating-linear-gradient(-45deg, rgba(255, 235, 59, 0.28) 0 2.2cqw, rgba(0, 0, 0, 0.18) 2.2cqw 4.4cqw);
-  box-shadow: 0 0 0 0.5cqw rgba(255, 23, 68, 0.9), 0 0 16px rgba(255, 23, 68, 0.8);
-  animation: sp-band 0.5s ease-in-out infinite alternate;
-}
-.sp-count.hot { animation-duration: 0.14s; }
-@keyframes sp-band {
-  from { opacity: 0.55; }
-  to { opacity: 1; }
-}
-.sp-count b {
-  font-size: calc(78cqw / var(--n));
-  font-weight: 900;
-  line-height: 1;
-  color: #fff;
-  -webkit-text-stroke: 0.9cqw #7f0018;
-  paint-order: stroke fill;
-  text-shadow: 0 0 14px #ff1744, 0 1cqw 0 rgba(0, 0, 0, 0.45);
-  animation: sp-num 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
-}
-.sp-count b.last { color: var(--nt-gold-hi); }
 @keyframes sp-num {
   from { transform: scale(1.9); opacity: 0; }
   to { transform: scale(1); opacity: 1; }
-}
-/* the launcher: a steel box glowing red with an arrow pointing in */
-.sp-edge {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  border-radius: 1.8cqw;
-  background: radial-gradient(circle, #ff5252 0%, #b0002a 55%, #3a0010 100%);
-  box-shadow: inset 0 0 0 0.5cqw #ffcdd2, 0 0 14px #ff1744;
-  animation: sp-glow 0.5s ease-in-out infinite alternate;
-}
-.sp-edge.hot { animation-duration: 0.14s; }
-.sp-edge i { font-style: normal; font-size: 5.6cqw; line-height: 1; color: #fff; text-shadow: 0 0 6px #fff, 0 0 2px #000; }
-@keyframes sp-glow {
-  from { opacity: 0.6; transform: scale(0.92); }
-  to { opacity: 1; transform: scale(1.06); }
 }
 
 /* players: chunky blobs in their colour, hearts over the head, a name tag under */
@@ -198,26 +157,11 @@
   100% { transform: translateY(-140%) scale(1.2); opacity: 0; }
 }
 
-/* the strike: a steel spike wall slams across the line, a white slash and a red wipe behind it */
-.sp-strike { position: absolute; z-index: 5; overflow: hidden; pointer-events: none; border-radius: 2cqw; animation: sp-fade 0.75s linear both; }
 .sp-blades { position: absolute; overflow: visible; filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.85)) drop-shadow(0 0 10px rgba(255, 23, 68, 0.7)); animation: 0.22s cubic-bezier(0.25, 0.8, 0.35, 1.15) both; }
-.sp-strike.from-left .sp-blades { animation-name: sp-in-left; }
-.sp-strike.from-right .sp-blades { animation-name: sp-in-right; }
-.sp-strike.from-top .sp-blades { animation-name: sp-in-top; }
-.sp-strike.from-bottom .sp-blades { animation-name: sp-in-bottom; }
 @keyframes sp-in-left { from { transform: translateX(-115%); } to { transform: none; } }
 @keyframes sp-in-right { from { transform: translateX(115%); } to { transform: none; } }
 @keyframes sp-in-top { from { transform: translateY(-115%); } to { transform: none; } }
 @keyframes sp-in-bottom { from { transform: translateY(115%); } to { transform: none; } }
-.sp-slash { position: absolute; background: #fff; box-shadow: 0 0 10px #fff, 0 0 18px #ff1744; animation: sp-slash 0.3s ease-out both; }
-.sp-strike.from-left .sp-slash, .sp-strike.from-right .sp-slash { left: 0; right: 0; top: calc(50% - 2px); height: 4px; }
-.sp-strike.from-top .sp-slash, .sp-strike.from-bottom .sp-slash { top: 0; bottom: 0; left: calc(50% - 2px); width: 4px; }
-.sp-wipe { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(255, 23, 68, 0.75), rgba(255, 255, 255, 0.6), rgba(255, 23, 68, 0.75)); animation: sp-slash 0.45s ease-out both; }
-@keyframes sp-slash {
-  0% { opacity: 0; }
-  25% { opacity: 1; }
-  100% { opacity: 0; }
-}
 @keyframes sp-fade {
   0%, 65% { opacity: 1; }
   100% { opacity: 0; }
@@ -276,8 +220,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sp-body, .sp-token.ghost .sp-body, .sp-token.run .sp-body, .sp-thumb-ring i, .sp-stick-base, .sp-edge, .sp-count, .sp-count b, .sp-ouch, .sp-stage.shake, .sp-hitflash, .sp-wipe { animation: none; }
-  .sp-hitflash, .sp-wipe { opacity: 0; }
+  .sp-body, .sp-token.ghost .sp-body, .sp-token.run .sp-body, .sp-thumb-ring i, .sp-stick-base, .sp-ouch, .sp-stage.shake, .sp-hitflash { animation: none; }
+  .sp-hitflash { opacity: 0; }
   .sp-token { transition: none; }
   .sp-blades { animation-duration: 0.01s; }
 }

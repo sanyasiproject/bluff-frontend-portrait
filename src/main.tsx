@@ -20,7 +20,6 @@ import './styles/ranked.css';
 import './styles/admin-stats.css';
 import './styles/daily.css';
 import './styles/room-chat.css';
-import './styles/voice.css';
 import './styles/twists.css';
 import './styles/replay.css';
 // avatar rings, shine and picker layout, last so they win

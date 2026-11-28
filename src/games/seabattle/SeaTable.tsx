@@ -3,7 +3,7 @@ import { useTimeouts } from '../../lib/useTimeouts';
 import { cx } from '../../lib/cards';
 import { useNow } from '../../lib/useNow';
 import { sfx, unlockAudio } from '../../lib/sounds';
-import { useOnChange } from '../../components/Table';
+import { useOnChange } from '../../components/tableParts';
 import { SEA_COLS, SEA_SIZE, type SeaPower, type SeaShip, type SeaView } from '../../types';
 import type { PluggedTableProps } from '../registry';
 import { PartyChips, PartyEnd, partyColor, partyOrder, PartyStrip, PartyTopbar, usePartyTable, type PartyToast } from '../dots/party';

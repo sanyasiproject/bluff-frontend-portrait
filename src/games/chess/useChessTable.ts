@@ -3,7 +3,7 @@ import { sfx } from '../../lib/sounds';
 import { reducedMotion } from '../../lib/motion';
 import type { RoomView } from '../../types';
 import type { Actions } from '../../useBluff';
-import { useOnChange } from '../../components/Table';
+import { useOnChange } from '../../components/tableParts';
 import { Position, type Color, type Move, type Piece, type Square } from './lib';
 import type { ChessMoveInput, ChessView } from './contract';
 import { blastSquares } from './boardKeys';

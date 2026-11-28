@@ -5,13 +5,12 @@ import { PARTY_COLORS, type PublicPlayer, type RoomView } from '../../types';
 import type { ChatBubble } from '../../useBluff';
 import { Avatar } from '../../components/Avatar';
 import { Backdrop } from '../../components/Overlays';
-import { Seat } from '../../components/Table';
+import { Seat } from '../../components/tableParts';
 import { ColorDot, ColorTag, colorName, YouAreBanner } from '../../components/PlayerColor';
 import '../../styles/arcade.css';
+import { BUBBLE_MS, MEDAL } from '../../lib/common';
 
 // Shared by the real-time arcade tables (Fruit Slice Duel, Spike Attack): the seat strip and the podium
-
-const BUBBLE_MS = 4000;
 
 /** a player's colour: their seat order in the room (left players keep theirs) */
 export function partyColor(view: RoomView, id: string): string {
@@ -77,8 +76,6 @@ export interface PodiumRow {
   /** the big number under the name */
   main: string;
 }
-
-const MEDAL = ['🥇', '🥈', '🥉', '4th'];
 
 /** game over, first the arcade moment: stands by place with fireworks, then a short recap */
 export function ArcadePodium({ view, rows, recap, title, onDone }: { view: RoomView; rows: PodiumRow[]; recap: ReactNode; title: string; onDone: () => void }) {

@@ -12,20 +12,12 @@ import { GameOver } from '../../components/Overlays';
 import { LevelUp } from '../../components/LevelUp';
 import { QuickChat } from '../../components/QuickChat';
 import { LiveVoiceButtons, LiveVoiceNotice } from '../../components/LiveVoice';
-import { Seat, SeatSheet, useOnChange } from '../../components/Table';
+import { Seat, SeatSheet, useOnChange } from '../../components/tableParts';
 import { LudoMenus, type Panel } from '../ludo/Menus';
 import { ColorDot, ColorTag, colorName, YouAreBanner } from '../../components/PlayerColor';
+import { BUBBLE_MS } from '../../lib/common';
 
 // Shared by the Darts, Dots and Boxes and Colour Wars tables: seat order and colours, corner chips, top bar, game-over flow
-
-const BUBBLE_MS = 4000;
-/** seat corners clockwise from mine at the bottom left (0 TL, 1 TR, 2 BR, 3 BL) */
-const CORNERS: Record<number, number[]> = {
-  1: [3],
-  2: [3, 1],
-  3: [3, 0, 1],
-  4: [3, 0, 1, 2],
-};
 
 /** players in seat order: the game's own order when it has one (its score keys), else the room's */
 export function partyOrder(view: RoomView, keys?: string[]): string[] {
@@ -113,15 +105,6 @@ export function usePartyTable(view: RoomView) {
 }
 export type PartyTable = ReturnType<typeof usePartyTable>;
 
-/** the four corners' players, mine at the bottom left and the rest clockwise */
-export function cornerIds(order: string[], meId: string): (string | undefined)[] {
-  const n = Math.min(4, order.length);
-  const ids = order.slice(0, 4);
-  const meIdx = Math.max(0, ids.indexOf(meId));
-  const corners: (string | undefined)[] = [undefined, undefined, undefined, undefined];
-  ids.forEach((id, j) => (corners[(CORNERS[n] ?? CORNERS[4])[(j - meIdx + n) % n]] = id));
-  return corners;
-}
 
 /** a corner chip: the player's seat with a border in their colour and the game's numbers under it */
 export function PartySeat({

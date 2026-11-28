@@ -3,7 +3,7 @@ import { useTimeouts } from '../../lib/useTimeouts';
 import { cx } from '../../lib/cards';
 import { sfx } from '../../lib/sounds';
 import { COLORWAR_FIRST, type ColorWarView } from '../../types';
-import { useOnChange } from '../../components/Table';
+import { useOnChange } from '../../components/tableParts';
 import { useTurnEndsAt } from '../../components/TurnTimer';
 import type { PluggedTableProps } from '../registry';
 import { PartyChips, PartyEnd, partyColor, partyOrder, PartyStrip, PartyTopbar, usePartyTable, type PartyToast } from '../dots/party';

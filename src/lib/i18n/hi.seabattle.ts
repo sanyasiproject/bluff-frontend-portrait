@@ -1,7 +1,7 @@
 import type { Dict, Pattern } from './types';
+import { who } from './translate';
 
 // Sea Battle table, placement, powers, podium, rules and catalog lines
-const you = (n: string) => (n === 'You' ? 'आप' : n);
 const POWER: Record<string, string> = { Radar: 'रडार', Salvo: 'सैल्वो', Torpedo: 'टॉरपीडो' };
 
 export const D: Dict = {
@@ -55,11 +55,11 @@ export const P: Pattern[] = [
   [/^⚓ Place your fleet · (\d+)s$/, '⚓ अपना बेड़ा रखो · $1 सेकंड'],
   [/^⚓ Ready · (\d+)s$/, '⚓ तैयार · $1 सेकंड'],
   [/^Your shot! Fire at (.+)$/, 'आपका शॉट! $1 पर फ़ायर करो'],
-  [/^(.+) (?:is|are) aiming…$/, (m) => `${you(m[1])} निशाना लगा रहे हैं…`],
+  [/^(.+) (?:is|are) aiming…$/, (m) => `${who(m[1])} निशाना लगा रहे हैं…`],
   [/^🎯 (.+)'s sea$/, '🎯 $1 का समुद्र'],
   [/^📡 Radar: (\d+) ship cells?$/, '📡 रडार: जहाज़ के $1 खाने'],
-  [/^💀 (.+) (?:is|are) sunk!$/, (m) => `💀 ${you(m[1])} डूब गए!`],
-  [/^💥 (.+) sank a ship!(?: (\S+) (Radar|Salvo|Torpedo) earned)?$/, (m) => `💥 ${you(m[1])} ने जहाज़ डुबाया!${m[2] ? ` ${m[2]} ${POWER[m[3]]} मिला` : ''}`],
+  [/^💀 (.+) (?:is|are) sunk!$/, (m) => `💀 ${who(m[1])} डूब गए!`],
+  [/^💥 (.+) sank a ship!(?: (\S+) (Radar|Salvo|Torpedo) earned)?$/, (m) => `💥 ${who(m[1])} ने जहाज़ डुबाया!${m[2] ? ` ${m[2]} ${POWER[m[3]]} मिला` : ''}`],
   [/^🚢 (\d) afloat$/, '🚢 $1 तैर रहे'],
   [/^(\d) fleets · powers (on|off)$/, (m) => `${m[1]} बेड़े · पावर ${m[2] === 'on' ? 'चालू' : 'बंद'}`],
   [/^Ships 5 · 4 · 3 · 3 · 2 · hit = fire again( · sink = power)? · A–J$/, (m) => `जहाज़ 5 · 4 · 3 · 3 · 2 · निशाना = फिर फ़ायर${m[1] ? ' · डुबाओ = पावर' : ''} · A–J`],

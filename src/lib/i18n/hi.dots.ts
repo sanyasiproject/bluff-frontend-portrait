@@ -1,7 +1,7 @@
 import type { Dict, Pattern } from './types';
+import { who } from './translate';
 
 // Dots and Boxes table, podium, rules and catalog lines
-const you = (n: string) => (n === 'You' ? 'आप' : n);
 
 export const D: Dict = {
   'Draw one line a turn': 'हर बारी एक लाइन',
@@ -14,7 +14,6 @@ export const D: Dict = {
   Board: 'बोर्ड',
   'Drawing…': 'खींच रहे हैं…',
   '✏️ Go again! Draw one more line': '✏️ फिर से! एक और लाइन खींचो',
-  '✏️ Your turn: tap a line or drag dot to dot': '✏️ आपकी बारी: लाइन पर टैप करें या एक बिंदु से दूसरे तक खींचें',
   '⬛ Box! Go again!': '⬛ बॉक्स! फिर से खेलो!',
   'Close a box: score it and go again · most boxes wins': 'बॉक्स बंद करो: अंक लो और फिर खेलो · सबसे ज़्यादा बॉक्स जीतता है',
   '⬛ Game recap': '⬛ खेल का सार',
@@ -29,10 +28,10 @@ export const D: Dict = {
 export const P: Pattern[] = [
   [/^Dots (\d)×(\d)$/, 'डॉट्स $1×$2'],
   [/^(\d+) boxes left$/, '$1 बॉक्स बाक़ी'],
-  [/^(.+) (?:is|are) drawing…$/, (m) => `${you(m[1])} खींच रहे हैं…`],
-  [/^⬛ (.+) goes again$/, (m) => `⬛ ${you(m[1])} की फिर बारी`],
+  [/^(.+) (?:is|are) drawing…$/, (m) => `${who(m[1])} खींच रहे हैं…`],
+  [/^⬛ (.+) goes again$/, (m) => `⬛ ${who(m[1])} की फिर बारी`],
   [/^⬛⬛ Double box! Go again!$/, '⬛⬛ डबल बॉक्स! फिर से खेलो!'],
-  [/^⬛⬛ Double box! (.+) goes again$/, (m) => `⬛⬛ डबल बॉक्स! ${you(m[1])} की फिर बारी`],
+  [/^⬛⬛ Double box! (.+) goes again$/, (m) => `⬛⬛ डबल बॉक्स! ${who(m[1])} की फिर बारी`],
   [/^⬛ (\d+) boxes$/, '⬛ $1 बॉक्स'],
   [/^(\d+) boxes on a (\d)×(\d) board\.$/, '$2×$3 बोर्ड पर $1 बॉक्स।'],
 ];

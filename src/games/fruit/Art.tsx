@@ -1,7 +1,7 @@
-import { useEffect, useRef, type CSSProperties, type RefObject } from 'react';
+import { useEffect, useRef, type RefObject } from 'react';
 import type { FruitItemKind } from '../../types';
 import { faceSprite } from './faces';
-import { JUICE, SIZE, sprite } from './sprites';
+import { SIZE, sprite } from './sprites';
 
 // The item on the plate (our glossy fruit sprite, or the red-silver magnet), the cut face inside a half, and the talwar
 
@@ -69,17 +69,6 @@ export function MagnetArt({ px }: { px: number }) {
       <path d="M -33 -41 h 8 M 19 -41 h 8" stroke="#fff" strokeWidth="2" strokeLinecap="round" opacity="0.9" />
       <path className="fr-spark" d="M -8 -40 l 6 -6 l -2 6 l 7 -5" fill="none" stroke="#ffeb3b" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
-  );
-}
-
-/** juice drops flying out from a cut fruit */
-export function Juice({ kind }: { kind: Fruit }) {
-  return (
-    <span className="fr-juice" aria-hidden>
-      {Array.from({ length: 9 }, (_, i) => (
-        <i key={i} style={{ '--a': `${i * 40 + 10}deg`, '--d': `${70 + (i % 3) * 22}%`, background: JUICE[kind] } as CSSProperties} />
-      ))}
-    </span>
   );
 }
 

@@ -1,7 +1,7 @@
 import type { Dict, Pattern } from './types';
+import { who } from './translate';
 
 // Darts table, chalkboard, pop-ups, podium, rules and catalog lines
-const you = (n: string) => (n === 'You' ? 'आप' : n);
 const PLACE: Record<string, string> = {
   '1st': 'पहला',
   '2nd': 'दूसरा',
@@ -28,7 +28,6 @@ export const D: Dict = {
   'ONE HUNDRED AND EIGHTY! 🔥': 'एक सौ अस्सी! 🔥',
   '🐂 BULL!': '🐂 बुल!',
   'Treble 20! 🔥': 'ट्रेबल 20! 🔥',
-  'BULL! 50': 'बुल! 50',
   'Outer bull 25': 'आउटर बुल 25',
   Miss: 'चूक गए',
   BUST: 'बस्ट',
@@ -54,9 +53,9 @@ export const P: Pattern[] = [
   [/^Darts (301|501)$/, 'डार्ट्स $1'],
   [/^🎯 Your throw · dart (\d) of (\d)$/, '🎯 आपकी बारी · डार्ट $1 / $2'],
   [/^Your turn! ↕ Tap to set height · dart (\d) of (\d)$/, 'आपकी बारी! ↕ टैप करके ऊँचाई रोको · डार्ट $1 / $2'],
-  [/^(.+) (?:is|are) throwing…$/, (m) => `${you(m[1])} फेंक रहे हैं…`],
+  [/^(.+) (?:is|are) throwing…$/, (m) => `${who(m[1])} फेंक रहे हैं…`],
   [/^Start (\d+) · land exactly on 0 · going below 0 is a bust$/, 'शुरुआत $1 · ठीक 0 पर पहुँचो · 0 से नीचे = बस्ट'],
-  [/^🎯 Checkout! (.+) finish(?:es)?$/, (m) => `🎯 चेकआउट! ${you(m[1])} ने ख़त्म किया`],
+  [/^🎯 Checkout! (.+) finish(?:es)?$/, (m) => `🎯 चेकआउट! ${who(m[1])} ने ख़त्म किया`],
   [/^Treble (\d+)!$/, 'ट्रेबल $1!'],
   [/^Double (\d+)$/, 'डबल $1'],
   [/^Need (\d+): (.+)$/, '$1 चाहिए: $2'],

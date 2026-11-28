@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { cx } from '../../lib/cards';
 import { useNow } from '../../lib/useNow';
 import { sfx, unlockAudio } from '../../lib/sounds';
-import { useOnChange } from '../../components/Table';
+import { useOnChange } from '../../components/tableParts';
 import { WORDHUNT_COUNTDOWN_MS, WORDHUNT_REVEAL_MS, type WordHuntVerdict, type WordHuntView } from '../../types';
 import type { PluggedTableProps } from '../registry';
 import { PartyChips, PartyEnd, partyColor, partyOrder, PartyTopbar, usePartyTable } from '../dots/party';

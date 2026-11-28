@@ -4,7 +4,7 @@ import { cx } from '../../lib/cards';
 import { confettiAt } from '../../lib/motion';
 import { sfx } from '../../lib/sounds';
 import type { DotsView } from '../../types';
-import { useOnChange } from '../../components/Table';
+import { useOnChange } from '../../components/tableParts';
 import { useTurnEndsAt } from '../../components/TurnTimer';
 import type { PluggedTableProps } from '../registry';
 import { Grid, PlayerIcon } from './Grid';

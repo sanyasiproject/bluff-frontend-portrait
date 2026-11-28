@@ -1,7 +1,7 @@
 import type { Dict, Pattern } from './types';
+import { who } from './translate';
 
 // Saanp Seedhi table, podium, rules, catalog lines and the lobby's player-count notes
-const you = (n: string) => (n === 'You' ? 'आप' : n);
 const PLACE: Record<string, string> = { '1st': 'पहला', '2nd': 'दूसरा', '3rd': 'तीसरा', '4th': 'चौथा' };
 const RULES: Record<string, string> = { 'Exact 100': 'ठीक 100', 'Any roll wins': 'कोई भी अंक जीते', '6 to start': '6 से शुरू', 'Bite on': 'काटना चालू' };
 
@@ -55,11 +55,11 @@ export const D: Dict = {
 };
 
 export const P: Pattern[] = [
-  [/^🪜 Ladder! (.+) climbs? (\d+) → (\d+)$/, (m) => `🪜 सीढ़ी! ${you(m[1])} ${m[2]} → ${m[3]} चढ़े`],
-  [/^🐍 Snake! (.+) slides? (\d+) → (\d+)$/, (m) => `🐍 साँप! ${you(m[1])} ${m[2]} → ${m[3]} फिसले`],
-  [/^🐍 Bite! (.+) sent (.+) back (\d+)$/, (m) => `🐍 काटा! ${you(m[1])} ने ${you(m[2])} को ${m[3]} घर पीछे भेजा`],
-  [/^🏆 (.+) reached 100!(?: (1st|2nd|3rd|4th) place)?$/, (m) => `🏆 ${you(m[1])} 100 पर पहुँचे!${m[2] ? ` ${PLACE[m[2]]} स्थान` : ''}`],
-  [/^(.+) needs? a 6 to start$/, (m) => `${you(m[1])} को शुरू करने के लिए 6 चाहिए`],
+  [/^🪜 Ladder! (.+) climbs? (\d+) → (\d+)$/, (m) => `🪜 सीढ़ी! ${who(m[1])} ${m[2]} → ${m[3]} चढ़े`],
+  [/^🐍 Snake! (.+) slides? (\d+) → (\d+)$/, (m) => `🐍 साँप! ${who(m[1])} ${m[2]} → ${m[3]} फिसले`],
+  [/^🐍 Bite! (.+) sent (.+) back (\d+)$/, (m) => `🐍 काटा! ${who(m[1])} ने ${who(m[2])} को ${m[3]} घर पीछे भेजा`],
+  [/^🏆 (.+) reached 100!(?: (1st|2nd|3rd|4th) place)?$/, (m) => `🏆 ${who(m[1])} 100 पर पहुँचे!${m[2] ? ` ${PLACE[m[2]]} स्थान` : ''}`],
+  [/^(.+) needs? a 6 to start$/, (m) => `${who(m[1])} को शुरू करने के लिए 6 चाहिए`],
   [/^(Exact 100|Any roll wins)((?: · (?:6 to start|Bite on))*)$/, (m) => [m[1], ...m[2].split(' · ').filter(Boolean)].map((x) => RULES[x] ?? x).join(' · ')],
   [/^(.+) needs exactly (\d+) players: add 🤖 bots$/, '$1 के लिए ठीक $2 खिलाड़ी चाहिए: 🤖 बॉट जोड़ें'],
   [/^(.+) needs at least (\d+) players: add 🤖 bots$/, '$1 के लिए कम से कम $2 खिलाड़ी चाहिए: 🤖 बॉट जोड़ें'],

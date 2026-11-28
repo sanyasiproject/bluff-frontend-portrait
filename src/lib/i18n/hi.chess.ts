@@ -1,7 +1,7 @@
 import type { Dict, Pattern } from './types';
+import { who } from './translate';
 
 // Chess: table, game end, analysis, lobby settings and Profile → Chess (rules lines are in hi.chessrules.ts)
-const you = (n: string) => (n === 'You' ? 'आप' : n);
 
 export const D: Dict = {
   Chess: 'शतरंज',
@@ -121,7 +121,6 @@ export const D: Dict = {
   'Captured pieces drop back in': 'पकड़े मोहरे वापस बोर्ड पर रखें',
   'King to the centre wins': 'राजा बीच में पहुँचा तो जीत',
   'Give check 3 times to win': '3 बार शह दो और जीतो',
-  'Lose all your pieces to win': 'सारे मोहरे गँवाओ तो जीत',
   'Captures forced. Lose everything to win': 'काटना ज़रूरी। सब गँवाओ तो जीत',
   'Captures explode around them': 'काटने पर आसपास धमाका',
   '36 pawns against a full army': '36 प्यादे बनाम पूरी फ़ौज',
@@ -146,8 +145,8 @@ export const D: Dict = {
 };
 
 export const P: Pattern[] = [
-  [/^🤝 (.+) offers a draw$/, (m) => `🤝 ${you(m[1])} ड्रॉ चाहते हैं`],
-  [/^↩️ (.+) asks for a takeback$/, (m) => `↩️ ${you(m[1])} चाल वापस माँग रहे हैं`],
+  [/^🤝 (.+) offers a draw$/, (m) => `🤝 ${who(m[1])} ड्रॉ चाहते हैं`],
+  [/^↩️ (.+) asks for a takeback$/, (m) => `↩️ ${who(m[1])} चाल वापस माँग रहे हैं`],
   [/^Make your first move · (\d+)s$/, 'पहली चाल चलें · $1 सेकंड'],
   [/^🔍 Reviewing move (\d+) of (\d+)…$/, '🔍 चाल $1 / $2 जाँच रहे हैं…'],
   [/^Engine error: (.+)$/, 'इंजन में दिक़्क़त: $1'],

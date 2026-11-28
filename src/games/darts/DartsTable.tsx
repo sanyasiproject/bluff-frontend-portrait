@@ -4,7 +4,7 @@ import { cx } from '../../lib/cards';
 import { confettiAt, reducedMotion } from '../../lib/motion';
 import { sfx, unlockAudio } from '../../lib/sounds';
 import { DARTS_PER_TURN, type DartThrow, type DartsView } from '../../types';
-import { useOnChange } from '../../components/Table';
+import { useOnChange } from '../../components/tableParts';
 import { useTurnEndsAt } from '../../components/TurnTimer';
 import type { PluggedTableProps } from '../registry';
 import { PartyChips, PartyEnd, partyColor, partyOrder, PartyStrip, PartyTopbar, usePartyTable, type PartyToast } from '../dots/party';

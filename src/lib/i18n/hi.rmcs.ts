@@ -1,7 +1,7 @@
 import type { Dict, Pattern } from './types';
+import { who } from './translate';
 
 // Raja Mantri Chor Sipahi table, podium and rules
-const you = (n: string) => (n === 'You' ? 'आप' : n);
 const ROLE: Record<string, string> = { Raja: 'राजा', Mantri: 'मंत्री', Chor: 'चोर', Sipahi: 'सिपाही' };
 
 export const D: Dict = {
@@ -17,8 +17,6 @@ export const D: Dict = {
   'Tap your chit to open it': 'अपनी पर्ची खोलने के लिए टैप करें',
   'Waiting for the others to open': 'बाकी सबके खोलने का इंतज़ार',
   'Everyone is opening their chit': 'सब अपनी पर्ची खोल रहे हैं',
-  'You are the Mantri: find the Chor!': 'आप मंत्री हैं: चोर को ढूँढो!',
-  'Who is the Chor? Tap a chit': 'चोर कौन है? एक पर्ची पर टैप करें',
   'Chor bach gaya! 😈': 'चोर बच गया! 😈',
   ': act innocent 🤫': ': भोले बने रहो 🤫',
   'You are the': 'आप हैं',
@@ -37,10 +35,10 @@ export const P: Pattern[] = [
   [/^Round (\d+)\/(\d+)$/, 'राउंड $1/$2'],
   [/^Raja is (.+) 👑$/, (m) => (m[1] === 'You' ? 'राजा आप हैं 👑' : `राजा है ${m[1]} 👑`)],
   [/^Mantri (.+), find the Chor!$/, 'मंत्री $1, चोर को ढूँढो!'],
-  [/^Pakda gaya! 🦹 (.+) (?:was|were) the Chor$/, (m) => `पकड़ा गया! 🦹 ${you(m[1])} चोर ${m[1] === 'You' ? 'थे' : 'था'}`],
-  [/^(.+) (?:is|are) thinking…$/, (m) => `${you(m[1])} सोच रहे हैं…`],
-  [/^(.+) caught the Chor$/, (m) => `${you(m[1])} ने चोर पकड़ लिया`],
-  [/^(.+) guessed wrong: points swap$/, (m) => `${you(m[1])} का अंदाज़ा ग़लत: पॉइंट्स बदल गए`],
+  [/^Pakda gaya! 🦹 (.+) (?:was|were) the Chor$/, (m) => `पकड़ा गया! 🦹 ${who(m[1])} चोर ${m[1] === 'You' ? 'थे' : 'था'}`],
+  [/^(.+) (?:is|are) thinking…$/, (m) => `${who(m[1])} सोच रहे हैं…`],
+  [/^(.+) caught the Chor$/, (m) => `${who(m[1])} ने चोर पकड़ लिया`],
+  [/^(.+) guessed wrong: points swap$/, (m) => `${who(m[1])} का अंदाज़ा ग़लत: पॉइंट्स बदल गए`],
   [/^You are the (\S+)$/, 'आप हैं $1'],
   [/^(Raja|Mantri|Chor|Sipahi) chit$/, (m) => `${ROLE[m[1]]} की पर्ची`],
   [/^(.+) is the Chor$/, '$1 चोर है'],

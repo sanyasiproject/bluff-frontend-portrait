@@ -16,8 +16,7 @@ import {
 } from '../types';
 import type { Auth } from '../useAuth';
 import { FullPage } from './FullPage';
-
-const DAY_MS = 86_400_000;
+import { DAY_MS } from '../lib/common';
 
 /** a reward in a few words */
 export function rewardText(r: PassReward): { emoji: string; text: string } {

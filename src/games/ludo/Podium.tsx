@@ -5,10 +5,9 @@ import { confetti } from '../../lib/motion';
 import type { LudoColor, LudoView, RoomView } from '../../types';
 import { Backdrop } from '../../components/Overlays';
 import { Goti } from './Goti';
+import { MEDAL } from '../../lib/common';
 
 // Game over, first the Ludo moment: the finish-order podium with fireworks and the kill recap, then the usual results
-
-const MEDAL = ['🥇', '🥈', '🥉', '4th'];
 
 export function Podium({ view, ld, styleOf, onDone }: { view: RoomView; ld: LudoView; styleOf: (color: LudoColor) => string; onDone: () => void }) {
   const box = useRef<HTMLDivElement>(null);

@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import type { Color, Move, Piece, Square } from './lib';
+import type { Color, Piece, Square } from './lib';
 
 // Board geometry and stable piece keys, so a moved piece keeps its element and glides
 
@@ -56,9 +56,6 @@ export function usePieceKeys(board: (Piece | null)[], last: { from: Square; to: 
   ref.current = { board, keys, next };
   return keys;
 }
-
-/** a move's key for maps: from-to plus drop */
-export const moveKey = (m: Move) => `${m.drop ?? ''}${m.from}-${m.to}`;
 
 /** squares around a capture that lost a piece (Atomic explosions) */
 export function blastSquares(before: (Piece | null)[], after: (Piece | null)[], at: Square): Square[] {

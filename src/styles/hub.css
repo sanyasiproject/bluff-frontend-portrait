@@ -1,9 +1,5 @@
 /* ---------- home game hub ---------- */
 
-.home .hero h1.shine-title {
-  font-size: clamp(32px, 10vw, 44px);
-}
-
 .game-hub {
   display: flex;
   flex-direction: column;
@@ -119,16 +115,6 @@
   box-shadow: 0 0 0 3px rgba(246, 196, 83, 0.35), 0 8px 20px rgba(0, 0, 0, 0.4);
 }
 
-.hub-emoji {
-  font-size: 36px;
-  line-height: 1.1;
-  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35));
-}
-
-.hub-tile.on .hub-emoji {
-  animation: hub-bob 1.6s ease-in-out infinite;
-}
-
 .hub-name {
   font-size: 17px;
   font-weight: 900;
@@ -208,12 +194,6 @@
   }
 }
 
-@keyframes hub-bob {
-  50% {
-    transform: translateY(-4px) rotate(-6deg);
-  }
-}
-
 @keyframes hub-pulse {
   50% {
     transform: scale(1.1);
@@ -229,7 +209,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .hub-tile,
-  .hub-tile.on .hub-emoji,
   .hub-new,
   .hub-tick,
   .create-picked {

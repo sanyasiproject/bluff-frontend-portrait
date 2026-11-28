@@ -80,8 +80,6 @@ if (synth) {
   };
 }
 
-export const speechSupported = synth !== null;
-
 export const isSoundOn = () => enabled;
 
 export function setSoundOn(on: boolean): void {
@@ -97,8 +95,6 @@ export function setVoiceGender(next: VoiceGender): void {
   savePref('voice', next);
   pickVoice();
 }
-
-export const currentVoiceName = () => voice?.name ?? null;
 
 /** returns an unsubscribe function; voices load late on some browsers */
 export function onVoicesChanged(fn: () => void): () => void {

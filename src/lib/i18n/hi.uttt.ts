@@ -1,7 +1,7 @@
 import type { Dict, Pattern } from './types';
+import { who } from './translate';
 
 // Ultimate Tic-Tac-Toe table, podium, rules and catalog lines
-const you = (n: string) => (n === 'You' ? 'आप' : n);
 
 export const D: Dict = {
   'Ultimate Tic-Tac-Toe': 'सुपर टिक-टैक-टो',
@@ -38,8 +38,8 @@ export const D: Dict = {
 };
 
 export const P: Pattern[] = [
-  [/^(✕|◯) (.+) took a board!$/, (m) => `${m[1]} ${you(m[2])} ने एक बोर्ड जीता!`],
+  [/^(✕|◯) (.+) took a board!$/, (m) => `${m[1]} ${who(m[2])} ने एक बोर्ड जीता!`],
   [/^(✕|◯) (\d+) boards?$/, '$1 $2 बोर्ड'],
   [/^(\d+) marks · (\d+) tied boards$/, '$1 निशान · $2 ड्रॉ बोर्ड'],
-  [/^(.+) wins three boards in a row 🎉$/, (m) => `${you(m[1])} ने एक लाइन में तीन बोर्ड जीते 🎉`],
+  [/^(.+) wins three boards in a row 🎉$/, (m) => `${who(m[1])} ने एक लाइन में तीन बोर्ड जीते 🎉`],
 ];

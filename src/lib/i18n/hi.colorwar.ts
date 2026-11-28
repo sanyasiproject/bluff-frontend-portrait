@@ -1,7 +1,7 @@
 import type { Dict, Pattern } from './types';
+import { who } from './translate';
 
 // Colour Wars table, podium, rules and catalog lines
-const you = (n: string) => (n === 'You' ? 'आप' : n);
 
 export const D: Dict = {
   'Start on any empty cell': 'किसी ख़ाली घर से शुरू करो',
@@ -13,8 +13,6 @@ export const D: Dict = {
   'Colour Wars': 'रंग युद्ध',
   'Grow dots, burst and take over the board': 'बिंदु बढ़ाओ, फोड़ो और बोर्ड पर क़ब्ज़ा करो',
   ' Colour Wars': ' रंग युद्ध',
-  '🎨 Tap one of your cells to add a dot': '🎨 अपने किसी घर पर टैप करके एक बिंदु जोड़ें',
-  '🎨 Tap any empty cell to start with 3 dots': '🎨 शुरू करने के लिए किसी ख़ाली घर पर टैप करें (3 बिंदु)',
   '4 dots burst into the cells around · take them all': '4 बिंदु पर घर फूटता है और आस-पास के घर ले लेता है · सब जीतो',
   '💀 out': '💀 बाहर',
   '✨ new': '✨ नया',
@@ -30,9 +28,9 @@ export const D: Dict = {
 };
 
 export const P: Pattern[] = [
-  [/^(.+) (?:is|are) thinking…$/, (m) => `${you(m[1])} सोच रहे हैं…`],
+  [/^(.+) (?:is|are) thinking…$/, (m) => `${who(m[1])} सोच रहे हैं…`],
   [/^💥 Chain ×(\d+)!$/, '💥 चेन ×$1!'],
-  [/^💀 (.+) (?:is|are) out!$/, (m) => `💀 ${m[1].split(' & ').map(you).join(' और ')} बाहर!`],
+  [/^💀 (.+) (?:is|are) out!$/, (m) => `💀 ${m[1].split(' & ').map(who).join(' और ')} बाहर!`],
   [/^▦ (\d+) cells?$/, '▦ $1 घर'],
   [/^(\d)×(\d) · bursts at 4$/, '$1×$2 · 4 पर फूटता है'],
   [/^(\d)×(\d) board; the last colour standing wins\.$/, '$1×$2 बोर्ड; आख़िर तक बचा रंग जीतता है।'],

@@ -6,7 +6,7 @@ import type { Actions } from '../../useBluff';
 import { Avatar } from '../../components/Avatar';
 import { LevelBadge } from '../../components/LevelBadge';
 import { Backdrop, PlayersSheet } from '../../components/Overlays';
-import { GameMenu } from '../../components/Table';
+import { GameMenu } from '../../components/tableParts';
 import { VoiceSettings } from '../../components/VoiceSettings';
 
 export type Panel = 'menu' | 'people' | 'requests' | 'looks' | null;

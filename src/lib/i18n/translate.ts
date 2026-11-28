@@ -8,7 +8,7 @@ const SPLIT = / · |\. (?=\S)/;
 const cache = new Map<string, string | null>();
 
 // the app writes these in place of a name
-const who = (name: string) => (name === 'You' ? 'आप' : name === 'Someone' ? 'कोई' : name);
+export const who = (name: string) => (name === 'You' ? 'आप' : name === 'Someone' ? 'कोई' : name);
 
 function whole(line: string): string | null {
   const hit = HI_DICT.get(line);

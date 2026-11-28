@@ -11,7 +11,7 @@ import { Backdrop, GameOver } from '../../components/Overlays';
 import { LevelUp } from '../../components/LevelUp';
 import { QuickChat } from '../../components/QuickChat';
 import { LiveVoiceButtons, LiveVoiceNotice } from '../../components/LiveVoice';
-import { Seat, SeatSheet, useOnChange } from '../../components/Table';
+import { Seat, SeatSheet, useOnChange } from '../../components/tableParts';
 import { useTurnEndsAt } from '../../components/TurnTimer';
 import type { PluggedTableProps } from '../registry';
 import { DICE_MS } from '../ludo/Dice';
@@ -27,8 +27,8 @@ import { SnakesPodium } from './Podium';
 import { TokenLayer } from './Tokens';
 import '../../styles/ludo.css';
 import '../../styles/snakes.css';
+import { BUBBLE_MS } from '../../lib/common';
 
-const BUBBLE_MS = 4000;
 /** seat corners clockwise from mine at the bottom left (0 TL, 1 TR, 2 BR, 3 BL) */
 const CORNERS: Record<number, number[]> = { 1: [3], 2: [3, 1], 3: [3, 0, 1], 4: [3, 0, 1, 2] };
 

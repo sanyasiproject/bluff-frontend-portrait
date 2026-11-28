@@ -1,7 +1,7 @@
 import type { Dict, Pattern } from './types';
+import { who } from './translate';
 
 // Bomb Pass table, task card, podium, rules and catalog lines
-const you = (n: string) => (n === 'You' ? 'आप' : n);
 
 export const D: Dict = {
   'Bomb Pass': 'बम पास',
@@ -51,10 +51,10 @@ export const P: Pattern[] = [
   [/^Round (\d+)$/, 'राउंड $1'],
   [/^The fuse is lit in (\d+)…$/, '$1 में फ़्यूज़ जलेगा…'],
   [/^Next round in (\d+)…$/, '$1 में अगला राउंड…'],
-  [/^(.+) (?:has|have) the bomb$/, (m) => `बम ${you(m[1])} के पास है`],
-  [/^(.+) must solve:$/, (m) => `${you(m[1])} को हल करना है:`],
-  [/^💀 (.+) (?:is|are) out!$/, (m) => `💀 ${you(m[1])} बाहर!`],
-  [/^💥 BOOM! (.+) lost a heart$/, (m) => `💥 धमाका! ${you(m[1])} का एक दिल गया`],
+  [/^(.+) (?:has|have) the bomb$/, (m) => `बम ${who(m[1])} के पास है`],
+  [/^(.+) must solve:$/, (m) => `${who(m[1])} को हल करना है:`],
+  [/^💀 (.+) (?:is|are) out!$/, (m) => `💀 ${who(m[1])} बाहर!`],
+  [/^💥 BOOM! (.+) lost a heart$/, (m) => `💥 धमाका! ${who(m[1])} का एक दिल गया`],
   [/^(.+) left$/, '$1 बाक़ी'],
   [/^(\d+) rounds? · (\d) hearts each · (fast|normal) fuse$/, (m) => `${m[1]} राउंड · हर किसी के ${m[2]} दिल · ${m[3] === 'fast' ? 'तेज़' : 'सामान्य'} फ़्यूज़`],
   [/^(\d+) \+ (\d+) = \?$/, '$1 + $2 = ?'],

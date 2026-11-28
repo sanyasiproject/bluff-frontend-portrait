@@ -4,10 +4,9 @@ import { confetti } from '../../lib/motion';
 import type { RoomView, SnakesView } from '../../types';
 import { Backdrop } from '../../components/Overlays';
 import { Goti } from '../ludo/Goti';
+import { MEDAL } from '../../lib/common';
 
 // Game over, first the Saanp Seedhi moment: the finish-order podium with fireworks and each player's ladders, snakes and bites
-
-const MEDAL = ['🥇', '🥈', '🥉', '4th'];
 
 export function SnakesPodium({ view, sv, styleOf, onDone }: { view: RoomView; sv: SnakesView; styleOf: (playerId: string) => string; onDone: () => void }) {
   const box = useRef<HTMLDivElement>(null);

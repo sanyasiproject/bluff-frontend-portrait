@@ -3,10 +3,9 @@ import { cx } from '../../lib/cards';
 import { confetti } from '../../lib/motion';
 import { RMCS_EMOJI, type RmcsView, type RoomView } from '../../types';
 import { Backdrop } from '../../components/Overlays';
+import { MEDAL } from '../../lib/common';
 
 // Game over: the score podium (ties share a place) with fireworks, and every round's chits
-
-const MEDAL = ['🥇', '🥈', '🥉', '4th'];
 
 export function RmcsPodium({ view, rm, onDone }: { view: RoomView; rm: RmcsView; onDone: () => void }) {
   const box = useRef<HTMLDivElement>(null);

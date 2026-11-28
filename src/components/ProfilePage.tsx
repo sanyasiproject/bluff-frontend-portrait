@@ -33,6 +33,7 @@ import { ChessProfileButton } from '../games/chess/ProfileEntry';
 import { LudoLookPicker } from '../games/ludo/LookPicker';
 import { ProfileTabs, useProfileTab } from './ProfileTabs';
 import { Rolling } from './Rolling';
+import { plural } from '../lib/common';
 
 interface Props {
   auth: Auth;
@@ -44,8 +45,6 @@ interface Props {
   onInvite?: (userId: string) => Promise<InviteAck | null>;
   onJoin?: (userId: string, watch: boolean) => Promise<boolean>;
 }
-
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 /** the player's own page: level, coins, record, play style, achievements and recent games */
 export function ProfilePage({ auth, onClose, onOpenAdmin, roomCode, onInvite, onJoin }: Props) {
@@ -209,7 +208,7 @@ export function ProfilePage({ auth, onClose, onOpenAdmin, roomCode, onInvite, on
               emoji="🤥"
               label="Bluffs that got away"
               value={percent(s.bluffs - s.bluffsCaught, s.bluffs)}
-              detail={`${plural(s.bluffs, 'bluff')} · caught ${plural(s.bluffsCaught, 'time')}`}
+              detail={`${plural(s.bluffs, 'bluff', undefined, String)} · caught ${plural(s.bluffsCaught, 'time', undefined, String)}`}
             />
             <Meter
               emoji="🕵️"
@@ -218,7 +217,7 @@ export function ProfilePage({ auth, onClose, onOpenAdmin, roomCode, onInvite, on
               detail={`${s.goodCalls} right · ${s.wrongCalls} wrong`}
             />
             <p className="muted small">
-              🧲 {plural(s.cardsPickedUp, 'card')} picked up
+              🧲 {plural(s.cardsPickedUp, 'card', undefined, String)} picked up
               {s.gamesPlayed > 0 && ` · ${Math.round(s.cardsPickedUp / s.gamesPlayed)} per game`}
             </p>
           </section>

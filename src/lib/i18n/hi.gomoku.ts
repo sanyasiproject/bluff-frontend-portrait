@@ -1,7 +1,7 @@
 import type { Dict, Pattern } from './types';
+import { who } from './translate';
 
 // Five in a Row table, podium, rules and catalog lines
-const you = (n: string) => (n === 'You' ? 'आप' : n);
 
 export const D: Dict = {
   'Five in a Row': 'पाँच एक लाइन में',
@@ -44,9 +44,9 @@ export const D: Dict = {
 
 export const P: Pattern[] = [
   [/^Five in a Row (\d+)×(\d+)$/, 'पाँच एक लाइन में $1×$2'],
-  [/^🏆 (.+) made five!$/, (m) => `🏆 ${you(m[1])} ने पाँच बनाए!`],
+  [/^🏆 (.+) made five!$/, (m) => `🏆 ${who(m[1])} ने पाँच बनाए!`],
   [/^⚫ Best line (\d+)$/, '⚫ सबसे लंबी लाइन $1'],
   [/^(\d+) stones on a (\d+)×(\d+) board$/, '$2×$3 बोर्ड पर $1 गोटियाँ'],
   [/^(\d+) by (\d+) board$/, '$1 × $2 बोर्ड'],
-  [/^(.+) makes (\d+) in a row and wins 🎉$/, (m) => `${you(m[1])} ने एक लाइन में ${m[2]} बनाए और जीते 🎉`],
+  [/^(.+) makes (\d+) in a row and wins 🎉$/, (m) => `${who(m[1])} ने एक लाइन में ${m[2]} बनाए और जीते 🎉`],
 ];

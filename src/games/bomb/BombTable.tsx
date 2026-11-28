@@ -4,7 +4,7 @@ import { cx } from '../../lib/cards';
 import { reducedMotion } from '../../lib/motion';
 import { useNow } from '../../lib/useNow';
 import { sfx, unlockAudio } from '../../lib/sounds';
-import { useOnChange } from '../../components/Table';
+import { useOnChange } from '../../components/tableParts';
 import type { BombView } from '../../types';
 import type { PluggedTableProps } from '../registry';
 import { PartyEnd, partyColor, partyOrder, PartySeat, PartyStrip, PartyTopbar, usePartyTable, type PartyToast } from '../dots/party';

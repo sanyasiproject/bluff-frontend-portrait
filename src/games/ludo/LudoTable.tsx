@@ -13,7 +13,7 @@ import { Backdrop, GameOver } from '../../components/Overlays';
 import { LevelUp } from '../../components/LevelUp';
 import { QuickChat } from '../../components/QuickChat';
 import { LiveVoiceButtons, LiveVoiceNotice } from '../../components/LiveVoice';
-import { Seat, SeatSheet, useOnChange } from '../../components/Table';
+import { Seat, SeatSheet, useOnChange } from '../../components/tableParts';
 import { useTurnEndsAt } from '../../components/TurnTimer';
 import type { PluggedTableProps } from '../registry';
 import { Board } from './Board';
@@ -28,8 +28,8 @@ import { GotiLayer, moveMs } from './Pieces';
 import { Podium } from './Podium';
 import { lookOf, useLudoLook } from './looks';
 import '../../styles/ludo.css';
+import { BUBBLE_MS } from '../../lib/common';
 
-const BUBBLE_MS = 4000;
 const MODE_NAME = { classic: 'Classic', quick: 'Quick', timed: 'Timed', master: 'Master' } as const;
 
 /** a short line over the board: bonus roll, kill, three sixes */

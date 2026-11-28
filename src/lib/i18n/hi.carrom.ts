@@ -1,7 +1,7 @@
 import type { Dict, Pattern } from './types';
+import { who } from './translate';
 
 // Carrom table, tray, podium, rules and catalog lines
-const you = (n: string) => (n === 'You' ? 'आप' : n);
 
 export const D: Dict = {
   Carrom: 'कैरम',
@@ -62,13 +62,13 @@ export const D: Dict = {
 export const P: Pattern[] = [
   [/^Carrom · (Classic|Freestyle)$/, (m) => `कैरम · ${m[1] === 'Classic' ? 'क्लासिक' : 'फ़्रीस्टाइल'}`],
   [/^Power (\d+)% · let go to shoot$/, 'ज़ोर $1% · छोड़ो और शॉट'],
-  [/^(.+) (?:is|are) aiming…$/, (m) => `${you(m[1])} निशाना लगा रहे हैं…`],
-  [/^(.+) shoots? again!$/, (m) => `${you(m[1])} फिर खेलेंगे!`],
+  [/^(.+) (?:is|are) aiming…$/, (m) => `${who(m[1])} निशाना लगा रहे हैं…`],
+  [/^(.+) shoots? again!$/, (m) => `${who(m[1])} फिर खेलेंगे!`],
   [/^❌ Foul: (.+)$/, (m, tr) => `❌ ${tr(`Foul: ${m[1]}`)}`],
   [/^👑 Queen! (Now cover her|Cover pending)$/, (m) => (m[1] === 'Now cover her' ? '👑 रानी! अब कवर करो' : '👑 रानी! कवर बाक़ी')],
-  [/^🏆 Board (\d+): (.+) \+(\d+)$/, (m) => `🏆 बोर्ड ${m[1]}: ${you(m[2])} +${m[3]}`],
+  [/^🏆 Board (\d+): (.+) \+(\d+)$/, (m) => `🏆 बोर्ड ${m[1]}: ${who(m[2])} +${m[3]}`],
   [/^· Board (\d+)(?: of (\d+))?$/, (m) => `· बोर्ड ${m[1]}${m[2] ? ` / ${m[2]}` : ''}`],
-  [/^Board (\d+): (.+) \+(\d+)$/, (m) => `बोर्ड ${m[1]}: ${you(m[2])} +${m[3]}`],
+  [/^Board (\d+): (.+) \+(\d+)$/, (m) => `बोर्ड ${m[1]}: ${who(m[2])} +${m[3]}`],
   [/^(Classic|Freestyle) · (\d+) boards? played$/, (m) => `${m[1] === 'Classic' ? 'क्लासिक' : 'फ़्रीस्टाइल'} · ${m[2]} बोर्ड खेले`],
   [/^(-?\d+) pts · (\d+) 🪙$/, '$1 अंक · $2 🪙'],
 ];

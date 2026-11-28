@@ -7,7 +7,7 @@ The upright twin of `bluff-frontend`: the same game and the same server, with th
 as the landscape app, then add the new site's address to the backend's `CLIENT_ORIGIN` on Render
 (comma separated, next to the landscape app's), or the server will refuse its connections.
 
-Mobile-first React app for **Game Baithak**, a home for 2–4 player online games with friends: 🎲 Ludo, 🐍 Saanp Seedhi, 👑 Raja Mantri Chor Sipahi, 🃏 Bluff, 7️⃣ Crazy 7 and 🌈 Rang (more to come). Connects to `bluff-backend` over Socket.IO and reads every move aloud with the phone's built-in voice.
+Mobile-first React app for **Game Baithak**, a home for 2–4 player online games with friends: 18 games, among them 🎲 Ludo, 🐍 Saanp Seedhi, 👑 Raja Mantri Chor Sipahi, ♟️ Chess, ⚪ Carrom, 🃏 Bluff, 7️⃣ Crazy 7 and 🌈 Rang. Connects to `bluff-backend` over Socket.IO and reads every move aloud with the phone's built-in voice.
 
 ## Run locally
 
@@ -83,7 +83,7 @@ Open it in several browser tabs (or a normal + private window) to play as differ
 - **🍀 House twists** (Bluff, host, both off by default; `config.kismat` / `config.seedhi`): **🍀 Kismat card** draws one random rank per game whose cards are wild (a chip by the Round chip, a small 🍀 on those cards, and reveals count them as real via `backsClaim`); **🪜 Seedhi** makes each follow claim one rank down, the same, or one up (three claim buttons in the action bar, `claimsAllowed`). The lobby's 🎭 Twists row sets both: Classic (off) or Chaos (on). Styles in `src/styles/twists.css`.
 - **Rules & features** (admins only, from the profile): every rule and feature in one page, to explain the app to friends.
 - **Phone back button:** closes one step at a time (sheet, page, lobby → home, in a game it opens the menu) and only leaves the app from the home page (`src/lib/back.ts`).
-- **Motion:** cards deal out to every seat at the start, fly to the pile on each play and to whoever picks it up after a reveal; the turn seat gets a running gold ring; reveals land like a stamp; confetti when someone finishes, for a caught liar's caller and for winners; coins and XP count up. Home has a swaying card fan (tap it to peek), a shining title and floating suits. All of it turns off with the phone's reduce-motion setting.
+- **Motion:** cards deal out to every seat at the start, fly to the pile on each play and to whoever picks it up after a reveal; the turn seat gets a running gold ring; reveals land like a stamp; confetti when someone finishes, for a caught liar's caller and for winners; coins and XP count up. The lobby has floating suits. All of it turns off with the phone's reduce-motion setting.
 - **Intro screen** while the app loads and the free server wakes up (`components/Splash.tsx`, with the same markup in `index.html` for the first paint).
 
 ## Crazy 7 (second game)
@@ -167,7 +167,7 @@ Game Baithak is a Progressive Web App: friends install it from the website, free
 | File | What it does |
 |---|---|
 | `src/useBluff.ts` | Connection, auto-rejoin, announcements, all player actions |
-| `src/components/Table.tsx` | Game screen: seats, pile, bluff button, action bar |
+| `src/components/Table.tsx` | Game screen: seats, pile, bluff button, action bar (loaded lazily; shared seat and menu pieces are in `tableParts.tsx`) |
 | `src/components/Crazy7Table.tsx` | Crazy 7 game screen: seats, deck, pile, penalty banner, playable glow, Pick / Pass / Last card |
 | `src/components/Lobby.tsx` | Game picker (from `GAME_CATALOG`), settings for each game (registry games: drawn from their catalog options), players, bots, teams |
 | `src/components/GameHub.tsx`, `src/lib/gamePick.ts` | Home game grid: a tile per catalog game, category chips, last played on this phone; a tapped tile picks the game for the next room |

@@ -4,6 +4,7 @@ import { formatCoins, signedCoins } from '../lib/coins';
 import { divisionOf, nextRankStep, RANK_DIVISIONS, RANK_PROTECTION, rankName, rankTier, tierStarts, type CoinResult, type PublicProfile, type RankDivisionId, type RankView, type SeasonResult } from '../types';
 import { RankGuide } from './RankGuide';
 import { Rolling } from './Rolling';
+import { DAY_MS, plural } from '../lib/common';
 
 type Division = (typeof RANK_DIVISIONS)[number];
 
@@ -14,10 +15,6 @@ const divisionFor = (id: RankDivisionId | undefined, points: number): Division =
 /** the division before this one; null at the bottom */
 const prevDivision = (d: Division): Division | null => RANK_DIVISIONS[RANK_DIVISIONS.findIndex((x) => x.id === d.id) - 1] ?? null;
 
-
-const plural = (n: number, word: string) => `${formatCoins(n)} ${word}${n === 1 ? '' : 's'}`;
-
-const DAY_MS = 86_400_000;
 
 /** "ends in 5 days" once the next season is booked, else how long this one has run */
 function seasonTiming(rank: RankView, now = Date.now()): string | null {
