@@ -90,6 +90,7 @@ export const D: Dict = {
   'Open the app every day. Miss a day and the streak starts again.': 'रोज़ ऐप खोलें। एक दिन छूटा तो सिलसिला फिर से शुरू।',
   'Free spin': 'फ़्री स्पिन',
   'Daily spin': 'रोज़ का स्पिन',
+  '🍀 Lucky spin!': '🍀 लकी स्पिन!',
   'Prize wheel': 'इनाम का पहिया',
   'You won': 'आप जीते',
   'Spinning…': 'घूम रहा है…',

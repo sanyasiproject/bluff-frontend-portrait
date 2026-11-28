@@ -144,6 +144,7 @@ function SpinSheet({ auth, onClose }: { auth: Auth; onClose: () => void }) {
         </div>
         {state === 'done' && result ? (
           <>
+            {result.lucky && <p className="spin-lucky">🍀 Lucky spin!</p>}
             <p className="spin-prize">You won {prizeText(result.prize)}</p>
             <button className="btn primary block" onClick={close}>
               Nice!
