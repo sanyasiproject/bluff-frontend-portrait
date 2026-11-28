@@ -52,6 +52,7 @@ export const HI_PATTERNS: Pattern[] = [
   // offline screens, before the broad lines
   ...offline.P,
   ...priv.P,
+  ...adminstats.P,
   ...cards.P,
   ...table.P,
   // before Crazy 7's, whose card patterns would match Rang's lines first

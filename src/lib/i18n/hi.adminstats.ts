@@ -1,4 +1,4 @@
-import type { Dict } from './types';
+import type { Dict, Pattern } from './types';
 
 // admin page: Stats / Users tabs and the Stats tab
 export const D: Dict = {
@@ -44,3 +44,6 @@ export const D: Dict = {
   'Most connections from one network': 'एक नेटवर्क से सबसे ज़्यादा कनेक्शन',
   Node: 'Node',
 };
+
+// the admin header's user count
+export const P: Pattern[] = [[/^(\d+) users?$/, '$1 यूज़र']];

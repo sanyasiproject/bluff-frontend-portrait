@@ -331,7 +331,7 @@ export function AdminPanel({
       <header className="admin-head">
         <BackButton onClick={onBack} />
         <h2 className="grow">Admin</h2>
-        <span className="muted small">{total} users</span>
+        <span className="muted small">{total === 1 ? "1 user" : `${total} users`}</span>
       </header>
 
       <div className="admin-tabs" role="tablist" aria-label="Admin">
