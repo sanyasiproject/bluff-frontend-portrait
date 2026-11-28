@@ -9,6 +9,7 @@ import type { ChessMoveInput, ChessView } from './contract';
 import { blastSquares } from './boardKeys';
 import { useChessLooks } from './looks';
 import { checkSquare, other, safePosition, uciSquares, useClocks } from './viewState';
+import { useOffline } from '../../offline/context';
 
 // The chess table's state: my colour, the position (with my move shown at once), premove, confirm, sounds and clocks
 
@@ -30,7 +31,10 @@ export function useChessTable(view: RoomView, cv: ChessView, actions: Actions) {
   const looks = useChessLooks();
   const me: Color | null = cv.players.w === view.meId ? 'w' : cv.players.b === view.meId ? 'b' : null;
   const [flip, setFlip] = useState(false);
-  const orient: Color = flip ? other(me ?? 'w') : (me ?? 'w');
+  // offline with "Turn the board" off: the board stays on the first person's side
+  const fixed = useOffline()?.orientSeat;
+  const base: Color = fixed ? (cv.players.b === fixed ? 'b' : 'w') : (me ?? 'w');
+  const orient: Color = flip ? other(base) : base;
   const real = useMemo(() => safePosition(cv.fen, cv.variant), [cv.fen, cv.variant]);
   const [shown, setShown] = useState<{ fen: string; pos: Position; last: { from: Square; to: Square } } | null>(null);
   const [pending, setPending] = useState<Move | null>(null);

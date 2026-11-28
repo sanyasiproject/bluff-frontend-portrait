@@ -1,0 +1,52 @@
+import type { Dict, Pattern } from './types';
+
+// Private rooms: PIN, presets and the remove vote (app screens and the server's lines)
+
+export const D: Dict = {
+  '🔒 This room needs a PIN': '🔒 इस रूम के लिए PIN चाहिए',
+  'This room needs a PIN': 'इस रूम के लिए PIN चाहिए',
+  'Wrong PIN': 'ग़लत PIN',
+  'Wrong PIN, try again': 'ग़लत PIN, फिर कोशिश करो',
+  'Too many wrong PINs. Try again in 10 minutes': 'बहुत बार ग़लत PIN। 10 मिनट बाद कोशिश करो',
+  'Room PIN': 'रूम PIN',
+  '🔒 Locked with PIN': '🔒 PIN से बंद',
+  '🔓 Open room': '🔓 खुला रूम',
+  'Anyone with the code can join': 'कोड वाला कोई भी जुड़ सकता है',
+  Change: 'बदलो',
+  '🔒 Lock with PIN': '🔒 PIN से बंद करो',
+  '⭐ Presets · save or load settings': '⭐ प्रीसेट · सेटिंग्स सेव या लोड करो',
+  '🔒 Room PIN': '🔒 रूम PIN',
+  '4 digits. Friends need it to join; your invite link carries it.': '4 अंक। दोस्तों को जुड़ने के लिए चाहिए; आपके इनवाइट लिंक में यह साथ जाता है।',
+  '🔓 Remove PIN': '🔓 PIN हटाओ',
+  Lock: 'बंद करो',
+  'Saved on your account': 'आपके अकाउंट पर सेव',
+  'Saved on this phone (log in to keep them on your account)': 'इस फ़ोन पर सेव (अकाउंट पर रखने के लिए लॉग इन करो)',
+  'No presets yet.': 'अभी कोई प्रीसेट नहीं।',
+  Load: 'लोड करो',
+  '⭐ Save these settings': '⭐ ये सेटिंग्स सेव करो',
+  'Preset name': 'प्रीसेट का नाम',
+  '🗳️ Vote to remove': '🗳️ हटाने के लिए वोट',
+  'Start vote': 'वोट शुरू करो',
+  'A vote to remove you is running': 'आपको हटाने का वोट चल रहा है',
+  'Yes, remove': 'हाँ, हटाओ',
+  'You voted yes': 'आपने हाँ कहा',
+  'You voted no': 'आपने ना कहा',
+};
+
+export const P: Pattern[] = [
+  [/^Ask the host of room (\w+) for its 4-digit PIN$/, 'रूम $1 के होस्ट से 4 अंकों का PIN माँगो'],
+  [/^PIN (\d{4}) · only you see it; invites carry it$/, 'PIN $1 · सिर्फ़ आप देखते हो; इनवाइट में साथ जाता है'],
+  [/^⭐ Presets · (.+)$/, (m, tr) => `⭐ प्रीसेट · ${tr(m[1])}`],
+  [/^⭐ Loaded (.+)$/, '⭐ $1 लोड हुआ'],
+  [/^Up to (\d+) presets per game: delete one first$/, 'हर खेल के लिए $1 प्रीसेट तक: पहले एक हटाओ'],
+  [/^Start a vote to remove (.+)\? More than half of the others must say yes within 30 s\.$/, '$1 को हटाने का वोट शुरू करें? 30 सेकंड में आधे से ज़्यादा बाक़ी लोगों को हाँ कहना होगा।'],
+  [/^🗳️ Remove (.+)\?$/, '🗳️ $1 को हटाएँ?'],
+  [/^✅ (\d+) \/ (\d+) needed$/, '✅ $1 / $2 चाहिए'],
+  [/^(.+) started a vote to remove (.+)$/, '$1 ने $2 को हटाने का वोट शुरू किया'],
+  [/^The vote passed: (.+) was removed$/, 'वोट पास हुआ: $1 को हटा दिया गया'],
+  [/^The vote to remove (.+) failed$/, '$1 को हटाने का वोट फ़ेल हुआ'],
+  [/^(.+) was voted out and forfeits the game$/, '$1 को वोट से हटाया गया, उनकी हार'],
+  [/^🔒 (.+) locked the room with a PIN$/, '🔒 $1 ने रूम को PIN से बंद किया'],
+  [/^🔒 (.+) changed the room PIN$/, '🔒 $1 ने रूम का PIN बदला'],
+  [/^🔓 (.+) unlocked the room$/, '🔓 $1 ने रूम खोल दिया'],
+];

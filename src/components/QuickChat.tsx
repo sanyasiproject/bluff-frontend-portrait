@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useBack } from '../lib/back';
 import { chatSetOf, type ChatKind, type RoomView } from '../types';
 import { RoomChatInput, RoomChatList, useRoomChat } from './RoomChat';
+import { useOffline } from '../offline/context';
 
 /** 💬 opens a small tray: the room's chat list and a typing box (with a view), one row of emoji, then short message pills; tap outside to close */
 export function QuickChat({ onSend, view }: { onSend: (kind: ChatKind, index: number) => void; view?: RoomView }) {
@@ -10,6 +11,9 @@ export function QuickChat({ onSend, view }: { onSend: (kind: ChatKind, index: nu
   const { list, unread } = useRoomChat(view, open);
   // each game has its own emoji and lines
   const set = chatSetOf(view?.config.game);
+  // one phone, no server: no chat
+  const offline = useOffline();
+  if (offline) return null;
 
   const send = (kind: ChatKind, index: number) => {
     onSend(kind, index);

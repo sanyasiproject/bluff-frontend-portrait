@@ -53,7 +53,51 @@ function stampServiceWorker(): Plugin {
   };
 }
 
+// the files 📴 Play offline needs with no internet at all: the app shell, the offline screens, the 9 games' tables
+// (and their rules sheets), the local engine and the chess worker; written into the built sw.js for install-time precache
+const OFFLINE_ROOTS = [
+  /\/src\/offline\/OfflineApp\.tsx$/,
+  /\/src\/games\/(ludo|snakes|chess|gomoku|uttt|dots|colorwar|carrom|darts)\/(\w+Table|Rules)\.tsx$/,
+  // Hindi, loaded once it is picked
+  /\/src\/lib\/i18n\/translate\.ts$/,
+];
+function precacheOffline(): Plugin {
+  let outDir = 'dist';
+  let files: string[] = [];
+  return {
+    name: 'precache-offline',
+    apply: 'build',
+    configResolved: (c) => void (outDir = resolve(c.root, c.build.outDir)),
+    generateBundle(_, bundle) {
+      const chunks = Object.values(bundle).filter((b) => b.type === 'chunk');
+      const byName = new Map(chunks.map((c) => [c.fileName, c]));
+      const want = new Set<string>();
+      const add = (name: string, dynamic: boolean) => {
+        const c = byName.get(name);
+        if (!c || want.has(name)) return;
+        want.add(name);
+        for (const css of c.viteMetadata?.importedCss ?? []) want.add(css);
+        for (const a of c.viteMetadata?.importedAssets ?? []) want.add(a);
+        c.imports.forEach((i) => add(i, false));
+        // a table's own lazy parts (chess analysis, end sheets) come too; the entry's lazy screens don't
+        if (dynamic) c.dynamicImports.forEach((i) => add(i, false));
+      };
+      for (const c of chunks) {
+        if (c.isEntry) add(c.fileName, false);
+        else if (OFFLINE_ROOTS.some((re) => c.moduleIds.some((id) => re.test(id)))) add(c.fileName, true);
+      }
+      // the chess engine worker (built on its own, emitted as a file)
+      for (const b of Object.values(bundle)) if (/worker/i.test(b.fileName) && b.fileName.endsWith('.js')) want.add(b.fileName);
+      files = ['/', '/manifest.webmanifest', '/icon.svg', '/icons/icon-192.png', '/icons/apple-touch-icon.png', ...[...want].sort().map((f) => `/${f}`)];
+    },
+    closeBundle() {
+      const file = resolve(outDir, 'sw.js');
+      writeFileSync(file, readFileSync(file, 'utf8').replace('const PRECACHE = [];', `const PRECACHE = ${JSON.stringify(files)};`));
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), cssFirst(), stampServiceWorker(), wakeServer(loadEnv(mode, process.cwd(), 'VITE_').VITE_SERVER_URL)],
+  plugins: [react(), cssFirst(), stampServiceWorker(), precacheOffline(), wakeServer(loadEnv(mode, process.cwd(), 'VITE_').VITE_SERVER_URL)],
   server: { port: 5173 },
 }));

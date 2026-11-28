@@ -1,0 +1,224 @@
+/* 📴 Offline pass-and-play: setup screen, seats, the pass-the-phone banner */
+
+.off-screen {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 96px;
+}
+.off-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.off-head h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+.off-badge {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(246, 196, 83, 0.12);
+  border: 1px solid rgba(246, 196, 83, 0.35);
+  color: var(--gold);
+  font-size: 0.85rem;
+  text-align: center;
+}
+.off-games {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.off-game {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-height: 74px;
+  padding: 8px 4px;
+  border: 2px solid transparent;
+  border-radius: 14px;
+  color: #fff;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.15;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  opacity: 0.72;
+  transition: transform 0.15s, opacity 0.15s;
+}
+.off-game.on {
+  opacity: 1;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px rgba(246, 196, 83, 0.35);
+  transform: scale(1.03);
+}
+.off-game-emoji {
+  font-size: 1.6rem;
+}
+.off-tagline {
+  margin: 8px 0 0;
+}
+.off-opt + .off-opt {
+  margin-top: 10px;
+}
+.mini-seg.off-wrap {
+  flex-wrap: wrap;
+}
+.off-hint {
+  margin: 4px 0 0;
+}
+.off-seats {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.off-seat {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--panel);
+  border: 1px solid var(--faint);
+}
+.off-seat-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.off-seat-no {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-weight: 800;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+.off-name {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+}
+.off-bot-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.off-kind {
+  align-self: flex-start;
+  margin-left: 40px;
+}
+.off-kind button {
+  padding-inline: 12px;
+  font-size: 0.82rem;
+}
+.off-remove {
+  flex: none;
+}
+.off-colors {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-left: 40px;
+}
+.off-swatch {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  padding: 0;
+}
+.off-swatch.on {
+  border-color: #fff;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25);
+}
+.off-levels {
+  padding-left: 40px;
+}
+.off-start {
+  position: sticky;
+  bottom: 0;
+  padding: 10px 0 calc(10px + env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, rgba(5, 12, 20, 0.92) 30%);
+}
+.off-problem {
+  margin: 0 0 6px;
+  text-align: center;
+}
+.off-error {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 90px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--danger-deep);
+  color: #fff;
+  text-align: center;
+}
+.off-over-note {
+  text-align: center;
+}
+
+/* the pass-the-phone banner over the table */
+.off-pass {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(3, 8, 14, 0.72);
+  animation: off-fade 0.2s ease-out backwards;
+}
+.off-pass-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 320px;
+  padding: 22px 26px;
+  border-radius: 20px;
+  border: 3px solid var(--gold);
+  background: #101a2c;
+  text-align: center;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.5);
+  animation: off-pop 0.32s var(--spring) backwards;
+}
+.off-pass-dot {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  font-size: 1.7rem;
+}
+.off-pass-line {
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+@keyframes off-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes off-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .off-pass,
+  .off-pass-card {
+    animation: none;
+  }
+}

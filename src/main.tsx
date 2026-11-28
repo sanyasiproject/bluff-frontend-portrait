@@ -5,6 +5,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { unlockAudio } from './lib/sounds';
 import { unlockSpeech } from './lib/speech';
 import { startI18n } from './lib/i18n/dom';
+import { wasOpen } from './offline/save';
 import './styles.css';
 // table themes and card backs, after the base styles so they win
 import './styles/looks.css';
@@ -36,6 +37,8 @@ import './styles/night-home.css';
 import './styles/night-pages.css';
 // round 6 upright polish, last of all
 import './styles/polish6.css';
+import './styles/offline-home.css';
+import './styles/private-rooms.css';
 
 for (const type of ['click', 'touchend'] as const) {
   window.addEventListener(type, unlockSpeech, { once: true, capture: true });
@@ -45,6 +48,8 @@ window.addEventListener('pointerdown', unlockAudio, { capture: true, passive: tr
 
 // a new deploy removed an old lazy chunk this open page still asks for: load the new app, at most once a minute
 window.addEventListener('vite:preloadError', (e) => {
+  // no internet (or playing offline): a reload can't fetch anything new and would only drop the game on screen
+  if (!navigator.onLine || wasOpen()) return;
   try {
     const last = Number(sessionStorage.getItem('bluff.chunkReload')) || 0;
     if (Date.now() - last < 60_000) return;

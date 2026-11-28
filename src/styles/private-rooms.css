@@ -1,0 +1,52 @@
+/* Private rooms: the PIN sheet, the host's lock and presets row, the remove vote banner */
+
+.pin-input {
+  width: 100%;
+  margin: 10px 0 4px;
+  font-size: 1.6rem;
+  letter-spacing: 0.5em;
+  text-align: center;
+}
+.room-privacy {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.preset-list .player-row {
+  gap: 8px;
+}
+.vote-banner {
+  position: fixed;
+  left: 50%;
+  top: calc(64px + env(safe-area-inset-top));
+  z-index: 70;
+  width: min(360px, calc(100% - 32px));
+  padding: 12px 14px;
+  border-radius: 16px;
+  border: 2px solid var(--danger);
+  background: #1a1024;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+  transform: translateX(-50%);
+}
+.vote-banner p {
+  margin: 0;
+}
+.vote-title {
+  font-weight: 800;
+}
+.vote-count {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 4px !important;
+  font-variant-numeric: tabular-nums;
+}
+.vote-left {
+  color: var(--gold);
+  font-weight: 700;
+}
+.vote-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 8px;
+}

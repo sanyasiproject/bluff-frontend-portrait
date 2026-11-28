@@ -11,7 +11,8 @@ export interface GameInput {
 
 export type EngineRequest =
   | ({ type: 'search'; id: number; multiPv: number; maxMs: number } & GameInput)
-  | ({ type: 'review'; id: number; msPerMove: number } & GameInput);
+  | ({ type: 'review'; id: number; msPerMove: number } & GameInput)
+  | ({ type: 'bot'; id: number; level: number; maxMs: number; seed: number } & GameInput);
 
 /** one engine line, scores from White's side */
 export interface EngineLine {
@@ -32,6 +33,7 @@ export type EngineReply =
   | { type: 'lines'; id: number; lines: EngineLine[]; done: boolean }
   | { type: 'progress'; id: number; done: number; total: number }
   | { type: 'review'; id: number; review: Review }
+  | { type: 'bot'; id: number; uci: string }
   | { type: 'error'; id: number; message: string };
 
 /** an eval for the bar: white centipawns, mates pinned to the ends */

@@ -28,6 +28,7 @@ import { SazaResult, SazaTag } from './Saza';
 import { LieRecapBox } from './LieRecap';
 import { SecretsReveal } from './SecretMissions';
 import { RankedLine } from './Ranked';
+import { useOffline } from '../offline/context';
 
 /** open popups, newest last: Escape closes only the top one */
 const openPopups: object[] = [];
@@ -307,6 +308,8 @@ interface GameOverProps {
 
 export function GameOver({ view, onLobby, onRematch, startLevel, onPickSaza, onShowPlays }: GameOverProps) {
   const [busy, setBusy] = useState(false);
+  // one phone, no server: no coins or XP, and the lobby button changes the players
+  const offline = useOffline();
   const box = useRef<HTMLDivElement>(null);
   // winners (and watchers) get confetti; losers don't need it
   useEffect(() => {
@@ -397,7 +400,7 @@ export function GameOver({ view, onLobby, onRematch, startLevel, onPickSaza, onS
             ))}
           </div>
         )}
-        <CoinSummary view={view} nameOf={nameOf} startLevel={startLevel ?? null} />
+        {offline ? <p className="muted small off-over-note">📴 Offline game · no coins, XP or ratings</p> : <CoinSummary view={view} nameOf={nameOf} startLevel={startLevel ?? null} />}
         {onRematch ? (
           <button
             className="btn primary block shine"
@@ -414,7 +417,7 @@ export function GameOver({ view, onLobby, onRematch, startLevel, onPickSaza, onS
           <p className="muted small">Waiting for the host to play again…</p>
         )}
         <button className="btn ghost block" onClick={onLobby}>
-          Back to lobby
+          {offline ? '👥 Change players' : 'Back to lobby'}
         </button>
       </div>
     </Backdrop>

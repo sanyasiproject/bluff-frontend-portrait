@@ -24,6 +24,12 @@ import { useBluff } from './useBluff';
 import { useSendLudoLook } from './games/ludo/looks';
 import { LazyAdminPanel, LazyCrazy7Table, LazyLobby, LazyRangTable, LazyTable, prefetchScreens } from './lazyScreens';
 import { syncStatusBar } from './lib/statusBar';
+import { RoomVoteContext, VoteBanner } from './components/RemoveVote';
+import { lazyRetry } from './lib/lazyRetry';
+import { wasOpen } from './offline/save';
+
+// 📴 offline pass-and-play on one phone, no server needed
+const OfflineApp = lazyRetry(() => import('./offline/OfflineApp').then((m) => ({ default: m.OfflineApp })));
 
 // dev only: ?ludoPreview=1 shows a local Ludo game with bots, no server needed
 const LudoPreview = import.meta.env.DEV ? lazy(() => import('./games/ludo/Preview').then((m) => ({ default: m.LudoPreview }))) : null;
@@ -75,13 +81,16 @@ const g7Preview = import.meta.env.DEV ? (['gomoku', 'ultimate', 'wordhunt'] as c
 const homePreview = import.meta.env.DEV && new URLSearchParams(location.search).has('homePreview');
 
 export default function App() {
-  const { status, connectionId, view, notes, reactions, bubbles, flyers, invites, replaced, pendingWatch, nudged, rejoining, lost, actions } = useBluff();
+  const { status, connectionId, view, notes, reactions, bubbles, flyers, invites, replaced, pendingWatch, nudged, rejoining, lost, pinAsk, actions } = useBluff();
   const auth = useAuth();
   // the table theme and card back this player picked
   useLook(auth);
   // my Ludo gotis, dice and board go to the room so everyone sees them
   useSendLudoLook(view, connectionId, actions.ludoLook);
   const [adminOpen, setAdminOpen] = useState(false);
+  // the offline screen; it opens again if the app was closed on it
+  const [offline, setOffline] = useState<{ resume: boolean } | null>(() => (wasOpen() ? { resume: true } : null));
+  const [offlinePlaying, setOfflinePlaying] = useState(false);
   // the intro stays until the server first answers and a saved login is checked, and at least a moment
   const [booted, setBooted] = useState(false);
   const [introShown, setIntroShown] = useState(false);
@@ -124,16 +133,19 @@ export default function App() {
   // the room's game (and each host change) starts downloading its table at once; home fetches likely ones when idle
   const roomGame = view?.config.game ?? null;
   useEffect(() => prefetchGame(roomGame), [roomGame]);
-  useIdlePrefetch(booted && !view, auth.user?.stats);
+  const serverUp = status === 'online';
+  useIdlePrefetch(booted && !view && serverUp, auth.user?.stats);
   // the lobby, tables and profile download in the background once Home is up
+  // (only with the server up: offline those files can't come, and a failed one would reload the app)
   useEffect(() => {
-    if (!booted) return;
+    if (!booted || !serverUp) return;
     const t = window.setTimeout(prefetchScreens, 2500);
     return () => window.clearTimeout(t);
-  }, [booted]);
+  }, [booted, serverUp]);
 
   // night lobby look on the hub screens; the lobby keeps the player's felt with night chrome; tables keep theirs
-  const ui = (ludoPreview || snakesPreview || rmcsPreview || fruitPreview || spikesPreview || partyPreview || chessPreview || n3Preview || g7Preview) && !artGallery ? null : !view || replaced ? 'night' : view.phase === 'lobby' ? 'lobby' : null;
+  const offlineUi = offline && !view ? (offlinePlaying ? 'table' : 'night') : null;
+  const ui = offlineUi === 'table' ? null : offlineUi ? 'night' : (ludoPreview || snakesPreview || rmcsPreview || fruitPreview || spikesPreview || partyPreview || chessPreview || n3Preview || g7Preview) && !artGallery ? null : !view || replaced ? 'night' : view.phase === 'lobby' ? 'lobby' : null;
   useEffect(() => {
     const root = document.documentElement;
     if (ui) root.dataset.ui = ui;
@@ -219,6 +231,18 @@ export default function App() {
     );
   } else if (lost && !view) {
     screen = <LostGameCard onHome={actions.clearLost} />;
+  } else if (offline && !view) {
+    screen = (
+      <OfflineApp
+        auth={auth}
+        resume={offline.resume}
+        onPlaying={setOfflinePlaying}
+        onExit={() => {
+          setOffline(null);
+          setOfflinePlaying(false);
+        }}
+      />
+    );
   } else if (!view && adminOpen && auth.user?.role === 'admin') {
     screen = <LazyAdminPanel auth={auth} onBack={() => setAdminOpen(false)} />;
   } else if (!view) {
@@ -230,6 +254,8 @@ export default function App() {
         auth={auth}
         onOpenAdmin={() => setAdminOpen(true)}
         pendingWatch={pendingWatch}
+        onOffline={(resume) => setOffline({ resume })}
+        pinAsk={pinAsk}
       />
     );
   } else if (view.phase === 'lobby') {
@@ -251,7 +277,7 @@ export default function App() {
   }
 
   // a new screen or room clears a shown error
-  const screenKey = !view ? (adminOpen ? 'admin' : 'home') : `${view.code}:${view.phase === 'lobby' ? 'lobby' : view.config.game}`;
+  const screenKey = !view ? (offline ? 'offline' : adminOpen ? 'admin' : 'home') : `${view.code}:${view.phase === 'lobby' ? 'lobby' : view.config.game}`;
   const invite = invites[invites.length - 1];
   const seatedInGame = view?.phase === 'playing' && view.players.some((p) => p.id === view.meId);
 
@@ -259,13 +285,17 @@ export default function App() {
     <>
       {/* lazy screens show the night background with a short line while their chunk arrives */}
       <ErrorBoundary where={screenKey} resetKey={screenKey} onHome={view ? actions.goHome : () => setAdminOpen(false)}>
-        <Suspense fallback={<main className="screen center-screen screen-loading">Loading…</main>}>{screen}</Suspense>
+        <RoomVoteContext.Provider value={view && !replaced ? { view, actions } : null}>
+          <Suspense fallback={<main className="screen center-screen screen-loading">Loading…</main>}>{screen}</Suspense>
+        </RoomVoteContext.Provider>
         {import.meta.env.DEV && <CrashProbe tick={view} />}
       </ErrorBoundary>
       {/* shop win bursts and entry flashes, for both games and the lobby */}
       <ShopFx view={replaced ? null : view} />
       {view && !replaced && (status !== 'online' || rejoining) && <ConnOverlay view={view} />}
       {view && !replaced && status === 'online' && <SeatHeld view={view} />}
+      {/* a remove vote running in my room */}
+      {view && !replaced && <VoteBanner view={view} actions={actions} />}
       <Toasts notes={notes} />
       <Reactions items={reactions} />
       <LiveVoiceSync view={replaced ? null : view} />

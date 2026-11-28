@@ -1,5 +1,5 @@
 /// <reference lib="webworker" />
-import { ChessGame, Position, reviewGame, search, type Move, type PvLine } from '../lib';
+import { botMove, ChessGame, Position, reviewGame, search, type BotLevel, type Move, type PvLine } from '../lib';
 import type { EngineLine, EngineReply, EngineRequest, GameInput } from './protocol';
 
 // The chess engine in a Web Worker, so the phone's screen never stalls; the app ends it by terminating the worker
@@ -37,10 +37,29 @@ function toLine(pos: Position, pv: PvLine): EngineLine {
   };
 }
 
+/** a small seeded random, so a computer's choice is the same for the same seed */
+function seeded(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 self.onmessage = (e: MessageEvent<EngineRequest>) => {
   const req = e.data;
   try {
     const game = rebuild(req);
+    if (req.type === 'bot') {
+      // offline games: a computer player's move, thought here so the screen never stalls
+      const pos = game.position();
+      const level = Math.min(Math.max(Math.round(req.level), 1), 8) as BotLevel;
+      const m = botMove(pos, game.keys(), level, seeded(req.seed), { maxMs: req.maxMs });
+      return post({ type: 'bot', id: req.id, uci: pos.uci(m) });
+    }
     if (req.type === 'search') {
       const pos = game.position();
       if (pos.outcome() || pos.legalMoves().length === 0) return post({ type: 'lines', id: req.id, lines: [], done: true });

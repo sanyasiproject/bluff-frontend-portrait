@@ -1,8 +1,9 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
-import { clearInvite, inviteCode } from '../lib/invite';
+import { clearInvite, inviteCode, invitePin } from '../lib/invite';
+import { PinSheet } from './PinSheet';
 import { loadName, loadSavedSession, loadTabSession } from '../lib/storage';
 import type { Auth } from '../useAuth';
-import type { Actions, ConnStatus, PendingWatch } from '../useBluff';
+import type { Actions, ConnStatus, PendingWatch, PinAsk } from '../useBluff';
 import { AccountCorner } from './AccountCorner';
 import { AccountSheet } from './AccountSheet';
 import { InstallCard } from './InstallCard';
@@ -25,6 +26,7 @@ import { APP_FULL_NAME } from '../art/appVariant';
 import { Icon } from '../art/icons';
 import { setPendingGame } from '../lib/gamePick';
 import { reducedMotion } from '../lib/motion';
+import { loadGame } from '../offline/save';
 
 interface HomeProps {
   status: ConnStatus;
@@ -34,9 +36,29 @@ interface HomeProps {
   onOpenAdmin: () => void;
   /** asked to watch a game in progress; waiting for the host */
   pendingWatch: PendingWatch | null;
+  /** opens 📴 Play offline; resume: straight back into the saved game */
+  onOffline: (resume: boolean) => void;
+  /** a locked room asked for its PIN */
+  pinAsk?: PinAsk | null;
 }
 
-export function Home({ status, connectionId, actions, auth, onOpenAdmin, pendingWatch }: HomeProps) {
+/** the phone's own network state (no Wi-Fi or data at all) */
+function useNetOnline(): boolean {
+  const [on, setOn] = useState(() => navigator.onLine !== false);
+  useEffect(() => {
+    const up = () => setOn(true);
+    const down = () => setOn(false);
+    window.addEventListener('online', up);
+    window.addEventListener('offline', down);
+    return () => {
+      window.removeEventListener('online', up);
+      window.removeEventListener('offline', down);
+    };
+  }, []);
+  return on;
+}
+
+export function Home({ status, connectionId, actions, auth, onOpenAdmin, pendingWatch, onOffline, pinAsk = null }: HomeProps) {
   const [name, setName] = useState(loadName);
   const [code, setCode] = useState('');
   const [invite, setInvite] = useState(inviteCode);
@@ -54,6 +76,8 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
   // the banner's game: the newest, else the last played on this phone
   const [featured] = useState(featuredKind);
   const online = status === 'online';
+  const netOnline = useNetOnline();
+  const [offlineSaved] = useState(() => loadGame());
   // logged-in players always play under their account name
   const playName = auth.user?.displayName ?? name.trim();
 
@@ -87,7 +111,7 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
     void go(async () => {
       if (saved?.code === invite && (await actions.rejoinSaved()) !== null) return;
       // guests can't join while guest play is off; the home screen asks them to log in
-      if (playName && !locked) await actions.join(invite, playName);
+      if (playName && !locked) await actions.join(invite, playName, invitePin() ?? undefined);
     });
   }, [invite, online, connectionId, auth.checking]);
 
@@ -149,6 +173,20 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
         </p>
       )}
 
+      {/* no connection: playing offline on this phone comes first */}
+      {!online && (slow || !netOnline) && (
+        <button className="panel off-entry off-entry-big" onClick={() => onOffline(!!offlineSaved)}>
+          <span className="off-entry-emoji" aria-hidden>
+            📴
+          </span>
+          <span className="grow">
+            <b>{offlineSaved ? 'Resume your offline game' : 'No internet? Play offline'}</b>
+            <span className="muted small">One phone · Ludo, Chess, Carrom and more · pass and play</span>
+          </span>
+          <span aria-hidden>›</span>
+        </button>
+      )}
+
       {guestHint}
 
       {pendingWatch ? (
@@ -201,7 +239,7 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
             disabled={!playName || !online || busy}
             onClick={() => {
               setPendingGame(null);
-              void go(() => actions.join(invite, playName));
+              void go(() => actions.join(invite, playName, invitePin() ?? undefined));
             }}
           >
             {busy ? `Joining room ${invite}…` : `Join room ${invite}`}
@@ -295,6 +333,16 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
         <MissionsButton auth={auth} online={online} />
         <LeagueButton auth={auth} online={online} />
         <ShopButton auth={auth} online={online} />
+        <button className="panel missions-entry off-dock-btn" onClick={() => onOffline(false)}>
+          <span className="missions-entry-emoji" aria-hidden>
+            📴
+          </span>
+          <span className="grow">Play offline (one phone)</span>
+          <span className="missions-pill">{offlineSaved ? 'Resume' : 'No internet'}</span>
+          <span className="missions-chevron" aria-hidden>
+            ›
+          </span>
+        </button>
         <button className="panel missions-entry how-to-btn" onClick={() => setChooser(true)}>
           <span className="missions-entry-emoji" aria-hidden>
             <Icon name="howto" size={26} />
@@ -312,6 +360,7 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
       <footer className="home-foot">
         <LangToggle />
       </footer>
+      {pinAsk && <PinSheet code={pinAsk.code} wrong={pinAsk.wrong} onJoin={(pin) => actions.join(pinAsk.code, pinAsk.name, pin)} onClose={actions.clearPinAsk} />}
       {accountSheet && <AccountSheet initial={accountSheet} auth={auth} onClose={() => setAccountSheet(null)} />}
       {chooser && (
         <LessonChooser

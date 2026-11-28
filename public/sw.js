@@ -1,16 +1,27 @@
-// Makes Bluff installable and able to open without network; game data always comes live from the server
+// Makes Bluff installable and able to open without network; online game data always comes live from the server
 // stamped with the build id at build time (vite.config.ts), so each deploy installs a fresh worker and cache
 const VERSION = 'dev';
 const CACHE = `bluff-shell-${VERSION}`;
 const MAX_ENTRIES = 40;
+// 📴 Play offline: the app shell, offline screens, the 9 games' tables, engine and chess worker (filled in at build time)
+const PRECACHE = [];
+const PRE = `bluff-pre-${VERSION}`;
 
-self.addEventListener('install', () => self.skipWaiting());
+// one file at a time, so a file that fails doesn't stop the rest
+async function precache() {
+  const cache = await caches.open(PRE);
+  await Promise.all(PRECACHE.map((url) => cache.add(new Request(url, { cache: 'reload' })).catch(() => undefined)));
+}
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(precache().then(() => self.skipWaiting()));
+});
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== PRE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
@@ -31,9 +42,10 @@ self.addEventListener('fetch', (event) => {
   // avatar pictures use the browser's own cache, so they never push the app's files out of this one
   if (url.pathname.startsWith('/avatars/')) return;
   // built files have a hash in their name and never change: the cached copy is used at once
+  // (ignoreVary: a module script asks with an Origin header the precache request didn't have)
   if (url.pathname.startsWith('/assets/')) {
     event.respondWith(
-      caches.match(request).then(
+      caches.match(request, { ignoreVary: true }).then(
         (hit) =>
           hit ||
           fetch(request).then((response) => {
@@ -52,8 +64,8 @@ self.addEventListener('fetch', (event) => {
       })
       .catch(async () => {
         const navigate = request.mode === 'navigate';
-        const hit = await caches.match(request, { ignoreSearch: navigate });
-        return hit || (navigate ? caches.match('/', { ignoreSearch: true }) : Response.error());
+        const hit = await caches.match(request, { ignoreSearch: navigate, ignoreVary: true });
+        return hit || (navigate ? caches.match('/', { ignoreSearch: true, ignoreVary: true }) : Response.error());
       }),
   );
 });

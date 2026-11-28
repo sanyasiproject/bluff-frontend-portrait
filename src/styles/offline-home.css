@@ -1,0 +1,23 @@
+/* Home's 📴 Play offline entries (the offline screen's own styles load with it) */
+
+.off-entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+}
+.off-entry .grow {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.off-entry-big {
+  border: 1px solid rgba(246, 196, 83, 0.55);
+  background: linear-gradient(135deg, rgba(246, 196, 83, 0.2), rgba(0, 0, 0, 0.25));
+}
+.off-entry-emoji {
+  font-size: 1.8rem;
+}

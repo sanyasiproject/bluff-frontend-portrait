@@ -81,6 +81,8 @@ import { ConfirmBox } from './ConfirmBox';
 import { SuitDrift } from './Ambient';
 import { FriendsSheet } from './FriendsSheet';
 import { InvitePanel } from './InvitePanel';
+import { RoomPrivacy } from './RoomPrivacy';
+import { VoteRemoveButton } from './RemoveVote';
 import { LevelBadge } from './LevelBadge';
 import { SazaTag } from './Saza';
 import { Backdrop } from './Overlays';
@@ -641,12 +643,16 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
       {view.players.length + view.watchers.length < ROOM_LIMIT && (
         <InvitePanel
           code={view.code}
+          pin={view.pin}
           onToast={actions.toast}
           onFriends={auth.user ? () => setFriendsOpen(true) : undefined}
           requests={auth.friendRequests}
           online={friendsNow ? friendsNow.filter((f) => f.online && f.inRoom !== 'here').length : 0}
         />
       )}
+
+      {/* host: lock with a PIN, presets */}
+      {isHost && <RoomPrivacy view={view} actions={actions} auth={auth} />}
 
       <section className="mode-row">
         <span className="grow">{meWatching ? "You're watching" : "You're playing"}</span>
@@ -1241,6 +1247,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
           onThrow={viewing.id !== view.meId ? (i) => void actions.throwAt(viewing.id, i) : undefined}
           onClose={() => setViewingId(null)}
         >
+          {!isHost && viewing.id !== view.meId && <VoteRemoveButton targetId={viewing.id} name={viewing.name} onDone={() => setViewingId(null)} />}
           {isHost && viewing.id !== view.meId && (
             <div className="host-tools">
               <p className="label">Host tools</p>

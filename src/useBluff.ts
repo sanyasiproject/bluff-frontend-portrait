@@ -30,6 +30,7 @@ import {
   type LudoLookChoice,
   type ServerRestarting,
   SERVER_RESTART_TEXT,
+  PIN_TEXT,
 } from './types';
 import { mutedMember } from './lib/mute';
 
@@ -38,6 +39,13 @@ export interface Invite extends InviteEvent {
 }
 
 export type ConnStatus = 'connecting' | 'online' | 'offline';
+
+/** a room said it needs a PIN (or the one sent was wrong): Home asks for it */
+export interface PinAsk {
+  code: string;
+  name: string;
+  wrong: boolean;
+}
 
 export interface Note {
   key: number;
@@ -117,6 +125,7 @@ export function useBluff() {
   const [pendingWatch, setPendingWatch] = useState<PendingWatch | null>(null);
   /** the host's latest "get ready" buzz to me */
   const [nudged, setNudged] = useState<Nudged | null>(null);
+  const [pinAsk, setPinAsk] = useState<PinAsk | null>(null);
   const pendingRef = useRef<PendingWatch | null>(null);
   const setPending = (p: PendingWatch | null) => {
     pendingRef.current = p;
@@ -352,9 +361,20 @@ export function useBluff() {
     };
     return {
       create: (name: string, game?: GameKind) => run(async () => enter(await request<Entered>('room:create', { name, ...(game && { game }) }), name)),
-      join: (code: string, name: string) =>
+      join: (code: string, name: string, pin?: string) =>
         run(async () => {
-          const res = await request<JoinReply>('room:join', { code, name });
+          let res: JoinReply;
+          try {
+            res = await request<JoinReply>('room:join', { code, name, ...(pin && { pin }) });
+          } catch (err) {
+            // a locked room: ask for its PIN instead of a toast
+            if (err instanceof ServerError && (err.message === PIN_TEXT.needed || err.message === PIN_TEXT.wrong)) {
+              setPinAsk({ code, name, wrong: err.message === PIN_TEXT.wrong });
+              return;
+            }
+            throw err;
+          }
+          setPinAsk(null);
           if (res.pending) setPending({ code: res.code, name });
           else enter({ code: res.code, token: res.token! }, name);
         }),
@@ -386,6 +406,13 @@ export function useBluff() {
           setView(null);
         }),
       kick: (memberId: string) => run(() => request('room:kick', { memberId })),
+      /** the PIN sheet was closed */
+      clearPinAsk: () => setPinAsk(null),
+      /** host: lock the room with a 4-digit PIN, change it, or unlock it (null) */
+      setPin: (pin: string | null) => run(() => request('room:pin', { pin })),
+      /** start a vote to remove someone; my yes counts */
+      voteRemove: (target: string) => run(() => request('room:voteRemove', { target })),
+      vote: (yes: boolean) => run(() => request('room:vote', { yes })),
       /** host: a bot takes a free seat */
       addBot: () => run(() => request('room:addBot')),
       /** asks a friend to let me into their room (to play or watch); I get in when they say yes */
@@ -422,7 +449,7 @@ export function useBluff() {
             viewRef.current = null;
             setView(null);
           }
-          const res = await request<JoinReply>('room:join', { code: inv.code, name });
+          const res = await request<JoinReply>('room:join', { code: inv.code, name, ...(inv.pin && { pin: inv.pin }) });
           if (res.pending) setPending({ code: res.code, name });
           else enter({ code: res.code, token: res.token! }, name);
         }),
@@ -519,7 +546,7 @@ export function useBluff() {
     };
   }, [run, pushNote]);
 
-  return { status, connectionId, view, notes, reactions, bubbles, flyers, invites, replaced, pendingWatch, nudged, rejoining, lost, actions };
+  return { status, connectionId, view, notes, reactions, bubbles, flyers, invites, replaced, pendingWatch, nudged, rejoining, lost, pinAsk, actions };
 }
 
 export type Actions = ReturnType<typeof useBluff>['actions'];
