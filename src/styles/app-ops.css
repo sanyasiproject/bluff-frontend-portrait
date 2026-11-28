@@ -1,0 +1,70 @@
+/* remote switches on Home: the admin's banner and the maintenance card */
+.app-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 10px 10px 14px;
+  border: 1px solid rgba(62, 230, 255, 0.4);
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(62, 230, 255, 0.16), rgba(139, 92, 255, 0.18));
+  color: var(--nt-text, var(--ink));
+  animation: app-banner-in 0.35s var(--nt-bounce, ease-out) backwards;
+}
+.app-banner.warn {
+  border-color: rgba(255, 171, 26, 0.6);
+  background: linear-gradient(135deg, rgba(255, 171, 26, 0.22), rgba(255, 79, 163, 0.14));
+}
+.app-banner p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.app-banner-icon {
+  font-size: 18px;
+  line-height: 1.2;
+}
+.app-banner-close {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin: -4px -2px -4px 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+}
+@keyframes app-banner-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.maint-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border: 1px solid rgba(255, 171, 26, 0.55);
+  background: linear-gradient(135deg, rgba(255, 171, 26, 0.18), rgba(18, 11, 46, 0.5));
+}
+.maint-card b {
+  font-size: 16px;
+}
+.maint-card p {
+  margin: 4px 0 0;
+}
+.maint-emoji {
+  font-size: 30px;
+  line-height: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-banner {
+    animation: none;
+  }
+}

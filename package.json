@@ -9,7 +9,9 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host",
     "typecheck": "tsc --noEmit",
-    "avatars": "node tools/draw-characters.ts"
+    "avatars": "node tools/draw-characters.ts",
+    "og": "node tools/og-images.ts",
+    "test:invite": "node --test tools/invite-fn.test.ts"
   },
   "dependencies": {
     "lottie-web": "5.13.0",

@@ -17,6 +17,7 @@ import { LudoMenus, type Panel } from '../ludo/Menus';
 import { ArcadePodium, partyColor, SeatStrip } from '../fruit/arcade';
 import { useServerClock } from '../fruit/clock';
 import { Arena, type StrikeFx, type Token } from './Arena';
+import { Banda } from './Banda';
 import { Joystick, useJoystick } from './Joystick';
 import { hitBy, reaches } from './geometry';
 import { Motion } from './motion';
@@ -187,6 +188,8 @@ function SpikesInner({ view, actions, bubbles, auth, sp }: PluggedTableProps & {
   };
   const all = [...view.players, ...view.leftPlayers];
   const ids = Object.keys(sp.pos);
+  const seatOf = (id: string) => Math.max(0, view.players.findIndex((p) => p.id === id));
+  const figureIcon = (id: string) => <Banda className="sp-mini" color={partyColor(view, id)} seat={seatOf(id)} mood={lives(id) > 0 || !playing ? 'idle' : 'out'} />;
   const tokens: Token[] = ids.map((id) => {
     const p = all.find((x) => x.id === id);
     const m = motion.of(id, sp.pos[id]);
@@ -205,6 +208,9 @@ function SpikesInner({ view, actions, bubbles, auth, sp }: PluggedTableProps & {
       safe: (sp.safeUntil[id] ?? 0) > now && lives(id) > 0,
       hits: hits[id] ?? 0,
       danger: id === view.meId && alive && sp.phase === 'play' ? dangerOf(m.p) : null,
+      seat: seatOf(id),
+      speed: m.speed,
+      scared: lives(id) > 0 && sp.phase === 'play' && dangerOf(m.p) !== null,
     };
   });
   // living players on top, me above everyone
@@ -257,7 +263,7 @@ function SpikesInner({ view, actions, bubbles, auth, sp }: PluggedTableProps & {
         seatEls={seatEls}
         onTarget={setTarget}
         extraOf={(p) => lives(p.id) <= 0 && 'ar-out'}
-        blob
+        iconOf={figureIcon}
         tagOf={(p) => (
           <span key={lives(p.id)} className="ar-tag sp-hearts bump" aria-label={`${lives(p.id)} lives`}>
             <i>{lives(p.id) > 0 ? '❤️' : '👻'}</i>
@@ -295,6 +301,7 @@ function SpikesInner({ view, actions, bubbles, auth, sp }: PluggedTableProps & {
           title="🔺 Last one standing"
           rows={ids.map((id) => ({ id, place: placeOf(id), main: hearts(lives(id)) }))}
           onDone={() => setPodiumDone(true)}
+          figureOf={(id, won) => <Banda className="sp-pod" color={partyColor(view, id)} seat={seatOf(id)} mood={won && !view.stopped ? 'cheer' : lives(id) > 0 ? 'idle' : 'out'} />}
           recap={
             <ul>
               {ids.map((id) => (

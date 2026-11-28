@@ -23,6 +23,9 @@ import '../../styles/fruit-talwar.css';
 
 /** a result stays on the plate this long, then "Get ready…" */
 const RESULT_MS = 1300;
+/** everyone's times stay up at least this long, and until the next item is out */
+const TIMES_MS = 3000;
+type Result = NonNullable<FruitView['result']>;
 
 export function FruitTable(props: PluggedTableProps) {
   const fr = props.view.plugged?.kind === 'fruit' ? props.view.plugged.fruit : null;
@@ -45,6 +48,9 @@ function FruitInner({ view, actions, bubbles, auth, fr }: PluggedTableProps & { 
   const [note, setNote] = useState<{ key: number; text: string; cls: string } | null>(null);
   const [mine, setMine] = useState<{ round: number; ms: number } | null>(null);
   const [showResult, setShowResult] = useState<number | null>(null);
+  // the times on the plate, and the last finished item for the "Last round" strip
+  const [timesOf, setTimesOf] = useState<{ r: Result; at: number } | null>(null);
+  const [lastRound, setLastRound] = useState<Result | null>(null);
   const seatEls = useRef(new Map<string, HTMLElement>());
   const startLevel = useRef<number | null>(null);
   // when the item up now was painted on this screen, and the item I've already struck
@@ -91,6 +97,8 @@ function FruitInner({ view, actions, bubbles, auth, fr }: PluggedTableProps & { 
     if (round === null || !r) return;
     setShowResult(round);
     later(() => setShowResult((x) => (x === round ? null : x)), RESULT_MS);
+    setTimesOf({ r, at: Date.now() });
+    setLastRound(r);
     if (r.kind === 'magnet') {
       if (r.slowed.length) sfx.magnetZap();
       if (r.slowed.includes(view.meId)) {
@@ -154,12 +162,21 @@ function FruitInner({ view, actions, bubbles, auth, fr }: PluggedTableProps & { 
     return () => window.clearTimeout(t);
   }, [note]);
 
+  // the times leave once the next item is out and they've had their 3 s
+  useEffect(() => {
+    if (!timesOf || !fr.item || fr.item.round <= timesOf.r.round) return;
+    const t = window.setTimeout(() => setTimesOf((x) => (x === timesOf ? null : x)), Math.max(0, TIMES_MS - (Date.now() - timesOf.at)));
+    return () => window.clearTimeout(t);
+  }, [fr.item?.round, timesOf]);
+
   // a new game
   useEffect(() => {
     if (!playing) return;
     startLevel.current = me?.level ?? null;
     setPodiumDone(false);
     struck.current = 0;
+    setTimesOf(null);
+    setLastRound(null);
   }, [view.phase]);
   useOnChange(view.phase, (phase) => {
     if (phase !== 'over' || view.stopped) return;
@@ -206,12 +223,17 @@ function FruitInner({ view, actions, bubbles, auth, fr }: PluggedTableProps & { 
               : '⚔️ STRIKE!'
             : 'Wait for it…'
         : '';
-  // everyone's time for the last item, fastest first
-  const times = result
-    ? Object.entries(result.reactions)
-        .filter((e): e is [string, number] => e[1] != null)
-        .sort((a, b) => a[1] - b[1])
-    : [];
+  // everyone's time for an item, fastest first
+  const timesIn = (r: Result | null | undefined) =>
+    r
+      ? Object.entries(r.reactions)
+          .filter((e): e is [string, number] => e[1] != null)
+          .sort((a, b) => a[1] - b[1])
+      : [];
+  const shown = fr.phase === 'over' ? null : timesOf?.r;
+  const times = timesIn(shown);
+  const lastTimes = fr.phase === 'play' ? timesIn(lastRound) : [];
+  const mark = (r: Result, id: string) => (id === r.winner ? ' ⚡' : r.slowed.includes(id) ? ' 🧲' : '');
 
   return (
     <main className={cx('table ar-table fr-table')} onPointerDown={wake}>
@@ -251,14 +273,31 @@ function FruitInner({ view, actions, bubbles, auth, fr }: PluggedTableProps & { 
         )}
       />
 
+      {fr.phase === 'play' && (
+        <div className="fr-last" aria-label="Last round">
+          {lastRound && lastTimes.length > 0 ? (
+            <>
+              <span className="fr-last-h">Last round</span>
+              {lastTimes.map(([id, ms]) => (
+                <span key={id} className={cx('fr-last-t', id === lastRound.winner && 'won', lastRound.slowed.includes(id) && 'zapped')} style={{ '--pc': partyColor(view, id) } as CSSProperties}>
+                  <b data-no-translate={id === view.meId ? undefined : true}>{name(id)}</b> {secs(ms)}
+                  {mark(lastRound, id)}
+                </span>
+              ))}
+            </>
+          ) : lastRound ? (
+            <span className="fr-last-h">{lastRound.kind === 'magnet' ? 'Last round: nobody touched the 🧲' : 'Last round: no strikes'}</span>
+          ) : null}
+        </div>
+      )}
       <div className="fr-stage">
         <Duel players={duelPlayers} round={fr.round} item={fr.item} result={result} swing={swing} count={count} center={center} early={early} />
         {times.length > 0 && (
-          <ul key={`t${result!.round}`} className="fr-times" aria-label="Reaction times">
+          <ul key={`t${shown!.round}`} className={cx('fr-times', fr.item && 'aside')} aria-label="Reaction times">
             {times.map(([id, ms]) => (
-              <li key={id} className={cx(id === result!.winner && 'won', result!.slowed.includes(id) && 'zapped')} style={{ '--pc': partyColor(view, id) } as CSSProperties}>
+              <li key={id} className={cx(id === shown!.winner && 'won', shown!.slowed.includes(id) && 'zapped')} style={{ '--pc': partyColor(view, id) } as CSSProperties}>
                 <b data-no-translate={id === view.meId ? undefined : true}>{name(id)}</b> {secs(ms)}
-                {id === result!.winner ? ' ⚡' : result!.slowed.includes(id) ? ' 🧲' : ''}
+                {mark(shown!, id)}
               </li>
             ))}
           </ul>

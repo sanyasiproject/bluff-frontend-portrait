@@ -1,0 +1,95 @@
+/* Spike Attack's little people (Banda, shared with the landscape app): idle bob, run cycle, hands-up scare, flinch and ghost */
+.bd { display: block; overflow: visible; }
+.bd-all, .bd-leg, .bd-arm, .bd-head { transform-box: fill-box; }
+.bd-all { transform-origin: 50% 100%; }
+.bd-leg { transform-origin: 50% 0; }
+.bd-arm.bd-l { transform-origin: 100% 0; }
+.bd-arm.bd-r { transform-origin: 0 0; }
+.bd-head { transform-origin: 50% 90%; }
+
+/* in the arena: the figure stands on the player's spot, feet on the shadow */
+.sp-fig { position: absolute; left: 14%; right: 14%; bottom: 6%; height: 108%; pointer-events: none; }
+.sp-fig .bd { width: 100%; height: 100%; transform: scaleX(var(--face, 1)); }
+.sp-token.me .sp-fig .bd { filter: drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 4px var(--pc)); }
+/* hearts ride above the hat */
+.sp-token.sp-label .sp-lives { top: -30%; }
+.sp-arena.tiny .sp-token.sp-label .sp-lives { top: -62%; }
+/* 10 × 10: small squares, so the figure stands taller than its square to stay readable */
+.sp-arena.tiny .sp-fig { left: 4%; right: 4%; bottom: 2%; height: 135%; }
+
+/* idle: a gentle breathing bob */
+.sp-fig .bd-all { animation: bd-breathe 0.9s ease-in-out infinite alternate; }
+@keyframes bd-breathe {
+  to { transform: translateY(-3%) scaleY(1.025); }
+}
+
+/* running: legs swing and arms pump at the stride rate (set from speed) */
+.sp-token.run .bd-run .bd-all { animation: bd-bounce calc(var(--stride, 0.3s) / 2) ease-in-out infinite alternate; }
+.sp-token.run .bd-run .bd-leg.bd-l { animation: bd-swing var(--stride, 0.3s) ease-in-out infinite alternate; }
+.sp-token.run .bd-run .bd-leg.bd-r { animation: bd-swing var(--stride, 0.3s) ease-in-out infinite alternate-reverse; }
+.sp-token.run .bd-run .bd-arm.bd-l { animation: bd-pump var(--stride, 0.3s) ease-in-out infinite alternate-reverse; }
+.sp-token.run .bd-run .bd-arm.bd-r { animation: bd-pump var(--stride, 0.3s) ease-in-out infinite alternate; }
+/* still poses for a runner (reduced motion) */
+.bd-run .bd-leg.bd-l { transform: rotate(-22deg); }
+.bd-run .bd-leg.bd-r { transform: rotate(22deg); }
+@keyframes bd-bounce {
+  from { transform: translateY(0); }
+  to { transform: translateY(-6%); }
+}
+@keyframes bd-swing {
+  from { transform: rotate(-32deg); }
+  to { transform: rotate(32deg); }
+}
+@keyframes bd-pump {
+  from { transform: rotate(-45deg); }
+  to { transform: rotate(45deg); }
+}
+
+/* in danger: hands up and a shiver */
+.bd-scared .bd-arm.bd-l { transform: rotate(140deg); }
+.bd-scared .bd-arm.bd-r { transform: rotate(-140deg); }
+.sp-token .bd-scared .bd-arm.bd-l { animation: bd-wave-l 0.18s ease-in-out infinite alternate; }
+.sp-token .bd-scared .bd-arm.bd-r { animation: bd-wave-r 0.18s ease-in-out infinite alternate; }
+@keyframes bd-wave-l {
+  from { transform: rotate(125deg); }
+  to { transform: rotate(150deg); }
+}
+@keyframes bd-wave-r {
+  from { transform: rotate(-125deg); }
+  to { transform: rotate(-150deg); }
+}
+
+/* hit: a flinch back with arms thrown out, flashing while safe */
+.bd-hurt .bd-all { transform: rotate(-14deg) translateX(-6%); }
+.bd-hurt .bd-arm.bd-l { transform: rotate(70deg); }
+.bd-hurt .bd-arm.bd-r { transform: rotate(-70deg); }
+.bd-hurt .bd-head { transform: rotate(-10deg); }
+.sp-token .bd-hurt .bd-all { animation: bd-flinch 0.3s ease-out both; }
+@keyframes bd-flinch {
+  from { transform: rotate(0) translateX(0) scale(1); }
+  40% { transform: rotate(-20deg) translateX(-9%) scale(0.94); }
+  to { transform: rotate(-14deg) translateX(-6%); }
+}
+.sp-token.safe .sp-fig { animation: sp-blink 0.16s steps(2) infinite; }
+
+/* out: a fading ghost of the figure that floats */
+.sp-token.ghost .sp-fig { opacity: 0.45; filter: grayscale(1) brightness(1.5); animation: sp-float 1.6s ease-in-out infinite; }
+.bd-out .bd-leg { opacity: 0.35; }
+.bd-out .bd-arm.bd-l { transform: rotate(30deg); }
+.bd-out .bd-arm.bd-r { transform: rotate(-30deg); }
+
+/* winner on the podium: arms up and waving */
+.bd-cheer .bd-arm.bd-l { animation: bd-wave-l 0.4s ease-in-out infinite alternate; transform: rotate(140deg); }
+.bd-cheer .bd-arm.bd-r { animation: bd-wave-r 0.4s ease-in-out infinite alternate; transform: rotate(-140deg); }
+
+/* seat cards and the "You are" banner: a tiny standing figure; the podium: one on each stand */
+.bd.sp-mini { width: 11px; height: 17px; filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.9)); }
+.pc-banner .bd.sp-mini { width: 16px; height: 25px; }
+.ar-table .ar-seat .pc-tag:not(.mine) .pc-icon:has(.sp-mini) { width: 11px; height: 17px; }
+.bd.sp-mini .bd-all { animation: none; }
+.ar-stand .bd.sp-pod { width: 40px; height: 62px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.4)); }
+.ar-stand .bd.sp-pod.bd-out { opacity: 0.5; filter: grayscale(1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .bd-all, .bd-leg, .bd-arm, .bd-head, .sp-token .bd-all, .sp-token .bd-leg, .sp-token .bd-arm, .sp-token .bd-hurt .bd-all, .sp-token.safe .sp-fig, .sp-token.ghost .sp-fig { animation: none !important; }
+}

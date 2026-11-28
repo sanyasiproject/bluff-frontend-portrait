@@ -1,4 +1,4 @@
-// Spike Attack: a stone temple arena seen from above, steel spikes shooting in from the left wall, crates and round blobs
+// Spike Attack: a stone temple arena seen from above, steel spikes shooting in from the left wall, crates and little people running and hiding
 import type { ReactElement } from 'react';
 import { SceneBg, Spark, url, type IdFn, type SceneProps } from './common';
 
@@ -12,22 +12,89 @@ const HOT = 2;
 /** screen centre of tile (c, r) */
 const at = (c: number, r: number) => [X0 + c * S + S / 2, Y0 + (r * S + S / 2) * K];
 
-/** a glossy round blob with big white eyes, standing on (x, y) */
-function Blob({ id, k, x, y, scared }: { id: IdFn; k: string; x: number; y: number; scared?: boolean }) {
+const INK = '#2a1a10';
+const SKIN = '#f6c79e';
+
+type Pose = 'run' | 'hide';
+
+/** one limb from (x, y), swung by `a` degrees: a rounded stroke with a hand or shoe at the end */
+function Limb({ x, y, len, a, w, col, end, er }: { x: number; y: number; len: number; a: number; w: number; col: string; end: string; er: number }) {
   return (
-    <g transform={`translate(${x} ${y}) scale(1.18)`}>
-      <ellipse cy="1" rx="14" ry="4.5" fill="#1a0f08" opacity="0.4" />
-      <ellipse cy="-13" rx="15.5" ry="14.5" fill={url(id(`bl-${k}`))} />
-      <ellipse cx="-6" cy="-21" rx="6" ry="3.4" fill="#fff" opacity="0.65" transform="rotate(-25 -6 -21)" />
-      <ellipse cx="-5.5" cy="-14" rx="4.6" ry={scared ? 6 : 5.2} fill="#fff" />
-      <ellipse cx="5.5" cy="-14" rx="4.6" ry={scared ? 6 : 5.2} fill="#fff" />
-      <circle cx={scared ? -7 : -4.6} cy="-13.4" r="2.5" fill="#1b1b2b" />
-      <circle cx={scared ? 4 : 6.4} cy="-13.4" r="2.5" fill="#1b1b2b" />
-      <circle cx={scared ? -7.8 : -5.4} cy="-14.4" r="0.9" fill="#fff" />
-      <circle cx={scared ? 3.2 : 5.6} cy="-14.4" r="0.9" fill="#fff" />
-      {scared ? <ellipse cy="-4.5" rx="2.6" ry="2.4" fill="#4a0d1a" /> : <path d="M-3.5-6q3.5 3 7 0" stroke="#4a0d1a" strokeWidth="1.6" fill="none" strokeLinecap="round" />}
-      <ellipse cx="-10.5" cy="-7" rx="2.4" ry="1.4" fill="#ff6b8a" opacity="0.45" />
-      <ellipse cx="10.5" cy="-7" rx="2.4" ry="1.4" fill="#ff6b8a" opacity="0.45" />
+    <g transform={`rotate(${a} ${x} ${y})`}>
+      <path d={`M${x} ${y}v${len}`} stroke={INK} strokeWidth={w + 2.4} strokeLinecap="round" />
+      <path d={`M${x} ${y}v${len}`} stroke={col} strokeWidth={w} strokeLinecap="round" />
+      <ellipse cx={x} cy={y + len + er * 0.4} rx={er * 1.2} ry={er} fill={end} stroke={INK} strokeWidth="1.1" />
+    </g>
+  );
+}
+
+/** a little person in a player colour, standing on (x, y): running (mid-stride, facing `dir`) or crouched in hiding with a worried face */
+function Person({ x, y, col, hat, pose, dir = 1 }: { x: number; y: number; col: string; hat: 'cap' | 'band' | 'beanie'; pose: Pose; dir?: 1 | -1 }) {
+  const run = pose === 'run';
+  const lean = run ? 10 : -6;
+  const legs = run ? (
+    <>
+      <Limb x={-3.5} y={-13} len={10} a={38} w={4.4} col="#41506b" end="#3b2a20" er={2.3} />
+      <Limb x={3.5} y={-13} len={10} a={-34} w={4.4} col="#41506b" end="#3b2a20" er={2.3} />
+    </>
+  ) : (
+    <>
+      <path d="M-4-11l-5 5 4 6M4-11l5 5-3 6" stroke={INK} strokeWidth="6.6" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <path d="M-4-11l-5 5 4 6M4-11l5 5-3 6" stroke="#41506b" strokeWidth="4.2" strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      <ellipse cx="-4.5" cy="0.6" rx="2.8" ry="2" fill="#3b2a20" stroke={INK} strokeWidth="1.1" />
+      <ellipse cx="6.5" cy="0.6" rx="2.8" ry="2" fill="#3b2a20" stroke={INK} strokeWidth="1.1" />
+    </>
+  );
+  const top = run ? -42 : -34;
+  return (
+    <g transform={`translate(${x} ${y}) scale(${dir * 1.05} 1.05)`}>
+      <ellipse cy="0.5" rx="13" ry="3.6" fill="#1a0f08" opacity="0.38" />
+      {run && <path d="M-26-30h10M-30-23h12M-24-16h8" stroke="#fff" strokeWidth="2" strokeLinecap="round" opacity="0.75" />}
+      <g transform={`rotate(${lean} 0 ${run ? -13 : -10})`}>
+        {legs}
+        <Limb x={-6} y={top + 18} len={9} a={run ? -60 : 150} w={3.8} col={col} end={SKIN} er={2.1} />
+        <rect x="-7.5" y={top + 15} width="15" height="17" rx="5.5" fill={col} stroke={INK} strokeWidth="1.3" />
+        <path d={`M-7.5 ${top + 27}h15a5.5 5.5 0 0 1-5.5 5H-2a5.5 5.5 0 0 1-5.5-5z`} fill="#000" opacity="0.2" />
+        <Limb x={6} y={top + 18} len={9} a={run ? 55 : -150} w={3.8} col={col} end={SKIN} er={2.1} />
+        <g transform={`translate(0 ${top + 6})`}>
+          <circle r="9.6" fill={SKIN} stroke={INK} strokeWidth="1.4" />
+          {run ? (
+            <>
+              <ellipse cx="0" cy="0.5" rx="1.5" ry="2" fill={INK} />
+              <ellipse cx="5.5" cy="0.5" rx="1.5" ry="2" fill={INK} />
+              <path d="M0.5 5q3 2.6 6 0" stroke={INK} strokeWidth="1.3" fill="none" strokeLinecap="round" />
+            </>
+          ) : (
+            <>
+              <path d="M-6-4.5l3.5 1.4M6-4.5l-3.5 1.4" stroke={INK} strokeWidth="1.2" strokeLinecap="round" />
+              <ellipse cx="-3.4" cy="0.3" rx="1.8" ry="2.3" fill={INK} />
+              <ellipse cx="3.4" cy="0.3" rx="1.8" ry="2.3" fill={INK} />
+              <ellipse cy="5.3" rx="1.7" ry="1.9" fill="#5a1020" />
+            </>
+          )}
+          <ellipse cx="-6.3" cy="3.6" rx="1.7" ry="1" fill="#ff7b8f" opacity="0.55" />
+          <ellipse cx="7" cy="3.6" rx="1.7" ry="1" fill="#ff7b8f" opacity="0.55" />
+          {hat === 'cap' && (
+            <>
+              <path d="M-9.6-2.6a9.6 8.6 0 0 1 19.2 0z" fill={col} stroke={INK} strokeWidth="1.3" strokeLinejoin="round" />
+              <path d="M2.5-3h10a1.6 1.6 0 0 1 0 3.2h-10z" fill={col} stroke={INK} strokeWidth="1.2" />
+            </>
+          )}
+          {hat === 'band' && (
+            <>
+              <path d="M-9.4-6q9.4-3.8 18.8 0v4q-9.4-3.8-18.8 0z" fill={col} stroke={INK} strokeWidth="1.2" strokeLinejoin="round" />
+              <path d="M-9-4.4l-6-3 .8 6.4z" fill={col} stroke={INK} strokeWidth="1.1" strokeLinejoin="round" />
+            </>
+          )}
+          {hat === 'beanie' && (
+            <>
+              <path d="M-10-2a10 10 0 0 1 20 0z" fill={col} stroke={INK} strokeWidth="1.3" />
+              <rect x="-10.4" y="-2.6" width="20.8" height="3" fill="#fff" stroke={INK} strokeWidth="1" />
+              <circle cy="-12.6" r="2.8" fill="#fff" stroke={INK} strokeWidth="1.1" />
+            </>
+          )}
+        </g>
+      </g>
     </g>
   );
 }
@@ -70,7 +137,6 @@ function Heart({ x, y }: { x: number; y: number }) {
   );
 }
 
-const BLOBS: [string, string, string][] = [['r', '#ff9aa6', '#d81b3a'], ['y', '#fff09a', '#f0a400'], ['b', '#a8e6ff', '#1e7fe0'], ['g', '#b2f7c4', '#1fa354']];
 const CRACKS = ['M6 4l7 6 3 7', 'M24 3l-5 8 4 6', 'M9 20l6-4 9 2', 'M5 12l9-1'];
 
 export function SpikesScene({ id, colors }: SceneProps) {
@@ -92,13 +158,13 @@ export function SpikesScene({ id, colors }: SceneProps) {
     }
   const hy = Y0 + HOT * S * K;
   const cy = hy + (S * K) / 2;
-  const spikes: [number, number, number][] = [[-8, 64, 1.05], [8, 72, 1.05], [0, 90, 1.3]];
-  const [rx, ry] = at(1, 0);
-  const [yx, yy] = at(4, HOT);
-  const [bx, by] = at(3, 4);
-  const [c1x, c1y] = at(3, 0);
+  const spikes: [number, number, number][] = [[-8, 104, 1.05], [8, 110, 1.05], [0, 120, 1.3]];
+  const [rx, ry] = at(1.3, 0.6);
+  const [hx, hy2] = at(4, HOT);
+  const [bx, by] = at(2.2, 3.7);
+  const [c1x, c1y] = at(3, HOT);
   const [c2x, c2y] = at(0, 4);
-  const [c3x, c3y] = at(4, 4);
+  const [c3x, c3y] = at(4, 0);
   const foot = (S * K) / 2 - 3;
   return (
     <g>
@@ -145,12 +211,6 @@ export function SpikesScene({ id, colors }: SceneProps) {
           <stop offset="0" stopColor="#fff" stopOpacity="0" />
           <stop offset="1" stopColor="#fff" stopOpacity="0.8" />
         </linearGradient>
-        {BLOBS.map(([k, a, b]) => (
-          <radialGradient key={k} id={id(`bl-${k}`)} cx="0.35" cy="0.3" r="0.8">
-            <stop offset="0" stopColor={a} />
-            <stop offset="1" stopColor={b} />
-          </radialGradient>
-        ))}
       </defs>
       {/* the arena: shadow, front wall, rim top, floor well */}
       <rect x={X0 - 11} y={Y0 + 2} width={fw + 28} height={fh + 32} rx="12" fill="#16052e" opacity="0.45" />
@@ -163,14 +223,16 @@ export function SpikesScene({ id, colors }: SceneProps) {
       <rect x={X0 - 2} y={Y0 - 2} width={fw + 4} height={fh + 4} rx="3" fill="#3d3328" />
       {tiles}
       {/* danger: the spike row glows red */}
-      <rect x={X0 + 2} y={hy + 1} width={fw - 4} height={S * K - 2} rx="3" fill={url(id('danger'))} />
-      <rect x={X0} y={hy - 2} width={fw * 0.6} height={S * K + 4} rx="8" fill="#ff1f3d" opacity="0.45" filter={url(id('soft'))} />
+      <rect x={X0 + 2} y={hy + 1} width={S * 3 - 4} height={S * K - 2} rx="3" fill={url(id('danger'))} />
+      <rect x={X0} y={hy - 2} width={S * 3} height={S * K + 4} rx="8" fill="#ff1f3d" opacity="0.45" filter={url(id('soft'))} />
+      {/* the square in the crate's shadow stays safe */}
+      <rect x={X0 + S * 4 + 2} y={hy + 1.5} width={S - 4} height={S * K - 3} rx="3" fill="#69f0ae" fillOpacity="0.28" stroke="#69f0ae" strokeWidth="1.6" />
       {/* spike slots along the left wall, the hot one open */}
       {[0, 1, 3, 4].map((r) => (
         <rect key={r} x={X0 - 11} y={Y0 + r * S * K + 6} width="7" height={S * K - 12} rx="2" fill="#2a221a" opacity="0.7" />
       ))}
       <rect x={X0 - 12} y={hy + 2} width="10" height={S * K - 4} rx="2" fill="#1a130d" />
-      <path d={`M${X0 - 6} ${cy}H${X0 + 110}`} stroke={url(id('streak'))} strokeWidth="9" strokeLinecap="round" opacity="0.5" />
+      <path d={`M${X0 - 6} ${cy}H${X0 + 106}`} stroke={url(id('streak'))} strokeWidth="9" strokeLinecap="round" opacity="0.5" />
       {spikes.map(([dy, len, s]) => (
         <g key={dy}>
           <rect x={X0 - 10} y={cy + dy - 1.6 * s} width={len - 14} height={3.2 * s} fill="#6b7686" />
@@ -178,16 +240,16 @@ export function SpikesScene({ id, colors }: SceneProps) {
           <path d={`M${X0 + len - 28} ${cy + dy - 2.6 * s}L${X0 + len - 3} ${cy + dy - 0.3}`} stroke="#fff" strokeWidth="1" strokeOpacity="0.9" strokeLinecap="round" />
         </g>
       ))}
-      {/* pieces, back to front */}
-      <Blob id={id} k="r" x={rx} y={ry + foot} />
-      <Heart x={rx - 14} y={ry - 24} />
-      <Heart x={rx} y={ry - 27} />
-      <Heart x={rx + 14} y={ry - 24} />
-      <Crate id={id} x={c1x} y={c1y + foot} />
-      <Blob id={id} k="y" x={yx} y={yy + foot} scared />
-      <Crate id={id} x={c2x} y={c2y + foot} />
-      <Blob id={id} k="b" x={bx} y={by + foot} />
+      {/* pieces, back to front: a runner up top, one hiding behind the crate the spikes hit, one running clear below */}
       <Crate id={id} x={c3x} y={c3y + foot} />
+      <Person x={rx} y={ry + foot} col="#ff5252" hat="cap" pose="run" />
+      <Heart x={rx - 10} y={ry - 44} />
+      <Heart x={rx + 4} y={ry - 47} />
+      <Heart x={rx + 18} y={ry - 44} />
+      <Person x={hx} y={hy2 + foot} col="#ffd740" hat="beanie" pose="hide" dir={-1} />
+      <Crate id={id} x={c1x} y={c1y + foot} />
+      <Crate id={id} x={c2x} y={c2y + foot} />
+      <Person x={bx} y={by + foot} col="#40c4ff" hat="band" pose="run" />
       <Spark x={278} y={36} r={8} />
       <Spark x={40} y={150} r={6} fill="#fff6c2" />
       <Spark x={290} y={150} r={5} />

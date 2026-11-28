@@ -1,4 +1,5 @@
 {
+  "rewrites": [{ "source": "/i/:kind/:code", "destination": "/api/i?kind=:kind&code=:code" }],
   "headers": [
     {
       "source": "/(.*)",
@@ -24,6 +25,10 @@
     },
     {
       "source": "/fx/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }]
+    },
+    {
+      "source": "/og/(.*)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }]
     },
     {

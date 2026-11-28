@@ -95,6 +95,7 @@ import { LiveMark, LiveVoiceButtons, LiveVoiceNotice } from './LiveVoice';
 import { useOnlineFriends } from '../lib/onlineFriends';
 import { MuteMark } from './MuteButton';
 import { takePendingGame } from '../lib/gamePick';
+import { gameDefaults, gameListed, gameOpen, useAppSettings } from '../lib/appSettings';
 import { GAME_UI } from '../games/registry';
 
 /** per-phone voice choice; Cute is the default */
@@ -307,7 +308,7 @@ const GAME_DESC: Partial<Record<GameKind, string>> = {
 type OptValue = string | number | boolean;
 
 /** a registry game's settings from its catalog entry: choices with hints as big options, the rest as a row of chips */
-function GameOptionRows({ config, onPick }: { config: GameConfig; onPick: (id: string, value: OptValue) => void }) {
+export function GameOptionRows({ config, onPick }: { config: Pick<GameConfig, 'game' | 'opts'>; onPick: (id: string, value: OptValue) => void }) {
   const specs = gameInfo(config.game).options;
   const shown = (o: GameOptionSpec) => !o.when || gameOpt(config, o.when.id) === o.when.value;
   return (
@@ -451,13 +452,19 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
   const isBluff = !crazy7 && !rang && !plugged;
   // 2v2 is for games that allow partners
   const teamGame = view.config.teams && info.teams;
+  // remote switches: hidden and switched-off games leave the picker; a new pick starts from the admin's defaults
+  const settings = useAppSettings();
+  const switchTo = (kind: GameKind): Partial<GameConfig> => {
+    const opts = gameDefaults(kind, settings);
+    return { game: kind, ...(opts && { opts }) };
+  };
   // a game picked on a Home tile: the host's new room switches to it once
   const pickTried = useRef(false);
   useEffect(() => {
     if (pickTried.current || !isHost) return;
     pickTried.current = true;
     const kind = takePendingGame();
-    if (kind && kind !== view.config.game) set({ game: kind });
+    if (kind && kind !== view.config.game && gameOpen(kind, settings)) set(switchTo(kind));
   }, [isHost]);
   // practice lessons: offered once the first time someone plays a game, open any time from How to play
   const [lesson, setLesson] = useState<GameKind | null>(null);
@@ -644,6 +651,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
         <InvitePanel
           code={view.code}
           pin={view.pin}
+          from={{ kind: view.config.game ?? 'bluff', by: view.players.find((p) => p.id === view.meId)?.name ?? auth.user?.displayName }}
           onToast={actions.toast}
           onFriends={auth.user ? () => setFriendsOpen(true) : undefined}
           requests={auth.friendRequests}
@@ -844,7 +852,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
           <h2 className="section-title">Game</h2>
           {/* game picker: small art tiles */}
           <div className="seg game-seg game-art-seg">
-            {GAME_CATALOG.map((g) => {
+            {GAME_CATALOG.filter((g) => gameListed(g.kind, settings) || view.config.game === g.kind || (g.kind === 'bluff' && isBluff)).map((g) => {
               const on = view.config.game === g.kind || (g.kind === 'bluff' && isBluff);
               return (
                 <button
@@ -853,7 +861,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
                   className={cx('option game-art-opt', on && 'on')}
                   aria-pressed={on}
                   // ranked kept on from before can't come back while bots sit at the table
-                  onClick={() => set({ game: g.kind, ...(g.kind === 'bluff' && bots.length > 0 && view.config.ranked ? { ranked: false } : {}) })}
+                  onClick={() => !on && set({ ...switchTo(g.kind), ...(g.kind === 'bluff' && bots.length > 0 && view.config.ranked ? { ranked: false } : {}) })}
                 >
                   <span className="game-art-thumb">
                     <GameArt kind={g.kind} />

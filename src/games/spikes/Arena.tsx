@@ -3,6 +3,8 @@ import { cx } from '../../lib/cards';
 import type { SpikeDir, SpikeWarning } from '../../types';
 import { across, cellHit, cellShadow, G, GRID, type Box } from './geometry';
 import { Launcher, SpikeWall } from './Walls';
+import { Banda, type BandaMood } from './Banda';
+import '../../styles/spikes-banda.css';
 
 // The arena: a stone temple floor with thick walls round it where the spikes hide; crates, warnings, strikes and players on top
 
@@ -29,7 +31,17 @@ export interface Token {
   hits: number;
   /** I'm standing where a warned wall reaches: seconds left, else null */
   danger: number | null;
+  /** seat order, for the hat shape */
+  seat?: number;
+  /** running speed, 0..1 of full speed */
+  speed?: number;
+  /** standing where a warned wall reaches: hands up */
+  scared?: boolean;
 }
+
+const moodOf = (t: Token): BandaMood => (t.ghost ? 'out' : t.safe ? 'hurt' : t.scared || t.danger !== null ? 'scared' : t.moving ? 'run' : 'idle');
+/** stride time from speed, in three steps so the legs don't stutter as it changes */
+const strideOf = (speed = 1) => [0.46, 0.36, 0.28][Math.min(2, Math.floor(speed * 3))];
 export interface StrikeFx { id: number; dir: SpikeDir }
 
 export function Arena({
@@ -135,15 +147,11 @@ export function Arena({
           <div
             key={t.id}
             className={cx('sp-token', t.me && 'me', t.ghost && 'ghost', t.safe && 'safe', t.moving && !t.ghost && 'run')}
-            style={{ '--pc': t.color, '--face': t.face, left: `${G}%`, top: `${G}%`, width: `${cell}%`, height: `${cell}%`, transform: `translate(${(t.x - 0.5) * 100}%, ${(t.y - 0.5) * 100}%)` } as CSSProperties}
+            style={{ '--pc': t.color, '--face': t.face, '--stride': `${strideOf(t.speed)}s`, left: `${G}%`, top: `${G}%`, width: `${cell}%`, height: `${cell}%`, transform: `translate(${(t.x - 0.5) * 100}%, ${(t.y - 0.5) * 100}%)` } as CSSProperties}
           >
             <span className="sp-shadow" aria-hidden />
-            <span className="sp-body">
-              <span className="sp-eyes">
-                <i />
-                <i />
-              </span>
-              {t.ghost ? <b className="sp-ini">👻</b> : <span className="sp-mouth" />}
+            <span className="sp-fig">
+              <Banda seat={t.seat ?? 0} mood={moodOf(t)} color={t.color} />
             </span>
             {t.danger !== null && (
               <span key={t.danger} className="sp-danger" aria-hidden>

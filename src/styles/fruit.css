@@ -408,3 +408,17 @@
   .fr-piece.l .fr-piece-move { transform: translateX(-20%); }
   .fr-piece.r .fr-piece-move { transform: translateX(20%); }
 }
+
+/* times stay up into the next item: smaller and see-through so the fruit stays the focus */
+.fr-times.aside li { padding: 2px 7px; font-size: 11px; opacity: 0.85; }
+/* "Last round": the previous item's times under the scores, through the whole next item */
+.fr-last { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; gap: 4px; height: 22px; margin: 2px 6px 0; overflow: hidden; white-space: nowrap; font-size: 11px; font-weight: 800; color: #fff; }
+.fr-last-h { flex: 0 0 auto; opacity: 0.75; font-weight: 700; }
+.fr-last-t { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; padding: 1px 7px; border-radius: 999px; background: rgba(20, 8, 50, 0.6); box-shadow: inset 0 0 0 1.5px var(--pc); }
+.fr-last-t b { font-weight: 900; }
+.fr-last-t.won { color: #1a1040; background: var(--nt-gold-hi); }
+.fr-last-t.zapped { background: #4a148c; }
+@media (max-width: 360px) {
+  .fr-last { font-size: 10px; gap: 3px; }
+  .fr-last-t { padding: 1px 5px; }
+}

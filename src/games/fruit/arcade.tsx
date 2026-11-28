@@ -27,6 +27,7 @@ export function SeatStrip({
   onTarget,
   seatEls,
   blob,
+  iconOf,
 }: {
   view: RoomView;
   bubbles: ChatBubble[];
@@ -36,13 +37,15 @@ export function SeatStrip({
   seatEls: React.MutableRefObject<Map<string, HTMLElement>>;
   /** Spike Attack: the colour icon is the player's blob */
   blob?: boolean;
+  /** a game's own colour icon (Spike Attack's little person) */
+  iconOf?: (id: string) => ReactNode;
 }) {
   const fresh = bubbles.filter((b) => Date.now() - b.at < BUBBLE_MS);
   const bubbleOf = (id: string) => [...fresh].reverse().find((b) => b.from === id) ?? null;
   const mine = view.players.some((p) => p.id === view.meId) ? partyColor(view, view.meId) : null;
   return (
     <div className={cx('ar-seats', `n${Math.min(4, view.players.length)}`)}>
-      {mine && <YouAreBanner color={mine} name={colorName(mine)} icon={<ColorDot color={mine} blob={blob} />} playing={view.phase === 'playing'} />}
+      {mine && <YouAreBanner color={mine} name={colorName(mine)} icon={iconOf?.(view.meId) ?? <ColorDot color={mine} blob={blob} />} playing={view.phase === 'playing'} />}
       {view.players.slice(0, 4).map((p) => (
         <div key={p.id} className="ar-seat-wrap" style={{ '--pc': partyColor(view, p.id) } as CSSProperties}>
           <Seat
@@ -56,7 +59,7 @@ export function SeatStrip({
             tag={
               <>
                 {tagOf(p)}
-                <ColorTag color={partyColor(view, p.id)} name={colorName(partyColor(view, p.id))} icon={<ColorDot color={partyColor(view, p.id)} blob={blob} />} mine={p.id === view.meId} />
+                <ColorTag color={partyColor(view, p.id)} name={colorName(partyColor(view, p.id))} icon={iconOf?.(p.id) ?? <ColorDot color={partyColor(view, p.id)} blob={blob} />} mine={p.id === view.meId} />
               </>
             }
             seatRef={(el) => {
@@ -78,7 +81,7 @@ export interface PodiumRow {
 }
 
 /** game over, first the arcade moment: stands by place with fireworks, then a short recap */
-export function ArcadePodium({ view, rows, recap, title, onDone }: { view: RoomView; rows: PodiumRow[]; recap: ReactNode; title: string; onDone: () => void }) {
+export function ArcadePodium({ view, rows, recap, title, onDone, figureOf }: { view: RoomView; rows: PodiumRow[]; recap: ReactNode; title: string; onDone: () => void; figureOf?: (id: string, won: boolean) => ReactNode }) {
   const box = useRef<HTMLDivElement>(null);
   const all = [...view.players, ...view.leftPlayers];
   const name = (id: string) => (id === view.meId ? 'You' : (all.find((p) => p.id === id)?.name ?? 'Someone'));
@@ -112,7 +115,7 @@ export function ArcadePodium({ view, rows, recap, title, onDone }: { view: RoomV
                 className={cx('ar-stand', `p${i + 1}`, winners.has(s.id) && 'won')}
                 style={{ '--pc': partyColor(view, s.id), animationDelay: `${(2 - i) * 160}ms` } as CSSProperties}
               >
-                <Avatar name={who?.name ?? '?'} avatar={p?.avatar ?? null} bot={p?.bot} />
+                {figureOf?.(s.id, winners.has(s.id)) ?? <Avatar name={who?.name ?? '?'} avatar={p?.avatar ?? null} bot={p?.bot} />}
                 <b data-no-translate>{name(s.id)}</b>
                 <small>{s.main}</small>
                 <span className="ar-block">{MEDAL[i]}</span>

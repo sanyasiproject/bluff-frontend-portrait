@@ -22,6 +22,8 @@ export class Motion {
   private samples = new Map<string, { t: number; p: P }[]>();
   private face = new Map<string, number>();
   private shown = new Map<string, { p: P; moving: boolean }>();
+  /** smoothed running speed per player, arena units a second */
+  private speed = new Map<string, number>();
 
   constructor(private meId: string) {}
 
@@ -66,6 +68,7 @@ export class Motion {
           send(p[0], p[1]);
         }
       }
+      this.pace(this.meId, this.local, dtMs);
       this.shown.set(this.meId, { p: this.local, moving });
     }
     const at = serverNow - BUFFER_MS;
@@ -80,14 +83,23 @@ export class Motion {
       const prev = this.shown.get(id)?.p;
       const moving = i > 0 && i < list.length && dist(a.p, b.p) > 0.02;
       if (prev && Math.abs(p[0] - prev[0]) > 0.002) this.face.set(id, Math.sign(p[0] - prev[0]));
+      this.pace(id, p, dtMs);
       this.shown.set(id, { p, moving });
     }
   }
 
-  /** where to draw a player, whether they're running and which way they face */
-  of(id: string, fallback: P): { p: P; moving: boolean; face: number } {
+  /** eases the running speed towards how far they moved this frame */
+  private pace(id: string, p: P, dtMs: number): void {
+    const prev = this.shown.get(id)?.p;
+    if (!prev || dtMs <= 0) return;
+    const v = Math.min(SPIKES_SPEED * 1.5, dist(prev, p) / (Math.min(100, dtMs) / 1000));
+    this.speed.set(id, (this.speed.get(id) ?? 0) * 0.85 + v * 0.15);
+  }
+
+  /** where to draw a player, whether they're running, which way they face and how fast (0..1 of full speed) */
+  of(id: string, fallback: P): { p: P; moving: boolean; face: number; speed: number } {
     const s = this.shown.get(id);
-    return { p: s?.p ?? fallback, moving: s?.moving ?? false, face: this.face.get(id) ?? 1 };
+    return { p: s?.p ?? fallback, moving: s?.moving ?? false, face: this.face.get(id) ?? 1, speed: Math.min(1, (this.speed.get(id) ?? 0) / SPIKES_SPEED) };
   }
 
   /** a new game: forget the old places */
@@ -95,6 +107,7 @@ export class Motion {
     this.local = null;
     this.samples.clear();
     this.shown.clear();
+    this.speed.clear();
     this.sent = { at: 0, p: [-1, -1] };
   }
 }

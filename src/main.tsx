@@ -6,6 +6,7 @@ import { unlockAudio } from './lib/sounds';
 import { unlockSpeech } from './lib/speech';
 import { startI18n } from './lib/i18n/dom';
 import { wasOpen } from './offline/save';
+import { startAppSettings } from './lib/appSettings';
 import './styles.css';
 // table themes and card backs, after the base styles so they win
 import './styles/looks.css';
@@ -69,6 +70,8 @@ if (import.meta.env.PROD && 'serviceWorker' in navigator) {
 
 // Hindi, when chosen, is applied over the rendered page
 startI18n();
+// remote switches: listen before the socket's first connect, which sends them
+startAppSettings();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

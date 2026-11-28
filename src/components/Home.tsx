@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { clearInvite, inviteCode, invitePin } from '../lib/invite';
 import { PinSheet } from './PinSheet';
 import { loadName, loadSavedSession, loadTabSession } from '../lib/storage';
@@ -27,6 +27,8 @@ import { Icon } from '../art/icons';
 import { setPendingGame } from '../lib/gamePick';
 import { reducedMotion } from '../lib/motion';
 import { loadGame } from '../offline/save';
+import { gameOpen, useAppSettings } from '../lib/appSettings';
+import { AppBannerBar, MaintenanceCard } from './HomeNotices';
 
 interface HomeProps {
   status: ConnStatus;
@@ -73,8 +75,11 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
   const createRef = useRef<HTMLElement>(null);
   const autoJoin = useRef<{ connectionId: string | null; tries: number }>({ connectionId: null, tries: 0 });
   const saved = loadSavedSession();
+  // remote switches: hidden games, NEW badges, the banner and maintenance
+  const settings = useAppSettings();
+  const maint = settings?.maintenance.on === true;
   // the banner's game: the newest, else the last played on this phone
-  const [featured] = useState(featuredKind);
+  const featured = useMemo(() => featuredKind(settings), [settings]);
   const online = status === 'online';
   const netOnline = useNetOnline();
   const [offlineSaved] = useState(() => loadGame());
@@ -111,7 +116,7 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
     void go(async () => {
       if (saved?.code === invite && (await actions.rejoinSaved()) !== null) return;
       // guests can't join while guest play is off; the home screen asks them to log in
-      if (playName && !locked) await actions.join(invite, playName, invitePin() ?? undefined);
+      if (playName && !locked && !maint) await actions.join(invite, playName, invitePin() ?? undefined);
     });
   }, [invite, online, connectionId, auth.checking]);
 
@@ -165,6 +170,8 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
           <AccountCorner auth={auth} onOpenAdmin={onOpenAdmin} onJoin={(userId, watch) => actions.joinFriend(userId, watch, auth.user?.displayName ?? name)} />
         </div>
       </header>
+
+      <AppBannerBar settings={settings} />
 
       {!online && (
         <p className="server-status">
@@ -233,10 +240,11 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
           <p className="invite-room">
             Room <b>{invite}</b>
           </p>
+          {settings && maint && <MaintenanceCard settings={settings} />}
           {nameField}
           <button
             className="btn primary block shine"
-            disabled={!playName || !online || busy}
+            disabled={!playName || !online || busy || maint}
             onClick={() => {
               setPendingGame(null);
               void go(() => actions.join(invite, playName, invitePin() ?? undefined));
@@ -265,10 +273,13 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
             </button>
           )}
 
-          {/* the featured game's big Play picks it and opens the create card */}
-          <FeaturedGame kind={featured} onPlay={() => pickGame(featured)} />
+          {/* maintenance: no new rooms; Rejoin above still works */}
+          {settings && maint && <MaintenanceCard settings={settings} />}
 
-          <GameHub picked={picked} onPick={pickGame} />
+          {/* the featured game's big Play picks it and opens the create card */}
+          <FeaturedGame kind={featured} settings={settings} onPlay={() => pickGame(featured)} />
+
+          <GameHub picked={picked} settings={settings} onPick={pickGame} />
 
           <section ref={createRef} key={picked ?? 'none'} className={cx('panel stack play-card', picked && 'create-picked')}>
             <h2 className="section-title play-card-title">Play with friends</h2>
@@ -290,7 +301,7 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
             {nameField}
             <button
               className="btn primary block shine"
-              disabled={!playName || !online || busy}
+              disabled={!playName || !online || busy || maint || (!!picked && !gameOpen(picked, settings))}
               onClick={() => go(() => actions.create(playName))}
             >
               {picked ? `Create a ${gameInfo(picked).name} room` : 'Create a room'}
@@ -313,7 +324,7 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
               />
               <button
                 className="btn"
-                disabled={!playName || code.length !== 4 || !online || busy}
+                disabled={!playName || code.length !== 4 || !online || busy || maint}
                 onClick={() => {
                   setPendingGame(null);
                   void go(() => actions.join(code, playName));

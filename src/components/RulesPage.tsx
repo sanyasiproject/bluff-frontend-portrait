@@ -1083,13 +1083,20 @@ export function RulesPage({ onClose }: { onClose: () => void }) {
             Invite notifications (under Guest play on the Admin page): turn them off and invites only reach friends who have Game Baithak open. It
             asks first, and open apps update straight away. Shows "Not set up on the server" until the push keys are set.
           </li>
+          <li>
+            ⚙️ Switches: per game on/off (off stops new games, running ones finish), hidden (off Home and the game picker, still joinable by code
+            or invite), the NEW badge and the options new rooms start with. Also the banner on top of Home (English and Hindi, info or warning,
+            an end time) and maintenance (no new rooms, Rejoin still works). One Save asks first, reaches every open app at once and is logged.
+          </li>
+          <li>🎮 Games: starts, finishes, finish rate, minutes, rematches, players and bots per game over 7, 30 or 90 days, busiest hours, and a Low play list with one-tap Hide.</li>
+          <li>🪙 Economy: coins in and out per day by reason, total held, median and top 1%, and warnings. Amounts are changed only in code.</li>
         </ul>
       </Section>
 
       <Section icon="📱" title="App tips">
         <ul>
           <li>Install from the home screen card (Android: Install; iPhone: Share → Add to Home Screen).</li>
-          <li>Invite with the WhatsApp, Share or Copy buttons; the link drops friends straight into the room.</li>
+          <li>Invite with the WhatsApp, Share or Copy buttons; the link drops friends straight into the room. In WhatsApp it shows a card with the game's picture and "Priya invited you to play Ludo".</li>
           <li>💬 quick chat: emoji and short messages float up the screen (messages wait a second at the top). 🔊 sound and voice can be muted from the ⋯ menu.</li>
           <li>Voice: Girl or Boy in the lobby. Phones without a male voice get a deeper version of the same voice.</li>
           <li>

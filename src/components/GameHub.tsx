@@ -4,27 +4,31 @@ import { GameArt } from '../art/GameArt';
 import { Icon } from '../art/icons';
 import { cx } from '../lib/cards';
 import { loadLastPlayed } from '../lib/gamePick';
-import { GAME_CATALOG, GAME_CATEGORIES, gameInfo, type GameCategory, type GameKind } from '../types';
+import { gameListed, isNewGame, listedGames } from '../lib/appSettings';
+import { GAME_CATEGORIES, gameInfo, type GameCategory, type GameKind, type PublicSettings } from '../types';
 
 /** "2–4 players" / "2–8 players" */
 export const playersText = (min: number, max: number) => (min === max ? `${min} players` : `${min}–${max} players`);
 
-/** the banner's game: the first new one, else the last played on this phone, else the first */
-export function featuredKind(): GameKind {
-  return GAME_CATALOG.find((g) => g.isNew)?.kind ?? loadLastPlayed()[0] ?? GAME_CATALOG[0].kind;
+/** the banner's game: the first new one, else the last played on this phone, else the first (listed games only) */
+export function featuredKind(s: PublicSettings | null = null): GameKind {
+  const games = listedGames(s);
+  const pool = games.length ? games : listedGames(null);
+  return pool.find((g) => isNewGame(g, s))?.kind ?? loadLastPlayed().find((k) => pool.some((g) => g.kind === k)) ?? pool[0].kind;
 }
 
 /** Home: one big card for the featured game with a gold Play button */
-export function FeaturedGame({ kind, onPlay }: { kind: GameKind; onPlay: () => void }) {
+export function FeaturedGame({ kind, settings = null, onPlay }: { kind: GameKind; settings?: PublicSettings | null; onPlay: () => void }) {
   const g = gameInfo(kind);
+  const isNew = isNewGame(g, settings);
   return (
     <section className="nt-feature" aria-label={`Featured: ${g.name}`} style={{ '--from': g.colors[0], '--to': g.colors[1] } as CSSProperties}>
       <div className="nt-feature-art">
         <GameArt kind={kind} />
-        {g.isNew && <span className="nt-badge new nt-feature-badge">New</span>}
+        {isNew && <span className="nt-badge new nt-feature-badge">New</span>}
       </div>
       <div className="nt-feature-body">
-        <p className="nt-feature-kicker">{g.isNew ? 'New game' : 'Jump back in'}</p>
+        <p className="nt-feature-kicker">{isNew ? 'New game' : 'Jump back in'}</p>
         <h2 className="nt-title nt-feature-name">{g.name}</h2>
         <p className="nt-feature-tag">{g.tagline}</p>
         <div className="nt-feature-row">
@@ -43,17 +47,19 @@ export function FeaturedGame({ kind, onPlay }: { kind: GameKind; onPlay: () => v
 }
 
 /** Home: every game as a tile; tapping one picks it for the next room */
-export function GameHub({ picked, onPick }: { picked: GameKind | null; onPick: (kind: GameKind) => void }) {
+export function GameHub({ picked, settings = null, onPick }: { picked: GameKind | null; settings?: PublicSettings | null; onPick: (kind: GameKind) => void }) {
   const [cat, setCat] = useState<GameCategory | 'all'>('all');
-  // read once per visit to Home
-  const recent = useMemo(loadLastPlayed, []);
-  const games = GAME_CATALOG.filter((g) => cat === 'all' || g.category === cat);
+  // read once per visit to Home; hidden or switched-off games left out
+  const lastPlayed = useMemo(loadLastPlayed, []);
+  const recent = lastPlayed.filter((k) => gameListed(k, settings));
+  const listed = listedGames(settings);
+  const games = listed.filter((g) => cat === 'all' || g.category === cat);
 
   return (
     <section className="game-hub" aria-label="Games">
       <div className="hub-head">
         <h2 className="section-title nt-title">All games</h2>
-        <span className="muted small">{`${GAME_CATALOG.length} to play`}</span>
+        <span className="muted small">{`${listed.length} to play`}</span>
       </div>
 
       <div className="hub-chips" role="tablist" aria-label="Game type">
@@ -91,8 +97,8 @@ export function GameHub({ picked, onPick }: { picked: GameKind | null; onPick: (
             {/* art on top; badges sit on the art so they never cover the text */}
             <span className="hub-art">
               <GameArt kind={g.kind} />
-              {g.isNew && <span className="nt-badge new hub-new">New</span>}
-              {recent[0] === g.kind && !g.isNew && <span className="hub-last">Last played</span>}
+              {isNewGame(g, settings) && <span className="nt-badge new hub-new">New</span>}
+              {recent[0] === g.kind && !isNewGame(g, settings) && <span className="hub-last">Last played</span>}
               {picked === g.kind && <span className="hub-tick" aria-hidden>✓</span>}
             </span>
             <span className="hub-body">

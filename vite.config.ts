@@ -3,6 +3,21 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 
+// dev only: serves the /i/<kind>/<CODE> invite preview from api/i.ts, as the Vercel Function does in production
+function invitePreview(): Plugin {
+  return {
+    name: 'invite-preview',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use(async (req, res, next) => {
+        if (!req.url?.startsWith('/i/')) return next();
+        const mod = (await server.ssrLoadModule('/api/i.ts')) as typeof import('./api/i');
+        mod.default(req, res);
+      });
+    },
+  };
+}
+
 // production builds: connect to the backend and request /health from <head>, so a sleeping server wakes while the JS loads
 function wakeServer(url: string | undefined): Plugin {
   const server = url?.trim().replace(/\/$/, '');
@@ -98,6 +113,6 @@ function precacheOffline(): Plugin {
 }
 
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), cssFirst(), stampServiceWorker(), precacheOffline(), wakeServer(loadEnv(mode, process.cwd(), 'VITE_').VITE_SERVER_URL)],
+  plugins: [react(), invitePreview(), cssFirst(), stampServiceWorker(), precacheOffline(), wakeServer(loadEnv(mode, process.cwd(), 'VITE_').VITE_SERVER_URL)],
   server: { port: 5173 },
 }));

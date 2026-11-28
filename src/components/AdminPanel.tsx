@@ -14,6 +14,10 @@ import {
 } from "../types";
 import type { Auth } from "../useAuth";
 import { AdminStats } from "./AdminStats";
+import { AdminSwitches } from "./AdminSwitches";
+import { AdminGames } from "./AdminGames";
+import { AdminEconomy } from "./AdminEconomy";
+import "../styles/admin-ops.css";
 import { AdminUserPage } from "./AdminUserPage";
 import { BackButton } from "./BackButton";
 import { ConfirmBox } from "./ConfirmBox";
@@ -23,6 +27,15 @@ import { Avatar } from "./Avatar";
 import { DAY_MS } from '../lib/common';
 
 type SwitchKey = "guestsAllowed" | "pushInvites";
+
+type AdminTab = "stats" | "users" | "switches" | "games" | "economy";
+const ADMIN_TABS: { id: AdminTab; icon: string; label: string }[] = [
+  { id: "stats", icon: "📊", label: "Stats" },
+  { id: "users", icon: "👥", label: "Users" },
+  { id: "switches", icon: "⚙️", label: "Switches" },
+  { id: "games", icon: "🎮", label: "Games" },
+  { id: "economy", icon: "🪙", label: "Economy" },
+];
 
 /** which day of the season it is (day 1 is the day it started); null when the server doesn't know */
 const seasonDay = (startedAt: string | null | undefined, now = Date.now()) =>
@@ -297,7 +310,7 @@ export function AdminPanel({
   const [error, setError] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
   /** Stats first; Users is the search */
-  const [tab, setTab] = useState<"stats" | "users">("stats");
+  const [tab, setTab] = useState<AdminTab>("stats");
   useBack(onBack);
 
   const load = useCallback(
@@ -333,26 +346,25 @@ export function AdminPanel({
         <span className="muted small">{total === 1 ? "1 user" : `${total} users`}</span>
       </header>
 
-      <div className="admin-tabs" role="tablist" aria-label="Admin">
-        <button
-          role="tab"
-          aria-selected={tab === "stats"}
-          className={cx(tab === "stats" && "on")}
-          onClick={() => setTab("stats")}
-        >
-          📊 Stats
-        </button>
-        <button
-          role="tab"
-          aria-selected={tab === "users"}
-          className={cx(tab === "users" && "on")}
-          onClick={() => setTab("users")}
-        >
-          👥 Users
-        </button>
+      <div className="admin-tabs admin-tabs-5" role="tablist" aria-label="Admin">
+        {ADMIN_TABS.map((t) => (
+          <button
+            key={t.id}
+            role="tab"
+            aria-selected={tab === t.id}
+            className={cx(tab === t.id && "on")}
+            onClick={() => setTab(t.id)}
+          >
+            <span aria-hidden>{t.icon}</span>
+            <span>{t.label}</span>
+          </button>
+        ))}
       </div>
 
       {tab === "stats" && <AdminStats auth={auth} />}
+      {tab === "switches" && <AdminSwitches auth={auth} />}
+      {tab === "games" && <AdminGames auth={auth} />}
+      {tab === "economy" && <AdminEconomy auth={auth} />}
 
       {tab === "users" && (
         <>
