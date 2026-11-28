@@ -41,4 +41,6 @@ export const P: Pattern[] = [
   [/^🤝 (.+) moves? for (.+)$/, (m) => `🤝 ${who(m[1])} ${m[2]} की गोटियाँ चला रहे हैं`],
   [/^(\d+) pts$/, '$1 अंक'],
   [/^🔒 Level (\d+)$/, '🔒 लेवल $1'],
+  // the leave confirm on a staked table
+  [/^(.+ and it counts as a loss); you still pay your 🪙 (.+) stake\.$/, (m, tr) => `${tr(m[1])}, फिर भी आपको 🪙 ${m[2]} का दांव देना होगा।`],
 ];

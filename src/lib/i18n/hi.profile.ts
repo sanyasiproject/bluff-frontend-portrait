@@ -90,6 +90,8 @@ export const D: Dict = {
   'This is your avatar': 'यह आपका अवतार है',
   'Use my letter instead': 'इसके बजाय मेरा अक्षर लगाएँ',
   'Table & cards': 'टेबल और पत्ते',
+  // "Lv {level}": the level number is its own text node
+  Lv: 'लेवल',
   Table: 'टेबल',
   'Card back': 'पत्ते का पीछा',
   'Everyone at the table sees your seat in your table style and your cards in your card back.': 'टेबल पर सबको आपकी सीट आपके टेबल स्टाइल में और आपके पत्ते आपके डिज़ाइन में दिखते हैं।',

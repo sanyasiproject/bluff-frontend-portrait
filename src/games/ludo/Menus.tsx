@@ -65,8 +65,7 @@ export function LudoMenus({ view, actions, panel, setPanel, sound, onToggleSound
           <div className="confirm-box">
             <h3>Leave this game?</h3>
             <p className="muted">
-              {leaveLine(view.config.game, 'you')} and it counts as a loss
-              {view.config.stake > 0 ? `; you still pay your 🪙 ${formatCoins(view.config.stake)} stake` : ''}.
+              {`${leaveLine(view.config.game, 'you')} and it counts as a loss${view.config.stake > 0 ? `; you still pay your 🪙 ${formatCoins(view.config.stake)} stake` : ''}.`}
             </p>
             <div className="confirm-actions">
               <button className="btn ghost" onClick={() => setConfirm(null)}>

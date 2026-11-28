@@ -438,7 +438,7 @@ export function Table({ view, actions, bubbles, auth }: { view: RoomView; action
         </span>
         {partnerId && (
           <span className={cx('team-chip', `team-${teamOf(view.meId)}`)}>
-            {teamOf(view.meId) === 'a' ? '🔵' : '🟠'} with {name(partnerId)}
+            {`${teamOf(view.meId) === 'a' ? '🔵' : '🟠'} with ${name(partnerId)}`}
           </span>
         )}
         {view.config.stake > 0 && <span className="pot-chip">🪙 Pot {compactCoins(pot)}</span>}

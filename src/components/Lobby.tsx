@@ -1142,7 +1142,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
             {view.config.rangForce && <li>⚡ Force play: a card you pick that fits is played at once.</li>}
             {view.config.teams && <li>👥 2 vs 2: partners sit opposite. When one of you goes out, your team wins.</li>}
             {(view.config.rangTime ?? 0) > 0 && <li>⏱ {view.config.rangTime} minute game: if nobody is out by then, the fewest points left win (equal points share the place).</li>}
-            <li>With 2 cards on your turn, tap 📢 Last card, then play. Forget it and someone moves first: you pick {view.config.rangMissed ?? 2} and miss a turn.</li>
+            <li>{`With 2 cards on your turn, tap 📢 Last card, then play. Forget it and someone moves first: you pick ${view.config.rangMissed ?? 2} and miss a turn.`}</li>
             <li>First to empty their hand wins. The rest are ranked by points left (numbers face value, Skip/Reverse/+2 20, wilds 50); the highest loses.</li>
           </ul>
         ) : crazy7 ? (

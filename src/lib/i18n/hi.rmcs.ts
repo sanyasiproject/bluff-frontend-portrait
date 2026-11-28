@@ -20,6 +20,7 @@ export const D: Dict = {
   'Chor bach gaya! 😈': 'चोर बच गया! 😈',
   ': act innocent 🤫': ': भोले बने रहो 🤫',
   'You are the': 'आप हैं',
+  'Your chit plays by itself and it counts as a loss': 'आपकी पर्ची अपने आप खेलेगी और यह हार गिनी जाएगी',
   '📜 Every round': '📜 हर राउंड',
   "Mantri's guess": 'मंत्री का अंदाज़ा',
   'Exactly 4 players: add 🤖 bots to fill the seats. The host picks 5 or 10 rounds.': 'ठीक 4 खिलाड़ी: सीटें भरने के लिए 🤖 बॉट जोड़ें। होस्ट 5 या 10 राउंड चुनता है।',

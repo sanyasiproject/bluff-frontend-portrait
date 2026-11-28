@@ -89,7 +89,7 @@ function PresetsSheet({ view, actions, auth, onClose }: { view: RoomView; action
   const full = (list?.length ?? 0) >= PRESETS_PER_GAME && !list?.some((p) => p.name === name.trim());
   return (
     <Backdrop onClose={onClose}>
-      <h3>⭐ Presets · {gameInfo(game).name}</h3>
+      <h3>{`⭐ Presets · ${gameInfo(game).name}`}</h3>
       <p className="muted small">{token ? 'Saved on your account' : 'Saved on this phone (log in to keep them on your account)'}</p>
       {list === null ? (
         <p className="muted small">Loading…</p>

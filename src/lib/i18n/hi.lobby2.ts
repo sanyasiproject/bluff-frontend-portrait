@@ -96,6 +96,8 @@ export const D: Dict = {
 };
 
 export const P: Pattern[] = [
+  // Rang's "last card" rule with the host's pick count
+  [/^With 2 cards on your turn, tap 📢 Last card, then play\. Forget it and someone moves first: you pick (\d+) and miss a turn\.$/, 'अपनी बारी पर 2 पत्ते हों तो 📢 Last card दबाएँ, फिर चलें। भूले और कोई और पहले चला: आप $1 उठाएँगे और बारी छूटेगी।'],
   [/^You: (.+) · win to climb$/, 'आप: $1 · ऊपर जाने के लिए जीतें'],
   [/^with (.+)$/, '$1 के साथ'],
   [/^(Normal|Hard|Expert) bots$/, (m) => `${{ Normal: 'आसान', Hard: 'मुश्किल', Expert: 'एक्सपर्ट' }[m[1]]} बॉट`],
