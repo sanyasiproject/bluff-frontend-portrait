@@ -29,7 +29,7 @@ interface Props {
 }
 
 export function GotiLayer({ ld, k, styleOf, moveColor, legal, onPick, myColor }: Props) {
-  const spots = useMemo(() => layout(ld.seats, k), [ld.seats, k]);
+  const spots = useMemo(() => layout(ld.seats, k, ld.joda === true), [ld.seats, k, ld.joda]);
   const els = useRef(new Map<string, HTMLElement>());
   const bodies = useRef(new Map<string, HTMLElement>());
   const seen = useRef(ld.last?.seq ?? -1);
@@ -139,6 +139,7 @@ export function GotiLayer({ ld, k, styleOf, moveColor, legal, onPick, myColor }:
             aria-hidden={!live}
             onClick={live ? () => onPick(s.token) : undefined}
           >
+            {s.joda && <i className="ld-joda-ring" aria-hidden />}
             {s.color === myColor && <i className="ld-you-ring" aria-hidden />}
             <span
               className="ld-goti-body"

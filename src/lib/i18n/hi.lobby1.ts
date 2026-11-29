@@ -82,7 +82,6 @@ export const D: Dict = {
   'Dealt to every player at the start': 'शुरू में हर खिलाड़ी को बाँटे जाते हैं',
   'Picks per turn': 'हर बारी में उठाना',
   'When nothing matches, 1 card is picked for you. Above 1 you may pick more or Pass to stop early.': 'कुछ न मिले तो आपके लिए 1 पत्ता उठ जाता है। 1 से ज़्यादा पर आप और उठा सकते हैं या पास करके रुक सकते हैं।',
-  'Stack 7s': '7 पर 7',
   'Answer a 7 with a 7: the next player picks 4, then 6…': '7 का जवाब 7 से: अगला खिलाड़ी 4 उठाएगा, फिर 6…',
   '52 cards': '52 पत्ते',
   '104 cards, more 7s': '104 पत्ते, ज़्यादा 7',

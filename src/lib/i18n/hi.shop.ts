@@ -34,6 +34,7 @@ export const D: Dict = {
   'Coin shop': 'सिक्कों की दुकान',
   'Your coins': 'आपके सिक्के',
   'Rent for a day or a week. Nothing is kept for good.': 'एक दिन या हफ़्ते के लिए किराये पर लें। कुछ भी हमेशा के लिए नहीं।',
+  "Coins are only for fun inside the app; there's no real money.": 'सिक्के सिर्फ़ ऐप के अंदर मज़े के लिए हैं; इनमें कोई असली पैसा नहीं है।',
   'Buying again adds time, up to 28 days ahead. One XP boost and one coin boost at a time.': 'फिर ख़रीदने से समय बढ़ता है, 28 दिन आगे तक। एक बार में एक XP बूस्ट और एक सिक्का बूस्ट।',
   'Add time': 'समय बढ़ाएँ',
   running: 'चल रहा है',

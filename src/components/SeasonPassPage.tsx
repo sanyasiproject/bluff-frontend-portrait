@@ -17,6 +17,8 @@ import {
 import type { Auth } from '../useAuth';
 import { FullPage } from './FullPage';
 import { DAY_MS } from '../lib/common';
+import { Icon } from '../art/icons';
+import { useNow } from '../lib/useNow';
 
 /** a reward in a few words */
 export function rewardText(r: PassReward): { emoji: string; text: string } {
@@ -256,6 +258,84 @@ export function SeasonPassButton({ auth, online = true }: { auth: Auth; online?:
             Tier {p.tier}/{PASS_TIERS.length}
           </span>
         )}
+        {p && p.claimable > 0 && <span className="pass-dot" role="img" aria-label={`${p.claimable} rewards to claim`} />}
+        <span className="missions-chevron" aria-hidden>
+          ›
+        </span>
+      </button>
+      {open && <SeasonPassPage auth={auth} initial={p} onChange={setPass} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
+/** '12 days left' for the Home entry; null when the server sends no end date */
+export function passDaysLeft(p: PassResponse, now: number): string | null {
+  const ends = p.endsAt ? Date.parse(p.endsAt) : NaN;
+  if (Number.isNaN(ends)) return null;
+  const days = Math.ceil((ends - now) / DAY_MS);
+  return days <= 0 ? 'Ends today' : days === 1 ? '1 day left' : `${days} days left`;
+}
+
+/** the Home dock's Season pass tile: days left and a dot when a reward waits; hidden for guests and older servers */
+export function SeasonPassHomeButton({ auth, online = true }: { auth: Auth; online?: boolean }) {
+  const userId = auth.user?.id ?? null;
+  /** null until loaded; 'off' when the server has no pass yet */
+  const [pass, setPass] = useState<PassResponse | 'off' | null>(null);
+  const [open, setOpen] = useState(false);
+  // a fresh look each minute; the days left use the clock at render, as a new pass can arrive mid-minute
+  useNow(60_000);
+  // a season booked, called off or started reads the account again, and moves the pass's end
+  const season = auth.user?.rank?.season;
+  const nextSeasonAt = auth.user?.rank?.nextAt;
+
+  // another account: forget the old pass
+  useEffect(() => setPass(null), [userId]);
+  // load the pass, again once a waking server answers
+  useEffect(() => {
+    if (!userId || !online) return;
+    let live = true;
+    auth
+      .pass()
+      .then((p) => live && setPass(p))
+      .catch((err) => {
+        if (live && err instanceof ApiError && err.status === 404) setPass('off');
+      });
+    return () => {
+      live = false;
+    };
+  }, [userId, online, season, nextSeasonAt]);
+  const p = pass && pass !== 'off' ? pass : null;
+  // the pass ends: fetch the next one so the days left and the dot stay right
+  const endsAt = p?.endsAt ? Date.parse(p.endsAt) : NaN;
+  useEffect(() => {
+    if (Number.isNaN(endsAt) || !userId) return;
+    let live = true;
+    // timers can't wait longer than about 24 days; a few seconds late gives the server time to roll over
+    const timer = setTimeout(
+      () => {
+        auth
+          .pass()
+          .then((next) => live && setPass(next))
+          .catch(() => undefined);
+      },
+      Math.min(Math.max(0, endsAt - Date.now()) + 5_000, 2 ** 31 - 1),
+    );
+    return () => {
+      live = false;
+      clearTimeout(timer);
+    };
+  }, [endsAt, userId]);
+
+  if (!userId || (pass === 'off' && !open)) return null;
+  const left = p ? passDaysLeft(p, Date.now()) : null;
+  return (
+    <>
+      <button className="panel missions-entry pass-entry" onClick={() => setOpen(true)}>
+        <span className="missions-entry-emoji" aria-hidden>
+          <Icon name="xp" size={26} />
+        </span>
+        <span className="grow">Season pass</span>
+        {left && <span className="missions-pill">{left}</span>}
         {p && p.claimable > 0 && <span className="pass-dot" role="img" aria-label={`${p.claimable} rewards to claim`} />}
         <span className="missions-chevron" aria-hidden>
           ›

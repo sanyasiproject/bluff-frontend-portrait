@@ -30,6 +30,14 @@ export const D: Dict = {
   'Your gotis leave the board and it counts as a loss': 'आपकी गोटियाँ बोर्ड से हट जाएँगी और यह हार गिनी जाएगी',
   "Their gotis leave the board and they won't pay or win coins. With only one player left the game stops.":
     'उनकी गोटियाँ बोर्ड से हट जाएँगी और वे न सिक्के देंगे न जीतेंगे। एक ही खिलाड़ी बचे तो गेम रुक जाएगा।',
+  // joda house rule: the lobby option and the rules sheet
+  Joda: 'जोड़ा',
+  'Two gotis on one square can still be cut': 'एक खाने पर दो गोटियाँ भी कट सकती हैं',
+  "Two of one colour on a square can't be cut": 'एक खाने पर एक ही रंग की दो गोटियाँ नहीं कटतीं',
+  "Joda (host option): two or more gotis of one colour on one square make a joda. A single goti that lands on it can't cut it and just shares the square: that is not a kill, so no extra roll.":
+    'जोड़ा (होस्ट का विकल्प): एक ही रंग की दो या ज़्यादा गोटियाँ एक खाने पर हों तो जोड़ा बनता है। उस पर उतरने वाली अकेली गोटी उसे काट नहीं सकती, बस उसी खाने पर साथ रहती है: यह गोटी काटना नहीं गिना जाता, इसलिए एक और बारी नहीं मिलती।',
+  "Gotis can still move past a joda. It ends as soon as one of its gotis moves away. Your goti and your partner's goti together are not a joda.":
+    'गोटियाँ जोड़े को पार कर सकती हैं। उसकी एक भी गोटी हटते ही जोड़ा टूट जाता है। आपकी और आपके साथी की गोटी मिलकर जोड़ा नहीं बनातीं।',
 };
 
 export const P: Pattern[] = [
@@ -41,6 +49,8 @@ export const P: Pattern[] = [
   [/^🤝 (.+) moves? for (.+)$/, (m) => `🤝 ${who(m[1])} ${m[2]} की गोटियाँ चला रहे हैं`],
   [/^(\d+) pts$/, '$1 अंक'],
   [/^🔒 Level (\d+)$/, '🔒 लेवल $1'],
+  // the non-host lobby chip for the joda option
+  [/^Joda: (.+)$/, (m, tr) => `जोड़ा: ${tr(m[1])}`],
   // the leave confirm on a staked table
   [/^(.+ and it counts as a loss); you still pay your 🪙 (.+) stake\.$/, (m, tr) => `${tr(m[1])}, फिर भी आपको 🪙 ${m[2]} का दांव देना होगा।`],
 ];

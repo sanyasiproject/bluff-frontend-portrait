@@ -23,7 +23,6 @@ import { NotifyRow } from './NotifyRow';
 import { LangRow } from './LangRow';
 import { VoiceSettings } from './VoiceSettings';
 import { OnlineFriends } from './OnlineFriends';
-import { RulesPage } from './RulesPage';
 import { ReplayPage } from './ReplayPage';
 import { XpGuide } from './XpGuide';
 import { DailyLadder, FormStrip, GameList, Meter } from './ProfileParts';
@@ -52,7 +51,6 @@ export function ProfilePage({ auth, onClose, onOpenAdmin, roomCode, onInvite, on
   const [overview, setOverview] = useState<ProfileOverview | null>(null);
   const [friendsOpen, setFriendsOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
-  const [rulesOpen, setRulesOpen] = useState(false);
   /** the game whose replay is open */
   const [replayOf, setReplayOf] = useState<GameSummary | null>(null);
   const [avatarOpen, setAvatarOpen] = useState(false);
@@ -319,11 +317,6 @@ export function ProfilePage({ auth, onClose, onOpenAdmin, roomCode, onInvite, on
               </button>
             </div>
           )}
-          {user.role === 'admin' && (
-            <button className="btn block rules-btn" onClick={() => setRulesOpen(true)}>
-              📖 Rules & features <span className="tag">Admin</span>
-            </button>
-          )}
           <button
             className="btn ghost block"
             onClick={() => {
@@ -337,7 +330,6 @@ export function ProfilePage({ auth, onClose, onOpenAdmin, roomCode, onInvite, on
       )}
 
       {guideOpen && <XpGuide level={lvl.level} xp={lvl.xp} onClose={() => setGuideOpen(false)} />}
-      {rulesOpen && <RulesPage onClose={() => setRulesOpen(false)} />}
       {replayOf && <ReplayPage game={replayOf} load={auth.replay} onClose={() => setReplayOf(null)} />}
       {avatarOpen && <AvatarPicker auth={auth} onClose={() => setAvatarOpen(false)} />}
       {friendsOpen && <FriendsSheet auth={auth} roomCode={roomCode} onInvite={onInvite} onJoin={onJoin} onClose={() => setFriendsOpen(false)} />}

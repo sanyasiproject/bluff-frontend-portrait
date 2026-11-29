@@ -436,6 +436,15 @@
 .home-dock .how-to-btn .missions-entry-emoji {
   background: linear-gradient(135deg, #2a1a6e, var(--nt-violet));
 }
+.home-dock .pass-entry .missions-entry-emoji {
+  background: linear-gradient(135deg, var(--nt-cyan), var(--nt-violet));
+}
+/* the season pass's reward dot sits in the tile's top corner */
+.home-dock .pass-entry .pass-dot {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
 .home-dock :is(.missions-pill, .league-pill, .shop-entry-pill) {
   grid-area: pill;
   justify-self: start;

@@ -43,6 +43,15 @@ export const D: Dict = {
   'Rooms restored': 'वापस लाए रूम',
   'Most connections from one network': 'एक नेटवर्क से सबसे ज़्यादा कनेक्शन',
   Node: 'Node',
+  // database space box
+  'Database space': 'डेटाबेस की जगह',
+  Used: 'इस्तेमाल हुई',
+  unknown: 'पता नहीं',
+  Data: 'डेटा',
+  Indexes: 'इंडेक्स',
+  'On disk': 'डिस्क पर',
+  Documents: 'डॉक्यूमेंट',
+  'Biggest collections': 'सबसे बड़े कलेक्शन',
 };
 
 // the admin header's user count

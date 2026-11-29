@@ -1,0 +1,32 @@
+/* ---------- private messages: delete my own message for everyone ---------- */
+
+/* my bubbles open the delete button; the pointer also lets iOS Safari send the tap */
+.dm-bubble[role='button'] {
+  cursor: pointer;
+}
+
+.dm-bubble.picked {
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.75);
+}
+
+.dm-del {
+  align-self: flex-end;
+  min-height: 32px;
+  margin: 4px 2px 0;
+  padding: 6px 12px;
+  border: 1px solid rgba(229, 72, 77, 0.6);
+  border-radius: 999px;
+  background: rgba(229, 72, 77, 0.18);
+  color: #ffb3b5;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  /* scrolled into view above the sticky box to type in */
+  scroll-margin-bottom: 96px;
+}
+
+.dm-del:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}

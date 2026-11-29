@@ -14,6 +14,8 @@ export function LudoRules() {
       <li>{`Quick: gotis start open; the first to bring ${LUDO_QUICK_HOME} home wins.`}</li>
       <li>{`Timed: most points when time runs out. ${LUDO_POINTS.step} per square, ${LUDO_POINTS.kill} per kill, ${LUDO_POINTS.home} per goti home; a goti knocked off loses its squares.`}</li>
       <li>🔒 Master: your home lane opens only after your first kill.</li>
+      <li>🔗 Joda (host option): two or more gotis of one colour on one square make a joda. A single goti that lands on it can't cut it and just shares the square: that is not a kill, so no extra roll.</li>
+      <li>Gotis can still move past a joda. It ends as soon as one of its gotis moves away. Your goti and your partner's goti together are not a joda.</li>
       <li>👥 2 vs 2: partners sit opposite. Once your gotis are home you roll and move for your partner; the team wins when both are done.</li>
       <li>⏰ With the turn timer on, time up rolls and moves for you. Leaving mid-game counts as a loss.</li>
     </ul>

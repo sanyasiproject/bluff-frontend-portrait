@@ -9,6 +9,7 @@ import { api, errorText } from "../lib/api";
 import { gameInfo, type AdminStats as Stats } from "../types";
 import type { Auth } from "../useAuth";
 import { AdminChart, TopGames } from "./AdminChart";
+import { AdminDbSpace } from "./AdminDbSpace";
 
 /** auto refresh while the tab is open and the screen is shown */
 const REFRESH_MS = 30_000;
@@ -246,6 +247,8 @@ export function AdminStats({ auth }: { auth: Auth }) {
               <Fact label="Node" value={s.server.node} />
             </dl>
           </section>
+
+          <AdminDbSpace space={s.space} />
         </>
       )}
     </div>

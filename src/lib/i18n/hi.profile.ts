@@ -27,7 +27,6 @@ export const D: Dict = {
   'Recent games': 'हाल के गेम',
   'No games yet. Finish a game while logged in.': 'अभी कोई गेम नहीं। लॉग इन करके एक गेम पूरा करें।',
   'Change avatar': 'अवतार बदलें',
-  'Rules & features': 'नियम और फ़ीचर',
   'Removed by host': 'होस्ट ने हटाया',
   'Stopped, no coins moved': 'रुका, सिक्के नहीं कटे',
   '(guest)': '(मेहमान)',

@@ -10,6 +10,7 @@ import { InstallCard } from './InstallCard';
 import { LeagueButton } from './LeaguePage';
 import { MissionsButton } from './MissionsPage';
 import { ShopButton } from './ShopPage';
+import { SeasonPassHomeButton } from './SeasonPassPage';
 import { NotifyCard } from './NotifyCard';
 import { HomeNameCard } from './NameCard';
 import { OnlineFriends } from './OnlineFriends';
@@ -338,10 +339,11 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
       )}
 
       <OnlineFriends auth={auth} onJoin={(userId, watch) => actions.joinFriend(userId, watch, auth.user?.displayName ?? name)} />
-      {/* the dock: daily spin, missions, league, shop and lessons as glass tiles */}
+      {/* the dock: daily spin, missions, season pass, league, shop and lessons as glass tiles */}
       <nav className="home-dock" aria-label="More to do">
         <SpinButton auth={auth} />
         <MissionsButton auth={auth} online={online} />
+        <SeasonPassHomeButton auth={auth} online={online} />
         <LeagueButton auth={auth} online={online} />
         <ShopButton auth={auth} online={online} />
         <button className="panel missions-entry off-dock-btn" onClick={() => onOffline(false)}>

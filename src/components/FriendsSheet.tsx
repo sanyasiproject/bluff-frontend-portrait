@@ -6,6 +6,7 @@ import type { FriendsResponse, FriendView, PlayerSearchResult } from '../types';
 import type { Auth } from '../useAuth';
 import type { InviteAck } from '../useBluff';
 import { useDmUnread } from '../lib/dm';
+import { socket } from '../lib/socket';
 import { ConfirmBox } from './ConfirmBox';
 import { DmPage } from './DmPage';
 import { LevelBadge } from './LevelBadge';
@@ -103,6 +104,15 @@ export function FriendsSheet({ auth, roomCode, onInvite, onJoin, onClose }: Prop
     void load();
     const t = setInterval(() => void load(), 10_000);
     return () => clearInterval(t);
+  }, [load]);
+
+  // an ended friendship drops its row and chat at once
+  useEffect(() => {
+    const again = () => void load();
+    socket.on('dm:cleared', again);
+    return () => {
+      socket.off('dm:cleared', again);
+    };
   }, [load]);
 
   const act = async (fn: () => Promise<unknown>, done?: string) => {
@@ -381,7 +391,7 @@ export function FriendsSheet({ auth, roomCode, onInvite, onJoin, onClose }: Prop
       {unfriend && (
         <ConfirmBox
           title={`Remove ${unfriend.displayName} from your friends?`}
-          body="You can add each other again later."
+          body="Your chat will be deleted for both of you. You can add each other again later."
           action="Remove"
           onCancel={() => setUnfriend(null)}
           onConfirm={() => {

@@ -217,3 +217,25 @@
   white-space: nowrap;
   border: 0;
 }
+/* database space: green bar against the free plan (red above DB_SPACE_WARN_PCT) */
+.as-db-meter {
+  height: 12px;
+  border-radius: 6px;
+  background: var(--faint);
+  overflow: hidden;
+}
+.as-db-meter i {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--ok);
+}
+.as-db-meter.warn i {
+  background: var(--danger);
+}
+.as-db-used {
+  grid-column: 1 / -1;
+}
+.as-db-sub {
+  margin: 0;
+}

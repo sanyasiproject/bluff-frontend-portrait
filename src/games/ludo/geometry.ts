@@ -1,4 +1,4 @@
-import { LUDO_BASE, LUDO_COLORS, LUDO_HOME, LUDO_LAST_RING, LUDO_TOKENS, ludoCellOf, ludoPath, type LudoColor, type LudoSeat } from '../../types';
+import { LUDO_BASE, LUDO_COLORS, LUDO_HOME, LUDO_LAST_RING, LUDO_TOKENS, ludoCellOf, ludoJodaAt, ludoPath, ludoRingOf, type LudoColor, type LudoSeat } from '../../types';
 
 // Board maths: the 15×15 board turned so this phone's colour sits bottom left
 
@@ -61,6 +61,8 @@ export interface GotiSpot {
   dx: number;
   dy: number;
   scale: number;
+  /** joda rule on and this goti is one of a pair (or more) of its colour on a plain square */
+  joda: boolean;
 }
 
 const FAN: Record<number, [number, number][]> = {
@@ -70,12 +72,13 @@ const FAN: Record<number, [number, number][]> = {
 };
 
 /** every goti's spot; gotis on one square shrink and fan out */
-export function layout(seats: LudoSeat[], k: number): GotiSpot[] {
+export function layout(seats: LudoSeat[], k: number, joda = false): GotiSpot[] {
   const all: GotiSpot[] = [];
   for (const s of seats) {
     s.tokens.forEach((p, t) => {
       const [x, y] = spotOf(s.color, p, t, k);
-      all.push({ key: `${s.color}-${t}`, color: s.color, playerId: s.playerId, token: t, progress: p, x, y, dx: 0, dy: 0, scale: 1 });
+      const r = joda ? ludoRingOf(s.color, p) : null;
+      all.push({ key: `${s.color}-${t}`, color: s.color, playerId: s.playerId, token: t, progress: p, x, y, dx: 0, dy: 0, scale: 1, joda: r !== null && ludoJodaAt(s, r) });
     });
   }
   // home gotis line up along their triangle's long edge, shrinking as more arrive

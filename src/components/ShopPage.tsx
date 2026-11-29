@@ -301,6 +301,7 @@ export function ShopPage({ auth, onClose, initial = null, onChange }: Props) {
           <span aria-hidden>🪙</span> {formatCoins(shown)}
         </b>
         <span className="shop-hero-note">Rent for a day or a week. Nothing is kept for good.</span>
+        <span className="shop-hero-note">Coins are only for fun inside the app; there's no real money.</span>
       </section>
       {error && <p className="form-error">{error}</p>}
       {!data && !error && <p className="muted small">Loading…</p>}

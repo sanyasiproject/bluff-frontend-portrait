@@ -16,7 +16,7 @@ const set = (u: DmUnreadResponse) => {
   for (const l of listeners) l(u);
 };
 
-/** reads the unread counts again (after a new message, a read, or a reconnect) */
+/** reads the unread counts again (after a new message, a read, a delete, or a reconnect) */
 export async function refreshUnread(): Promise<void> {
   const t = token;
   if (!t) return set(EMPTY);
@@ -34,6 +34,8 @@ function wire() {
   const again = () => void refreshUnread();
   socket.on('dm', again);
   socket.on('dm:read', again);
+  socket.on('dm:deleted', again);
+  socket.on('dm:cleared', again);
   socket.on('connect', again);
   socket.on('friends:changed', again);
 }
