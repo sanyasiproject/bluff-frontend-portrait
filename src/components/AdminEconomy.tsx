@@ -4,7 +4,9 @@ import { cx } from '../lib/cards';
 import { formatCoins } from '../lib/coins';
 import type { CoinReason, EconomyReport } from '../types';
 import type { Auth } from '../useAuth';
+import { AdminAlerts } from './AdminAlerts';
 import { HBars, short, StackDays } from './AdminBars';
+import { AdminGifts } from './AdminGifts';
 
 /** the owner's notes on each coin source and sink, and what to change */
 const NOTES_URL = 'https://github.com/sanyasiproject/bluff-backend/blob/main/docs/economy.md';
@@ -22,13 +24,14 @@ const REASONS: Record<CoinReason, { label: string; color: string }> = {
   shop: { label: 'Shop', color: '#e5484d' },
   gift: { label: 'Gifts', color: '#f9a8d4' },
   admin: { label: 'Admin', color: '#b9b0e0' },
+  admin_gift: { label: 'Admin gifts', color: '#f4c95d' },
 };
 const KEYS = Object.keys(REASONS) as CoinReason[];
 const parts = (used: Partial<Record<CoinReason, number>>) => KEYS.filter((k) => (used[k] ?? 0) > 0).map((k) => ({ key: k, color: REASONS[k].color }));
 const pct = (r: number) => `${Math.round(r * 100)}%`;
 
 /** admin 🪙 Economy: coins in and out by reason per day, what is held, and warnings */
-export function AdminEconomy({ auth }: { auth: Auth }) {
+export function AdminEconomy({ auth, onOpenUser }: { auth: Auth; onOpenUser?: (id: string) => void }) {
   const [days, setDays] = useState(30);
   const [data, setData] = useState<EconomyReport | null>(null);
   const [busy, setBusy] = useState(false);
@@ -132,6 +135,10 @@ export function AdminEconomy({ auth }: { auth: Auth }) {
           </p>
         </>
       )}
+
+      {/* coin farming alerts, then gift to everyone */}
+      <AdminAlerts auth={auth} onOpenUser={onOpenUser} />
+      <AdminGifts auth={auth} />
     </div>
   );
 }

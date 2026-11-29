@@ -31,6 +31,8 @@ import {
   type ServerRestarting,
   SERVER_RESTART_TEXT,
   PIN_TEXT,
+  ADMIN_ROOM_TEXT,
+  type RoomKickedEvent,
 } from './types';
 import { mutedMember } from './lib/mute';
 
@@ -281,12 +283,13 @@ export function useBluff() {
       replacedRef.current = true;
       setReplaced(true);
     };
-    const onKicked = ({ code }: { code: string }) => {
+    const onKicked = ({ code, admin }: RoomKickedEvent) => {
       session.current = null;
       clearSession();
       viewRef.current = null;
       setView(null);
-      pushNote('error', `You were removed from room ${code} by the host`);
+      // an admin closed the room or removed me: said plainly
+      pushNote('error', admin ? ADMIN_ROOM_TEXT[admin] : `You were removed from room ${code} by the host`);
     };
     // one invite per friend; a newer one replaces the older
     const onInvite = (i: InviteEvent) => {
@@ -406,6 +409,9 @@ export function useBluff() {
           setView(null);
         }),
       kick: (memberId: string) => run(() => request('room:kick', { memberId })),
+      /** admin Rooms: watch any room (no PIN, no host's yes); true once I'm in */
+      adminWatch: async (code: string, name: string) =>
+        (await run(async () => enter(await request<Entered>('admin:watch', { code }), name))) !== null,
       /** the PIN sheet was closed */
       clearPinAsk: () => setPinAsk(null),
       /** host: lock the room with a 4-digit PIN, change it, or unlock it (null) */

@@ -18,6 +18,7 @@ import { AdminSwitches } from "./AdminSwitches";
 import { AdminGames } from "./AdminGames";
 import { AdminEconomy } from "./AdminEconomy";
 import "../styles/admin-ops.css";
+import { AdminRooms, takeBackToRooms } from "./AdminRooms";
 import { AdminUserPage } from "./AdminUserPage";
 import { BackButton } from "./BackButton";
 import { ConfirmBox } from "./ConfirmBox";
@@ -28,13 +29,14 @@ import { DAY_MS } from '../lib/common';
 
 type SwitchKey = "guestsAllowed" | "pushInvites";
 
-type AdminTab = "stats" | "users" | "switches" | "games" | "economy";
+type AdminTab = "stats" | "users" | "switches" | "games" | "economy" | "rooms";
 const ADMIN_TABS: { id: AdminTab; icon: string; label: string }[] = [
   { id: "stats", icon: "📊", label: "Stats" },
   { id: "users", icon: "👥", label: "Users" },
   { id: "switches", icon: "⚙️", label: "Switches" },
   { id: "games", icon: "🎮", label: "Games" },
   { id: "economy", icon: "🪙", label: "Economy" },
+  { id: "rooms", icon: "🚪", label: "Rooms" },
 ];
 
 /** which day of the season it is (day 1 is the day it started); null when the server doesn't know */
@@ -300,17 +302,20 @@ function AppSwitches({ auth }: { auth: Auth }) {
 export function AdminPanel({
   auth,
   onBack,
+  onWatch,
 }: {
   auth: Auth;
   onBack: () => void;
+  /** admin Rooms' Watch: true once the room is open */
+  onWatch?: (code: string) => Promise<boolean>;
 }) {
   const [search, setSearch] = useState("");
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [total, setTotal] = useState(0);
   const [error, setError] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
-  /** Stats first; Users is the search */
-  const [tab, setTab] = useState<AdminTab>("stats");
+  /** Stats first; Users is the search; back from watching a room, Rooms */
+  const [tab, setTab] = useState<AdminTab>(() => (takeBackToRooms() ? "rooms" : "stats"));
   useBack(onBack);
 
   const load = useCallback(
@@ -364,7 +369,8 @@ export function AdminPanel({
       {tab === "stats" && <AdminStats auth={auth} />}
       {tab === "switches" && <AdminSwitches auth={auth} />}
       {tab === "games" && <AdminGames auth={auth} />}
-      {tab === "economy" && <AdminEconomy auth={auth} />}
+      {tab === "economy" && <AdminEconomy auth={auth} onOpenUser={setOpenId} />}
+      {tab === "rooms" && <AdminRooms auth={auth} onWatch={onWatch} />}
 
       {tab === "users" && (
         <>

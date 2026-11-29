@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { api, errorText } from '../lib/api';
+import { chatOn, useAppSettings } from '../lib/appSettings';
 import { cx } from '../lib/cards';
 import { refreshUnread } from '../lib/dm';
 import { socket } from '../lib/socket';
@@ -34,6 +35,8 @@ export function DmPage({ auth, friend, onClose }: Props) {
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
+  // an admin switched private messages off: reading and deleting still work
+  const dmOff = !chatOn('dm', useAppSettings());
   /** my message whose delete button shows */
   const [picked, setPicked] = useState<string | null>(null);
   /** my message waiting for the delete confirm */
@@ -231,10 +234,12 @@ export function DmPage({ auth, friend, onClose }: Props) {
         }}
       >
         {error && <p className="form-error">{error}</p>}
+        {dmOff && <p className="muted small dm-off">Private messages are turned off for now</p>}
         <div className="dm-compose-row">
           <textarea
             className="input dm-input"
             rows={1}
+            disabled={dmOff}
             placeholder="Message"
             aria-label={`Message ${friend.displayName}`}
             maxLength={DM_MAX_LENGTH + 20}
@@ -248,7 +253,7 @@ export function DmPage({ auth, friend, onClose }: Props) {
               }
             }}
           />
-          <button className="btn primary" type="submit" disabled={sending || !text.trim() || left < 0}>
+          <button className="btn primary" type="submit" disabled={sending || !text.trim() || left < 0 || dmOff}>
             Send
           </button>
         </div>

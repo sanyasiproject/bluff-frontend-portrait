@@ -3,6 +3,7 @@ import { Flyers } from './components/Flyers';
 import { FriendOnline } from './components/FriendOnline';
 import { Home } from './components/Home';
 import { BonusPopup, InvitePopup } from './components/Popups';
+import { GiftPopup } from './components/GiftPopup';
 import { Reactions } from './components/Reactions';
 import { ShopFx } from './components/ShopFx';
 import { LiveVoiceSync } from './components/LiveVoice';
@@ -244,7 +245,7 @@ export default function App() {
       />
     );
   } else if (!view && adminOpen && auth.user?.role === 'admin') {
-    screen = <LazyAdminPanel auth={auth} onBack={() => setAdminOpen(false)} />;
+    screen = <LazyAdminPanel auth={auth} onBack={() => setAdminOpen(false)} onWatch={(code) => actions.adminWatch(code, auth.user?.displayName ?? 'Admin')} />;
   } else if (!view) {
     screen = (
       <Home
@@ -312,6 +313,8 @@ export default function App() {
         />
       )}
       {auth.bonus > 0 && !invite && <BonusPopup amount={auth.bonus} streak={auth.user?.loginStreak} onClose={auth.clearBonus} />}
+      {/* admin gifts after the daily bonus popup */}
+      {auth.gifts.length > 0 && auth.bonus === 0 && !invite && <GiftPopup gifts={auth.gifts} onClose={auth.clearGifts} />}
     </>
   );
 }

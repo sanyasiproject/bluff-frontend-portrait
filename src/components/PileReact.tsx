@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { chatOn, useAppSettings } from '../lib/appSettings';
 import { cx } from '../lib/cards';
 import { usePileReactions } from '../lib/pileReactions';
 import { loadPref, savePref } from '../lib/storage';
@@ -15,6 +16,8 @@ export function PileReact({ onReact, children }: { onReact: (index: number) => v
   const [open, setOpen] = useState(false);
   const timer = useRef<number>();
   const shown = usePileReactions();
+  // pile emoji are part of quick chat: an admin can switch them off
+  const quick = chatOn('quick', useAppSettings());
   // a one-time tip on this phone
   const [hint, setHint] = useState(() => loadPref(HINT_PREF) !== '1');
 
@@ -32,6 +35,7 @@ export function PileReact({ onReact, children }: { onReact: (index: number) => v
   };
   const start = () => {
     stop();
+    if (!quick) return;
     setPressing(true);
     timer.current = window.setTimeout(() => {
       setPressing(false);
@@ -61,8 +65,8 @@ export function PileReact({ onReact, children }: { onReact: (index: number) => v
           </span>
         ))}
       </div>
-      {hint && !open && <span className="pile-hint">Hold the pile to react</span>}
-      {open && (
+      {hint && !open && quick && <span className="pile-hint">Hold the pile to react</span>}
+      {open && quick && (
         <>
           <div className="pile-scrim" onPointerDown={(e) => e.stopPropagation()} onClick={() => setOpen(false)} />
           <div className="pile-tray" role="dialog" aria-label="React to the last play" onPointerDown={(e) => e.stopPropagation()}>

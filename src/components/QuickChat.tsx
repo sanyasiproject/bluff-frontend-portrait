@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { chatOn, useAppSettings } from '../lib/appSettings';
 import { useBack } from '../lib/back';
 import { chatSetOf, type ChatKind, type RoomView } from '../types';
 import { RoomChatInput, RoomChatList, useRoomChat } from './RoomChat';
@@ -11,6 +12,8 @@ export function QuickChat({ onSend, view }: { onSend: (kind: ChatKind, index: nu
   const { list, unread } = useRoomChat(view, open);
   // each game has its own emoji and lines
   const set = chatSetOf(view?.config.game);
+  // an admin switched quick chat off: no emoji or quick lines
+  const quick = chatOn('quick', useAppSettings());
   // one phone, no server: no chat
   const offline = useOffline();
   if (offline) return null;
@@ -32,20 +35,25 @@ export function QuickChat({ onSend, view }: { onSend: (kind: ChatKind, index: nu
             <div className="tray-handle" />
             {view && <RoomChatList list={list} meId={view.meId} />}
             {view && <RoomChatInput />}
-            <div className="reaction-row">
-              {set.reactions.map((emoji, i) => (
-                <button key={i} className="reaction-btn" aria-label={`React ${emoji}`} onClick={() => send('reaction', i)}>
-                  {emoji}
-                </button>
-              ))}
-            </div>
-            <div className="message-pills" data-no-translate>
-              {set.messages.map((text, i) => (
-                <button key={i} className="message-pill" onClick={() => send('message', i)}>
-                  {text}
-                </button>
-              ))}
-            </div>
+            {!quick && <p className="muted small quick-chat-off">Quick chat is turned off for now</p>}
+            {quick && (
+              <div className="reaction-row">
+                {set.reactions.map((emoji, i) => (
+                  <button key={i} className="reaction-btn" aria-label={`React ${emoji}`} onClick={() => send('reaction', i)}>
+                    {emoji}
+                  </button>
+                ))}
+              </div>
+            )}
+            {quick && (
+              <div className="message-pills" data-no-translate>
+                {set.messages.map((text, i) => (
+                  <button key={i} className="message-pill" onClick={() => send('message', i)}>
+                    {text}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       )}

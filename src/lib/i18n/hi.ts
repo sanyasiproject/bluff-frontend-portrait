@@ -37,12 +37,14 @@ import * as wordhunt from './hi.wordhunt';
 import * as fairplay from './hi.fairplay';
 import * as adminstats from './hi.adminstats';
 import * as adminops from './hi.adminops';
+import * as adminrooms from './hi.adminrooms';
 import * as offline from './hi.offline';
 import * as priv from './hi.private';
+import * as gifts from './hi.gifts';
 import type { Dict, Pattern } from './types';
 
 // later files win on the same exact line
-const dicts: Dict[] = [common.D, cards.D, titles.D, home.D, lobby1.D, lobby2.D, table.D, over.D, crazy7.D, rang.D, profile.D, social.D, missions.D, shop.D, league.D, hub.D, gamesinfo.D, ludo.D, snakes.D, rmcs.D, darts.D, dots.D, colorwar.D, fruit.D, spikes.D, chess.D, chessrules.D, carrom.D, bomb.D, seabattle.D, gomoku.D, uttt.D, wordhunt.D, extra.D, errors.D, fairplay.D, adminstats.D, adminops.D, offline.D, priv.D];
+const dicts: Dict[] = [gifts.D, common.D, cards.D, titles.D, home.D, lobby1.D, lobby2.D, table.D, over.D, crazy7.D, rang.D, profile.D, social.D, missions.D, shop.D, league.D, hub.D, gamesinfo.D, ludo.D, snakes.D, rmcs.D, darts.D, dots.D, colorwar.D, fruit.D, spikes.D, chess.D, chessrules.D, carrom.D, bomb.D, seabattle.D, gomoku.D, uttt.D, wordhunt.D, extra.D, errors.D, fairplay.D, adminstats.D, adminops.D, adminrooms.D, offline.D, priv.D];
 
 export const HI_DICT = new Map<string, string>(dicts.flatMap((d) => Object.entries(d)));
 
@@ -54,7 +56,10 @@ export const HI_PATTERNS: Pattern[] = [
   ...offline.P,
   ...priv.P,
   ...adminstats.P,
+  ...gifts.P,
   ...adminops.P,
+  // before lobby2's broad "Remove …?"
+  ...adminrooms.P,
   ...cards.P,
   ...table.P,
   // before Crazy 7's, whose card patterns would match Rang's lines first

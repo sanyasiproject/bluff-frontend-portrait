@@ -94,7 +94,7 @@ export function GameSwitchRow({ kind, sw, changed, onOpen }: { kind: GameKind; s
   );
 }
 
-function Seg<T extends string>({ value, options, onPick, label }: { value: T; options: [T, string][]; onPick: (v: T) => void; label: string }) {
+export function Seg<T extends string>({ value, options, onPick, label }: { value: T; options: [T, string][]; onPick: (v: T) => void; label: string }) {
   return (
     <div className="mini-seg" role="group" aria-label={label}>
       {options.map(([v, text]) => (

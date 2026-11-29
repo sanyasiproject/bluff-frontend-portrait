@@ -1,0 +1,108 @@
+/* admin Economy: gift to everyone, coin farming alerts, and the players' gift popup (phone upright: one column) */
+
+.ag-tip {
+  margin: -4px 0 0;
+}
+
+.ag-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ag-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ag-box .mini-seg {
+  flex-wrap: wrap;
+}
+
+.ag-box .mini-seg button {
+  flex: 1 1 auto;
+  white-space: nowrap;
+}
+
+.ag-ok {
+  color: var(--ok, #9dff5a);
+  font-weight: 700;
+  font-size: 13px;
+  text-align: center;
+}
+
+.ag-list,
+.ag-alerts,
+.ag-rules,
+.gift-pop-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ag-row,
+.ag-alert {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 13px;
+}
+
+.ag-row.ended {
+  opacity: 0.6;
+}
+
+.ag-row-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ag-live {
+  color: var(--ok, #9dff5a);
+  border-color: currentColor;
+}
+
+.ag-msg,
+.ag-meta,
+.ag-note,
+.ag-none {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.ag-alert {
+  border: 1px solid rgba(255, 197, 49, 0.55);
+  background: rgba(120, 60, 0, 0.35);
+}
+
+.ag-names {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+
+.ag-person {
+  font-weight: 700;
+}
+
+.ag-rules {
+  gap: 2px;
+}
+
+/* the players' popup: one line per gift */
+.gift-pop-list {
+  margin: 6px 0 12px;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}

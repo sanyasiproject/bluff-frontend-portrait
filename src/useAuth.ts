@@ -8,6 +8,7 @@ import type {
   AuthResponse,
   GameKind,
   GameSummary,
+  GiftClaim,
   LeagueResponse,
   MissionsResponse,
   PassClaimResponse,
@@ -38,6 +39,8 @@ export function useAuth() {
   const [pushInvites, setPushInvites] = useState<boolean | null>(null);
   /** daily login bonus just received, shown once as a popup */
   const [bonus, setBonus] = useState(0);
+  /** admin gifts just paid, shown once as one popup */
+  const [gifts, setGifts] = useState<GiftClaim[]>([]);
   /** friend requests waiting for me, shown as a red count */
   const [friendRequests, setFriendRequests] = useState(0);
 
@@ -50,10 +53,12 @@ export function useAuth() {
       return;
     }
     try {
-      const res = await api<{ user: PublicUser; bonus: number; friendRequests?: number }>('/me', { token: saved });
+      const res = await api<{ user: PublicUser; bonus: number; friendRequests?: number; gifts?: GiftClaim[] }>('/me', { token: saved });
       setUser(res.user);
       setFriendRequests(res.friendRequests ?? 0);
       if (res.bonus > 0) setBonus(res.bonus);
+      const paid = res.gifts ?? [];
+      if (paid.length > 0) setGifts((had) => [...had, ...paid.filter((g) => !had.some((h) => h.id === g.id))]);
     } catch (err) {
       // expired or revoked: fall back to guest
       if (err instanceof ApiError && err.status === 401) {
@@ -142,6 +147,8 @@ export function useAuth() {
     pushInvites,
     bonus,
     clearBonus: () => setBonus(0),
+    gifts,
+    clearGifts: () => setGifts([]),
     friendRequests,
     setFriendRequests,
     refresh,

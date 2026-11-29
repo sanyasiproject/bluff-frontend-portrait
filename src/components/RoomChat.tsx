@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { chatOn, useAppSettings } from '../lib/appSettings';
 import { cx } from '../lib/cards';
 import { isMuted, useMuteVersion } from '../lib/mute';
 import { markSeen, sayInRoom, unreadOf, useRoomChatSync, useRoomMessages } from '../lib/roomChat';
@@ -55,6 +56,8 @@ export function RoomChatInput() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const left = ROOM_CHAT_LENGTH - [...text].length;
+  // an admin switched room chat off: the list stays, typing waits
+  const off = !chatOn('room', useAppSettings());
 
   const submit = async () => {
     if (!text.trim() || busy) return;
@@ -80,12 +83,17 @@ export function RoomChatInput() {
         placeholder="Message the room"
         aria-label="Message everyone in the room"
         enterKeyHint="send"
+        disabled={off}
         onChange={(e) => setText(e.target.value)}
       />
-      <button className="btn primary" disabled={!text.trim() || busy}>
+      <button className="btn primary" disabled={!text.trim() || busy || off}>
         Send
       </button>
-      {(error || left <= 20) && <p className={cx('room-chat-note', error && 'form-error')}>{error ?? `${left} left`}</p>}
+      {off ? (
+        <p className="room-chat-note">Chat is turned off for now</p>
+      ) : (
+        (error || left <= 20) && <p className={cx('room-chat-note', error && 'form-error')}>{error ?? `${left} left`}</p>
+      )}
     </form>
   );
 }

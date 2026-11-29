@@ -1,0 +1,146 @@
+/* admin Rooms tab (portrait): one card per open room, stacked */
+
+/* six admin tabs: every tab gets its own column, however many there are */
+.admin .admin-tabs.admin-tabs-5 {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+
+.ar-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ar-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ar-room {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--faint);
+  border-radius: 16px;
+  background: var(--panel);
+}
+
+.ar-room.playing {
+  border-color: rgba(60, 207, 145, 0.45);
+}
+
+.ar-top,
+.ar-tags {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.ar-game {
+  font-weight: 700;
+}
+
+.ar-code {
+  margin-left: auto;
+  font-family: ui-monospace, Menlo, monospace;
+  letter-spacing: 0.08em;
+  font-size: 16px;
+  color: var(--gold);
+}
+
+.ar-phase {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--muted);
+}
+
+.ar-phase.playing {
+  background: rgba(60, 207, 145, 0.18);
+  color: var(--ok);
+}
+
+.ar-sub {
+  margin: 0;
+}
+
+.ar-seats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ar-seat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 2px 2px 2px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.ar-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.ar-remove {
+  min-width: 40px;
+}
+
+.ar-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.ar-dot.online {
+  background: var(--ok);
+}
+
+.ar-dot.away {
+  background: var(--gold);
+}
+
+.ar-dot.offline {
+  background: var(--danger);
+}
+
+.ar-dot.bot {
+  background: #7fb2ff;
+}
+
+.ar-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.ar-actions .btn {
+  flex: 1;
+}
+
+.ar-old {
+  padding: 24px 0;
+}

@@ -56,6 +56,9 @@ export const gameOpen = (kind: GameKind, s: PublicSettings | null) => s?.games[k
 /** a game shown on Home, in the picker and for lobby switching: on and not hidden */
 export const gameListed = (kind: GameKind, s: PublicSettings | null) => gameOpen(kind, s) && !s?.games[kind]?.hidden;
 
+/** a chat switch (room, quick or dm) is on; older servers don't send them: on */
+export const chatOn = (kind: keyof NonNullable<PublicSettings['chat']>, s: PublicSettings | null): boolean => s?.chat?.[kind] !== false;
+
 /** the catalog filtered to listed games */
 export const listedGames = (s: PublicSettings | null): GameInfo[] => GAME_CATALOG.filter((g) => gameListed(g.kind, s));
 

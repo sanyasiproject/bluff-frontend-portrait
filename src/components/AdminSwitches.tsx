@@ -4,6 +4,7 @@ import { timeAgo } from '../lib/dates';
 import { GAME_CATALOG, type AdminAuditEntry, type AdminSettingsResponse, type AppMaintenance, type AppSettings, type GameKind, type GameSwitch, type SettingsPatch } from '../types';
 import type { Auth } from '../useAuth';
 import { BannerEditor, bannerDraft, diffSwitches, GameSwitchRow, GameSwitchSheet, MaintenanceEditor, type BannerDraft } from './AdminSwitchParts';
+import { addChatDiff, ChatEditor, chatOf } from './AdminChatSwitches';
 import { ConfirmBox } from './ConfirmBox';
 
 /** saves a patch of the remote switches; the answer is the whole saved state */
@@ -16,6 +17,7 @@ export function AdminSwitches({ auth }: { auth: Auth }) {
   const [games, setGames] = useState<Record<GameKind, GameSwitch> | null>(null);
   const [banner, setBanner] = useState<BannerDraft>(bannerDraft(null));
   const [maint, setMaint] = useState<AppMaintenance>({ on: false });
+  const [chat, setChat] = useState(chatOf(null));
   const [open, setOpen] = useState<GameKind | null>(null);
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -28,6 +30,7 @@ export function AdminSwitches({ auth }: { auth: Auth }) {
     setGames(r.settings.games);
     setBanner(bannerDraft(r.settings.banner));
     setMaint(r.settings.maintenance ?? { on: false });
+    setChat(chatOf(r.settings));
   }, []);
 
   const load = useCallback(() => {
@@ -42,6 +45,7 @@ export function AdminSwitches({ auth }: { auth: Auth }) {
   if (!saved || !games) return <div className="as-wrap">{error ? <p className="form-error">{error}</p> : <p className="muted small">Loading…</p>}</div>;
 
   const { patch, lines } = diffSwitches(saved, games, banner, maint);
+  addChatDiff(saved, chat, patch, lines);
   const dirty = lines.length > 0;
 
   const save = async () => {
@@ -62,6 +66,7 @@ export function AdminSwitches({ auth }: { auth: Auth }) {
     setGames(saved.games);
     setBanner(bannerDraft(saved.banner));
     setMaint(saved.maintenance);
+    setChat(chatOf(saved));
     setNote('');
   };
 
@@ -69,6 +74,7 @@ export function AdminSwitches({ auth }: { auth: Auth }) {
     <div className="as-wrap sw-wrap">
       <MaintenanceEditor m={maint} onChange={setMaint} />
       <BannerEditor d={banner} onChange={setBanner} />
+      <ChatEditor chat={chat} onChange={setChat} />
 
       <section className="panel as-panel">
         <h3>🎮 Games</h3>

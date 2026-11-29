@@ -88,6 +88,11 @@ export const D: Dict = {
   Bets: 'बेट',
   'Daily games': 'रोज़ के गेम',
   Gifts: 'तोहफ़े',
+  // chat switches
+  'Room chat': 'रूम चैट',
+  'Quick chat': 'क्विक चैट',
+  'Private messages': 'निजी मैसेज',
+  'Off: nobody can send that kind of message. Old messages can still be read and deleted.': 'बंद: कोई भी ऐसा मैसेज नहीं भेज पाएगा। पुराने मैसेज अब भी पढ़े और मिटाए जा सकते हैं।',
 };
 
 export const P: Pattern[] = [
