@@ -1,27 +1,28 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import { REMOVE_VOTE, type RoomView } from '../types';
+import { canStartRemoveVote, REMOVE_VOTE, type RoomView } from '../types';
 import type { Actions } from '../useBluff';
 import { serverNow } from '../lib/serverClock';
 
-// The remove vote: "Vote to remove" in a player's sheet, and the banner with yes/needed, the 30 s countdown and Yes/No
+// The remove vote: "Vote to remove" in a player's sheet, and the banner with yes/needed, the countdown, Yes/No and the host's Remove/Keep
 
 /** the room and its vote actions, for sheets drawn deep inside the tables */
 export const RoomVoteContext = createContext<{ view: RoomView; actions: Actions } | null>(null);
 
-/** people (not bots) in the room, seated or watching */
-const peopleIn = (view: RoomView) => [...view.players, ...view.watchers].filter((p) => !('bot' in p && p.bot)).length;
-
-/** shown for another person or bot when a vote may start: I'm in the room, 3+ people here, none running */
+/** shown for another person when I may start a vote on them (seated, not the host; the host as target needs 3+ seated) */
 export function VoteRemoveButton({ targetId, name, onDone }: { targetId: string; name: string; onDone: () => void }) {
   const ctx = useContext(RoomVoteContext);
   const [sure, setSure] = useState(false);
   if (!ctx) return null;
   const { view, actions } = ctx;
-  const inRoom = [...view.players, ...view.watchers].some((p) => p.id === view.meId);
-  if (!inRoom || targetId === view.meId || view.vote || peopleIn(view) < REMOVE_VOTE.minPeople) return null;
+  if (!canStartRemoveVote(view, targetId)) return null;
+  const host = targetId === view.hostId;
   return sure ? (
     <div className="confirm-inline">
-      <p>{`Start a vote to remove ${name}? More than half of the others must say yes within 30 s.`}</p>
+      <p>
+        {host
+          ? `Start a vote to remove the host ${name}? Everyone else playing must say yes within 30 s.`
+          : `Start a vote to remove ${name}? Everyone playing must say yes, then the host decides.`}
+      </p>
       <div className="confirm-actions">
         <button className="btn ghost" onClick={() => setSure(false)}>
           Cancel
@@ -54,16 +55,47 @@ export function VoteBanner({ view, actions }: { view: RoomView; actions: Actions
     return () => window.clearInterval(t);
   }, [v?.endsAt]);
   if (!v) return null;
-  const name = (id: string) => [...view.players, ...view.watchers].find((p) => p.id === id)?.name ?? 'Someone';
-  const left = Math.max(0, Math.ceil((v.endsAt - serverNow()) / 1000));
+  const who = (id: string) => [...view.players, ...view.watchers].find((p) => p.id === id)?.name ?? 'Someone';
+  const msLeft = Math.max(0, v.endsAt - serverNow());
+  const left = Math.ceil(msLeft / 1000);
   const me = v.target === view.meId;
+  const name = me ? 'you' : who(v.target);
+  const host = view.meId === view.hostId;
+  const count = (
+    <p className="vote-count">
+      <span>{`✅ ${v.yes} / ${v.needed} needed`}</span>
+      <span className="vote-left">{`⏱ ${left}s`}</span>
+    </p>
+  );
+
+  // everyone said yes: the host removes or keeps them
+  if (v.awaitingHost) {
+    const share = Math.min(1, msLeft / REMOVE_VOTE.approveMs);
+    return (
+      <div className="vote-banner" role="status">
+        <p className="vote-title">{host ? `Remove ${name}?` : `Waiting for the host to remove ${name}`}</p>
+        {count}
+        <div className="vote-bar" aria-hidden>
+          <span style={{ transform: `scaleX(${share})` }} />
+        </div>
+        {host && (
+          <div className="vote-actions">
+            <button className="btn small ghost" onClick={() => void actions.voteApprove(false)}>
+              Keep
+            </button>
+            <button className="btn small danger" onClick={() => void actions.voteApprove(true)}>
+              Remove
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="vote-banner" role="status">
-      <p className="vote-title">{me ? 'A vote to remove you is running' : `🗳️ Remove ${name(v.target)}?`}</p>
-      <p className="vote-count">
-        <span>{`✅ ${v.yes} / ${v.needed} needed`}</span>
-        <span className="vote-left">{`⏱ ${left}s`}</span>
-      </p>
+      <p className="vote-title">{me ? 'A vote to remove you is running' : v.hostTarget ? `🗳️ Remove the host ${name}?` : `🗳️ Remove ${name}?`}</p>
+      {count}
       {v.canVote && v.myVote === null && (
         <div className="vote-actions">
           <button className="btn small ghost" onClick={() => void actions.vote(false)}>

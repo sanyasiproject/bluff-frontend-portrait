@@ -4,12 +4,17 @@ import { askPermission, autoPush } from '../lib/push';
 import { cx } from '../lib/cards';
 import type { Auth } from '../useAuth';
 import { Backdrop } from './Overlays';
+import { RESET_DONE, ResetPasswordForm } from './ResetPasswordForm';
 
 export type AccountMode = 'login' | 'register';
 
 /** log in or create an account; guests can still play without one */
-export function AccountSheet({ initial, auth, onClose }: { initial: AccountMode; auth: Auth; onClose: () => void }) {
+export function AccountSheet({ initial, auth, onClose, onToast }: { initial: AccountMode; auth: Auth; onClose: () => void; onToast?: (text: string) => void }) {
   const [mode, setMode] = useState<AccountMode>(initial);
+  // Forgot password? opens the admin-code form in place of Log in
+  const [forgot, setForgot] = useState(false);
+  // logged in by a reset code with no toast to show it: the sheet says it once
+  const [resetDone, setResetDone] = useState(false);
   const [username, setUsername] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [password, setPassword] = useState('');
@@ -32,6 +37,34 @@ export function AccountSheet({ initial, auth, onClose }: { initial: AccountMode;
       setBusy(false);
     }
   };
+
+  if (resetDone) {
+    return (
+      <Backdrop onClose={onClose}>
+        <p className="form-ok">{RESET_DONE}</p>
+        <button className="btn primary block" onClick={onClose}>
+          OK
+        </button>
+      </Backdrop>
+    );
+  }
+
+  if (forgot) {
+    return (
+      <Backdrop onClose={onClose}>
+        <ResetPasswordForm
+          auth={auth}
+          onBack={() => setForgot(false)}
+          onDone={(res) => {
+            void autoPush(res.token, res.user.id, null);
+            if (!onToast) return setResetDone(true);
+            onToast(RESET_DONE);
+            onClose();
+          }}
+        />
+      </Backdrop>
+    );
+  }
 
   return (
     <Backdrop onClose={onClose}>
@@ -90,6 +123,11 @@ export function AccountSheet({ initial, auth, onClose }: { initial: AccountMode;
         <button className="btn primary block" disabled={busy || !username.trim() || !password}>
           {busy ? 'Please wait…' : mode === 'login' ? 'Log in' : 'Create account'}
         </button>
+        {mode === 'login' && (
+          <button type="button" className="link-btn forgot-link" onClick={() => setForgot(true)}>
+            Forgot password?
+          </button>
+        )}
       </form>
       <p className="muted small center-text">Your wins, stats and coins are saved to your account. Guests can still play without one.</p>
     </Backdrop>

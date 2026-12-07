@@ -1,5 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react';
-import type { RoomMessage } from '../types';
+import { ROOM_CHAT_MAX, type RoomMessage } from '../types';
 import { socket } from './socket';
 
 // the current room's chat list, kept on the server while the room exists; the app holds a copy
@@ -30,7 +30,8 @@ function changed(): void {
 
 socket.on('room:msg', (m: RoomMessage) => {
   if (!code || messages.some((x) => x.id === m.id)) return;
-  messages = [...messages, m];
+  // keep only what the server keeps
+  messages = [...messages, m].slice(-ROOM_CHAT_MAX);
   changed();
 });
 socket.on('connect', () => {
@@ -45,7 +46,7 @@ async function load(forCode: string): Promise<void> {
     if (code !== forCode || !res.ok || !Array.isArray(res.messages)) return;
     // lines that came in while loading are in the list already
     const ids = new Set(res.messages.map((m) => m.id));
-    messages = [...res.messages, ...messages.filter((m) => !ids.has(m.id))].sort((a, b) => a.id - b.id);
+    messages = [...res.messages, ...messages.filter((m) => !ids.has(m.id))].sort((a, b) => a.id - b.id).slice(-ROOM_CHAT_MAX);
     changed();
   } catch {
     stale = true;

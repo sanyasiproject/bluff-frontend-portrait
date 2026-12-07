@@ -2,9 +2,10 @@ import { useSyncExternalStore } from 'react';
 import type { LiveVoiceJoin, RoomView, RtcSignal } from '../types';
 import { request, socket } from './socket';
 import { mutedMember, onMuteChange } from './mute';
+import { chatOn, getAppSettings } from './appSettings';
 
 /**
- * Live voice: phones talk to each other directly (WebRTC, one connection per other seated player in voice); the server only
+ * Live voice: phones talk to each other directly (WebRTC, one connection per other person in voice, players or watchers); the server only
  * passes each pair one offer and one answer. Problems never pop up: a seat shows 🔇, reconnects happen quietly, and at most one
  * short line per room says this network can't connect.
  */
@@ -359,7 +360,17 @@ export async function setMic(on: boolean): Promise<string | null> {
   }
 }
 
-/** follows the room: connects to players who join voice, drops those who leave it, and turns off when this player can't be in it */
+/** may this member be in voice: a logged-in seated player, or a logged-in watcher while the host lets watchers talk */
+export function voiceAllowed(view: RoomView, id: string | null): boolean {
+  // an admin turned live voice off for the whole app
+  if (!chatOn('voice', getAppSettings())) return false;
+  const seat = view.players.find((p) => p.id === id);
+  if (seat) return !!seat.registered && !seat.bot && !!view.config.voice;
+  const w = view.watchers.find((x) => x.id === id);
+  return !!w && !!w.username && view.watchTalk === true && !!view.config.voice;
+}
+
+/** follows the room: connects to everyone in voice (players and watchers), drops those who leave it, and turns off when this member can't be in it */
 export function syncLiveVoice(view: RoomView | null): void {
   lastView = view;
   if (!view || view.code !== roomCode) {
@@ -378,16 +389,16 @@ export function syncLiveVoice(view: RoomView | null): void {
   if (!isOn()) {
     // 🔊 is on by default: once per room for a seated, logged-in player while the room allows voice (the mic stays off)
     const seat = view.players.find((p) => p.id === meId);
-    if (!autoHeard && !hearOffHere && !busy && !joining && seat?.registered && view.config.voice) {
+    if (!autoHeard && !hearOffHere && !busy && !joining && seat?.registered && view.config.voice && chatOn('voice', getAppSettings())) {
       autoHeard = true;
       void setHear(true, true);
     }
     emit();
     return;
   }
-  const me = view.players.find((p) => p.id === meId);
-  // watching now, logged out, or the host turned voice off: off here too
-  if (!me || !me.registered || !view.config.voice) {
+  const me = [...view.players, ...view.watchers].find((p) => p.id === meId);
+  // logged out, the host turned voice off or muted watchers: off here too
+  if (!me || !voiceAllowed(view, meId)) {
     turnOff(false);
     emit();
     return;
@@ -403,7 +414,8 @@ export function syncLiveVoice(view: RoomView | null): void {
     emit();
     return;
   }
-  others = view.players.filter((p) => p.live && p.id !== meId).map((p) => p.id);
+  // a peer goes the moment the view says it is no longer live
+  others = [...view.players, ...view.watchers].filter((p) => p.live && p.id !== meId).map((p) => p.id);
   for (const id of [...peers.keys()]) if (!others.includes(id)) closePeer(id);
   for (const id of others) {
     if (peers.has(id)) continue;

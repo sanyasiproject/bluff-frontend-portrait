@@ -397,8 +397,11 @@ export function AdminPanel({
                     <b>{u.displayName}</b>{" "}
                     <LevelBadge level={levelOf(u.stats)} />{" "}
                     {u.role === "admin" && <span className="tag">Admin</span>}
-                    {u.blocked && (
+                    {u.blocked && !u.deleted && (
                       <span className="tag danger-tag">Blocked</span>
+                    )}
+                    {u.deleted && (
+                      <span className="tag danger-tag">Deleted</span>
                     )}
                     <span className="muted small admin-user-sub">
                       @{u.username} · {u.stats.gamesPlayed} games ·{" "}

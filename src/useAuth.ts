@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api, ApiError, serverStatus } from './lib/api';
+import { asGamePage, gamePageQuery } from './lib/gamePage';
 import { disablePush } from './lib/push';
 import { reconnectSocket, socket } from './lib/socket';
 import { loadAuthToken, saveAuthToken } from './lib/storage';
@@ -16,6 +17,7 @@ import type {
   ProfileOverview,
   PublicUser,
   ReplayResponse,
+  ResetPasswordBody,
   RivalRecord,
   RivalsResponse,
   ServerInfo,
@@ -156,6 +158,9 @@ export function useAuth() {
       signIn(await api<AuthResponse>('/auth/login', { body: { username, password } })),
     register: async (username: string, password: string, displayName: string) =>
       signIn(await api<AuthResponse>('/auth/register', { body: { username, password, displayName } })),
+    /** forgot password: the admin's 6-digit code sets a new password and logs in, like login */
+    resetPassword: async (username: string, code: string, password: string) =>
+      signIn(await api<AuthResponse>('/auth/reset', { body: { username, code, password } satisfies ResetPasswordBody })),
     /** the player's own display name; throws with the server's reason (e.g. when the next change is allowed) */
     changeName: async (displayName: string) => {
       const res = await api<{ user: PublicUser }>('/me/name', { body: { displayName }, token });
@@ -203,6 +208,9 @@ export function useAuth() {
       await api('/auth/logout', { method: 'POST', token: old }).catch(() => undefined);
     },
     myGames: async () => (await api<{ games: GameSummary[] }>('/me/games?limit=10', { token })).games,
+    /** one page of my saved games, newest first, optionally one game only */
+    myGamesPage: async (page: number, game: GameKind | null = null) =>
+      asGamePage(await api<{ games: GameSummary[] }>(`/me/games?${gamePageQuery(page, game)}`, { token })),
     /** one of my games move by move */
     replay: (id: string) => api<ReplayResponse>(`/me/games/${encodeURIComponent(id)}/replay`, { token }),
     overview: () => api<ProfileOverview>('/me/overview', { token }),

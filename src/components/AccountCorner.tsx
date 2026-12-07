@@ -1,4 +1,4 @@
-import { Suspense, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { compactCoins } from '../lib/coins';
 import { levelOf } from '../types';
 import type { Auth } from '../useAuth';
@@ -23,11 +23,19 @@ interface Props {
   onJoin?: (userId: string, watch: boolean) => Promise<boolean>;
   /** the green online-friends count; off where the screen has its own Friends button (lobby) */
   showOnline?: boolean;
+  /** shows a line after Forgot password logs in */
+  onToast?: (text: string) => void;
 }
 
 /** top-right corner: coins + avatar that opens the profile page, or a Log in button for guests */
-export function AccountCorner({ auth, onOpenAdmin, roomCode, onInvite, onJoin, showOnline = true }: Props) {
+export function AccountCorner({ auth, onOpenAdmin, roomCode, onInvite, onJoin, showOnline = true, onToast }: Props) {
   const [sheet, setSheet] = useState<Sheet | null>(null);
+  const [loginHint, setLoginHint] = useState(false);
+  useEffect(() => {
+    if (!loginHint) return;
+    const t = window.setTimeout(() => setLoginHint(false), 2400);
+    return () => window.clearTimeout(t);
+  }, [loginHint]);
   const friends = useOnlineFriends(auth.user && showOnline ? auth.token : null);
   const unread = useDmUnread(auth.user ? auth.token : null);
   const close = () => setSheet(null);
@@ -69,12 +77,23 @@ export function AccountCorner({ auth, onOpenAdmin, roomCode, onInvite, onJoin, s
           )}
         </button>
       ) : (
-        <button className="btn small primary login-pill" onClick={() => setSheet('login')}>
+        <button
+          className={`btn small primary login-pill${roomCode ? ' off' : ''}`}
+          aria-disabled={roomCode ? true : undefined}
+          title={roomCode ? 'Leave the room first' : undefined}
+          onClick={() => (roomCode ? setLoginHint(true) : setSheet('login'))}
+        >
           Log in
         </button>
       )}
+      {/* logging in inside a room would keep the old guest seat */}
+      {!user && roomCode && loginHint && (
+        <span className="login-hint" role="status">
+          Leave the room first
+        </span>
+      )}
 
-      {(sheet === 'login' || sheet === 'register') && <AccountSheet initial={sheet} auth={auth} onClose={close} />}
+      {(sheet === 'login' || sheet === 'register') && <AccountSheet initial={sheet} auth={auth} onClose={close} onToast={onToast} />}
       {sheet === 'friends' && user && <FriendsSheet auth={auth} roomCode={roomCode} onInvite={onInvite} onJoin={onJoin} onClose={close} />}
       {sheet === 'profile' && user && (
         <Suspense fallback={null}>

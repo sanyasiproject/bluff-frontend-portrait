@@ -1,0 +1,46 @@
+/* Admin user page: one-time reset code box, deleted line, rename lock and warning */
+.aa-code-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 12px;
+  border-radius: 14px;
+  background: rgba(255, 204, 128, 0.12);
+  border: 1px dashed rgba(255, 204, 128, 0.5);
+  text-align: center;
+}
+
+.aa-code {
+  font-size: 34px;
+  letter-spacing: 6px;
+  font-variant-numeric: tabular-nums;
+  user-select: all;
+}
+
+.aa-code-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.aa-deleted {
+  margin: 0;
+  text-align: center;
+  font-weight: 800;
+  color: #ff9a9d;
+}
+
+.aa-lock {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.aa-warn {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 204, 128, 0.14);
+  color: #ffcc80;
+  font-size: 14px;
+}

@@ -1,7 +1,7 @@
 import { cx } from '../lib/cards';
 import { formatCoins } from '../lib/coins';
 import { nextTitle, TITLES } from '../lib/progress';
-import { MIN_REWARD_GAME_SEC, MISSIONS, SECRET_XP, XP_RULES, xpForLevel, type MissionPeriod } from '../types';
+import { MIN_REWARD_GAME_LABEL, MISSIONS, SECRET_XP, XP_RULES, xpForLevel, type MissionPeriod } from '../types';
 import { Backdrop } from './Overlays';
 
 /** the XP one daily or weekly mission pays, as a range */
@@ -39,8 +39,7 @@ export function XpGuide({ level, xp, onClose }: { level: number; xp: number; onC
         ))}
       </ul>
       <p className="muted small">
-        Every finished game counts, win or lose. Missions and secret cards need games of {MIN_REWARD_GAME_SEC / 60} min or more. Wrong
-        Bluff calls, stopped games and guest games give no XP.
+        {`Every finished game counts, win or lose. Missions and secret cards need games of ${MIN_REWARD_GAME_LABEL} or more. Wrong Bluff calls, stopped games and guest games give no XP.`}
       </p>
 
       <p className="label">Titles</p>

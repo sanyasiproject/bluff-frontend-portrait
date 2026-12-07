@@ -1,19 +1,23 @@
 import { useEffect } from 'react';
+import { useAppSettings } from '../lib/appSettings';
 import { cx } from '../lib/cards';
-import { setHear, setMic, syncLiveVoice, useLiveVoice } from '../lib/liveVoice';
+import { setHear, setMic, syncLiveVoice, useLiveVoice, voiceAllowed } from '../lib/liveVoice';
 import type { PublicPlayer, RoomView } from '../types';
 
 /** keeps live voice in step with the room; mounted once in App */
 export function LiveVoiceSync({ view }: { view: RoomView | null }) {
-  useEffect(() => syncLiveVoice(view), [view]);
+  // the admin's voice switch turning off tears every peer down at once
+  const settings = useAppSettings();
+  useEffect(() => syncLiveVoice(view), [view, settings]);
   return null;
 }
 
-/** 🔊 hear and 🎙️ talk, each saying ON or OFF; only for logged-in players with a seat, while the host has voice on. wide: the lobby row, with words */
+/** 🔊 hear and 🎙️ talk, each saying ON or OFF; for logged-in players with a seat (and watchers while the host lets them talk), while the host has voice on. wide: the lobby row, with words */
 export function LiveVoiceButtons({ view, onToast, wide = false }: { view: RoomView; onToast: (text: string) => void; wide?: boolean }) {
   const v = useLiveVoice();
-  const me = view.players.find((p) => p.id === view.meId);
-  if (!me || !me.registered || me.bot || !view.config.voice) return null;
+  // re-render when the admin's voice switch changes
+  useAppSettings();
+  if (!voiceAllowed(view, view.meId)) return null;
   const say = (err: string | null) => err && onToast(`🎙️ ${err}`);
   return (
     <div className={cx('live-voice', wide && 'wide')} role="group" aria-label="Live voice">
@@ -58,7 +62,7 @@ export function LiveVoiceNotice() {
 }
 
 /** a player's mic on their box: 🎙️ green when talking, crossed out when their mic is off, ⚠️ when this phone can't hear them yet */
-export function LiveMark({ player }: { player: PublicPlayer }) {
+export function LiveMark({ player }: { player: Pick<PublicPlayer, 'id' | 'name' | 'live' | 'mic'> }) {
   const v = useLiveVoice();
   if (!player.live) return null;
   const stuck = v.stuck.includes(player.id);

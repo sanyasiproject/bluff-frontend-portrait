@@ -146,6 +146,13 @@ p {
   font-weight: 700;
 }
 
+/* Forgot password? on the log-in sheet: a full-size tap target */
+.link-btn.forgot-link {
+  align-self: center;
+  min-height: 44px;
+  padding: 0 12px;
+}
+
 .icon-btn {
   display: grid;
   place-items: center;
@@ -368,6 +375,26 @@ p {
 
 .login-pill {
   min-height: 38px;
+}
+
+/* in a room: log in waits until the player leaves */
+.login-pill.off {
+  opacity: 0.55;
+}
+
+.login-hint {
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.6);
+  color: var(--ink);
+  font-size: 13px;
+  white-space: nowrap;
+  animation: login-hint-fade 2.4s ease forwards;
+}
+
+@keyframes login-hint-fade {
+  0%, 80% { opacity: 1; }
+  100% { opacity: 0; }
 }
 
 .guest-hint {

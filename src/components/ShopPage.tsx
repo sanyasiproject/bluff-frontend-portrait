@@ -11,7 +11,7 @@ import { cx } from '../lib/cards';
 import { compactCoins, formatCoins } from '../lib/coins';
 import { confetti, useCountUp } from '../lib/motion';
 import { useNow } from '../lib/useNow';
-import { MAX_SHIELDS, MIN_REWARD_GAME_SEC, SHOP_ITEMS, shopItemOf, type ShopItem, type ShopKind, type ShopLookKind, type ShopResponse } from '../types';
+import { MAX_SHIELDS, MIN_REWARD_GAME_LABEL, SHOP_ITEMS, shopItemOf, type ShopItem, type ShopKind, type ShopLookKind, type ShopResponse } from '../types';
 import type { Auth } from '../useAuth';
 import { ConfirmBox } from './ConfirmBox';
 import { FullPage } from './FullPage';
@@ -47,7 +47,7 @@ interface SectionDef {
 }
 
 const SECTIONS: readonly SectionDef[] = [
-  { kind: 'xp', title: '⚡ XP boosts', note: `Games of ${MIN_REWARD_GAME_SEC / 60} min or more · one at a time` },
+  { kind: 'xp', title: '⚡ XP boosts', note: `Games of ${MIN_REWARD_GAME_LABEL} or more · one at a time` },
   { kind: 'coins', title: '🪙 Coin boost', note: 'Daily ladder and mission coins · one at a time' },
   { kind: 'shield', title: '🛡️ Rank protection', note: `Ranked games · used up on your next ranked loss · hold up to ${MAX_SHIELDS}` },
   { kind: 'aura', title: '✨ Auras', note: 'On your seat, card backs and profile, for everyone' },

@@ -53,6 +53,9 @@ export const D: Dict = {
   'Pick a card first, or play one': 'पहले पत्ता उठाएँ, या एक चलें',
   'Pick someone else': 'किसी और को चुनें',
   'Players changed, tap Start again': 'खिलाड़ी बदल गए, फिर से शुरू दबाएँ',
+  'Settings changed, tap Start again': 'सेटिंग बदल गई, फिर से शुरू दबाएँ',
+  'The game is starting. Try again in a moment': 'गेम शुरू हो रहा है। थोड़ी देर में फिर कोशिश करें',
+  'Finish your staked game first': 'पहले अपना दाँव वाला गेम पूरा करें',
   'Put down at least 1 card': 'कम से कम 1 पत्ता रखें',
   'Ranked tables are for people only. Remove the bots first': 'रैंक्ड टेबल सिर्फ़ इंसानों के लिए हैं। पहले बॉट हटाएँ',
   'Room code is 4 letters': 'कमरा कोड 4 अक्षर का होता है',
@@ -102,6 +105,8 @@ export const D: Dict = {
   'This browser can’t use the mic': 'यह ब्राउज़र माइक इस्तेमाल नहीं कर सकता',
   'Allow the microphone to talk': 'बात करने के लिए माइक की इजाज़त दें',
   'Could not turn the mic on': 'माइक चालू नहीं हो पाया',
+  'Use at least one letter or number': 'कम से कम एक अक्षर या अंक लिखें',
+  'A blocked word can’t be one letter repeated': 'रोका गया शब्द एक ही अक्षर दोहराकर नहीं बन सकता',
 };
 
 export const P: Pattern[] = [

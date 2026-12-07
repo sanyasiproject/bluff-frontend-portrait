@@ -1,129 +1,8 @@
 import type { CSSProperties } from 'react';
-import { cx, placeLabel } from '../lib/cards';
-import { compactCoins, formatCoins, signedCoins } from '../lib/coins';
-import { dateTime } from '../lib/dates';
+import { cx } from '../lib/cards';
+import { compactCoins, formatCoins } from '../lib/coins';
 import { earnedFromGames, nextGameReward, percent } from '../lib/progress';
-import { DAILY_GAME_REWARDS, MIN_REWARD_GAME_SEC, type GameSummary, type LifetimeStats } from '../types';
-
-function result(g: GameSummary): [string, string] {
-  if (g.kicked) return ['🚫', 'Removed by host'];
-  if (g.status === 'ended_early') return ['⏹', 'Stopped, no coins moved'];
-  if (g.won) return ['🥇', 'Won'];
-  if (g.lost) return ['🙈', 'Lost'];
-  return ['🎖', g.place ? `Finished ${placeLabel(g.place)}` : 'Played'];
-}
-
-const minutes = (sec: number) => (sec < 60 ? `${sec}s` : `${Math.round(sec / 60)} min`);
-
-/** one past game; tap to see the players' details */
-function GameCard({ g, onReplay }: { g: GameSummary; onReplay?: (g: GameSummary) => void }) {
-  const [icon, text] = result(g);
-  // older games have no game name: they're Bluff
-  const crazy7 = g.game === 'crazy7';
-  const rang = g.game === 'rang';
-  return (
-    <li>
-      <details className="game-card">
-        <summary className="game-card-top">
-          <span className="game-icon">{icon}</span>
-          <div className="grow">
-            <b>{text}</b>
-            <p className="muted small">
-              {crazy7 ? '7️⃣ Crazy 7' : rang ? '🌈 Rang' : '🃏 Bluff'} · {dateTime(g.endedAt)} · {minutes(g.durationSec)}
-            </p>
-          </div>
-          {g.stake > 0 && g.status === 'finished' && !g.kicked && (
-            <span className={cx('coin-change', g.coinChange >= 0 ? 'up' : 'down')}>🪙 {signedCoins(g.coinChange)}</span>
-          )}
-          {onReplay && g.hasReplay && (
-            <button
-              className="replay-btn"
-              aria-label="Replay this game"
-              onClick={(e) => {
-                // a tap here opens the replay, not the card
-                e.preventDefault();
-                onReplay(g);
-              }}
-            >
-              ▶ Replay
-            </button>
-          )}
-          <span className="chevron" aria-hidden>
-            ›
-          </span>
-        </summary>
-        <p className="game-players">
-          {g.players.map((p, i) => (
-            <span key={i}>
-              {p.name}
-              {p.place === 1 ? ' 🥇' : p.loser ? ' 🙈' : p.kicked ? ' 🚫' : p.place ? ` ${placeLabel(p.place)}` : ''}
-              {p.guest ? ' (guest)' : ''}
-              {p.bot ? ' 🤖' : ''}
-              {i < g.players.length - 1 ? ', ' : ''}
-            </span>
-          ))}
-        </p>
-        <p className="game-meta">
-          {!rang && (
-            <span>
-              🎴 {g.decks} deck{g.decks > 1 ? 's' : ''}
-            </span>
-          )}
-          <span>{g.stake > 0 ? `🪙 ${formatCoins(g.stake)} stake` : 'Free game'}</span>
-          {g.bonus > 0 && <span className="bonus">🎯 +{formatCoins(g.bonus)} daily reward</span>}
-        </p>
-        {/* Crazy 7 and Rang have no bluffs: just the cards picked from the deck */}
-        {g.my && (crazy7 || rang) && (g.my.picks != null || crazy7) && (
-          <div className="mini-stats">
-            <span>
-              🂠 <b>{g.my.picks ?? g.my.pickedUp}</b> picked
-            </span>
-          </div>
-        )}
-        {g.my && !crazy7 && !rang && (
-          <div className="mini-stats">
-            <span>
-              <b>{g.my.bluffs}</b> bluffs
-            </span>
-            <span>
-              <b>{g.my.caught}</b> caught
-            </span>
-            <span>
-              <b>{g.my.goodCalls}</b> good calls
-            </span>
-            <span>
-              <b>{g.my.wrongCalls}</b> wrong calls
-            </span>
-            <span>
-              <b>{g.my.pickedUp}</b> picked up
-            </span>
-          </div>
-        )}
-        {g.myAwards.length > 0 && (
-          <p className="game-awards">
-            {g.myAwards.map((a) => (
-              <span key={a.title}>
-                {a.emoji} {a.title}
-              </span>
-            ))}
-          </p>
-        )}
-      </details>
-    </li>
-  );
-}
-
-export function GameList({ games, empty, onReplay }: { games: GameSummary[] | null; empty: string; onReplay?: (g: GameSummary) => void }) {
-  if (games === null) return <p className="muted small">Loading…</p>;
-  if (games.length === 0) return <p className="muted small">{empty}</p>;
-  return (
-    <ul className="game-list">
-      {games.map((g) => (
-        <GameCard key={g.id} g={g} onReplay={onReplay} />
-      ))}
-    </ul>
-  );
-}
+import { DAILY_GAME_REWARDS, MIN_REWARD_GAME_LABEL, type GameSummary, type LifetimeStats } from '../types';
 
 /** last results as small chips, newest on the left */
 export function FormStrip({ games }: { games: GameSummary[] }) {
@@ -214,7 +93,7 @@ export function DailyLadder({ gamesToday }: { gamesToday: number }) {
         ))}
       </div>
       <p className="muted small">
-        Games of {MIN_REWARD_GAME_SEC / 60} min or more count, win or lose · starts again at midnight
+        {`Games of ${MIN_REWARD_GAME_LABEL} or more count, win or lose · starts again at midnight`}
       </p>
     </div>
   );

@@ -3,7 +3,7 @@ import { cx } from '../lib/cards';
 import { formatCoins, signedCoins } from '../lib/coins';
 import { monthYear } from '../lib/dates';
 import { achievementsOf, levelInfo, percent, winStreak } from '../lib/progress';
-import { divisionOf, LOGIN_BONUS, RANK_DIVISIONS, rankName, type GameSummary, type ProfileOverview } from '../types';
+import { divisionOf, LOGIN_BONUS, RANK_DIVISIONS, rankName, type GamePage, type GameSummary, type ProfileOverview } from '../types';
 import type { Auth } from '../useAuth';
 import type { InviteAck } from '../useBluff';
 import { Avatar } from './Avatar';
@@ -25,7 +25,8 @@ import { VoiceSettings } from './VoiceSettings';
 import { OnlineFriends } from './OnlineFriends';
 import { ReplayPage } from './ReplayPage';
 import { XpGuide } from './XpGuide';
-import { DailyLadder, FormStrip, GameList, Meter } from './ProfileParts';
+import { DailyLadder, FormStrip, Meter } from './ProfileParts';
+import { GameHistory } from './GameHistory';
 import { LookPicker } from './LookPicker';
 import { GameStats } from './GameStats';
 import { ChessProfileButton } from '../games/chess/ProfileEntry';
@@ -47,7 +48,10 @@ interface Props {
 
 /** the player's own page: level, coins, record, play style, achievements and recent games */
 export function ProfilePage({ auth, onClose, onOpenAdmin, roomCode, onInvite, onJoin }: Props) {
-  const [games, setGames] = useState<GameSummary[] | null>(null);
+  /** the newest page of every game: the history's first page, recent form and streak */
+  const [firstPage, setFirstPage] = useState<GamePage | null>(null);
+  const games = firstPage?.games ?? null;
+  const [gamesFailed, setGamesFailed] = useState(false);
   const [overview, setOverview] = useState<ProfileOverview | null>(null);
   const [friendsOpen, setFriendsOpen] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
@@ -62,9 +66,9 @@ export function ProfilePage({ auth, onClose, onOpenAdmin, roomCode, onInvite, on
   useEffect(() => {
     void auth.refresh();
     auth
-      .myGames()
-      .then(setGames)
-      .catch(() => setGames([]));
+      .myGamesPage(1)
+      .then(setFirstPage)
+      .catch(() => setGamesFailed(true));
     auth
       .overview()
       .then(setOverview)
@@ -266,7 +270,7 @@ export function ProfilePage({ auth, onClose, onOpenAdmin, roomCode, onInvite, on
 
           <section className="stack-tight">
             <h3 className="section-title">Recent games</h3>
-            <GameList games={games} empty="No games yet. Finish a game while logged in." onReplay={setReplayOf} />
+            <GameHistory initial={firstPage} load={auth.myGamesPage} failed={gamesFailed} empty="No games yet. Finish a game while logged in." onReplay={setReplayOf} />
           </section>
         </div>
       )}
@@ -317,15 +321,20 @@ export function ProfilePage({ auth, onClose, onOpenAdmin, roomCode, onInvite, on
               </button>
             </div>
           )}
-          <button
-            className="btn ghost block"
-            onClick={() => {
-              onClose();
-              void auth.logout();
-            }}
-          >
-            Log out
-          </button>
+          {/* logging out inside a room would leave this account on the seat */}
+          {roomCode ? (
+            <p className="guest-hint">Leave the room first to log out</p>
+          ) : (
+            <button
+              className="btn ghost block"
+              onClick={() => {
+                onClose();
+                void auth.logout();
+              }}
+            >
+              Log out
+            </button>
+          )}
         </div>
       )}
 

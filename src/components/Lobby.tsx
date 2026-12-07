@@ -29,6 +29,7 @@ import {
   rankName,
   SHIELD_MAX_CARDS,
   STAKES,
+  stakeLevelOf,
   type BotLevel,
   type FriendsResponse,
   type FriendView,
@@ -83,6 +84,9 @@ import { FriendsSheet } from './FriendsSheet';
 import { InvitePanel } from './InvitePanel';
 import { RoomPrivacy } from './RoomPrivacy';
 import { VoteRemoveButton } from './RemoveVote';
+import { WatchTalkToggle } from './WatchTalk';
+import { watcherMuted } from '../lib/watchTalk';
+import { voiceAllowed } from '../lib/liveVoice';
 import { LevelBadge } from './LevelBadge';
 import { SazaTag } from './Saza';
 import { Backdrop } from './Overlays';
@@ -95,7 +99,8 @@ import { LiveMark, LiveVoiceButtons, LiveVoiceNotice } from './LiveVoice';
 import { useOnlineFriends } from '../lib/onlineFriends';
 import { MuteMark } from './MuteButton';
 import { takePendingGame } from '../lib/gamePick';
-import { gameDefaults, gameListed, gameOpen, useAppSettings } from '../lib/appSettings';
+import { chatOn, gameDefaults, gameListed, gameOpen, useAppSettings } from '../lib/appSettings';
+import { SeasonStrip } from './SeasonStrip';
 import { GAME_UI } from '../games/registry';
 
 /** per-phone voice choice; Cute is the default */
@@ -378,8 +383,8 @@ const names = (players: PublicPlayer[]) => players.map((p) => p.name).join(', ')
 function StakePicker({ stake, players, config, bots, isHost, onPick }: { stake: number; players: number; config: GameConfig; bots: boolean; isHost: boolean; onPick: (n: number) => void }) {
   const pot = stake * Math.max(players, 2);
   const cap = botStakeCap(config);
-  // Crazy 7 bots always play their best; Bluff's are named by their level
-  const who = config.game === 'crazy7' || config.game === 'rang' ? 'Bots' : `${BOT_LEVEL_NAMES[config.botLevel ?? 'expert']} bots`;
+  // Crazy 7 bots always play their best; others are named by the level that sets the cap (chess: its bot level)
+  const who = config.game === 'crazy7' || config.game === 'rang' ? 'Bots' : `${BOT_LEVEL_NAMES[stakeLevelOf(config)]} bots`;
   return (
     <>
       <p className="label">🪙 Coins at stake (per player)</p>
@@ -424,10 +429,13 @@ function StakePicker({ stake, players, config, bots, isHost, onPick }: { stake: 
 
 export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions: Actions; auth: Auth; nudged?: Nudged | null }) {
   const [friendsOpen, setFriendsOpen] = useState(false);
+  const season = useAppSettings()?.season;
   const friendsNow = useOnlineFriends(auth.user ? auth.token : null);
   const isHost = view.hostId === view.meId;
   // anyone can sit out and watch, or take a free seat again
   const meWatching = view.watchers.find((w) => w.id === view.meId);
+  // people in live voice, players and watchers
+  const liveCount = [...view.players, ...view.watchers].filter((p) => p.live).length;
   // seats: 5, or fewer when the game allows fewer (Ludo 4)
   const maxSeats = Math.min(5, gameInfo(view.config.game).maxPlayers);
   const seatsFull = view.players.length >= maxSeats;
@@ -440,7 +448,20 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
     const now = Date.now();
     const kept = now - pending.current.at < 3000 ? pending.current.patch : {};
     pending.current = { patch: { ...kept, ...patch }, at: now };
-    actions.setConfig({ ...view.config, ...pending.current.patch });
+    void actions.setConfig({ ...view.config, ...pending.current.patch }).then((res) => {
+      if (res !== null) return;
+      // refused: never send that setting again with the next tap
+      if (pending.current.at === now) pending.current = { patch: {}, at: 0 };
+      else for (const k of Object.keys(patch) as (keyof GameConfig)[]) delete pending.current.patch[k];
+    });
+  };
+  // a chess option; a weaker bot level lowers the stake to what it allows
+  const chessPatch = (id: string, value: string | number | boolean): Partial<GameConfig> => {
+    const opts = { ...view.config.opts, ...pending.current.patch.opts, [id]: value };
+    const cap = botStakeCap({ ...view.config, opts });
+    const current = pending.current.patch.stake ?? view.config.stake;
+    if (bots.length === 0 || current <= cap) return { opts };
+    return { opts, stake: Math.max(...STAKES.filter((s) => s <= cap)) };
   };
   const coinsOn = auth.accountsOn === true;
   const crazy7 = view.config.game === 'crazy7';
@@ -632,15 +653,17 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
         <AccountCorner auth={auth} roomCode={view.code} onInvite={actions.invite} onJoin={joinFriend} showOnline={false} />
       </header>
 
+      <SeasonStrip season={season} compact />
+
       {/* everyone sees at a glance whether this table is ranked or just for fun (older servers: nothing) */}
       {rankedKnown && isBluff && (ranked ? <RankedBanner view={view} /> : <p className="mode-banner casual">🎮 Casual game · no rank points</p>)}
 
-      {/* live voice for seated players; a row of its own, since the header is full */}
-      {view.config.voice && view.players.some((p) => p.id === view.meId && p.registered) && (
+      {/* live voice for seated players (and watchers while the host lets them talk); a row of its own, since the header is full */}
+      {voiceAllowed(view, view.meId) && (
         <section className="live-voice-row">
           <span className="grow">
             🎧 Live voice
-            <small>{view.players.filter((p) => p.live).length > 0 ? ` · ${view.players.filter((p) => p.live).length} in` : ' · players only'}</small>
+            <small>{liveCount > 0 ? ` · ${liveCount} in` : view.watchTalk ? '' : ' · players only'}</small>
           </span>
           <LiveVoiceButtons view={view} onToast={actions.toast} wide />
         </section>
@@ -661,6 +684,11 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
 
       {/* host: lock with a PIN, presets */}
       {isHost && <RoomPrivacy view={view} actions={actions} auth={auth} />}
+      {isHost && view.watchTalk !== undefined && (
+        <section className="panel">
+          <WatchTalkToggle view={view} actions={actions} />
+        </section>
+      )}
 
       <section className="mode-row">
         <span className="grow">{meWatching ? "You're watching" : "You're playing"}</span>
@@ -768,7 +796,9 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
             {view.watchers.map((w) => (
               <li key={w.id} className={cx('player-row', !w.connected && 'offline')}>
                 <button type="button" className="row-open" aria-label={`${w.name}'s profile`} onClick={() => openPlayer(w.id)}>
-                  <Avatar name={w.name} avatar={w.avatar} size="sm" member={w.id} />
+                  <Avatar name={w.name} avatar={w.avatar} size="sm" member={w.id}>
+                    <LiveMark player={w} />
+                  </Avatar>
                   <span className="grow">
                     {w.name}
                     {w.id === view.meId && <span className="muted"> (you)</span>} <LevelBadge level={w.level} />
@@ -838,7 +868,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
                 {bots.length > 0 && <span>🤖 {BOT_LEVEL_NAMES[view.config.botLevel ?? 'expert']} bots</span>}
               </>
             )}
-            {view.config.voice === false && <span>🔇 No voice</span>}
+            {(view.config.voice === false || !chatOn('voice', settings)) && <span>🔇 No voice</span>}
             {view.config.turnTimer && <span>⏰ {view.config.turnSec ?? TURN_TIMER.turnSec}s turns</span>}
           </div>
           {stake > 0 && <p className="muted small">Winner takes 🪙 {formatCoins(pot)}</p>}
@@ -896,7 +926,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
           {coinsOn && <StakePicker stake={stake} players={view.players.length} config={view.config} bots={bots.length > 0} isHost={isHost} onPick={(n) => set({ stake: n })} />}
           {view.config.game === 'chess' ? (
             <Suspense fallback={null}>
-              <ChessOptions config={view.config} players={view.players} onPick={(id, value) => set({ opts: { ...view.config.opts, ...pending.current.patch.opts, [id]: value } })} />
+              <ChessOptions config={view.config} players={view.players} onPick={(id, value) => set(chessPatch(id, value))} />
             </Suspense>
           ) : (
             <GameOptionRows config={view.config} onPick={(id, value) => set({ opts: { ...view.config.opts, ...pending.current.patch.opts, [id]: value } })} />
@@ -1115,7 +1145,8 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
       )}
 
       {/* older servers have no voice notes */}
-      {isHost && view.config.voice !== undefined && (
+      {/* hidden while an admin has live voice off for the whole app */}
+      {isHost && view.config.voice !== undefined && chatOn('voice', settings) && (
         <section className="panel">
           <SettingRow title="🎧 Live voice" desc="Logged-in players in the game can talk and hear each other. Never recorded">
             <Choice value={view.config.voice} options={[[false, 'Off'], [true, 'On']]} onPick={(on) => set({ voice: on })} />
@@ -1252,7 +1283,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
           level={viewing.level}
           avatar={viewing.avatar}
           memberId={viewing.id}
-          onThrow={viewing.id !== view.meId ? (i) => void actions.throwAt(viewing.id, i) : undefined}
+          onThrow={viewing.id !== view.meId && !watcherMuted(view) ? (i) => void actions.throwAt(viewing.id, i) : undefined}
           onClose={() => setViewingId(null)}
         >
           {!isHost && viewing.id !== view.meId && <VoteRemoveButton targetId={viewing.id} name={viewing.name} onDone={() => setViewingId(null)} />}

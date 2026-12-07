@@ -1,4 +1,4 @@
-// Admin ⚙️ Switches: room chat, quick chat and private messages on or off for everyone
+// Admin ⚙️ Switches: room chat, quick chat, private messages and live voice on or off for everyone
 import { cx } from '../lib/cards';
 import type { AppChat, AppSettings, SettingsPatch } from '../types';
 import { Seg } from './AdminSwitchParts';
@@ -8,10 +8,16 @@ const CHAT_SWITCHES: [keyof AppChat, string][] = [
   ['room', 'Room chat'],
   ['quick', 'Quick chat'],
   ['dm', 'Private messages'],
+  ['voice', '🎧 Live voice'],
 ];
 
 /** the saved chat switches; older servers have none: all on */
-export const chatOf = (s: AppSettings | null): AppChat => ({ room: s?.chat?.room !== false, quick: s?.chat?.quick !== false, dm: s?.chat?.dm !== false });
+export const chatOf = (s: AppSettings | null): AppChat => ({
+  room: s?.chat?.room !== false,
+  quick: s?.chat?.quick !== false,
+  dm: s?.chat?.dm !== false,
+  voice: s?.chat?.voice !== false,
+});
 
 /** adds the changed chat switches to the patch and the confirm lines */
 export function addChatDiff(saved: AppSettings, chat: AppChat, patch: SettingsPatch, lines: string[]): void {
@@ -27,7 +33,7 @@ export function addChatDiff(saved: AppSettings, chat: AppChat, patch: SettingsPa
 
 /** the 💬 Chat group: one On/Off per switch */
 export function ChatEditor({ chat, onChange }: { chat: AppChat; onChange: (chat: AppChat) => void }) {
-  const anyOff = !chat.room || !chat.quick || !chat.dm;
+  const anyOff = !chat.room || !chat.quick || !chat.dm || chat.voice === false;
   return (
     <section className={cx('panel as-panel', anyOff && 'sw-maint-on')}>
       <h3>💬 Chat</h3>

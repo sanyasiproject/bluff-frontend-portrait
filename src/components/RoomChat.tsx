@@ -3,7 +3,7 @@ import { chatOn, useAppSettings } from '../lib/appSettings';
 import { cx } from '../lib/cards';
 import { isMuted, useMuteVersion } from '../lib/mute';
 import { markSeen, sayInRoom, unreadOf, useRoomChatSync, useRoomMessages } from '../lib/roomChat';
-import { ROOM_CHAT_LENGTH, type RoomMessage, type RoomView } from '../types';
+import { ROOM_CHAT_LENGTH, WATCH_TALK_TEXT, type RoomMessage, type RoomView } from '../types';
 
 const timeOf = (at: number) => new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 
@@ -50,8 +50,8 @@ export function RoomChatList({ list, meId }: { list: RoomMessage[]; meId: string
   );
 }
 
-/** type a line for everyone in the room */
-export function RoomChatInput() {
+/** type a line for everyone in the room; mutedWatcher: the host muted watchers, so a line says so instead */
+export function RoomChatInput({ mutedWatcher = false }: { mutedWatcher?: boolean }) {
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -60,13 +60,15 @@ export function RoomChatInput() {
   const off = !chatOn('room', useAppSettings());
 
   const submit = async () => {
-    if (!text.trim() || busy) return;
+    if (!text.trim() || busy || mutedWatcher) return;
     setBusy(true);
     const err = await sayInRoom(text);
     setBusy(false);
     setError(err);
     if (!err) setText('');
   };
+
+  if (mutedWatcher) return <p className="room-chat-note watch-muted">{WATCH_TALK_TEXT.refused}</p>;
 
   return (
     <form

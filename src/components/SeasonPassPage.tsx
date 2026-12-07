@@ -5,7 +5,7 @@ import { formatCoins } from '../lib/coins';
 import { confettiAt } from '../lib/motion';
 import {
   MAX_SHIELDS,
-  MIN_REWARD_GAME_SEC,
+  MIN_REWARD_GAME_LABEL,
   PASS_SHIELD_COINS,
   PASS_TIER_XP,
   PASS_TIERS,
@@ -202,8 +202,7 @@ export function SeasonPassPage({ auth, onClose, initial = null, onChange }: Prop
               <span>{seasonText(data, now)}</span>
             </p>
             <p className="muted small pass-how">
-              Games of {MIN_REWARD_GAME_SEC / 60} min or more: +{PASS_XP.game} a game, +{PASS_XP.win} a win, +{PASS_XP.mission} a mission done. The pass starts again
-              each new season.
+              {`Games of ${MIN_REWARD_GAME_LABEL} or more: +${PASS_XP.game} a game, +${PASS_XP.win} a win, +${PASS_XP.mission} a mission done. The pass starts again each new season.`}
             </p>
           </section>
           {note && (

@@ -61,6 +61,9 @@ export function AdminAlerts({ auth, onOpenUser }: { auth: Auth; onOpenUser?: (id
           <ul className="ag-rules muted small">
             <li>{`Pair farming: ${data.rules.pairGames}+ staked games together, ${pct(data.rules.pairOneWay)}+ one way, 🪙 ${c(data.rules.pairNet)}+ net`}</li>
             <li>{`Gift funnelling: 🪙 ${c(data.rules.funnelCoins)}+ from ${data.rules.funnelGivers}+ friends, ${pct(data.rules.funnelOneWay)}+ one way`}</li>
+            {data.rules.stakesGivers !== undefined && (
+              <li>{`Stake funnelling: ${data.rules.stakesGivers}+ accounts up to ${data.rules.stakesYoungDays ?? 7} days old, ${pct(data.rules.stakesOneWay ?? 0)}+ of their staked losses to one account`}</li>
+            )}
             <li>{`Unusual gains: 🪙 ${c(data.rules.gainMin)}+ net and ${data.rules.gainTimes}× the typical player`}</li>
           </ul>
           <p className="muted small ag-note">Nothing is done automatically. Tap a name to open the player.</p>
@@ -82,6 +85,23 @@ function AlertBody({ a, who }: { a: CoinAlert; who: (p: CoinAlertPerson) => Reac
           <span>{`${a.games} staked games together`}</span>
           {' · '}
           <span>{`🪙 ${c(a.net)} moved`}</span>
+          {' · '}
+          <span>{`${pct(a.oneWay)} one way`}</span>
+        </span>
+      </>
+    );
+  }
+  if (a.kind === 'funnel' && a.via === 'stakes') {
+    // young accounts losing staked games to one account
+    return (
+      <>
+        <b>🎲 Stake funnelling</b>
+        <span className="muted small">via staked games</span>
+        <span className="ag-names">
+          {who(a.to)} <span className="muted small">from</span> {a.from.map(who)}
+        </span>
+        <span className="muted small">
+          <span>{`Won 🪙 ${c(a.received)} from ${a.givers} new accounts`}</span>
           {' · '}
           <span>{`${pct(a.oneWay)} one way`}</span>
         </span>

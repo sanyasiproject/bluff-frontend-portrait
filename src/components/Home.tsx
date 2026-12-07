@@ -28,8 +28,10 @@ import { Icon } from '../art/icons';
 import { setPendingGame } from '../lib/gamePick';
 import { reducedMotion } from '../lib/motion';
 import { loadGame } from '../offline/save';
-import { gameOpen, useAppSettings } from '../lib/appSettings';
+import { activeBanner, gameOpen, useAppSettings } from '../lib/appSettings';
 import { AppBannerBar, MaintenanceCard } from './HomeNotices';
+import { BannerSpotlight } from './BannerSpotlight';
+import { SeasonStrip } from './SeasonStrip';
 
 interface HomeProps {
   status: ConnStatus;
@@ -168,11 +170,13 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
           </span>
         </div>
         <div className="nt-top-right">
-          <AccountCorner auth={auth} onOpenAdmin={onOpenAdmin} onJoin={(userId, watch) => actions.joinFriend(userId, watch, auth.user?.displayName ?? name)} />
+          <AccountCorner auth={auth} onOpenAdmin={onOpenAdmin} onToast={actions.toast} onJoin={(userId, watch) => actions.joinFriend(userId, watch, auth.user?.displayName ?? name)} />
         </div>
       </header>
 
       <AppBannerBar settings={settings} />
+      <BannerSpotlight banner={activeBanner(settings)} />
+      <SeasonStrip season={settings?.season} />
 
       {!online && (
         <p className="server-status">
@@ -374,7 +378,7 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
         <LangToggle />
       </footer>
       {pinAsk && <PinSheet code={pinAsk.code} wrong={pinAsk.wrong} onJoin={(pin) => actions.join(pinAsk.code, pinAsk.name, pin)} onClose={actions.clearPinAsk} />}
-      {accountSheet && <AccountSheet initial={accountSheet} auth={auth} onClose={() => setAccountSheet(null)} />}
+      {accountSheet && <AccountSheet initial={accountSheet} auth={auth} onClose={() => setAccountSheet(null)} onToast={actions.toast} />}
       {chooser && (
         <LessonChooser
           onPick={(game) => {

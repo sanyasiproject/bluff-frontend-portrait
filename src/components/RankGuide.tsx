@@ -1,6 +1,6 @@
 import { cx } from '../lib/cards';
 import { formatCoins } from '../lib/coins';
-import { MIN_REWARD_GAME_SEC, nextRankStep, RANK_DIVISIONS, RANK_PROTECTION, RANK_SEASON_DROP, rankName, SEASON_START_DELAY_DAYS, divisionOf, tierStarts, type RankDivisionId } from '../types';
+import { MIN_REWARD_GAME_LABEL, nextRankStep, RANK_DIVISIONS, RANK_PROTECTION, RANK_SEASON_DROP, rankName, SEASON_START_DELAY_DAYS, divisionOf, tierStarts, type RankDivisionId } from '../types';
 import { Backdrop } from './Overlays';
 
 const WAYS: [string, string, string][] = [
@@ -29,8 +29,7 @@ export function RankGuide({ points, division, onClose }: { points: number; divis
         ))}
       </ul>
       <p className="muted small">
-        Only ranked Bluff tables count: logged-in players, no bots, games of {MIN_REWARD_GAME_SEC / 60} min or more. Where you finish
-        counts, and so does who you beat. No daily limit. Points never go below 0.
+        {`Only ranked Bluff tables count: logged-in players, no bots, games of ${MIN_REWARD_GAME_LABEL} or more. Where you finish counts, and so does who you beat. No daily limit. Points never go below 0.`}
       </p>
 
       <p className="label">Divisions</p>

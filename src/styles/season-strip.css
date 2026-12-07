@@ -1,0 +1,129 @@
+/* the season strip: a booked season counting down, or a season just started (Home and lobbies) */
+.season-strip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px 8px 8px 12px;
+  overflow: hidden;
+  border: 2px solid #ffd257;
+  border-radius: 16px;
+  background: linear-gradient(120deg, #0f3b8c, #1b6fd1 55%, #0a9e95);
+  box-shadow: 0 0 0 3px rgba(255, 210, 87, 0.22), 0 8px 22px rgba(0, 0, 0, 0.4);
+  color: #fff;
+  animation: season-in 0.5s ease-out backwards, season-glow 2.4s ease-in-out 0.5s 3;
+}
+
+.season-strip.new {
+  background: linear-gradient(120deg, #0d8a5f, #13a36e 55%, #c99a1c);
+}
+
+/* a light sweep across, so it catches the eye */
+.season-strip::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.35) 50%, transparent 70%);
+  transform: translateX(-100%);
+  animation: season-sweep 3.6s ease-in-out 1s 3;
+  pointer-events: none;
+}
+
+.season-strip-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  font-size: 20px;
+}
+
+.season-strip-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.season-strip-text b {
+  font-size: 16px;
+  font-weight: 900;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+.season-strip-text span {
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.92;
+}
+
+.season-strip-x {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.22);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.season-strip.compact {
+  gap: 6px;
+  padding: 3px 12px 3px 4px;
+  border-width: 1.5px;
+  border-radius: 999px;
+}
+
+.season-strip.compact .season-strip-icon {
+  width: 26px;
+  height: 26px;
+  font-size: 15px;
+}
+
+.season-strip.compact .season-strip-text b {
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+@keyframes season-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.96);
+  }
+}
+
+@keyframes season-glow {
+  50% {
+    box-shadow: 0 0 0 5px rgba(255, 210, 87, 0.38), 0 8px 26px rgba(255, 138, 0, 0.45);
+  }
+}
+
+@keyframes season-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  45%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .season-strip,
+  .season-strip::after {
+    animation: none;
+  }
+}

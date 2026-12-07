@@ -4,6 +4,7 @@ import { useBack } from '../lib/back';
 import { chatSetOf, type ChatKind, type RoomView } from '../types';
 import { RoomChatInput, RoomChatList, useRoomChat } from './RoomChat';
 import { useOffline } from '../offline/context';
+import { watcherMuted } from '../lib/watchTalk';
 
 /** 💬 opens a small tray: the room's chat list and a typing box (with a view), one row of emoji, then short message pills; tap outside to close */
 export function QuickChat({ onSend, view }: { onSend: (kind: ChatKind, index: number) => void; view?: RoomView }) {
@@ -13,7 +14,10 @@ export function QuickChat({ onSend, view }: { onSend: (kind: ChatKind, index: nu
   // each game has its own emoji and lines
   const set = chatSetOf(view?.config.game);
   // an admin switched quick chat off: no emoji or quick lines
-  const quick = chatOn('quick', useAppSettings());
+  const quickOn = chatOn('quick', useAppSettings());
+  // a watcher while the host muted watchers: read only
+  const muted = watcherMuted(view);
+  const quick = quickOn && !muted;
   // one phone, no server: no chat
   const offline = useOffline();
   if (offline) return null;
@@ -34,8 +38,8 @@ export function QuickChat({ onSend, view }: { onSend: (kind: ChatKind, index: nu
           <div className={view ? 'chat-tray with-list' : 'chat-tray'} role="dialog" aria-label="Chat" onClick={(e) => e.stopPropagation()}>
             <div className="tray-handle" />
             {view && <RoomChatList list={list} meId={view.meId} />}
-            {view && <RoomChatInput />}
-            {!quick && <p className="muted small quick-chat-off">Quick chat is turned off for now</p>}
+            {view && <RoomChatInput mutedWatcher={muted} />}
+            {!quickOn && <p className="muted small quick-chat-off">Quick chat is turned off for now</p>}
             {quick && (
               <div className="reaction-row">
                 {set.reactions.map((emoji, i) => (

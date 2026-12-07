@@ -3,7 +3,7 @@ import { Icon } from '../art/icons';
 import { ApiError, errorText } from '../lib/api';
 import { cx } from '../lib/cards';
 import { formatCoins } from '../lib/coins';
-import { LEAGUE_CROWNS, LEAGUE_POINTS, MIN_REWARD_GAME_SEC, type LeagueBoard, type LeagueResponse, type LeagueRow } from '../types';
+import { LEAGUE_CROWNS, LEAGUE_POINTS, MIN_REWARD_GAME_LABEL, type LeagueBoard, type LeagueResponse, type LeagueRow } from '../types';
 import type { Auth } from '../useAuth';
 import { Avatar } from './Avatar';
 import { FullPage } from './FullPage';
@@ -196,7 +196,6 @@ export function LeaguePage({ auth, onClose, initial = null, onChange }: Props) {
   const lastMe = myRow(last);
   const anyone = !!board && board.rows.some((r) => r.games > 0);
   const friendsPlayed = !!board && board.rows.some((r) => !r.me && r.games > 0);
-  const minutes = MIN_REWARD_GAME_SEC / 60;
 
   return (
     <FullPage title="Friends league" icon="league" onBack={onClose}>
@@ -247,11 +246,11 @@ export function LeaguePage({ auth, onClose, initial = null, onChange }: Props) {
               <div className="league-empty">
                 <span aria-hidden>🏁</span>
                 <b>No games yet this week</b>
-                <p className="muted small">Play a game of {minutes} min or more with logged-in friends to get on the board.</p>
+                <p className="muted small">{`Play a game of ${MIN_REWARD_GAME_LABEL} or more with logged-in friends to get on the board.`}</p>
               </div>
             )}
             {anyone && !friendsPlayed && <p className="muted small league-hint">None of your friends has played this week yet. Invite them for a game!</p>}
-            {anyone && !me && <p className="muted small league-hint">Play a game of {minutes} min or more to get on the board.</p>}
+            {anyone && !me && <p className="muted small league-hint">{`Play a game of ${MIN_REWARD_GAME_LABEL} or more to get on the board.`}</p>}
           </section>
 
           {last && (
@@ -302,8 +301,7 @@ export function LeaguePage({ auth, onClose, initial = null, onChange }: Props) {
           </li>
         </ul>
         <p className="muted small">
-          Finished games of {minutes} min or more with 2+ logged-in players count (not players removed by the host). Points are just for bragging rights, never coins. A new week starts
-          every Monday.
+          {`Finished games of ${MIN_REWARD_GAME_LABEL} or more with 2+ logged-in players count (not players removed by the host). Points are just for bragging rights, never coins. A new week starts every Monday.`}
         </p>
       </section>
     </FullPage>

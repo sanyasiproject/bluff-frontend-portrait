@@ -1,0 +1,250 @@
+/* Sikka Line: a wooden coin stand with round holes, coins that fall and bounce, the winning line glows */
+
+/* the stand keeps its own shape: full width, shorter on short screens */
+.sk-stage {
+  position: relative;
+  flex: none;
+  width: min(calc(100% - 12px), calc((100dvh - 330px) * var(--sk-ratio, 1)));
+  min-width: min(260px, 100%);
+  aspect-ratio: var(--sk-ratio, 1);
+  margin: 0 auto;
+}
+
+/* my turn: a soft glow in my colour behind the stand */
+.sk-stage::before {
+  content: '';
+  position: absolute;
+  inset: 2% -2% 0;
+  border-radius: 24px;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--turn-col) 40%, transparent), transparent);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+.sk-my-turn .sk-stage::before {
+  opacity: 1;
+}
+
+.sk-svg {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+.sk-svg.live {
+  cursor: pointer;
+}
+.sk-svg:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
+.sk-back {
+  fill: #2a1608;
+}
+.sk-foot {
+  fill: #4a2810;
+}
+/* the front plate sits over the coins and throws a little shadow on them */
+.sk-face {
+  filter: drop-shadow(0 0.05px 0.05px rgba(0, 0, 0, 0.55));
+  pointer-events: none;
+}
+.sk-rims circle {
+  fill: none;
+  stroke: rgba(50, 22, 4, 0.55);
+  stroke-width: 0.05;
+}
+.sk-post,
+.sk-foot,
+.sk-back,
+.sk-rims {
+  pointer-events: none;
+}
+.sk-coin-rim {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.35);
+  stroke-width: 0.035;
+}
+
+/* a fresh coin falls from above the column and bounces twice */
+.sk-coin.fresh {
+  animation: sk-fall var(--fall-ms, 600ms) linear both;
+}
+@keyframes sk-fall {
+  0% {
+    transform: translateY(var(--fall));
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.6);
+  }
+  62% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0, 0.4, 0.4, 1);
+  }
+  76% {
+    transform: translateY(-0.2px);
+    animation-timing-function: cubic-bezier(0.6, 0, 1, 0.6);
+  }
+  88% {
+    transform: translateY(0);
+    animation-timing-function: cubic-bezier(0, 0.4, 0.4, 1);
+  }
+  94% {
+    transform: translateY(-0.05px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+/* columns: a faint arrow over each open one, a dim cover on full ones */
+.sk-col-hit {
+  fill: transparent;
+}
+.sk-svg.live .sk-col.on:not(.full) .sk-col-hit {
+  fill: rgba(255, 240, 200, 0.08);
+}
+.sk-arrow {
+  fill: none;
+  stroke: rgba(255, 236, 200, 0.55);
+  stroke-width: 0.08;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.sk-svg:not(.live) .sk-arrow {
+  opacity: 0.2;
+}
+.sk-col.on .sk-arrow {
+  stroke: #fff;
+  animation: sk-bob 0.6s ease-in-out infinite alternate;
+}
+.sk-col-dim {
+  fill: rgba(0, 0, 0, 0.32);
+  pointer-events: none;
+}
+
+/* the ghost coin above the picked column */
+.sk-ghost {
+  opacity: 0.75;
+  pointer-events: none;
+  animation: sk-bob 0.6s ease-in-out infinite alternate;
+}
+@keyframes sk-bob {
+  from {
+    transform: translateY(-0.05px);
+  }
+  to {
+    transform: translateY(0.05px);
+  }
+}
+
+/* the last coin gets a white ring */
+.sk-last {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 0.06;
+  filter: drop-shadow(0 0 0.05px #000);
+  pointer-events: none;
+}
+
+/* the winning coins glow once the coin has landed, and a strike draws through them */
+.sk-win {
+  fill: none;
+  stroke: #ffe082;
+  stroke-width: 0.08;
+  filter: drop-shadow(0 0 0.12px #ffd54f) drop-shadow(0 0 0.25px #ff9800);
+  pointer-events: none;
+  animation:
+    sk-win-in 0.3s ease-out 0.7s backwards,
+    sk-glow 0.9s ease-in-out 1s infinite alternate;
+}
+@keyframes sk-win-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes sk-glow {
+  to {
+    opacity: 0.55;
+  }
+}
+.sk-strike {
+  fill: none;
+  stroke: #fff8d0;
+  stroke-width: 0.13;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  filter: drop-shadow(0 0 0.12px #ffd54f) drop-shadow(0 0 0.3px #ff9800);
+  animation: sk-strike 0.55s ease-out 0.8s backwards;
+  pointer-events: none;
+}
+@keyframes sk-strike {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* a coin for the chips and team pills */
+.sk-chip-coin {
+  display: inline-block;
+  flex: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 8%, var(--c) 22% 70%, #000 130%);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.35),
+    0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+/* Jodi: each team's names together, in their colour */
+.sk-teams {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 8px;
+}
+.sk-team {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 50%;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  background: rgba(0, 0, 0, 0.3);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 70%, transparent);
+}
+.sk-team b {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sk-team.mine {
+  box-shadow: inset 0 0 0 2px var(--c);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-coin.fresh,
+  .sk-col.on .sk-arrow,
+  .sk-ghost,
+  .sk-win,
+  .sk-strike {
+    animation: none;
+  }
+  .sk-stage::before {
+    transition: none;
+  }
+}

@@ -32,6 +32,8 @@ import {
   SERVER_RESTART_TEXT,
   PIN_TEXT,
   ADMIN_ROOM_TEXT,
+  KICKED_TEXT,
+  REMOVE_VOTE,
   type RoomKickedEvent,
 } from './types';
 import { mutedMember } from './lib/mute';
@@ -170,7 +172,9 @@ export function useBluff() {
             if (err instanceof ServerError) {
               // the room is gone (e.g. server restarted): go back home
               const v = viewRef.current;
-              const hadGame = v?.code === s.code && (restartRef.current || v.phase !== 'lobby');
+              // a watcher dropped mid-game lost no game of their own
+              const watcher = !!v?.watchers.some((w) => w.id === v.meId);
+              const hadGame = v?.code === s.code && (restartRef.current || (v.phase !== 'lobby' && !watcher));
               restartRef.current = false;
               session.current = null;
               clearSession();
@@ -283,13 +287,18 @@ export function useBluff() {
       replacedRef.current = true;
       setReplaced(true);
     };
-    const onKicked = ({ code, admin }: RoomKickedEvent) => {
+    const onKicked = ({ code, admin, vote, banMin, forfeit }: RoomKickedEvent) => {
       session.current = null;
       clearSession();
       viewRef.current = null;
       setView(null);
       // an admin closed the room or removed me: said plainly
-      pushNote('error', admin ? ADMIN_ROOM_TEXT[admin] : `You were removed from room ${code} by the host`);
+      if (admin) pushNote('error', ADMIN_ROOM_TEXT[admin]);
+      // voted out: the ban wait, and the forfeit line when it counted as one
+      else if (vote) {
+        pushNote('error', KICKED_TEXT.vote(code, banMin ?? REMOVE_VOTE.banMs / 60_000));
+        if (forfeit) pushNote('info', KICKED_TEXT.forfeit);
+      } else pushNote('error', KICKED_TEXT.host(code));
     };
     // one invite per friend; a newer one replaces the older
     const onInvite = (i: InviteEvent) => {
@@ -419,6 +428,10 @@ export function useBluff() {
       /** start a vote to remove someone; my yes counts */
       voteRemove: (target: string) => run(() => request('room:voteRemove', { target })),
       vote: (yes: boolean) => run(() => request('room:vote', { yes })),
+      /** host: remove (yes) or keep (no) the person everyone voted out */
+      voteApprove: (yes: boolean) => run(() => request('room:voteApprove', { yes })),
+      /** host: let watchers chat and talk, or mute them */
+      setWatchTalk: (on: boolean) => run(() => request('room:watchTalk', { on })),
       /** host: a bot takes a free seat */
       addBot: () => run(() => request('room:addBot')),
       /** asks a friend to let me into their room (to play or watch); I get in when they say yes */
@@ -455,7 +468,18 @@ export function useBluff() {
             viewRef.current = null;
             setView(null);
           }
-          const res = await request<JoinReply>('room:join', { code: inv.code, name, ...(inv.pin && { pin: inv.pin }) });
+          let res: JoinReply;
+          try {
+            res = await request<JoinReply>('room:join', { code: inv.code, name, ...(inv.pin && { pin: inv.pin }) });
+          } catch (err) {
+            // the room got a PIN (or a new one) after the invite: ask for it, like join()
+            if (err instanceof ServerError && (err.message === PIN_TEXT.needed || err.message === PIN_TEXT.wrong)) {
+              setPinAsk({ code: inv.code, name, wrong: err.message === PIN_TEXT.wrong });
+              return;
+            }
+            throw err;
+          }
+          setPinAsk(null);
           if (res.pending) setPending({ code: res.code, name });
           else enter({ code: res.code, token: res.token! }, name);
         }),

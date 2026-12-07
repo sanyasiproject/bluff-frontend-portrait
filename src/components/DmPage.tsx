@@ -72,6 +72,24 @@ export function DmPage({ auth, friend, onClose }: Props) {
     };
   }, [friend.id, auth.token, markRead]);
 
+  // back online: fetch the newest page again for messages missed while away
+  useEffect(() => {
+    const onConnect = () => {
+      api<DmHistoryResponse>(`/friends/${friend.id}/messages`, { token: auth.token })
+        .then((res) => {
+          const el = scroller();
+          stick.current = !el || el.scrollHeight - el.scrollTop - el.clientHeight < 120;
+          setMessages((prev) => merge(prev, res.messages));
+          if (document.visibilityState === 'visible') markRead();
+        })
+        .catch(() => undefined);
+    };
+    socket.on('connect', onConnect);
+    return () => {
+      socket.off('connect', onConnect);
+    };
+  }, [friend.id, auth.token, markRead]);
+
   // live: new messages in this thread, and when they read mine
   useEffect(() => {
     const onDm = (m: DirectMessage) => {

@@ -5,6 +5,7 @@ import { GAME_CATALOG, type AdminAuditEntry, type AdminSettingsResponse, type Ap
 import type { Auth } from '../useAuth';
 import { BannerEditor, bannerDraft, diffSwitches, GameSwitchRow, GameSwitchSheet, MaintenanceEditor, type BannerDraft } from './AdminSwitchParts';
 import { addChatDiff, ChatEditor, chatOf } from './AdminChatSwitches';
+import { addBlockedDiff, blockedText, BlockedWordsEditor } from './AdminBlockedWords';
 import { ConfirmBox } from './ConfirmBox';
 
 /** saves a patch of the remote switches; the answer is the whole saved state */
@@ -18,6 +19,7 @@ export function AdminSwitches({ auth }: { auth: Auth }) {
   const [banner, setBanner] = useState<BannerDraft>(bannerDraft(null));
   const [maint, setMaint] = useState<AppMaintenance>({ on: false });
   const [chat, setChat] = useState(chatOf(null));
+  const [words, setWords] = useState('');
   const [open, setOpen] = useState<GameKind | null>(null);
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -31,6 +33,7 @@ export function AdminSwitches({ auth }: { auth: Auth }) {
     setBanner(bannerDraft(r.settings.banner));
     setMaint(r.settings.maintenance ?? { on: false });
     setChat(chatOf(r.settings));
+    setWords(blockedText(r.settings));
   }, []);
 
   const load = useCallback(() => {
@@ -46,6 +49,7 @@ export function AdminSwitches({ auth }: { auth: Auth }) {
 
   const { patch, lines } = diffSwitches(saved, games, banner, maint);
   addChatDiff(saved, chat, patch, lines);
+  addBlockedDiff(saved, words, patch, lines);
   const dirty = lines.length > 0;
 
   const save = async () => {
@@ -67,6 +71,7 @@ export function AdminSwitches({ auth }: { auth: Auth }) {
     setBanner(bannerDraft(saved.banner));
     setMaint(saved.maintenance);
     setChat(chatOf(saved));
+    setWords(blockedText(saved));
     setNote('');
   };
 
@@ -75,6 +80,7 @@ export function AdminSwitches({ auth }: { auth: Auth }) {
       <MaintenanceEditor m={maint} onChange={setMaint} />
       <BannerEditor d={banner} onChange={setBanner} />
       <ChatEditor chat={chat} onChange={setChat} />
+      <BlockedWordsEditor text={words} onChange={setWords} />
 
       <section className="panel as-panel">
         <h3>🎮 Games</h3>

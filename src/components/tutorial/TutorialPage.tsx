@@ -93,6 +93,24 @@ const RULE_PICS: Partial<Record<GameKind, [string, string][]>> = {
     ['🛡️', 'Block their threes and fours'],
     ['🏆', 'Five in a line wins'],
   ],
+  sikka: [
+    ['🪙', 'Drop a coin, it falls to the bottom'],
+    ['🏆', 'Line up 4 across, down or diagonally'],
+    ['🛡️', "Block your rivals' lines"],
+    ['🤝', 'Jodi: partners share a colour'],
+  ],
+  goti: [
+    ['⬛', 'Move diagonally on dark squares'],
+    ['🦘', 'Jump a goti to capture it'],
+    ['👑', 'Reach the far side for a king'],
+    ['🚫', 'No moves left? You lose'],
+  ],
+  kanche: [
+    ['🔮', 'Drop a marble on any empty edge'],
+    ['↔️', 'Tilt: every loose marble rolls'],
+    ['🔒', 'Touching marbles of your colour lock'],
+    ['🎁', "Locking someone else's is a gift"],
+  ],
   uttt: [
     ['#️⃣', 'Nine small boards in one big one'],
     ['➡️', 'Your cell sends them to that board'],

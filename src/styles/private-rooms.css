@@ -50,3 +50,22 @@
   justify-content: flex-end;
   margin-top: 8px;
 }
+/* the host's answer time while everyone has voted */
+.vote-bar {
+  height: 4px;
+  margin-top: 6px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+.vote-bar span {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+  transform-origin: left;
+  transition: transform 0.5s linear;
+}
+/* host: watchers can talk, in the lobby tools and the table menu */
+.watch-talk-row {
+  margin: 8px 0;
+}

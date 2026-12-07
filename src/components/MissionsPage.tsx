@@ -3,7 +3,7 @@ import { Icon } from '../art/icons';
 import { ApiError, errorText } from '../lib/api';
 import { cx } from '../lib/cards';
 import { formatCoins } from '../lib/coins';
-import { MIN_REWARD_GAME_SEC, missionOf, SECRET_XP, type MissionDef, type MissionsResponse, type MissionView } from '../types';
+import { MIN_REWARD_GAME_LABEL, missionOf, SECRET_XP, type MissionDef, type MissionsResponse, type MissionView } from '../types';
 import type { Auth } from '../useAuth';
 import { ConfirmBox } from './ConfirmBox';
 import { FullPage } from './FullPage';
@@ -231,7 +231,7 @@ export function MissionsPage({ auth, onClose, initial = null, onChange }: Props)
   return (
     <FullPage title="Missions" icon="missions" onBack={onClose}>
       <p className="muted small mission-intro">
-        Finish games of {MIN_REWARD_GAME_SEC / 60} min or more to fill these up. Coins and XP are added as soon as a mission is done.
+        {`Finish games of ${MIN_REWARD_GAME_LABEL} or more to fill these up. Coins and XP are added as soon as a mission is done.`}
       </p>
       {error && (
         <p ref={errorRef} className="form-error">
@@ -273,7 +273,7 @@ export function MissionsPage({ auth, onClose, initial = null, onChange }: Props)
       )}
       {(data || error) && gamesToday !== null && <DailyLadder gamesToday={gamesToday} />}
       <p className="mission-note secret">
-        🤫 <b>Secret missions:</b> every game deals you a secret card. Do it in a game of {MIN_REWARD_GAME_SEC / 60} min or more for{' '}
+        🤫 <b>Secret missions:</b>{` every game deals you a secret card. Do it in a game of ${MIN_REWARD_GAME_LABEL} or more for `}
         <b>+{SECRET_XP} XP</b>. Everyone's cards are shown at the end.
       </p>
       {asking && (

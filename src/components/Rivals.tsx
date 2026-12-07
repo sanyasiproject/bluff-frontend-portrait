@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { cx } from '../lib/cards';
-import { MIN_REWARD_GAME_SEC, type RivalRecord } from '../types';
+import { MIN_REWARD_GAME_LABEL, type RivalRecord } from '../types';
 import type { Auth } from '../useAuth';
 import { Avatar } from './Avatar';
 import { LevelBadge } from './LevelBadge';
@@ -50,7 +50,7 @@ export function RivalPanel({ auth, username }: { auth: Auth; username: string })
 
   if (!userId || records === undefined || records === 'off') return null;
   const mine = records.find((r) => r.username === username);
-  if (!mine) return <p className="heart-line empty">🤍 No games together yet. Finish one of {MIN_REWARD_GAME_SEC / 60} min or more.</p>;
+  if (!mine) return <p className="heart-line empty">{`🤍 No games together yet. Finish a game of ${MIN_REWARD_GAME_LABEL} or more.`}</p>;
   return <Heart games={mine.games} top={mine.games === topGames(records)} />;
 }
 

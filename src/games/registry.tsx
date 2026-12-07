@@ -29,6 +29,9 @@ export const TABLE_LOAD = {
   gomoku: () => import('./gomoku/GomokuTable').then((m) => ({ default: m.GomokuTable })),
   uttt: () => import('./uttt/UtttTable').then((m) => ({ default: m.UtttTable })),
   wordhunt: () => import('./wordhunt/WordHuntTable').then((m) => ({ default: m.WordHuntTable })),
+  sikka: () => import('./sikka/SikkaTable').then((m) => ({ default: m.SikkaTable })),
+  goti: () => import('./goti/GotiTable').then((m) => ({ default: m.GotiTable })),
+  kanche: () => import('./kanche/KancheTable').then((m) => ({ default: m.KancheTable })),
 } satisfies Record<PluggedKind, () => Promise<{ default: ComponentType<PluggedTableProps> }>>;
 
 /** tables whose chunk already arrived (prefetched in the lobby or at home) */
@@ -110,5 +113,17 @@ export const GAME_UI: Record<PluggedKind, GameUi> = {
   wordhunt: {
     Table: tableFor('wordhunt'),
     Rules: lazyRetry(() => import('./wordhunt/Rules').then((m) => ({ default: m.WordHuntRules }))),
+  },
+  sikka: {
+    Table: tableFor('sikka'),
+    Rules: lazyRetry(() => import('./sikka/Rules').then((m) => ({ default: m.SikkaRules }))),
+  },
+  goti: {
+    Table: tableFor('goti'),
+    Rules: lazyRetry(() => import('./goti/Rules').then((m) => ({ default: m.GotiRules }))),
+  },
+  kanche: {
+    Table: tableFor('kanche'),
+    Rules: lazyRetry(() => import('./kanche/Rules').then((m) => ({ default: m.KancheRules }))),
   },
 };

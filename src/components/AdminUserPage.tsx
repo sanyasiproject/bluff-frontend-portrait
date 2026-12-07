@@ -1,15 +1,19 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { api, errorText } from '../lib/api';
 import { cx } from '../lib/cards';
 import { compactCoins, formatCoins, signedCoins } from '../lib/coins';
 import { dateTime, timeAgo } from '../lib/dates';
-import { HISTORY_PAGE_SIZE, levelOf, type AdminUserDetail, type AuditEntry, type Role } from '../types';
+import { HISTORY_PAGE_SIZE, levelOf, type AdminUserChangeBody, type AdminUserChangeResponse, type AdminUserDetail, type AuditEntry, type GameKind, type GamePage, type Role } from '../types';
+import { asGamePage, gamePageQuery } from '../lib/gamePage';
+import { GameHistory } from './GameHistory';
+import { AdminUserFriends } from './AdminUserFriends';
 import type { Auth } from '../useAuth';
 import { FullPage } from './FullPage';
 import { Backdrop } from './Overlays';
 import { LevelBadge } from './LevelBadge';
-import { GameList, StatGrid } from './ProfileParts';
+import { StatGrid } from './ProfileParts';
 import { Avatar } from './Avatar';
+import { DeleteAccount, ResetCodeRow } from './AdminUserAccount';
 
 const QUICK_AMOUNTS = [100, 500, 1_000, 5_000, 10_000];
 
@@ -19,6 +23,8 @@ function historyText(h: AuditEntry): [string, string] {
   if (h.action === 'password') return ['🔑', h.detail ?? 'Password reset'];
   if (h.action === 'settings') return ['⚙️', h.detail ?? 'App setting changed'];
   if (h.action === 'gift') return ['🎁', `${signedCoins(h.amount ?? 0)} coins${h.detail ? ` · ${h.detail}` : ''}`];
+  if (h.action === 'friends') return ['👥', h.detail ?? 'Friends changed'];
+  if (h.action === 'delete') return ['🗑️', h.detail ?? 'Account deleted'];
   if (h.action === 'shop') return ['🛍️', `${signedCoins(h.amount ?? 0)} coins${h.detail ? ` · ${h.detail}` : ''}`];
   return ['✏️', h.detail ?? 'Account changed'];
 }
@@ -43,10 +49,18 @@ export function AdminUserPage({ auth, userId, onBack }: { auth: Auth; userId: st
   const [amount, setAmount] = useState('500');
   const [reason, setReason] = useState('');
   const [password, setPassword] = useState('');
+  // rename: hold the new name for NAME_CHANGE_DAYS; a blocked word only warns the admin
+  const [lockName, setLockName] = useState(false);
+  const [warn, setWarn] = useState('');
   const [history, setHistory] = useState<{ page: number; items: AuditEntry[]; total: number }>({ page: 1, items: [], total: 0 });
   const [confirm, setConfirm] = useState<Confirm | null>(null);
   const self = auth.user?.id === userId;
   const pages = Math.max(1, Math.ceil(history.total / HISTORY_PAGE_SIZE));
+  // an older server sends only the first games, without the totals
+  // taken once per account, so coin or name changes don't send the list back to page 1
+  const firstGames = useMemo(() => (data ? (data.gamePage ?? asGamePage({ games: data.games })) : null), [data?.user.id]);
+  const loadGames = async (page: number, game: GameKind | null) =>
+    asGamePage(await api<GamePage>(`/admin/users/${userId}/games?${gamePageQuery(page, game)}`, { token: auth.token }));
 
   // reloading shows the first history page, where a new change appears
   const load = async () => {
@@ -77,6 +91,8 @@ export function AdminUserPage({ auth, userId, onBack }: { auth: Auth; userId: st
     setBusy(true);
     setError('');
     setNotice('');
+    // a rename warning lasts like the notice line: until the next change
+    setWarn('');
     try {
       await fn();
       await load();
@@ -93,6 +109,19 @@ export function AdminUserPage({ auth, userId, onBack }: { auth: Auth; userId: st
 
   const update = (changes: object, done: string) =>
     run(() => api(`/admin/users/${userId}`, { body: changes, token: auth.token }), done);
+
+  /** the display name, locked for NAME_CHANGE_DAYS when ticked; the server's warning shows under the page head */
+  const rename = async () => {
+    const body: AdminUserChangeBody = { displayName: name.trim(), ...(lockName && { lockName: true }) };
+    let warning = '';
+    const ok = await run(async () => {
+      warning = (await api<AdminUserChangeResponse>(`/admin/users/${userId}`, { body, token: auth.token })).warning ?? '';
+    }, lockName ? 'Name saved and locked for 60 days' : 'Name saved');
+    if (ok) {
+      setWarn(warning);
+      setLockName(false);
+    }
+  };
 
   const changeCoins = async (sign: 1 | -1) => {
     const n = Number(amount);
@@ -178,7 +207,8 @@ export function AdminUserPage({ auth, userId, onBack }: { auth: Auth; userId: st
         <div className="grow">
           <h3>
             {u.displayName} <LevelBadge level={levelOf(u.stats)} /> {u.role === 'admin' && <span className="tag">Admin</span>}
-            {u.blocked && <span className="tag danger-tag">Blocked</span>}
+            {u.blocked && !u.deleted && <span className="tag danger-tag">Blocked</span>}
+            {u.deleted && <span className="tag danger-tag">Deleted</span>}
           </h3>
           <p className="muted small">@{u.username}</p>
           <div className="chip-row">
@@ -192,6 +222,7 @@ export function AdminUserPage({ auth, userId, onBack }: { auth: Auth; userId: st
 
       {error && <p className="form-error">{error}</p>}
       {notice && <p className="form-ok">{notice}</p>}
+      {warn && <p className="aa-warn">⚠️ {warn}</p>}
 
       <section className="wallet-card">
         <div className="wallet-top">
@@ -243,11 +274,15 @@ export function AdminUserPage({ auth, userId, onBack }: { auth: Auth; userId: st
           <button
             className="btn"
             disabled={busy || !name.trim() || name.trim() === u.displayName}
-            onClick={() => void update({ displayName: name.trim() }, 'Name saved')}
+            onClick={() => void rename()}
           >
             Save
           </button>
         </div>
+        <label className="aa-lock">
+          <input type="checkbox" checked={lockName} onChange={(e) => setLockName(e.target.checked)} />
+          <span>Lock name for 60 days</span>
+        </label>
         <label className="label" htmlFor="admin-username">
           Username
         </label>
@@ -324,6 +359,8 @@ export function AdminUserPage({ auth, userId, onBack }: { auth: Auth; userId: st
             Set
           </button>
         </div>
+        {/* forgot-password code: players only */}
+        {u.role !== 'admin' && !u.deleted && <ResetCodeRow user={u} token={auth.token} busy={busy} run={run} />}
       </section>
 
       <section className="panel stack-tight">
@@ -368,10 +405,19 @@ export function AdminUserPage({ auth, userId, onBack }: { auth: Auth; userId: st
         )}
       </section>
 
+      <AdminUserFriends token={auth.token} userId={userId} name={u.displayName} onChanged={(friends) => {
+            setData((d) => (d ? { ...d, friends } : d));
+            void showHistoryPage(1);
+          }} />
+
+
       <section className="stack-tight">
         <h3 className="section-title">Recent games</h3>
-        <GameList games={data.games} empty="No games yet." />
+        <GameHistory initial={firstGames} load={loadGames} empty="No games yet." />
       </section>
+
+      {/* never for admins or yourself */}
+      {u.role !== 'admin' && !self && <DeleteAccount user={u} token={auth.token} busy={busy} run={run} />}
 
       {confirm && (
         <Backdrop center onClose={() => setConfirm(null)}>

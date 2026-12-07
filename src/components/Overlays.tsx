@@ -8,7 +8,7 @@ import { nextGameReward, titleOf } from '../lib/progress';
 import { LevelBadge } from './LevelBadge';
 import {
   BET_STEPS,
-  MIN_REWARD_GAME_SEC,
+  MIN_REWARD_GAME_LABEL,
   backsClaim,
   missionOf,
   RANKS,
@@ -24,6 +24,7 @@ import {
 import { PlayingCard } from './PlayingCard';
 import { Rolling } from './Rolling';
 import { Avatar } from './Avatar';
+import { LiveMark } from './LiveVoice';
 import { SazaResult, SazaTag } from './Saza';
 import { LieRecapBox } from './LieRecap';
 import { SecretsReveal } from './SecretMissions';
@@ -503,7 +504,7 @@ function XpLine({ result, startLevel }: { result: CoinResult; startLevel: number
 function DailyProgress({ result }: { result: CoinResult }) {
   const games = result.gamesToday ?? 0;
   if (!result.counted) {
-    return <p className="daily-line">⏱ Under {MIN_REWARD_GAME_SEC / 60} minute: this game doesn't count for daily rewards</p>;
+    return <p className="daily-line">{`⏱ Under ${MIN_REWARD_GAME_LABEL}: this game doesn't count for daily rewards`}</p>;
   }
   const next = nextGameReward(games);
   return (
@@ -580,8 +581,8 @@ export function PlayersSheet({
   onClose: () => void;
 }) {
   const people = [
-    ...view.players.map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, level: p.level, watching: false, bot: p.bot })),
-    ...view.watchers.map((w) => ({ id: w.id, name: w.name, avatar: w.avatar, level: w.level, watching: true, bot: false })),
+    ...view.players.map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, level: p.level, watching: false, bot: p.bot, live: p.live, mic: p.mic })),
+    ...view.watchers.map((w) => ({ id: w.id, name: w.name, avatar: w.avatar, level: w.level, watching: true, bot: false, live: w.live, mic: w.mic })),
   ].filter((p) => p.id !== view.meId);
   return (
     <Backdrop onClose={onClose}>
@@ -590,7 +591,9 @@ export function PlayersSheet({
       <ul className="player-list">
         {people.map((p) => (
           <li key={p.id} className="player-row">
-            <Avatar name={p.name} avatar={p.avatar} bot={p.bot} size="sm" />
+            <Avatar name={p.name} avatar={p.avatar} bot={p.bot} size="sm">
+              <LiveMark player={p} />
+            </Avatar>
             <span className="grow">
               <span data-no-translate>{p.name}</span>
               <LevelBadge level={p.level} />

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { api } from '../lib/api';
 import { cx, placeLabel, rankPlural } from '../lib/cards';
 import { formatCoins } from '../lib/coins';
@@ -14,7 +14,9 @@ import { MuteButton, MuteMark } from './MuteButton';
 import { Backdrop } from './Overlays';
 import { GiftRow, ThrowRow } from './PlayerActions';
 import { SeatRank } from './Ranked';
-import { VoteRemoveButton } from './RemoveVote';
+import { RoomVoteContext, VoteRemoveButton } from './RemoveVote';
+import { WatchTalkMenuRow } from './WatchTalk';
+import { watcherMuted } from '../lib/watchTalk';
 import { SazaTag } from './Saza';
 import { StreakMark, TurnCountdown } from './TurnTimer';
 
@@ -127,6 +129,8 @@ export function SeatSheet({ player, auth, onThrow, onClose }: { player: PublicPl
   const [friend, setFriend] = useState(false);
   // one phone, no server: no throws, gifts or mutes
   const offline = useOffline();
+  // a watcher while the host muted watchers: no throws
+  const muted = watcherMuted(useContext(RoomVoteContext)?.view);
   useEffect(() => {
     if (!auth.user || !player.username) return;
     api<FriendsResponse>('/friends', { token: auth.token })
@@ -140,7 +144,7 @@ export function SeatSheet({ player, auth, onThrow, onClose }: { player: PublicPl
         {player.name} <LevelBadge level={player.level} />
       </h3>
       {offline && <p className="muted small">📴 Offline game on this phone</p>}
-      {!offline && (
+      {!offline && !muted && (
         <ThrowRow
           onThrow={(i) => {
             onThrow(i);
@@ -202,6 +206,7 @@ export function GameMenu({
         {view.watchers.length > 0 && ` · 👀 ${view.watchers.length} watching`}
       </p>
       {children}
+      <WatchTalkMenuRow />
       <div className="menu-buttons">
         <button className="btn block" onClick={onToggleSound}>
           {sound ? '🔊 Sound on · tap to mute' : '🔇 Sound off · tap to turn on'}
