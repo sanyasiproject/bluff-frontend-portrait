@@ -432,6 +432,9 @@ export function useBluff() {
       voteApprove: (yes: boolean) => run(() => request('room:voteApprove', { yes })),
       /** host: let watchers chat and talk, or mute them */
       setWatchTalk: (on: boolean) => run(() => request('room:watchTalk', { on })),
+      /** host: draw everyone playing into a knockout cup, or end it */
+      startCup: (opts: { size: number; order: string[] | null }) => run(() => request('cup:start', opts)),
+      endCup: () => run(() => request('cup:end')),
       /** host: a bot takes a free seat */
       addBot: () => run(() => request('room:addBot')),
       /** asks a friend to let me into their room (to play or watch); I get in when they say yes */

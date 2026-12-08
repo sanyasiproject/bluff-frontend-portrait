@@ -3,6 +3,7 @@ import { lazyRetry } from '../lib/lazyRetry';
 import { api, errorText } from '../lib/api';
 import { useBack } from '../lib/back';
 import { cx } from '../lib/cards';
+import { CupCard } from './CupCard';
 import { socket } from '../lib/socket';
 import {
   getVoiceGender,
@@ -692,6 +693,10 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
         </section>
       )}
 
+      <CupCard view={view} isHost={isHost} onStart={(o) => void actions.startCup(o)} onEnd={() => void actions.endCup()} />
+
+      {/* during a cup the bracket picks who plays */}
+      {!(view.cup && !view.cup.championId) && (
       <section className="mode-row">
         <span className="grow">{meWatching ? "You're watching" : "You're playing"}</span>
         <div className="mini-seg" role="group" aria-label="Play or watch">
@@ -708,6 +713,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
           </button>
         </div>
       </section>
+      )}
 
       <section className="panel">
         <h2 className="section-title">
@@ -760,7 +766,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
             ),
           )}
         </ul>
-        {isHost && !seatsFull && people < ROOM_LIMIT && (
+        {isHost && !seatsFull && people < ROOM_LIMIT && !(view.cup && !view.cup.championId) && (
           <>
             <button className="btn block add-bot" disabled={ranked} onClick={() => void actions.addBot()}>
               🤖 Add a bot

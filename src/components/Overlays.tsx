@@ -412,7 +412,8 @@ export function GameOver({ view, onLobby, onRematch, startLevel, onPickSaza, onS
               setBusy(false);
             }}
           >
-            🔁 Play again{view.config.stake > 0 ? ` · 🪙 ${formatCoins(view.config.stake)} each` : ''}
+            {/* a cup on: the next game of the bracket, whose players the room seats */}
+            {view.cup && !view.cup.championId ? '🏆 Next cup game' : `🔁 Play again${view.config.stake > 0 ? ` · 🪙 ${formatCoins(view.config.stake)} each` : ''}`}
           </button>
         ) : (
           <p className="muted small">Waiting for the host to play again…</p>

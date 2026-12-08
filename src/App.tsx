@@ -26,6 +26,7 @@ import { useSendLudoLook } from './games/ludo/looks';
 import { LazyAdminPanel, LazyCrazy7Table, LazyLobby, LazyRangTable, LazyTable, prefetchScreens } from './lazyScreens';
 import { syncStatusBar } from './lib/statusBar';
 import { RoomVoteContext, VoteBanner } from './components/RemoveVote';
+import { CupTab } from './components/CupCard';
 import { lazyRetry } from './lib/lazyRetry';
 import { wasOpen } from './offline/save';
 
@@ -297,6 +298,8 @@ export default function App() {
       {view && !replaced && status === 'online' && <SeatHeld view={view} />}
       {/* a remove vote running in my room */}
       {view && !replaced && <VoteBanner view={view} actions={actions} />}
+      {/* a knockout cup on: its bracket one tap away over any game */}
+      {view && !replaced && <CupTab view={view} />}
       <Toasts notes={notes} />
       <Reactions items={reactions} />
       <LiveVoiceSync view={replaced ? null : view} />
