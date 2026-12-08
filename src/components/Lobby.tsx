@@ -489,6 +489,8 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
   }, [isHost]);
   // practice lessons: offered once the first time someone plays a game, open any time from How to play
   const [lesson, setLesson] = useState<GameKind | null>(null);
+  /** the host's game list folds away to the game picked; the arrow opens every game */
+  const [gamesOpen, setGamesOpen] = useState(false);
   const [, setSeenTick] = useState(0);
   // Rang has no practice lesson yet
   const offerLesson = !auth.checking && !lesson && view.config.game !== 'rang' && !tutorialSeen(auth, view.config.game);
@@ -879,11 +881,17 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
 
       {isHost && (
         <section className="panel">
-          <h2 className="section-title">Game</h2>
-          {/* game picker: small art tiles */}
+          <button type="button" className="fold-head" aria-expanded={gamesOpen} onClick={() => setGamesOpen((open) => !open)}>
+            <h2 className="section-title">Game</h2>
+            <span className={cx('fold-btn', gamesOpen && 'open')}>
+              {gamesOpen ? 'Hide' : 'All games'} <i aria-hidden>▾</i>
+            </span>
+          </button>
+          {/* game picker: small art tiles; folded, only the game picked shows */}
           <div className="seg game-seg game-art-seg">
             {GAME_CATALOG.filter((g) => gameListed(g.kind, settings) || view.config.game === g.kind || (g.kind === 'bluff' && isBluff)).map((g) => {
               const on = view.config.game === g.kind || (g.kind === 'bluff' && isBluff);
+              if (!gamesOpen && !on) return null;
               return (
                 <button
                   key={g.kind}
@@ -891,7 +899,12 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
                   className={cx('option game-art-opt', on && 'on')}
                   aria-pressed={on}
                   // ranked kept on from before can't come back while bots sit at the table
-                  onClick={() => !on && set({ ...switchTo(g.kind), ...(g.kind === 'bluff' && bots.length > 0 && view.config.ranked ? { ranked: false } : {}) })}
+                  onClick={() => {
+                    // folded: the picked tile opens the list; picking another game folds it again
+                    if (!gamesOpen) return setGamesOpen(true);
+                    if (!on) set({ ...switchTo(g.kind), ...(g.kind === 'bluff' && bots.length > 0 && view.config.ranked ? { ranked: false } : {}) });
+                    setGamesOpen(false);
+                  }}
                 >
                   <span className="game-art-thumb">
                     <GameArt kind={g.kind} />

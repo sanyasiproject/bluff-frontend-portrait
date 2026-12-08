@@ -86,4 +86,5 @@ export const D: Dict = {
   '52 cards': '52 पत्ते',
   '104 cards, more 7s': '104 पत्ते, ज़्यादा 7',
   '104 cards': '104 पत्ते',
+  'All games': 'सारे खेल',
 };
