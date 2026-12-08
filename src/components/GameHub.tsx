@@ -7,7 +7,7 @@ import { loadLastPlayed } from '../lib/gamePick';
 import { gameListed, isNewGame, listedGames } from '../lib/appSettings';
 import { GAME_CATEGORIES, gameInfo, type GameCategory, type GameKind, type PublicSettings } from '../types';
 
-/** "2–4 players" / "2–8 players" */
+/** "2–4 players" / "2–5 players" */
 export const playersText = (min: number, max: number) => (min === max ? `${min} players` : `${min}–${max} players`);
 
 /** the banner's game: the first new one, else the last played on this phone, else the first (listed games only) */

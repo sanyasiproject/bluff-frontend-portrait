@@ -5,7 +5,7 @@ import type { RoomView } from '../../types';
 import type { ChatBubble } from '../../useBluff';
 import type { PartyTable } from '../dots/party';
 
-// Ank Nishana pieces: the player chips (up to 8, avatar + name), the round pips, the chalk-stick timer and a number tile
+// Ank Nishana pieces: the player chips (up to 5, avatar + name), the round pips, the chalk-stick timer and a number tile
 
 /** every player still at the table: avatar, name, running total and a lock tick this round */
 export function AnkChips({ t, view, bubbles, order, scores, locked, lead }: {

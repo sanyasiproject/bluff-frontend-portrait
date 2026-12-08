@@ -163,7 +163,7 @@ function RulesSheet({ game, onDone, onClose }: Props) {
   useBack(onClose);
   const Rules = isPlugged(game) ? GAME_UI[game].Rules : null;
   const info = gameInfo(game);
-  const pics: [string, string][] = OWN_PICS.has(game) && Rules ? [] : RULE_PICS[game] ?? RULE_PICS.ludo!;
+  const pics: [string, string][] = OWN_PICS.has(game) && Rules ? [] : RULE_PICS[game] ?? [];
   return (
     <div className="page tut-page rules-sheet" role="dialog" aria-modal aria-label={`How to play ${info.name}`}>
       <header className="page-head">

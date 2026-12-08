@@ -2,6 +2,7 @@ import '../../styles/tutorial.css';
 import { gameName } from '../../lib/tutorial';
 import { gameInfo, isPlugged, type GameKind } from '../../types';
 import { Backdrop } from '../Overlays';
+import { listedGames, useAppSettings } from '../../lib/appSettings';
 
 /** lobby: the first time someone plays this game, the practice lesson is offered once */
 export function LessonOffer({ game, onPractice, onSkip }: { game: GameKind; onPractice: () => void; onSkip: () => void }) {
@@ -30,25 +31,24 @@ export function LessonOffer({ game, onPractice, onSkip }: { game: GameKind; onPr
   );
 }
 
-/** Home: pick which lesson to open */
+/** Home: pick which lesson to open; every listed game, the card games and Ludo (practice rounds) first */
 export function LessonChooser({ onPick, onClose }: { onPick: (game: GameKind) => void; onClose: () => void }) {
+  const settings = useAppSettings();
+  // Rang has no lesson or rules sheet yet
+  const games = listedGames(settings).filter((g) => g.kind !== 'rang');
+  const first: GameKind[] = ['bluff', 'crazy7', 'ludo'];
+  const ordered = [...first.flatMap((k) => games.filter((g) => g.kind === k)), ...games.filter((g) => !first.includes(g.kind))];
   return (
     <Backdrop onClose={onClose}>
       <h3>📘 How to play</h3>
-      <p className="muted small">A 1-minute practice game against Raju 🤖, with arrows showing what to tap.</p>
+      <p className="muted small">Pick a game: a 1-minute practice round for the card games, or the rules with pictures.</p>
       <div className="tut-choices">
-        <button className="option" onClick={() => onPick('bluff')}>
-          <b>🃏 Bluff</b>
-          <span>Lie about your cards, catch the liars</span>
-        </button>
-        <button className="option" onClick={() => onPick('crazy7')}>
-          <b>7️⃣ Crazy 7</b>
-          <span>Match suit or number; a 7 makes the next player pick 2</span>
-        </button>
-        <button className="option" onClick={() => onPick('ludo')}>
-          <b>🎲 Ludo</b>
-          <span>The rules in 1 minute: roll, race and knock gotis home</span>
-        </button>
+        {ordered.map((g) => (
+          <button key={g.kind} className="option" onClick={() => onPick(g.kind)}>
+            <b>{`${g.emoji} ${g.name}`}</b>
+            <span>{g.tagline}</span>
+          </button>
+        ))}
       </div>
       <button className="btn ghost block" onClick={onClose}>
         Close
