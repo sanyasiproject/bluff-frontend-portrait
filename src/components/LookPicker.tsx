@@ -4,6 +4,7 @@ import { cx } from '../lib/cards';
 import { BACKS, currentLook, nextUnlocks, TABLES, type LookChoice } from '../lib/look';
 import { levelOf } from '../types';
 import type { Auth } from '../useAuth';
+import { FoldLabel, useFolds } from './FoldLabel';
 import { PlayingCard } from './PlayingCard';
 
 /** Profile: pick a table (your felt, and your seat box for everyone) and a card back (everyone sees it on your cards); higher levels unlock more */
@@ -13,6 +14,7 @@ export function LookPicker({ auth }: { auth: Auth }) {
   // shown at once; put back if the server says no
   const [trying, setTrying] = useState<Partial<LookChoice>>({});
   const [error, setError] = useState('');
+  const folds = useFolds();
   if (!user) return null;
 
   const saved = currentLook(level, user.tableTheme, user.cardBack);
@@ -36,9 +38,10 @@ export function LookPicker({ auth }: { auth: Auth }) {
     <section className="panel stack-tight look-picker">
       <h3 className="section-title">🎨 Table & cards</h3>
 
-      <p className="label">Table</p>
+      <FoldLabel label="Table" open={folds.isOpen('table')} count={TABLES.length} onToggle={() => folds.toggle('table')} />
       <div className="look-row" role="radiogroup" aria-label="Table">
-        {TABLES.map((t) => {
+        {/* folded: only the table in use */}
+        {TABLES.filter((t) => folds.isOpen('table') || t.id === pick.table).map((t) => {
           const locked = t.level > level;
           const on = pick.table === t.id;
           return (
@@ -69,9 +72,9 @@ export function LookPicker({ auth }: { auth: Auth }) {
         })}
       </div>
 
-      <p className="label">Card back</p>
+      <FoldLabel label="Card back" open={folds.isOpen('back')} count={BACKS.length} onToggle={() => folds.toggle('back')} />
       <div className="look-row" role="radiogroup" aria-label="Card back">
-        {BACKS.map((b) => {
+        {BACKS.filter((b) => folds.isOpen('back') || b.id === pick.back).map((b) => {
           const locked = b.level > level;
           const on = pick.back === b.id;
           return (

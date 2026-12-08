@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { FoldLabel, useFolds } from '../../components/FoldLabel';
 import { cx } from '../../lib/cards';
 import { LUDO_BOARDS, LUDO_DICE, LUDO_GOTIS, saveLudoLook, useLudoLook, type LudoLook, type LudoLookChoice } from './looks';
 import '../../styles/ludo.css';
@@ -12,6 +13,7 @@ const ROWS: { key: keyof LudoLookChoice; label: string; list: LudoLook[] }[] = [
 /** Ludo board, goti and dice looks saved on this phone and shown to the room; higher levels unlock more */
 export function LudoLookPicker({ level, compact, host }: { level: number; compact?: boolean; host?: boolean }) {
   const look = useLudoLook(level);
+  const folds = useFolds();
   // at a table: whether my board is the one everyone plays on
   const boardNote = host === undefined ? "Board: when you host, everyone plays on yours" : host ? 'Board: you host, so everyone plays on yours' : "Board: the host's board is used at the table";
   return (
@@ -20,10 +22,11 @@ export function LudoLookPicker({ level, compact, host }: { level: number; compac
       <p className="muted small">Your gotis and dice: everyone sees them.{!compact && ' Higher levels unlock more.'}</p>
       {ROWS.map((row) => (
         <div key={row.key}>
-          <p className="label">{row.label}</p>
+          <FoldLabel label={row.label} open={folds.isOpen(row.key)} count={row.list.length} onToggle={() => folds.toggle(row.key)} />
           {row.key === 'board' && <p className="muted small ld-look-note">{boardNote}</p>}
           <div className="ld-look-row" role="radiogroup" aria-label={row.label}>
-            {row.list.map((l) => {
+            {/* folded: only the look in use */}
+            {row.list.filter((l) => folds.isOpen(row.key) || look[row.key] === l.id).map((l) => {
               const locked = l.level > level;
               const on = look[row.key] === l.id;
               return (

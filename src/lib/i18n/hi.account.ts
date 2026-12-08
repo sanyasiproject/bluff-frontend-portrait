@@ -54,6 +54,7 @@ export const D: Dict = {
 };
 
 export const P: Pattern[] = [
+  [/^All (\d+)$/, 'सारे $1'],
   [/^on until (.+)$/, '$1 तक चालू'],
   [/^Reset code made, valid until (.+)$/, 'रीसेट कोड बना, $1 तक चलेगा'],
   [
