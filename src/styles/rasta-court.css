@@ -1,0 +1,462 @@
+/* ---------- Rasta Rok courtyard art: sandstone kerb, marble slabs, goal gates, path dots, stone walls, gotis. Motion: transform/opacity only ---------- */
+
+.rr-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.rr-svg.live.mode-step {
+  cursor: pointer;
+}
+
+.rr-svg.live.mode-wall {
+  cursor: crosshair;
+}
+
+.rr-svg * {
+  pointer-events: none;
+}
+
+/* the red sandstone kerb with a carved line, studs and corner rosettes */
+.rr-kerb-line {
+  fill: none;
+  stroke: rgba(255, 222, 176, 0.4);
+  stroke-width: 0.035;
+}
+
+.rr-stud {
+  fill: #f3cf98;
+  opacity: 0.55;
+}
+
+.rr-rosette ellipse,
+.rr-rosette circle {
+  fill: #f6dcab;
+  opacity: 0.85;
+}
+
+.rr-rosette circle {
+  fill: #ffb74d;
+}
+
+.rr-bed {
+  fill: #2a180d;
+}
+
+/* marble slabs in four warm tones, lit from the top left */
+.rr-slab {
+  fill: #eedfc4;
+}
+
+.rr-slab.t1 {
+  fill: #e6d2b0;
+}
+
+.rr-slab.t2 {
+  fill: #f4e8d2;
+}
+
+.rr-slab.t3 {
+  fill: #e9d8b9;
+}
+
+/* each runner's goal: a gate band in their colour on the far edge, chevrons pointing out, the row tinted */
+.rr-gate rect {
+  fill: var(--pc);
+  stroke: rgba(255, 255, 255, 0.35);
+  stroke-width: 0.03;
+}
+
+.rr-gate path {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.85);
+  stroke-width: 0.05;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.55;
+}
+
+.rr-gate.mine path {
+  opacity: 1;
+  animation: rr-chev 1.6s ease-in-out infinite;
+}
+
+.rr-gate.gone {
+  opacity: 0.2;
+}
+
+@keyframes rr-chev {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+.rr-gate.win {
+  animation: rr-gate-win 0.5s ease-in-out 5 alternate;
+}
+
+@keyframes rr-gate-win {
+  from { opacity: 1; }
+  to { opacity: 0.35; }
+}
+
+.rr-goalrow rect {
+  fill: var(--pc);
+  opacity: 0.22;
+}
+
+.rr-goalrow.mine rect {
+  opacity: 0.3;
+}
+
+/* the chowk mandala in the middle of the courtyard */
+.rr-chowk circle,
+.rr-chowk path {
+  fill: none;
+  stroke: #b8643a;
+  stroke-width: 0.035;
+  opacity: 0.32;
+}
+
+/* groove crossings while placing a wall */
+.rr-dots circle {
+  fill: #ffe3b3;
+  opacity: 0.75;
+}
+
+.rr-dots circle.on {
+  fill: #fff;
+  opacity: 1;
+}
+
+/* shortest-way dots in the runner's colour */
+.rr-path circle {
+  fill: var(--pc);
+  stroke: rgba(255, 255, 255, 0.7);
+  stroke-width: 0.025;
+  opacity: 0.4;
+}
+
+.rr-path.strong circle {
+  opacity: 0.85;
+  animation: rr-path-in 0.35s ease-out backwards;
+  animation-delay: calc(var(--k) * 30ms);
+}
+
+.rr-path circle.end {
+  fill: none;
+  stroke: var(--pc);
+  stroke-width: 0.06;
+}
+
+@keyframes rr-path-in {
+  from { opacity: 0; }
+}
+
+/* where I can step: a tinted slab and a pulsing dot in my colour */
+.rr-to rect {
+  fill: color-mix(in srgb, var(--pc) 30%, transparent);
+  stroke: var(--pc);
+  stroke-width: 0.05;
+}
+
+.rr-to circle {
+  fill: var(--pc);
+  stroke: #fff;
+  stroke-width: 0.03;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rr-dot 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes rr-dot {
+  from { transform: scale(0.8); opacity: 0.75; }
+  to { transform: scale(1.15); opacity: 1; }
+}
+
+/* the last step: a dashed ring where it came from and a line to where it went */
+.rr-trail {
+  animation: rr-fade-in 0.4s ease-out backwards;
+}
+
+.rr-trail circle {
+  fill: none;
+  stroke: var(--pc);
+  stroke-width: 0.05;
+  stroke-dasharray: 0.12 0.08;
+  opacity: 0.85;
+}
+
+.rr-trail path {
+  fill: none;
+  stroke: var(--pc);
+  stroke-width: 0.08;
+  stroke-linecap: round;
+  opacity: 0.5;
+}
+
+@keyframes rr-fade-in {
+  from { opacity: 0; }
+}
+
+/* the winner's way across, in gold */
+.rr-route {
+  fill: none;
+  stroke: #ffd54f;
+  stroke-width: 0.12;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 0.2 0.14;
+  opacity: 0.9;
+  animation: rr-fade-in 0.8s ease-out 0.3s backwards;
+}
+
+/* stone walls: a soft shadow, a lit body, the joint between the two stones, the builder's band */
+.rr-wall-sh {
+  fill: rgba(0, 0, 0, 0.42);
+}
+
+.rr-wall-body {
+  stroke: #3b1608;
+  stroke-width: 0.035;
+}
+
+.rr-wall-lit {
+  fill: #ffe2bf;
+  opacity: 0.55;
+}
+
+.rr-wall-joint {
+  stroke: rgba(60, 20, 6, 0.65);
+  stroke-width: 0.03;
+}
+
+.rr-wall-band {
+  fill: var(--pc);
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 0.012;
+}
+
+/* a new wall drops into its groove with a puff of dust, then a gold outline marks it as the last move */
+.rr-wall.fresh > rect:not(.rr-wall-new),
+.rr-wall.fresh > line {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rr-drop 0.42s cubic-bezier(0.3, 0.8, 0.4, 1.25) backwards;
+}
+
+@keyframes rr-drop {
+  from { transform: scale(1.45); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.rr-wall-new {
+  fill: none;
+  stroke: #ffd54f;
+  stroke-width: 0.045;
+  stroke-dasharray: 0.14 0.08;
+  opacity: 0.9;
+  animation: rr-fade-in 0.4s ease-out 0.4s backwards;
+}
+
+.rr-dust circle {
+  fill: #f3e0c0;
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: rr-dust 0.6s ease-out 0.3s;
+}
+
+@keyframes rr-dust {
+  from { transform: scale(0.4); opacity: 0.85; }
+  to { transform: scale(2.2); opacity: 0; }
+}
+
+/* the ghost wall: solid and bright, green with a tick when it fits, red with a cross when it can't */
+.rr-ghost > rect {
+  stroke-width: 0.05;
+}
+
+.rr-ghost > rect.rr-ghost-edge {
+  fill: rgba(20, 10, 4, 0.55);
+  stroke: none;
+}
+
+.rr-ghost.ok > rect {
+  fill: rgba(76, 220, 120, 0.82);
+  stroke: #e8ffee;
+}
+
+.rr-ghost.bad > rect {
+  fill: rgba(240, 70, 60, 0.82);
+  stroke: #ffe0dc;
+}
+
+.rr-ghost circle {
+  stroke: #fff;
+  stroke-width: 0.05;
+}
+
+.rr-ghost.ok circle {
+  fill: #1b8a4c;
+}
+
+.rr-ghost.bad circle {
+  fill: #c62828;
+}
+
+.rr-ghost text {
+  fill: #fff;
+  font-size: 0.34px;
+  font-weight: 900;
+  text-anchor: middle;
+}
+
+.rr-ghost > rect:not(.rr-ghost-edge) {
+  animation: rr-ghost 0.75s ease-in-out infinite alternate;
+}
+
+@keyframes rr-ghost {
+  from { opacity: 0.7; }
+  to { opacity: 1; }
+}
+
+/* what the ghost wall costs a runner: a +n bubble over their goti */
+.rr-cost rect {
+  fill: var(--pc);
+  stroke: #fff;
+  stroke-width: 0.045;
+}
+
+.rr-cost text {
+  fill: #fff;
+  font-size: 0.4px;
+  font-weight: 900;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: rgba(0, 0, 0, 0.35);
+  stroke-width: 0.04;
+}
+
+.rr-cost {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: rr-pop 0.3s cubic-bezier(0.3, 0.8, 0.4, 1.4) backwards;
+}
+
+@keyframes rr-pop {
+  from { transform: scale(0.4); opacity: 0; }
+}
+
+/* gotis: a glossy dome on a dark base; they slide from slab to slab and hop over a goti */
+.rr-pawn {
+  transition: transform 0.34s cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+
+.rr-pawn-shadow {
+  fill: rgba(0, 0, 0, 0.4);
+}
+
+.rr-pawn-base {
+  fill: color-mix(in srgb, var(--pc) 55%, #000);
+}
+
+.rr-pawn-rim {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.45);
+  stroke-width: 0.03;
+}
+
+.rr-pawn.mine .rr-pawn-rim {
+  stroke: #fff;
+  stroke-width: 0.05;
+}
+
+.rr-pawn-in {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.rr-pawn-in.hop {
+  animation: rr-hop 0.45s ease-out;
+}
+
+@keyframes rr-hop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.4); }
+  100% { transform: scale(1); }
+}
+
+/* the goti to move wears a breathing ring */
+.rr-pawn-halo {
+  fill: none;
+  stroke: var(--pc);
+  stroke-width: 0.06;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.rr-pawn.turn .rr-pawn-halo {
+  stroke: #fff;
+  animation: rr-halo 1s ease-in-out infinite alternate;
+}
+
+@keyframes rr-halo {
+  from { transform: scale(0.92); opacity: 0.35; }
+  to { transform: scale(1.12); opacity: 1; }
+}
+
+/* the winner: gold rings burst out again and again */
+.rr-burst {
+  fill: none;
+  stroke: #ffd54f;
+  stroke-width: 0.08;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: rr-burst 1.1s ease-out 6;
+  opacity: 0;
+}
+
+@keyframes rr-burst {
+  from { transform: scale(0.8); opacity: 1; }
+  to { transform: scale(2.6); opacity: 0; }
+}
+
+.rr-pawn.won .rr-pawn-halo {
+  stroke: #ffd54f;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rr-gate.mine path,
+  .rr-gate.win,
+  .rr-path.strong circle,
+  .rr-to circle,
+  .rr-trail,
+  .rr-route,
+  .rr-wall.fresh > rect:not(.rr-wall-new),
+  .rr-wall.fresh > line,
+  .rr-wall-new,
+  .rr-dust circle,
+  .rr-ghost > rect,
+  .rr-cost,
+  .rr-pawn-in.hop,
+  .rr-pawn.turn .rr-pawn-halo,
+  .rr-burst {
+    animation: none;
+  }
+
+  .rr-pawn.turn .rr-pawn-halo {
+    opacity: 1;
+  }
+
+  .rr-pawn {
+    transition: none;
+  }
+}

@@ -5,7 +5,7 @@ import { confettiAt } from '../../lib/motion';
 import { sfx, unlockAudio } from '../../lib/sounds';
 import { useOnChange } from '../../components/tableParts';
 import { useTurnEndsAt } from '../../components/TurnTimer';
-import { PARTY_COLORS, type SikkaView } from '../../types';
+import { PARTY_COLORS, sikkaDropRow, type SikkaView } from '../../types';
 import type { PluggedTableProps } from '../registry';
 import { PartyChips, PartyEnd, PartyStrip, PartyTopbar, usePartyTable, type PartyToast } from '../dots/party';
 import { fallMs, sikkaRatio, SikkaBoard } from './Board';
@@ -14,6 +14,7 @@ import { SikkaPodium } from './Podium';
 import '../../styles/ludo.css';
 import '../../styles/pgames.css';
 import '../../styles/sikka.css';
+import '../../styles/sikka-board.css';
 
 // Sikka Line table: chips on top, the coin stand full width, tap a column to drop a coin
 
@@ -66,7 +67,8 @@ function SikkaInner({ view, actions, bubbles, auth, sv }: PluggedTableProps & { 
       const iWon = sv.winners.includes(view.meId);
       later(() => sfx.gomokuFive(), ms);
       later(() => confettiAt(boardRef.current?.querySelector('.sk-coin.fresh') ?? boardRef.current, { count: 50, spread: 1 }), ms + 300);
-      later(() => say(iWon ? `🏆 You line up ${sv.win!.length}!` : `🏆 ${together(sv.winners)} line up ${sv.win!.length}!`, 'gold'), ms + 200);
+      const them = `🏆 ${together(sv.winners)} ${sv.winners.length > 1 ? 'line' : 'lines'} up ${sv.win.length}!`;
+      later(() => say(iWon ? `🏆 You line up ${sv.win!.length}!` : them, 'gold'), ms + 200);
       navigator.vibrate?.([30, 40, 30]);
       return;
     }
@@ -111,12 +113,21 @@ function SikkaInner({ view, actions, bubbles, auth, sv }: PluggedTableProps & { 
     say('That column is full', 'bad');
   };
 
+  // on my turn: the holes where a rival lines up next drop, ringed orange
+  const threats = myTurn
+    ? [...new Set([...new Set(sv.colors)]
+        .filter((c) => c !== colorIdx(view.meId))
+        .flatMap((c) => winningCols(sv.cells, sv.cols, sv.rows, sv.line, c))
+        .map((c) => sikkaDropRow(sv.cells, sv.cols, sv.rows, c) * sv.cols + c))]
+    : [];
   const status = !playing || !sv.turnId
     ? ''
     : myTurn
       ? sent
         ? 'Dropping…'
-        : 'Your turn: drop a coin'
+        : threats.length
+          ? 'Your turn: block the orange ring'
+          : 'Your turn: drop a coin'
       : sv.turnId === myPartner
         ? `${t.name(sv.turnId)}'s turn (your team)`
         : `${t.name(sv.turnId)}'s turn`;
@@ -142,6 +153,11 @@ function SikkaInner({ view, actions, bubbles, auth, sv }: PluggedTableProps & { 
             <b key={best(id)} className={cx('pg-num bump', best(id) >= sv.line - 1 && 'lead')}>
               {best(id)}
             </b>
+            <span className={cx('sk-pips', best(id) >= sv.line - 1 && 'near')} role="img" aria-label={`Longest line ${best(id)} of ${sv.line}`}>
+              {Array.from({ length: sv.line }, (_, k) => (
+                <i key={k} className={k < best(id) ? 'on' : undefined} />
+              ))}
+            </span>
           </>
         )}
       />
@@ -173,6 +189,7 @@ function SikkaInner({ view, actions, bubbles, auth, sv }: PluggedTableProps & { 
           win={sv.win}
           live={can}
           myColor={colorIdx(view.meId)}
+          threats={threats}
           onDrop={drop}
           onFull={onFull}
           onPick={() => sfx.gomokuGhost()}

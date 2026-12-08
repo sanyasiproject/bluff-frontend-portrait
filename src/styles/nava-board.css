@@ -1,0 +1,174 @@
+/* Navakankari board items (SVG, board units): lines of three, marks, targets, gotis and their state rings, the medallion */
+.nv-mill {
+  opacity: 0.3;
+}
+.nv-mill.s0 {
+  fill: #fff6dc;
+}
+.nv-mill.s1 {
+  fill: #1f0f07;
+}
+/* a line just made: a gold bar that sweeps along it */
+.nv-millbar {
+  fill: var(--nv-gold, #ffd54f);
+  opacity: 0.85;
+  filter: drop-shadow(0 0 0.12px #fff3b0) drop-shadow(0 0 0.25px rgba(255, 190, 40, 0.9));
+  transform-box: fill-box;
+}
+.nv-millbar.flat {
+  transform-origin: 0 50%;
+}
+.nv-millbar.up {
+  transform-origin: 50% 0;
+}
+.nv-trail {
+  stroke: rgba(255, 215, 94, 0.9);
+  stroke-width: 0.07;
+  stroke-dasharray: 0.12 0.12;
+  stroke-linecap: round;
+}
+.nv-path {
+  stroke: var(--nv-go, #69f0ae);
+  stroke-width: 0.06;
+  stroke-dasharray: 0.1 0.1;
+  stroke-linecap: round;
+}
+/* where the last goti came from, where one was taken */
+.nv-was {
+  fill: none;
+  stroke: rgba(255, 215, 94, 0.9);
+  stroke-width: 0.045;
+  stroke-dasharray: 0.12 0.09;
+}
+.nv-gone-x {
+  fill: none;
+  stroke: var(--nv-red, #ff5252);
+  stroke-width: 0.08;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 0.06px rgba(255, 60, 60, 0.9));
+}
+/* a point I may place on or move to: a glowing ring the size of a tap */
+.nv-to {
+  fill: rgba(105, 240, 174, 0.2);
+  stroke: var(--nv-go, #69f0ae);
+  stroke-width: 0.06;
+  filter: drop-shadow(0 0 0.08px rgba(105, 240, 174, 0.9));
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.nv-to.fly {
+  fill: rgba(128, 216, 255, 0.22);
+  stroke: var(--nv-sky, #80d8ff);
+}
+.nv-piece {
+  transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.nv-piece.drag {
+  transition: none;
+}
+.nv-coin {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+/* one ring under each goti tells its state; the later rule wins */
+.nv-ring {
+  fill: none;
+  stroke: none;
+  stroke-width: 0.06;
+}
+.nv-piece.last .nv-ring {
+  stroke: rgba(255, 215, 94, 0.85);
+  stroke-width: 0.045;
+}
+.nv-piece.lit .nv-ring {
+  stroke: var(--nv-gold, #ffd54f);
+  stroke-width: 0.08;
+  filter: drop-shadow(0 0 0.1px rgba(255, 213, 79, 0.9));
+}
+.nv-piece.can .nv-ring {
+  stroke: var(--nv-go, #69f0ae);
+  stroke-width: 0.06;
+  filter: drop-shadow(0 0 0.08px rgba(105, 240, 174, 0.9));
+}
+.nv-piece.can.dim .nv-ring {
+  opacity: 0.45;
+  filter: none;
+}
+.nv-piece.sel .nv-ring {
+  stroke: #fff;
+  stroke-width: 0.08;
+  opacity: 1;
+}
+.nv-piece.sel .nv-coin,
+.nv-piece.drag .nv-coin {
+  transform: scale(1.15);
+}
+/* the take: everyone sees which gotis are at risk; the taker's wobble inside a red cross-hair */
+.nv-piece.risk .nv-ring {
+  stroke: var(--nv-red, #ff5252);
+  stroke-width: 0.06;
+  stroke-dasharray: 0.14 0.09;
+}
+.nv-piece.doomed .nv-ring {
+  stroke: var(--nv-red, #ff5252);
+  stroke-width: 0.09;
+  stroke-dasharray: none;
+  filter: drop-shadow(0 0 0.1px rgba(255, 60, 60, 0.95));
+}
+.nv-cross {
+  fill: none;
+  stroke: var(--nv-red, #ff5252);
+  stroke-width: 0.06;
+  stroke-linecap: round;
+}
+.nv-shield {
+  font-size: 0.3px;
+  text-anchor: middle;
+}
+.nv-piece.lose {
+  opacity: 0.45;
+  transition: opacity 0.8s ease 0.4s;
+}
+
+/* the phase medallion in the board's heart */
+.nv-medal {
+  --mc: var(--nv-gold, #ffd54f);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.nv-medal.m-slide { --mc: var(--nv-go, #69f0ae); }
+.nv-medal.m-fly { --mc: var(--nv-sky, #80d8ff); }
+.nv-medal.m-take { --mc: #ff6b6b; }
+.nv-medal.m-draw { --mc: #e0e0e0; }
+.nv-medal-disc {
+  fill: #2c1309;
+  stroke: var(--mc);
+  stroke-width: 0.05;
+  filter: drop-shadow(0 0 0.1px var(--mc));
+}
+.nv-medal-ic {
+  fill: none;
+  stroke: var(--mc);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.nv-medal-ic .fill {
+  fill: var(--mc);
+  stroke: none;
+}
+.nv-medal-t {
+  fill: var(--mc);
+  font-size: 0.26px;
+  font-weight: 900;
+  text-anchor: middle;
+}
+.nv-medal-nb {
+  fill: var(--nv-red, #ff5252);
+}
+.nv-medal-n {
+  fill: #fff;
+  font-size: 0.2px;
+  font-weight: 900;
+  text-anchor: middle;
+}

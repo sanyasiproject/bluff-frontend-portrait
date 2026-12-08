@@ -182,6 +182,15 @@ p {
   border-color: var(--gold);
 }
 
+/* multi-line message boxes: room above the first line and at the sides */
+:where(textarea).input {
+  height: auto;
+  min-height: 84px;
+  padding: 12px 16px;
+  line-height: 1.45;
+  resize: vertical;
+}
+
 .label {
   font-size: 13px;
   font-weight: 700;

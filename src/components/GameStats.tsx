@@ -64,6 +64,16 @@ export function GameStats({ stats }: { stats: LifetimeStats }) {
                                     ? [['🔮', 'locked', n.tally?.locked ?? 0], ['🎁', 'gifts', n.tally?.gifts ?? 0]]
                                   : g.kind === 'goti'
                                     ? [['🏁', 'captures', n.tally?.captures ?? 0], ['👑', 'kings', n.tally?.kings ?? 0]]
+                                  : g.kind === 'bingo'
+                                    ? [['➖', 'lines', n.tally?.lines ?? 0], ['📣', 'calls', n.tally?.calls ?? 0]]
+                                  : g.kind === 'nava'
+                                    ? [['⭕', 'mills', n.tally?.mills ?? 0], ['🎯', 'taken', n.tally?.taken ?? 0]]
+                                  : g.kind === 'rasta'
+                                    ? [['🧱', 'walls', n.tally?.walls ?? 0], ['🦘', 'jumps', n.tally?.jumps ?? 0]]
+                                  : g.kind === 'ank'
+                                    ? [['🎯', 'exact', n.tally?.exacts ?? 0], ['⭐', 'best', n.tally?.bestScore ?? 0]]
+                                  : g.kind === 'tapu'
+                                    ? [['🌊', 'sunk', n.tally?.tiles ?? 0], ['🪤', 'trapped', n.tally?.trapped ?? 0]]
                                   : g.kind === 'gomoku'
                                     ? [['⚫', 'fives', n.tally?.fives ?? 0], ['🛡️', 'blocks', n.tally?.blocks ?? 0]]
                                     : g.kind === 'uttt'

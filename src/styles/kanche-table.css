@@ -1,0 +1,385 @@
+/* Kanche Jhatka table (upright): a mud courtyard under a lamp, a chalk ring round the tray, round beads, the tilt dock with its big Tilt button */
+
+/* a courtyard at dusk: packed earth, a warm lamp over the tray, dark corners */
+.table.kc-table {
+  background:
+    radial-gradient(70% 42% at 50% 50%, rgba(255, 188, 110, 0.26), transparent 72%),
+    radial-gradient(60% 30% at 50% 22%, color-mix(in srgb, var(--turn-col, #fff) 8%, transparent), transparent 70%),
+    radial-gradient(140% 100% at 50% 50%, transparent 45%, rgba(8, 3, 0, 0.8) 100%),
+    radial-gradient(circle at 18% 72%, rgba(255, 220, 170, 0.05) 0 1px, transparent 2px) 0 0 / 23px 19px,
+    radial-gradient(circle at 70% 30%, rgba(0, 0, 0, 0.18) 0 1px, transparent 2px) 0 0 / 17px 13px,
+    linear-gradient(180deg, #4a2c1a 0%, #33190c 50%, #1d0d05 100%);
+}
+
+/* the tray keeps its square: full width, smaller on short screens */
+.kc-stage {
+  position: relative;
+  flex: none;
+  width: min(calc(100% - 20px), calc(100dvh - 372px));
+  min-width: min(232px, 100%);
+  aspect-ratio: 1;
+  margin: 4px auto;
+}
+
+/* the chalk ring kids draw round the game */
+.kc-stage::before {
+  content: '';
+  position: absolute;
+  inset: -7%;
+  border: 3px dashed rgba(255, 244, 224, 0.18);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 200, 130, 0.12), transparent 80%);
+  pointer-events: none;
+}
+
+/* my turn: the tray glows in my colour */
+.kc-my-turn .kc-tray {
+  box-shadow:
+    inset 0 2px 0 rgba(255, 214, 170, 0.35),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.45),
+    0 0 0 3px color-mix(in srgb, var(--turn-col) 85%, #fff),
+    0 0 24px 6px color-mix(in srgb, var(--turn-col) 45%, transparent),
+    0 6px 0 #2a1206,
+    0 18px 30px rgba(0, 0, 0, 0.6);
+}
+
+/* the gift warning: my prompt turns red; a lock of my own turns it gold */
+.table.kc-table.kc-warn-gift .pg-strip .pg-hint.mine {
+  background: linear-gradient(180deg, #ef5350, #b71c1c);
+  box-shadow: 0 3px 0 #6d1010, 0 0 18px rgba(229, 57, 53, 0.6);
+  color: #fff;
+  animation: kc-shake 0.45s ease-in-out;
+}
+
+@keyframes kc-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(3px); }
+}
+
+/* "Chakkar 3/14" and a bead per round; gold in the last round */
+.kc-round {
+  display: grid;
+  gap: 3px;
+  justify-self: center;
+  width: min(220px, 70%);
+  margin: 0 auto;
+  padding: 3px 12px 5px;
+  border-radius: 12px;
+  background: rgba(24, 10, 3, 0.72);
+  box-shadow: inset 0 0 0 1px rgba(255, 214, 150, 0.26);
+  color: #fff4e0;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.kc-pips {
+  display: flex;
+  gap: 2px;
+}
+
+.kc-pips i {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.kc-pips i.done {
+  background: #c98b4c;
+}
+
+.kc-pips i.now {
+  background: #ffd54f;
+  box-shadow: 0 0 5px rgba(255, 213, 79, 0.9);
+}
+
+.kc-round.last {
+  background: linear-gradient(180deg, #ffe082, #ffb300);
+  box-shadow: 0 0 14px rgba(255, 193, 7, 0.6);
+  color: #3a2600;
+  animation: kc-pop 0.5s ease-out backwards;
+}
+
+.kc-round.last .kc-pips i {
+  background: rgba(90, 50, 0, 0.35);
+}
+
+.kc-round.last .kc-pips i.now {
+  background: #fff;
+}
+
+.kc-table .kc-round + .pg-strip {
+  margin-top: 0;
+}
+
+@keyframes kc-pop {
+  from { transform: scale(0.6); opacity: 0; }
+}
+
+/* the outcome of the looked-at tilt: gold LOCK, red GIFT */
+.kc-gifts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.kc-gift {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ef5350, #c62828);
+  box-shadow: 0 0 0 2px #ffcdd2, 0 2px 8px rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+  white-space: nowrap;
+  animation: kc-pop 0.25s ease-out backwards;
+}
+
+.kc-gift.good {
+  background: #ffd54f;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  color: #3a2600;
+}
+
+.kc-table .kc-mini.tiny {
+  width: 14px;
+  height: 14px;
+  vertical-align: -2px;
+}
+
+.kc-table .kc-chip-sub {
+  font-size: 12px;
+  opacity: 0.9;
+  white-space: nowrap;
+}
+
+/* ---------- the dock under the tray: four arrows, the big Tilt button, Undo place and the outcome ---------- */
+.kc-foot {
+  padding: 0 10px;
+}
+
+.kc-dock {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: 'pad go' 'undo out';
+  gap: 6px 10px;
+  align-items: center;
+  width: min(100%, 420px);
+  margin: 0 auto;
+}
+
+.kc-pad {
+  grid-area: pad;
+  display: flex;
+  gap: 6px;
+}
+
+.kc-arrow {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: rgba(255, 240, 215, 0.1);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 230, 190, 0.2);
+  color: rgba(255, 240, 215, 0.4);
+  font-size: 20px;
+  line-height: 1;
+  touch-action: manipulation;
+}
+
+.kc-dock.live .kc-arrow {
+  background: radial-gradient(circle at 40% 30%, #fffaf0, #f3d9a6 60%, #c9a061);
+  box-shadow: 0 0 0 2px #8a5a1e, 0 3px 0 #5c3a10, 0 6px 10px rgba(0, 0, 0, 0.45);
+  color: #4a2a08;
+  font-weight: 900;
+}
+
+.kc-dock.live .kc-arrow.on {
+  background: radial-gradient(circle at 40% 30%, #fff, color-mix(in srgb, var(--turn-col, #ffd54f) 70%, #fff) 70%);
+  box-shadow: 0 0 0 3px #fff, 0 0 14px color-mix(in srgb, var(--turn-col, #ffd54f) 80%, transparent);
+  color: #1b1b1b;
+  transform: translateY(-2px);
+}
+
+.kc-go {
+  position: relative;
+  grid-area: go;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 50px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.14);
+  color: rgba(255, 244, 224, 0.6);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.kc-go.ready {
+  background: linear-gradient(180deg, #5fd97a, #22a347 55%, #157a33);
+  box-shadow: 0 0 0 2px #e8ffe9, 0 4px 0 #0d5a23, 0 8px 16px rgba(0, 0, 0, 0.5);
+  color: #fff;
+  font-size: 19px;
+  font-weight: 900;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.4);
+  animation: kc-pop 0.28s ease-out backwards;
+}
+
+.kc-go.ready.gift {
+  background: linear-gradient(180deg, #ff6b6b, #d32f2f 55%, #9a1b1b);
+  box-shadow: 0 0 0 2px #ffe0e0, 0 4px 0 #6d1010, 0 8px 16px rgba(0, 0, 0, 0.5);
+}
+
+.kc-go b {
+  font-size: 19px;
+}
+
+.kc-go i {
+  font-style: normal;
+}
+
+/* a ring that keeps pulsing out of the Tilt button */
+.kc-go.ready::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  box-shadow: 0 0 0 3px rgba(130, 255, 160, 0.8);
+  animation: kc-go-pulse 1.1s ease-out infinite;
+  pointer-events: none;
+}
+
+.kc-go.ready.gift::before {
+  box-shadow: 0 0 0 3px rgba(255, 120, 120, 0.85);
+}
+
+@keyframes kc-go-pulse {
+  from { opacity: 0.9; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.18); }
+}
+
+.kc-dock-undo {
+  grid-area: undo;
+  display: flex;
+  align-items: center;
+  min-height: 34px;
+}
+
+.kc-dock-out {
+  grid-area: out;
+  display: flex;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.kc-undo {
+  min-height: 34px;
+  font-size: 13px;
+}
+
+.kc-undo.on {
+  background: #ffd54f;
+  color: #2e1a00;
+}
+
+/* ---------- the lock banner over the tray and the flying points ---------- */
+.kc-banner {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 8;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 10px 20px;
+  border-radius: 18px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  text-align: center;
+  animation: kc-banner 1.9s ease-out both;
+}
+
+.kc-banner b {
+  font-size: 1.45rem;
+  letter-spacing: 0.02em;
+}
+
+.kc-banner small {
+  font-size: 0.82rem;
+  opacity: 0.9;
+}
+
+.kc-banner.gold {
+  background: linear-gradient(135deg, #ffe082, #ffb300 55%, #ff8f00);
+  box-shadow: 0 0 0 3px #fff3c4, 0 6px 24px rgba(255, 179, 0, 0.6);
+  color: #2e1a00;
+}
+
+.kc-banner.gift {
+  background: linear-gradient(180deg, #ef5350, #b71c1c);
+  box-shadow: 0 0 0 3px #ffcdd2, 0 6px 20px rgba(198, 40, 40, 0.55);
+  color: #fff;
+}
+
+@keyframes kc-banner {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
+  15%, 80% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -60%) scale(1); }
+}
+
+.kc-fly {
+  position: fixed;
+  z-index: 30;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fff3c4, #ffd54f);
+  box-shadow: 0 0 0 2px var(--mc), 0 3px 8px rgba(0, 0, 0, 0.4);
+  color: #2e1a00;
+  font-size: 18px;
+  font-weight: 900;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  animation: kc-fly 1.1s cubic-bezier(0.5, 0, 0.7, 1) forwards;
+}
+
+@keyframes kc-fly {
+  0% { transform: translate(-50%, -50%) scale(0.6); opacity: 0; }
+  20% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(0.7); opacity: 0.2; }
+}
+
+/* short phones: a smaller tray margin */
+@media (max-height: 680px) {
+  .kc-stage {
+    width: min(calc(100% - 20px), calc(100dvh - 396px));
+  }
+
+  .kc-round {
+    padding: 2px 12px 4px;
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kc-table *,
+  .kc-rules * {
+    animation: none !important;
+  }
+}

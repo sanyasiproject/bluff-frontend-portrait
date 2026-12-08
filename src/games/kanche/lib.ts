@@ -45,13 +45,76 @@ export function previewTilt(cells: readonly number[], locked: readonly boolean[]
 
 /** gifts a preview would hand out: [colour, count] for every colour but mine */
 export const giftsOf = (p: TiltPreview | null, mine: number): [number, number][] =>
-  p ? Object.entries(p.byColour).map(([c, k]): [number, number] => [Number(c), k]).filter(([c, k]) => c !== mine && k > 0) : [];
+  p ? Object.entries(p.byColour).map(([c, k]): [number, number] => [Number(c), k]).filter(([c, k]) => c !== mine && c !== KANCHE_GREY && k > 0) : [];
 
 /** a fresh tray with its pillars */
 export function emptyTray(size: number, pillars: boolean): number[] {
   const cells = Array<number>(size * size).fill(KANCHE_EMPTY);
   if (pillars) for (const p of kanchePillarsOf(size)) cells[p] = KANCHE_PILLAR;
   return cells;
+}
+
+/** which way an edge cell points into the tray (corners point diagonally) */
+export function inwardOf(i: number, size: number): string {
+  const r = Math.floor(i / size);
+  const c = i % size;
+  const v = r === 0 ? 'd' : r === size - 1 ? 'u' : '';
+  const h = c === 0 ? 'r' : c === size - 1 ? 'l' : '';
+  return v + h;
+}
+
+/** links between side-by-side locked marbles of one colour: [cell, 'h' to its right | 'v' below] */
+export function fuseLinks(cells: readonly number[], locked: readonly boolean[], size: number): [number, 'h' | 'v'][] {
+  const out: [number, 'h' | 'v'][] = [];
+  for (let i = 0; i < cells.length; i++) {
+    if (!locked[i] || cells[i] < 0) continue;
+    if (i % size < size - 1 && locked[i + 1] && cells[i + 1] === cells[i]) out.push([i, 'h']);
+    if (i + size < cells.length && locked[i + size] && cells[i + size] === cells[i]) out.push([i, 'v']);
+  }
+  return out;
+}
+
+/** where the marble dropped last turn ended up after the rolls */
+export function droppedAt(placed: number | null, moves: readonly [number, number][]): number | null {
+  if (placed === null) return null;
+  return moves.find(([a]) => a === placed)?.[1] ?? placed;
+}
+
+export interface RuleDiagram {
+  cells: number[];
+  locked: boolean[];
+  /** rings on these cells (the drop) */
+  marks: number[];
+  /** the tilt shown as ghosts and roll lines */
+  ghost: TiltPreview | null;
+  dir: KancheDir | null;
+  /** fresh locks glow gold */
+  fresh: number[];
+  title: string;
+  text: string;
+}
+
+/** a 5 × 5 tray with marbles [cell, colour] (Red 0, Blue 1) */
+const tray5 = (put: [number, number][]): number[] => {
+  const cells = emptyTray(5, false);
+  for (const [i, c] of put) cells[i] = c;
+  return cells;
+};
+
+/** the four illustrated steps of the rules sheet, drawn by the shared simulator (5 × 5, lock 3, Touch) */
+export function ruleDiagrams(): RuleDiagram[] {
+  const none = Array<boolean>(25).fill(false);
+  const drop = tray5([[2, 0], [20, 1], [24, 0], [9, 1]]);
+  const lockStart = tray5([[21, 0], [22, 0], [3, 0], [5, 1]]);
+  const lockT = kancheTilt(lockStart, none, 5, 'down');
+  const lockFresh = kancheLocks(lockT.cells, none, 5, 3, 'touch');
+  const giftStart = tray5([[20, 1], [21, 1], [2, 1], [4, 0]]);
+  return [
+    { cells: drop, locked: none, marks: [2], ghost: null, dir: null, fresh: [], title: 'Drop on an edge', text: 'Drop one kancha on any empty edge square.' },
+    { cells: drop, locked: none, marks: [], ghost: previewTilt(drop, none, 5, 'down', 3, 'touch'), dir: 'down', fresh: [], title: 'Tilt the tray', text: 'Tilt the tray: every loose kancha rolls till it hits something.' },
+    { cells: lockT.cells, locked: lockedOf(25, lockFresh), marks: [], ghost: null, dir: null, fresh: lockFresh, title: 'Jam gaya: lock', text: '3 of your colour side by side fuse for good: +1 each (4 with 2 players).' },
+    { cells: giftStart, locked: none, marks: [4], ghost: previewTilt(giftStart, none, 5, 'down', 3, 'touch'), dir: 'down', fresh: [], title: 'Gift warning', text: 'Careful: if your tilt locks another colour, they get the points.' },
+  ];
 }
 
 /** the swipe direction of a drag, or null while it is still near the centre */

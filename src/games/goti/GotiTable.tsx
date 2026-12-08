@@ -8,7 +8,7 @@ import { useTurnEndsAt } from '../../components/TurnTimer';
 import type { PluggedTableProps } from '../registry';
 import { PartyChips, PartyEnd, PartyStrip, PartyTopbar, usePartyTable, type PartyToast } from '../dots/party';
 import { GotiBoard } from './Board';
-import { GotiChip, GotiDefs } from './Coin';
+import { GotiChip, GotiDefs, GotiTray } from './Coin';
 import { countOf, finished, isCapture, SIDE_COLORS, SIDE_NAMES, STYLE_NAMES } from './lib';
 import { GotiPodium } from './Podium';
 import { DrawAsk, GotiTools } from './Tools';
@@ -141,21 +141,25 @@ function GotiInner({ view, actions, bubbles, auth, gv }: PluggedTableProps & { g
         nameOf={(id) => SIDE_NAMES[sideOfId(id)]}
         extra={(id) => gv.drawOffer === id && !over && 'gt-offering'}
         tag={(id) => {
-          const n = countOf(gv.cells, sideOfId(id));
+          const side = sideOfId(id);
+          const n = countOf(gv.cells, side);
           return (
-            <>
-              <GotiChip side={sideOfId(id)} />
-              <b key={n} className="pg-num bump">
-                {n}
-              </b>
-            </>
+            <span className="gt-tag">
+              <span className="gt-left">
+                <GotiChip side={side} />
+                <b key={n} className="pg-num bump">
+                  {n}
+                </b>
+              </span>
+              <GotiTray side={side === 'w' ? 'b' : 'w'} n={gv.taken[side]} max={3} />
+            </span>
           );
         }}
       />
 
       <PartyStrip toast={toast} status={status} mine={myTurn} live={can} />
 
-      <div className="pg-stage gt-stage" style={{ '--me': mySide ? SIDE_COLORS[mySide] : '#fff' } as CSSProperties}>
+      <div className={cx('pg-stage gt-stage', can && 'my-turn', over && 'over')} style={{ '--me': mySide ? SIDE_COLORS[mySide] : '#fff' } as CSSProperties}>
         <GotiBoard
           size={gv.size}
           cells={gv.cells}
@@ -166,6 +170,7 @@ function GotiInner({ view, actions, bubbles, auth, gv }: PluggedTableProps & { g
           last={gv.last}
           hops={hops}
           crown={crown}
+          won={over && !hops ? (gv.winner ? sideOfId(gv.winner) : 'draw') : null}
           onPiece={(at) => setSel([at])}
           onLand={land}
           onClear={() => setSel([])}

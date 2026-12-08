@@ -111,6 +111,36 @@ const RULE_PICS: Partial<Record<GameKind, [string, string][]>> = {
     ['🔒', 'Touching marbles of your colour lock'],
     ['🎁', "Locking someone else's is a gift"],
   ],
+  bingo: [
+    ['🔢', 'Arrange 1 to 25 on your grid'],
+    ['📣', 'Take turns calling a number'],
+    ['✅', 'Called numbers mark every grid'],
+    ['🏆', '5 lines lights B-I-N-G-O and wins'],
+  ],
+  nava: [
+    ['⚪', 'Place your 9 gotis one by one'],
+    ['↔️', 'Then slide to a next point'],
+    ['⭕', 'Three in a line takes a goti'],
+    ['🏆', 'Leave them 2 gotis or no move'],
+  ],
+  rasta: [
+    ['🏃', 'Step one square, or build a wall'],
+    ['🧱', 'Walls slow rivals, never fully block'],
+    ['🦘', 'Jump over a pawn in your way'],
+    ['🏁', 'First to the far side wins'],
+  ],
+  ank: [
+    ['🔢', 'Same 6 numbers for everyone'],
+    ['➕', 'Use + − × ÷, each number once'],
+    ['🎯', 'Hit the target or get close'],
+    ['⏰', '5 rounds against the clock'],
+  ],
+  tapu: [
+    ['👣', 'Step one square, any direction'],
+    ['🌊', 'Then sink one empty tile'],
+    ['🚫', "Can't move on your turn? You're out"],
+    ['🏆', 'Last one who can move wins'],
+  ],
   uttt: [
     ['#️⃣', 'Nine small boards in one big one'],
     ['➡️', 'Your cell sends them to that board'],
@@ -125,12 +155,15 @@ const RULE_PICS: Partial<Record<GameKind, [string, string][]>> = {
   ],
 };
 
+/** games whose own rules sheet already draws illustrated steps */
+const OWN_PICS = new Set<GameKind>(['sikka', 'goti', 'kanche', 'bingo', 'nava', 'rasta', 'ank', 'tapu']);
+
 /** registry games: a few picture rows, then the full rules */
 function RulesSheet({ game, onDone, onClose }: Props) {
   useBack(onClose);
   const Rules = isPlugged(game) ? GAME_UI[game].Rules : null;
   const info = gameInfo(game);
-  const pics: [string, string][] = RULE_PICS[game] ?? RULE_PICS.ludo!;
+  const pics: [string, string][] = OWN_PICS.has(game) && Rules ? [] : RULE_PICS[game] ?? RULE_PICS.ludo!;
   return (
     <div className="page tut-page rules-sheet" role="dialog" aria-modal aria-label={`How to play ${info.name}`}>
       <header className="page-head">
@@ -140,14 +173,16 @@ function RulesSheet({ game, onDone, onClose }: Props) {
         </h2>
       </header>
       <div className="rules-sheet-body">
-        <div className="rules-pics">
-          {pics.map(([pic, text]) => (
-            <div key={text} className="rules-pic">
-              <span aria-hidden>{pic}</span>
-              <b>{text}</b>
-            </div>
-          ))}
-        </div>
+        {pics.length > 0 && (
+          <div className="rules-pics">
+            {pics.map(([pic, text]) => (
+              <div key={text} className="rules-pic">
+                <span aria-hidden>{pic}</span>
+                <b>{text}</b>
+              </div>
+            ))}
+          </div>
+        )}
         {Rules && (
           <Suspense fallback={<p className="muted small">Loading…</p>}>
             <Rules />

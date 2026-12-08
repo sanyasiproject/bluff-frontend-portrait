@@ -1,0 +1,216 @@
+/* Navakankari: a lamp-lit maroon rug, the rosewood frame with brass corners, the teak face, trays above and below, Resign and the options */
+.ld-table.pg-table.nv-table {
+  --nv-gold: #ffd54f;
+  --nv-go: #69f0ae;
+  --nv-sky: #80d8ff;
+  --nv-red: #ff5252;
+  background:
+    radial-gradient(70% 42% at 50% 58%, rgba(255, 190, 110, 0.26), transparent 72%),
+    radial-gradient(140% 100% at 50% 55%, transparent 40%, rgba(0, 0, 0, 0.85) 100%),
+    repeating-linear-gradient(45deg, rgba(255, 196, 120, 0.05) 0 1.5px, transparent 1.5px 17px),
+    repeating-linear-gradient(-45deg, rgba(255, 196, 120, 0.05) 0 1.5px, transparent 1.5px 17px),
+    linear-gradient(180deg, #4d1719 0%, #2d0c0f 58%, #160507 100%);
+}
+.nv-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+/* the frame: rosewood with brass corner plates; it never changes size between phases */
+.nv-table .pg-stage.nv-stage {
+  width: min(calc(100% - 12px), calc(100dvh - 358px));
+  min-width: min(250px, 100%);
+  padding: 3.4%;
+  border-radius: 14px;
+  touch-action: none;
+  background:
+    radial-gradient(90% 60% at 30% 10%, rgba(255, 210, 160, 0.16), transparent 60%),
+    repeating-linear-gradient(91deg, rgba(255, 255, 255, 0.035) 0 2px, transparent 2px 7px),
+    linear-gradient(160deg, #5a2614 0%, #3a170b 55%, #220c05 100%);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 214, 150, 0.22),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(0, 0, 0, 0.6),
+    0 20px 36px rgba(0, 0, 0, 0.7);
+}
+.nv-my-turn .nv-stage {
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 214, 150, 0.22),
+    0 0 0 3px color-mix(in srgb, var(--nv-gold) 80%, transparent),
+    0 0 26px 5px rgba(255, 196, 80, 0.35),
+    0 20px 36px rgba(0, 0, 0, 0.7);
+}
+/* my take: the frame burns red */
+.nv-table .nv-stage.taking {
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 214, 150, 0.22),
+    0 0 0 3px var(--nv-red),
+    0 0 30px 7px rgba(255, 60, 60, 0.45),
+    0 20px 36px rgba(0, 0, 0, 0.7);
+}
+.nv-frame-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  fill: #d9ae55;
+  stroke: #6e4a12;
+  stroke-width: 0.25;
+}
+/* the playing face: teak with grain under the lamp */
+.nv-face {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  background:
+    radial-gradient(70% 60% at 45% 35%, rgba(255, 238, 205, 0.34), transparent 70%),
+    repeating-linear-gradient(93deg, rgba(90, 45, 15, 0.08) 0 2px, transparent 2px 7px, rgba(90, 45, 15, 0.05) 7px 8px, transparent 8px 13px),
+    linear-gradient(160deg, #dcaa6e 0%, #c3844c 55%, #9c6131 100%);
+  box-shadow:
+    0 0 0 2px #2a1207,
+    inset 0 0 0 1px rgba(255, 220, 170, 0.25),
+    inset 0 0 22px rgba(60, 25, 5, 0.55);
+}
+.nv-board {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* chips: rosewood cards, a small goti, the Flying badge and a sky glow for a player who can fly */
+.pg-table .seat.pg-chip.nv-chipcard {
+  background:
+    radial-gradient(90% 70% at 50% 0%, color-mix(in srgb, var(--pc) 20%, transparent), transparent 70%),
+    linear-gradient(160deg, #3b1a10 0%, #1f0c07 100%);
+}
+.nv-chip {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  vertical-align: -4px;
+}
+.nv-chip .nv-coin,
+.nv-coin {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.nv-fly {
+  margin-left: 4px;
+  padding: 1px 6px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+  color: #062a3a;
+  background: var(--nv-sky);
+}
+.pg-table .seat.pg-chip.nv-flying {
+  box-shadow:
+    0 0 0 2px var(--nv-sky),
+    0 0 14px rgba(128, 216, 255, 0.6);
+}
+
+/* the rows above (rival) and below (me) the board: the carved tray, then the gotis taken */
+.nv-hand {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  padding: 0 12px;
+  font-size: 12px;
+  color: var(--nt-dim, rgba(255, 255, 255, 0.75));
+}
+.nv-hand.mine {
+  color: #fff;
+}
+.nv-hand.turn .nv-hand-label {
+  color: var(--nv-gold);
+}
+.nv-hand-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: right;
+  font-weight: 700;
+}
+.nv-hand-n {
+  font-size: 12px;
+  white-space: nowrap;
+}
+.nv-tray {
+  display: flex;
+  gap: 2px;
+  padding: 3px 4px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #1a0904, #3a1a0c);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 214, 150, 0.2);
+}
+.nv-slot {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, #0d0402 0 50%, #2d1408 100%);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+.nv-slot.full {
+  background: none;
+  box-shadow: none;
+}
+.nv-pile {
+  display: flex;
+  min-height: 22px;
+  padding: 3px 6px 3px 10px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.25);
+}
+.nv-pile:empty {
+  min-width: 40px;
+}
+.nv-pile-coin {
+  width: 18px;
+  height: 18px;
+  margin-left: -5px;
+}
+
+/* under the board: Resign, then the options line (it warns near the quiet limit) */
+.nv-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+}
+.nv-resign {
+  min-height: 40px;
+  border-color: rgba(217, 174, 85, 0.55);
+}
+.nv-watch {
+  margin: 0;
+}
+.nv-opts {
+  margin: 0;
+  font-size: 12px;
+  color: var(--nt-dim, rgba(255, 255, 255, 0.7));
+  text-align: center;
+}
+.nv-opts.nv-quiet-near {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(40, 18, 6, 0.9);
+  border: 1px solid rgba(255, 183, 77, 0.7);
+  color: #ffcc80;
+  font-weight: 800;
+}

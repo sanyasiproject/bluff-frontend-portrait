@@ -1,0 +1,221 @@
+/* ---------- Navakankari pictures: the board inlay, the rules sheet's drawn steps and the game-over recap board ---------- */
+
+/* the inlay (also used by the rules pictures and the recap board) */
+.nv-groove {
+  fill: none;
+  stroke: #2d1406;
+  stroke-width: 0.17;
+  stroke-linejoin: miter;
+  opacity: 0.72;
+}
+
+.nv-inlay {
+  fill: none;
+  stroke: url(#nv-inlay);
+  stroke-width: 0.075;
+}
+
+.nv-shine {
+  fill: none;
+  stroke: rgba(255, 250, 225, 0.6);
+  stroke-width: 0.018;
+  transform: translate(-0.02px, -0.02px);
+}
+
+.nv-lotus ellipse,
+.nv-lotus circle {
+  fill: rgba(70, 30, 8, 0.12);
+  stroke: rgba(70, 30, 8, 0.38);
+  stroke-width: 0.02;
+}
+
+
+.nv-mini {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.nv-mini-frame {
+  fill: #3a170b;
+  stroke: rgba(217, 174, 85, 0.6);
+  stroke-width: 0.05;
+}
+
+.nv-mini-face {
+  fill: url(#nv-face);
+}
+
+.nv-pic-ring {
+  fill: rgba(105, 240, 174, 0.22);
+  stroke: #69f0ae;
+  stroke-width: 0.07;
+}
+
+.nv-pic-ring.fly {
+  fill: rgba(128, 216, 255, 0.22);
+  stroke: #80d8ff;
+}
+
+.nv-pic-x {
+  fill: none;
+  stroke: #ff5252;
+  stroke-width: 0.14;
+  stroke-linecap: round;
+}
+
+.nv-pic-gold {
+  stroke: #ffd54f;
+  stroke-width: 0.42;
+  stroke-linecap: round;
+  opacity: 0.9;
+}
+
+.nv-pic-arrow path {
+  fill: none;
+  stroke: #69f0ae;
+  stroke-width: 0.11;
+  stroke-linecap: round;
+}
+
+.nv-pic-arrow.arch path {
+  stroke: #80d8ff;
+  stroke-dasharray: 0.22 0.14;
+}
+
+.nv-pic-shield,
+.nv-pic-crown {
+  font-size: 0.62px;
+  text-anchor: middle;
+}
+
+.nv-pic-crown {
+  font-size: 1.1px;
+}
+
+.nv-pic-drop {
+  animation: nv-pic-drop 2.4s ease-in-out infinite;
+}
+
+@keyframes nv-pic-drop {
+  0%, 20% { transform: translateY(-1.2px); opacity: 0; }
+  45%, 85% { transform: none; opacity: 1; }
+  100% { transform: none; opacity: 0; }
+}
+
+/* the drawn steps: small boards in a grid, numbered captions under them */
+.nv-howto-box {
+  margin: 0 0 10px;
+}
+
+.nv-howto {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nv-howto-step {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.nv-howto-step .nv-mini {
+  max-width: 132px;
+  margin: 0 auto;
+}
+
+.nv-howto-cap {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: var(--nt-text, #fff);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: left;
+}
+
+.nv-howto-cap > b {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ffd75e, #ffab1a);
+  color: #3a2400;
+  font-size: 12px;
+}
+
+.nv-howto-wait {
+  min-height: 120px;
+}
+
+.nv-rules-wrap .nv-rules {
+  margin: 0;
+  padding-left: 18px;
+}
+
+/* the game-over recap: the final board beside each side's numbers */
+.nv-recap {
+  display: grid;
+  grid-template-columns: minmax(96px, 128px) 1fr;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+}
+
+.nv-recap-board {
+  max-height: 34dvh;
+}
+
+.nv-recap-side .label {
+  margin: 0 0 4px;
+}
+
+.nv-recap-side ul {
+  display: grid;
+  gap: 4px;
+  margin: 0 0 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.nv-recap-side li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0 6px;
+  font-size: 13px;
+}
+
+.nv-recap-side li > span:last-child {
+  grid-column: 2;
+  font-size: 12px;
+  opacity: 0.85;
+}
+
+.nv-recap-side li.won b::after {
+  content: ' 🏆';
+}
+
+.nv-recap-line {
+  margin: 2px 0 0;
+  font-size: 12px;
+  opacity: 0.9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nv-pic-drop {
+    animation: none;
+  }
+}

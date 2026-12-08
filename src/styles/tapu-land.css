@@ -1,0 +1,191 @@
+/* ---------- Tapu land (Upright): grass inland, beach on the coast, a little cliff where the sea is below; step and sink marks; gotis ---------- */
+
+/* one tile of land: flush with land next to it, rounded and set back where the sea is */
+.tp-land {
+  position: absolute;
+  inset: 0;
+  border-radius: 6%;
+  box-shadow: var(--sh-x, 0 0 #0000), var(--sh-n, 0 0 #0000), var(--sh-s, 0 0 #0000), var(--cliff, 0 0 #0000);
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.tp-land.o-n { top: 6%; --sh-n: inset 0 2px 0 rgba(255, 255, 255, 0.45); }
+.tp-land.o-e { right: 6%; }
+.tp-land.o-w { left: 6%; }
+
+.tp-land.o-s {
+  bottom: 8%;
+  --sh-s: inset 0 -2px 0 rgba(120, 80, 30, 0.3);
+  --cliff: 0 4px 0 var(--cliff-c), 0 7px 7px -2px rgba(0, 25, 45, 0.55);
+}
+
+.tp-land.o-n.o-w { border-top-left-radius: 40%; }
+.tp-land.o-n.o-e { border-top-right-radius: 40%; }
+.tp-land.o-s.o-e { border-bottom-right-radius: 40%; }
+.tp-land.o-s.o-w { border-bottom-left-radius: 40%; }
+
+/* beach everywhere: warm sand with a fine grain */
+.tp-land {
+  --cliff-c: #b98a4e;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.28) 0 0.6px, transparent 1.2px) 0 0 / 5px 5px,
+    radial-gradient(circle at 70% 60%, rgba(150, 105, 50, 0.12) 0 0.6px, transparent 1.3px) 0 0 / 7px 7px,
+    radial-gradient(130% 120% at 30% 20%, #fff2cf 0%, #f3d99b 55%, #e0b977 100%);
+}
+
+.tp-land:not(.o-n, .o-e, .o-s, .o-w) {
+  box-shadow: var(--sh-x, 0 0 #0000), inset 0 0 0 0.5px rgba(150, 105, 50, 0.22);
+}
+
+/* grass on top inland: one soft green blob, rounded where the beach starts */
+.tp-grass {
+  position: absolute;
+  inset: 0;
+  border-radius: 4%;
+  background:
+    radial-gradient(circle at 40% 40%, rgba(255, 255, 200, 0.2) 0 1px, transparent 1.8px) 0 0 / 7px 7px,
+    radial-gradient(140% 130% at 30% 20%, #a8d870 0%, #86c052 55%, #6ba640 100%);
+  box-shadow: inset 0 0 0 0.5px rgba(40, 90, 20, 0.3);
+}
+
+.tp-grass.o-n { top: 10%; }
+.tp-grass.o-e { right: 10%; }
+.tp-grass.o-s { bottom: 10%; }
+.tp-grass.o-w { left: 10%; }
+.tp-grass.o-n.o-w { border-top-left-radius: 50%; }
+.tp-grass.o-n.o-e { border-top-right-radius: 50%; }
+.tp-grass.o-s.o-e { border-bottom-right-radius: 50%; }
+.tp-grass.o-s.o-w { border-bottom-left-radius: 50%; }
+
+.tp-grass:is(.o-n, .o-e, .o-s, .o-w) {
+  box-shadow: inset 0 0 0 0.5px rgba(40, 90, 20, 0.3), 0 1px 2px rgba(120, 90, 40, 0.35);
+}
+
+.tp-sea.mini .tp-land.o-s {
+  --cliff: 0 2px 0 var(--cliff-c), 0 3px 4px -1px rgba(0, 25, 45, 0.5);
+}
+
+/* small things on some tiles: a grass tuft, a shell, two pebbles */
+.tp-deco {
+  position: absolute;
+  right: 8%;
+  bottom: 8%;
+  width: 34%;
+  height: 34%;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.tp-deco.tuft { stroke: #3f7a25; stroke-width: 2; opacity: 0.75; }
+
+.tp-deco.palm {
+  left: 14%;
+  top: 6%;
+  width: 76%;
+  height: 76%;
+}
+
+.tp-deco.palm .shade { fill: rgba(30, 60, 20, 0.28); }
+.tp-deco.palm .trunk { stroke: #8a5a2b; stroke-width: 1.6; }
+.tp-deco.palm .leaf { fill: #2f8a3a; stroke: #1f5e27; stroke-width: 0.4; }
+.tp-deco.shell { stroke: #c27b62; stroke-width: 1.5; fill: #fbe1cf; opacity: 0.85; }
+.tp-deco.pebble { fill: #b9ad98; stroke: rgba(90, 70, 40, 0.35); stroke-width: 1; opacity: 0.85; }
+
+/* step targets: a bright rim in my colour and footprints */
+.tp-cell.step {
+  cursor: pointer;
+}
+
+.tp-cell.step::after {
+  content: '';
+  position: absolute;
+  inset: 7%;
+  z-index: 1;
+  border-radius: 24%;
+  box-shadow: inset 0 0 0 2.5px #fff, 0 0 0 2px var(--turn-col, #b9ff8a), 0 0 14px 3px color-mix(in srgb, var(--turn-col, #b9ff8a) 70%, transparent);
+  animation: tp-glow 0.9s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.tp-foot {
+  position: absolute;
+  left: 22%;
+  top: 22%;
+  z-index: 1;
+  width: 56%;
+  height: 56%;
+  fill: color-mix(in srgb, var(--turn-col, #4caf50) 80%, #000);
+  opacity: 0.85;
+  pointer-events: none;
+  animation: tp-glow 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes tp-glow {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+
+/* sink targets: every empty tile gets a calm blue rim and a wave; the one you press dips */
+.tp-cell.sink {
+  cursor: pointer;
+}
+
+.tp-cell.sink .tp-land {
+  --sh-x: inset 0 0 0 2px rgba(110, 210, 255, 0.8);
+}
+
+.tp-wave {
+  position: absolute;
+  left: 32%;
+  top: 40%;
+  z-index: 1;
+  width: 36%;
+  height: 20%;
+  fill: none;
+  stroke: rgba(14, 104, 160, 0.38);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.tp-cell.sink:hover .tp-land {
+  filter: brightness(0.92) saturate(0.85);
+}
+
+.tp-cell.sink:active .tp-land,
+.tp-cell.step:active .tp-land {
+  transform: translateY(5%) scale(0.94);
+  filter: brightness(0.82);
+}
+
+/* while I sink: small pips in a rival's colour on the tiles they could step to */
+.tp-pips {
+  position: absolute;
+  left: 12%;
+  top: 12%;
+  z-index: 1;
+  display: flex;
+  gap: 2px;
+  pointer-events: none;
+}
+
+.tp-pips i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--pc);
+  box-shadow: 0 0 0 1.5px rgba(10, 30, 45, 0.7);
+}
+
+/* the sea creeps in while I choose a tile to sink */
+.tp-sea.mode-sink::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 3px rgba(150, 230, 255, 0.55), inset 0 0 28px rgba(150, 230, 255, 0.35);
+  animation: tp-glow 1.2s ease-in-out infinite alternate;
+  pointer-events: none;
+}

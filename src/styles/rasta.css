@@ -1,0 +1,271 @@
+/* Rasta Rok table (upright): a haveli courtyard at dusk, the board full width, wall tools under it, chip extras, the end recap */
+
+/* arches along the top, lamp light behind the courtyard, warm stone below */
+.ld-table.pg-table.rr-table {
+  background:
+    radial-gradient(80% 36% at 50% 60%, rgba(255, 186, 110, 0.2), transparent 72%),
+    radial-gradient(28px 40px at 50% 100%, rgba(255, 196, 130, 0.09) 96%, transparent 100%) 0 0 / 70px 46px repeat-x,
+    linear-gradient(180deg, rgba(255, 196, 130, 0.05) 0 46px, transparent 46px),
+    linear-gradient(180deg, #2b1830 0%, #3d1f1b 52%, #1a0b07 100%);
+}
+
+/* the strip sits just above the courtyard; spare height goes above the strip and under the tools */
+.rr-table > .pg-strip {
+  margin: auto 0 0;
+}
+
+.rr-table > .rr-tools {
+  margin-bottom: auto;
+}
+
+/* the courtyard stays square: full width, smaller on short screens */
+.rr-stage {
+  position: relative;
+  flex: none;
+  width: min(calc(100% - 10px), calc(100dvh - 300px));
+  min-width: min(260px, 100%);
+  aspect-ratio: 1;
+  margin: 0 auto;
+}
+
+.rr-stage .rr-svg {
+  position: relative;
+  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.6));
+}
+
+/* my turn: a soft glow in my colour behind the courtyard */
+.rr-stage::before {
+  content: '';
+  position: absolute;
+  inset: -3%;
+  border-radius: 24px;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--turn-col) 45%, transparent), transparent);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+
+.rr-my-turn .rr-stage::before {
+  opacity: 1;
+}
+
+/* a goti for the chips */
+.rr-chip-goti {
+  display: inline-block;
+  flex: none;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, #fff 0 12%, var(--c) 24% 82%, rgba(0, 0, 0, 0.55));
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.rr-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  font-size: 0.82em;
+}
+
+.rr-stat + .rr-stat {
+  margin-left: 4px;
+}
+
+.rr-none {
+  opacity: 0.5;
+}
+
+/* what my ghost wall would cost them */
+.rr-plus {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--pc) 40%, transparent);
+  border: 1px solid var(--pc);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+  animation: rr-fade-in 0.25s ease-out backwards;
+}
+
+/* the step / wall tools under the courtyard */
+.rr-tools {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  margin: 6px auto 0;
+  padding: 0 10px;
+}
+
+.rr-tool {
+  position: relative;
+  display: inline-flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  max-width: 124px;
+  min-height: 48px;
+  padding: 6px 10px;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.rr-tool-ic {
+  font-size: 18px;
+}
+
+/* the Wall switch: a terracotta block with the walls I have left */
+.rr-wall-btn {
+  flex: 0 1 280px;
+  max-width: 280px;
+  gap: 10px;
+  background: linear-gradient(180deg, #c8714a, #8c3a1b);
+  border-color: #f2b58a;
+  color: #fff;
+}
+
+.rr-my-turn .rr-wall-btn:not(:disabled) {
+  box-shadow:
+    0 3px 0 #5e2410,
+    0 0 16px rgba(255, 160, 90, 0.5);
+}
+
+.rr-bricks {
+  display: grid;
+  grid-template-columns: repeat(5, 10px);
+  gap: 2px;
+}
+
+.rr-bricks i {
+  height: 6px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #ffe0bd, #f0a46f);
+}
+
+.rr-bricks i.used {
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.rr-left {
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 11px;
+  background: #ffd54f;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+  color: #3a2400;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 22px;
+}
+
+.rr-place.ready {
+  background: linear-gradient(180deg, #2fae68, #17733f);
+  border-color: #a5f0c0;
+  color: #fff;
+  box-shadow: 0 0 14px rgba(80, 230, 140, 0.45);
+}
+
+.rr-place.nope {
+  background: linear-gradient(180deg, #a63a32, #6d1d17);
+  border-color: #ffab91;
+  color: #fff;
+}
+
+.rr-tools.on {
+  animation: rr-fade-in 0.2s ease-out backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rr-stage::before {
+    transition: none;
+  }
+
+  .rr-tools.on,
+  .rr-plus {
+    animation: none;
+  }
+}
+
+/* the end recap under the podium: a row per runner, then turns and the biggest block */
+.rr-recap {
+  display: grid;
+  gap: 6px;
+  width: min(100%, 420px);
+  margin: 4px auto 10px;
+  font-size: 13px;
+}
+
+.rr-recap table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 3px;
+}
+
+.rr-recap th {
+  padding: 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.rr-recap td {
+  padding: 4px 6px;
+  background: rgba(255, 255, 255, 0.07);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.rr-recap td:first-child {
+  border-radius: 10px 0 0 10px;
+  box-shadow: inset 3px 0 0 var(--pc);
+  text-align: left;
+}
+
+.rr-recap td:last-child {
+  border-radius: 0 10px 10px 0;
+}
+
+.rr-recap tr.won td {
+  background: rgba(255, 213, 79, 0.16);
+}
+
+.rr-recap-dot {
+  display: inline-block;
+  margin-right: 7px;
+  vertical-align: -1px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 10%, var(--pc) 26% 72%, #000 130%);
+}
+
+.rr-recap-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 14px;
+  margin: 0;
+  opacity: 0.92;
+}
+
+.rr-recap-best {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.rr-recap-plus {
+  padding: 0 7px;
+  border-radius: 999px;
+  background: #ffd54f;
+  color: #3a2400;
+}

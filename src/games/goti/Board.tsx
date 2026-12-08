@@ -1,10 +1,11 @@
-// The Goti Kood board: wooden squares turned so my side is at the bottom, glowing movable gotis, landing dots, tap or drag
+// The Goti Kood board: wooden squares turned so my side is at the bottom, glowing movable gotis, hop arrows, tap or drag
 import { useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { cx } from '../../lib/cards';
-import { gotiDark, type GotiPiece } from '../../types';
+import { gotiDark, type GotiPiece, type GotiSide } from '../../types';
+import { GotiArrows } from './Arrows';
 import { GotiCoin } from './Coin';
 import type { Hops } from './useHops';
-import { isKing, nextSquares, rc, shownAt, sideOf, takenBy } from './lib';
+import { isKing, nextSquares, pathsFrom, rc, shownAt, sideOf, takenBy } from './lib';
 
 interface Props {
   size: number;
@@ -20,6 +21,8 @@ interface Props {
   last: { path: number[]; captured: number[] } | null;
   hops: Hops | null;
   crown: { seq: number; at: number } | null;
+  /** the game is over: the winning side cheers, the other dims */
+  won?: GotiSide | 'draw' | null;
   onPiece: (at: number) => void;
   onLand: (at: number) => void;
   onClear: () => void;
@@ -31,13 +34,15 @@ const spot = (i: number, size: number, flip: boolean): CSSProperties => {
   return { transform: `translate(${c * 100}%, ${r * 100}%)` };
 };
 
-export function GotiBoard({ size, cells, flip, legal, sel, must, last, hops, crown, onPiece, onLand, onClear }: Props) {
+export function GotiBoard({ size, cells, flip, legal, sel, must, last, hops, crown, won, onPiece, onLand, onClear }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<{ from: number; x0: number; y0: number; dx: number; dy: number; moved: boolean } | null>(null);
   const live = legal.length > 0 && !hops;
   const movable = new Set(live ? legal.map((p) => p[0]) : []);
   const targets = new Set(live && sel.length ? nextSquares(legal, sel) : []);
   const preview = new Set(sel.length > 1 ? takenBy(cells, size, sel) : []);
+  // rival gotis the picked goti (or a forced capture) could still take
+  const prey = new Set(live ? (sel.length ? pathsFrom(legal, sel) : must.size ? legal : []).flatMap((p) => takenBy(cells, size, p)).filter((i) => !preview.has(i)) : []);
   const board = hops ? hops.cells : cells;
   const mid = sel.length > 1 ? sel[sel.length - 1] : null;
 
@@ -83,11 +88,13 @@ export function GotiBoard({ size, cells, flip, legal, sel, must, last, hops, cro
   const hit = new Set(hops?.hit ?? []);
   const taken = new Set(hops?.captured ?? []);
   const w = ref.current?.offsetWidth || 1;
+  const lastTo = !hops && last ? last.path[last.path.length - 1] : null;
+  let cheer = 0;
 
   return (
     <div
       ref={ref}
-      className={cx('gt-board', live && 'live', size >= 10 && 'big')}
+      className={cx('gt-board', live && 'live', size >= 10 && 'big', won && `won-${won}`)}
       style={{ ['--n' as string]: size } as CSSProperties}
       onPointerDown={down}
       onPointerMove={move}
@@ -104,7 +111,16 @@ export function GotiBoard({ size, cells, flip, legal, sel, must, last, hops, cro
           return (
             <span
               key={d}
-              className={cx('gt-sq', dark ? 'dark' : 'light', trail.has(i) && 'trail', gone.has(i) && 'gone', sel.includes(i) && 'picked', targets.has(i) && 'to', capture && 'cap')}
+              className={cx(
+                'gt-sq',
+                dark ? 'dark' : 'light',
+                trail.has(i) && 'trail',
+                i === lastTo && 'trail-to',
+                gone.has(i) && 'gone',
+                sel.includes(i) && 'picked',
+                targets.has(i) && 'to',
+                capture && 'cap',
+              )}
             />
           );
         })}
@@ -117,6 +133,8 @@ export function GotiBoard({ size, cells, flip, legal, sel, must, last, hops, cro
           const dragging = !!drag?.moved && drag.from === i;
           const style = spot(i, size, flip);
           if (dragging && drag) style.transform += ` translate(${(drag.dx / w) * size * 100}%, ${(drag.dy / w) * size * 100}%)`;
+          const cheering = won === side;
+          if (cheering) cheer++;
           return (
             <span
               key={i}
@@ -127,12 +145,15 @@ export function GotiBoard({ size, cells, flip, legal, sel, must, last, hops, cro
                 sel[0] === i && 'sel',
                 mid !== null && sel[0] === i && 'left-behind',
                 preview.has(i) && 'doomed',
+                prey.has(i) && 'prey',
                 hit.has(i) && 'hit',
                 hops?.fading && taken.has(i) && 'fade',
                 dragging && 'drag',
                 crown?.at === i && !hops && 'crowned',
+                cheering && 'cheer',
+                won && won !== 'draw' && !cheering && 'lost',
               )}
-              style={style}
+              style={{ ...style, ['--k' as string]: cheer } as CSSProperties}
             >
               <GotiCoin side={side} king={isKing(p)} key={crown?.at === i ? `c${crown.seq}` : 'p'} />
             </span>
@@ -149,6 +170,7 @@ export function GotiBoard({ size, cells, flip, legal, sel, must, last, hops, cro
           </span>
         )}
       </div>
+      {!hops && !won && <GotiArrows size={size} flip={flip} cells={cells} legal={live ? legal : []} sel={sel} forced={must.size > 0} last={last} />}
     </div>
   );
 }

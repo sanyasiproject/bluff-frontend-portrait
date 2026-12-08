@@ -1,8 +1,9 @@
 import type { GotiEnd, GotiView, RoomView } from '../../types';
 import { PartyPodium } from '../dots/PartyPodium';
-import { countOf, SIDE_COLORS, SIDE_NAMES, STYLE_NAMES } from './lib';
+import { GotiChip, GotiTray } from './Coin';
+import { countOf, isKing, SIDE_COLORS, SIDE_NAMES, sideOf as pieceSide, STYLE_NAMES } from './lib';
 
-// Goti Kood game over: the winner first (a draw keeps White first), each side's captures, how it ended
+// Goti Kood game over: the winner first (a draw keeps White first), how it ended, each side's tray of taken gotis
 
 /** how the game ended, in one line */
 const END_LINE: Record<GotiEnd, string> = {
@@ -19,6 +20,8 @@ export function GotiPodium({ view, gv, onDone }: { view: RoomView; gv: GotiView;
   const all = [...view.players, ...view.leftPlayers];
   const name = (id: string) => (id === view.meId ? 'You' : (all.find((p) => p.id === id)?.name ?? 'Someone'));
   const sideOf = (id: string) => (id === gv.black ? 'b' : 'w');
+  const kings = (s: 'w' | 'b') => gv.cells.filter((p) => pieceSide(p) === s && isKing(p)).length;
+  const winSide = gv.winner ? sideOf(gv.winner) : null;
   const ranking = [...order].sort((a, b) => (a === gv.winner ? -1 : b === gv.winner ? 1 : 0));
   return (
     <PartyPodium
@@ -32,7 +35,6 @@ export function GotiPodium({ view, gv, onDone }: { view: RoomView; gv: GotiView;
           <p className="label">🏁 Game recap</p>
           <ul>
             <li>{`${STYLE_NAMES[gv.style]} · ${gv.moves} moves`}</li>
-            <li>{`⚪ ${countOf(gv.cells, 'w')} left · ⚫ ${countOf(gv.cells, 'b')} left`}</li>
             {gv.end && <li>{END_LINE[gv.end]}</li>}
             {gv.winner ? (
               <li>
@@ -42,6 +44,18 @@ export function GotiPodium({ view, gv, onDone }: { view: RoomView; gv: GotiView;
               <li>🤝 A draw</li>
             )}
           </ul>
+          <div className="gt-recap-sides">
+            {(['w', 'b'] as const).map((s) => (
+              <div key={s} className={winSide === s ? 'gt-recap-side won' : 'gt-recap-side'}>
+                <span className="gt-recap-who">
+                  <GotiChip side={s} />
+                  <b>{SIDE_NAMES[s]}</b>
+                </span>
+                <GotiTray side={s === 'w' ? 'b' : 'w'} n={gv.taken[s]} max={8} />
+                <small>{`${countOf(gv.cells, s)} left · 👑 ${kings(s)}`}</small>
+              </div>
+            ))}
+          </div>
         </>
       }
     />

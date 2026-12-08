@@ -1,198 +1,415 @@
-/* Goti Kood: wooden checkers board, carrom coins, glowing movable gotis, landing dots, hops, crowns */
+/* Goti Kood: a lamp-lit wooden table, a carrom-style framed board, deep coin gotis, hop arrows, trays, a win wave */
+.gt-table {
+  --gt-go: #69f0ae;
+  --gt-cap: #ffab40;
+  --gt-red: #ff5252;
+  position: relative;
+  isolation: isolate;
+}
+/* the room behind everything: dark walnut planks under a warm lamp */
+.gt-table::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(70% 42% at 50% 52%, rgba(255, 196, 120, 0.2), transparent 70%),
+    radial-gradient(140% 90% at 50% 50%, transparent 40%, rgba(0, 0, 0, 0.85) 100%),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.22) 0 1px, transparent 1px 72px),
+    repeating-linear-gradient(1deg, rgba(255, 230, 190, 0.035) 0 2px, transparent 2px 11px, rgba(0, 0, 0, 0.05) 11px 13px, transparent 13px 23px),
+    linear-gradient(180deg, #2e1c10 0%, #24150b 50%, #120a05 100%);
+}
 .gt-defs {
   position: absolute;
   width: 0;
   height: 0;
   overflow: hidden;
 }
+/* the board in a thick lacquered frame with a brass inlay and corner studs */
 .gt-stage {
   touch-action: none;
-  padding: 10px;
+  padding: 14px;
   border-radius: 16px;
   background:
-    repeating-linear-gradient(97deg, rgba(255, 255, 255, 0.05) 0 2px, transparent 2px 9px),
-    linear-gradient(160deg, #8a5a2b, #5d3a17 60%, #4a2c10);
+    radial-gradient(120% 80% at 30% 0%, rgba(255, 220, 170, 0.22), transparent 55%),
+    repeating-linear-gradient(93deg, rgba(255, 255, 255, 0.045) 0 2px, transparent 2px 7px, rgba(0, 0, 0, 0.06) 7px 8px, transparent 8px 15px),
+    linear-gradient(160deg, #7a4826 0%, #4f2a12 50%, #2e170a 100%);
   box-shadow:
-    0 14px 30px rgba(0, 0, 0, 0.5),
-    inset 0 2px 0 rgba(255, 255, 255, 0.18),
-    inset 0 -3px 0 rgba(0, 0, 0, 0.35);
+    inset 0 2px 0 rgba(255, 226, 180, 0.35),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.45),
+    0 4px 0 #1a0c04,
+    0 22px 40px rgba(0, 0, 0, 0.7);
 }
 .gt-table.big .gt-stage {
-  padding: 7px;
+  padding: 10px;
+}
+.gt-stage::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border-radius: 9px;
+  border: 2px solid rgba(232, 184, 96, 0.55);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+.gt-table.big .gt-stage::before {
+  inset: 4px;
+}
+.gt-stage::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 50%, #ffe9a8 0 1.5px, #c8922e 2.5px 3.5px, transparent 4.5px) top left / 10px 10px no-repeat,
+    radial-gradient(circle at 50% 50%, #ffe9a8 0 1.5px, #c8922e 2.5px 3.5px, transparent 4.5px) top right / 10px 10px no-repeat,
+    radial-gradient(circle at 50% 50%, #ffe9a8 0 1.5px, #c8922e 2.5px 3.5px, transparent 4.5px) bottom left / 10px 10px no-repeat,
+    radial-gradient(circle at 50% 50%, #ffe9a8 0 1.5px, #c8922e 2.5px 3.5px, transparent 4.5px) bottom right / 10px 10px no-repeat;
+}
+.gt-stage.my-turn {
+  box-shadow:
+    inset 0 2px 0 rgba(255, 226, 180, 0.35),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.45),
+    0 4px 0 #1a0c04,
+    0 0 0 3px color-mix(in srgb, var(--me) 85%, #fff),
+    0 0 26px 6px color-mix(in srgb, var(--me) 40%, transparent),
+    0 22px 40px rgba(0, 0, 0, 0.7);
+}
+.gt-stage.over {
+  box-shadow:
+    inset 0 2px 0 rgba(255, 226, 180, 0.35),
+    0 4px 0 #1a0c04,
+    0 0 0 3px #ffd54f,
+    0 0 34px 10px rgba(255, 200, 60, 0.45);
 }
 .gt-board {
   position: relative;
   width: 100%;
   height: 100%;
-  border-radius: 6px;
+  border-radius: 3px;
   overflow: hidden;
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
-  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 0 0 2px #1c0d04, 0 0 0 3px rgba(255, 220, 160, 0.25);
 }
-.gt-board.live {
-  box-shadow:
-    0 0 0 2px var(--me),
-    0 0 18px 3px color-mix(in srgb, var(--me) 50%, transparent);
-}
+/* light squares are bare maple; dark squares a walnut stain with its own grain */
 .gt-squares {
   position: absolute;
   inset: 0;
   display: grid;
   grid-template-columns: repeat(var(--n), 1fr);
   grid-template-rows: repeat(var(--n), 1fr);
+  background:
+    repeating-linear-gradient(88deg, rgba(160, 110, 50, 0.07) 0 1px, transparent 1px 6px, rgba(160, 110, 50, 0.05) 6px 8px, transparent 8px 17px),
+    linear-gradient(160deg, #f8ead0 0%, #efd9b0 60%, #e6cb9b 100%);
+}
+.gt-squares::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 14px rgba(40, 18, 4, 0.55), inset 0 3px 6px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
 }
 .gt-sq {
   position: relative;
 }
-.gt-sq.light {
-  background: #ecd3a5;
-}
 .gt-sq.dark {
-  background: linear-gradient(135deg, #8b5a2b, #6f4420);
+  background:
+    repeating-linear-gradient(97deg, rgba(0, 0, 0, 0.08) 0 1px, transparent 1px 5px, rgba(255, 220, 170, 0.06) 5px 6px, transparent 6px 11px),
+    linear-gradient(140deg, #ad6c40 0%, #925630 55%, #7c4626 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 220, 170, 0.14), inset 0 -1px 0 rgba(0, 0, 0, 0.22);
 }
-/* the last move's squares and taken pieces' squares */
-.gt-sq.trail::before,
-.gt-sq.gone::before,
-.gt-sq.picked::before {
+/* the last move: a warm tint on its squares, a brighter one where it landed */
+.gt-sq.trail::after {
   content: '';
   position: absolute;
   inset: 0;
+  background: rgba(255, 213, 79, 0.24);
 }
-.gt-sq.trail::before {
-  background: rgba(255, 215, 94, 0.28);
+.gt-sq.trail-to::after {
+  background: rgba(255, 213, 79, 0.42);
+  box-shadow: inset 0 0 0 2px rgba(255, 224, 130, 0.75);
 }
+/* where a taken goti stood: a faint red cross */
 .gt-sq.gone::before {
-  background: rgba(229, 57, 53, 0.22);
+  content: '';
+  position: absolute;
+  inset: 30%;
+  background:
+    linear-gradient(45deg, transparent 44%, rgba(255, 82, 82, 0.55) 44% 56%, transparent 56%),
+    linear-gradient(-45deg, transparent 44%, rgba(255, 82, 82, 0.55) 44% 56%, transparent 56%);
 }
-.gt-sq.picked::before {
-  background: rgba(124, 252, 160, 0.3);
+/* squares I've picked and where I can land next */
+.gt-sq.picked::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(105, 240, 174, 0.22);
+  box-shadow: inset 0 0 0 2px rgba(105, 240, 174, 0.85);
 }
-/* a landing square: a soft dot; a capture landing: a red ring */
-.gt-sq.to::after {
+.gt-sq.to::before {
   content: '';
   position: absolute;
   inset: 34%;
   border-radius: 50%;
-  background: rgba(124, 252, 160, 0.85);
-  box-shadow: 0 0 10px rgba(124, 252, 160, 0.9);
-  animation: gt-dot 1.1s ease-in-out infinite;
+  background: radial-gradient(circle at 40% 35%, #d7ffe9, var(--gt-go) 60%, #1f9d5b);
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.25), 0 0 12px rgba(105, 240, 174, 0.95);
+  animation: gt-dot 0.9s ease-in-out infinite alternate;
 }
-.gt-sq.to.cap::after {
-  inset: 22%;
-  background: transparent;
-  border: 3px solid #ff7043;
-  box-shadow: 0 0 10px rgba(255, 112, 67, 0.9);
+.gt-sq.to.cap::before {
+  inset: 16%;
+  background: radial-gradient(circle, rgba(255, 171, 64, 0.35) 0 30%, transparent 32%);
+  border: 3px solid var(--gt-cap);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), 0 0 14px rgba(255, 145, 0, 0.9), inset 0 0 8px rgba(255, 145, 0, 0.6);
 }
+@keyframes gt-dot {
+  from { transform: scale(0.82); opacity: 0.8; }
+  to { transform: scale(1.08); opacity: 1; }
+}
+
 .gt-pieces {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
+
+/* a goti fills one square; translate moves it by whole squares */
 .gt-piece {
   position: absolute;
   left: 0;
   top: 0;
   width: calc(100% / var(--n));
   height: calc(100% / var(--n));
-  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.3, 1);
+  /* padding % is of the board's width: 6% of one square */
+  padding: calc(6% / var(--n));
+  box-sizing: border-box;
 }
+
 .gt-coin {
+  position: relative;
   display: block;
-  width: 88%;
-  height: 88%;
-  margin: 6%;
+  width: 100%;
+  height: 100%;
   overflow: visible;
+  transition: transform 0.18s cubic-bezier(0.3, 0.7, 0.4, 1.3);
 }
-/* gotis that can move breathe a soft glow; ones that must capture glow orange */
+
+/* movable gotis: a breathing mint halo on the square and a small lift; forced captures glow orange */
 .gt-piece.can::before,
-.gt-piece.must::before,
 .gt-piece.sel::before {
   content: '';
   position: absolute;
-  inset: 2%;
+  inset: 3%;
   border-radius: 50%;
-  box-shadow: 0 0 0 2px rgba(124, 252, 160, 0.9), 0 0 12px rgba(124, 252, 160, 0.7);
-  animation: gt-glow 1.4s ease-in-out infinite;
+  border: 2px solid var(--gt-go);
+  box-shadow: 0 0 10px 1px rgba(105, 240, 174, 0.75), inset 0 0 8px rgba(105, 240, 174, 0.5);
+  animation: gt-halo 1.3s ease-in-out infinite alternate;
 }
+
+.gt-piece.can .gt-coin {
+  transform: translateY(-4%);
+}
+
 .gt-piece.must::before {
-  box-shadow: 0 0 0 3px #ff9800, 0 0 14px rgba(255, 152, 0, 0.85);
+  border: 3px solid var(--gt-cap);
+  box-shadow: 0 0 14px 2px rgba(255, 145, 0, 0.85), inset 0 0 10px rgba(255, 145, 0, 0.6);
+  animation-duration: 0.7s;
 }
+
 .gt-piece.sel::before {
-  box-shadow: 0 0 0 3px #fff, 0 0 16px rgba(255, 255, 255, 0.8);
+  border: 3px solid #fff;
+  box-shadow: 0 0 16px 3px rgba(255, 255, 255, 0.7), 0 0 0 5px rgba(105, 240, 174, 0.45);
   animation: none;
 }
+
 .gt-piece.sel .gt-coin {
-  transform: scale(1.1);
+  transform: translateY(-9%) scale(1.1);
 }
+
+@keyframes gt-halo {
+  from { opacity: 0.55; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1.04); }
+}
+
+/* mid-chain: the goti waits at its start, a ghost shows where it has got to */
 .gt-piece.left-behind {
   opacity: 0.35;
 }
+
 .gt-piece.ghost {
-  opacity: 0.8;
-}
-.gt-piece.doomed .gt-coin,
-.gt-piece.hit .gt-coin {
-  opacity: 0.55;
-  filter: saturate(0.4);
-}
-.gt-piece.fade {
-  opacity: 0;
-  transition: opacity 0.3s ease-in;
-}
-.gt-piece.drag {
-  z-index: 3;
-  transition: none;
-}
-.gt-piece.drag .gt-coin {
-  transform: scale(1.18);
-}
-.gt-piece.moving {
-  z-index: 4;
-  transition: transform 0.22s cubic-bezier(0.3, 0.7, 0.4, 1);
-}
-.gt-coin.hop {
-  animation: gt-hop 0.22s ease-out both;
-}
-.gt-piece.crowned .gt-coin {
-  animation: gt-crown 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
-}
-@keyframes gt-dot {
-  50% {
-    transform: scale(0.8);
-    opacity: 0.7;
-  }
-}
-@keyframes gt-glow {
-  50% {
-    opacity: 0.45;
-  }
-}
-@keyframes gt-hop {
-  0% {
-    transform: scale(1);
-  }
-  45% {
-    transform: scale(1.22);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-@keyframes gt-crown {
-  0% {
-    transform: perspective(200px) rotateY(0deg) scale(1);
-  }
-  50% {
-    transform: perspective(200px) rotateY(90deg) scale(1.2);
-  }
-  100% {
-    transform: perspective(200px) rotateY(0deg) scale(1);
-  }
+  opacity: 0.85;
 }
 
-/* chips: the small coin and the player offering a draw */
+/* rival gotis a pick (or a forced capture) would take: a red target */
+.gt-piece.prey::after,
+.gt-piece.doomed::after {
+  content: '';
+  position: absolute;
+  inset: 8%;
+  border-radius: 50%;
+  border: 2px dashed var(--gt-red);
+  box-shadow: 0 0 10px rgba(255, 82, 82, 0.8);
+  animation: gt-spin 4s linear infinite;
+}
+
+.gt-piece.doomed .gt-coin {
+  opacity: 0.5;
+}
+
+.gt-piece.doomed::after {
+  border-style: solid;
+  background:
+    linear-gradient(45deg, transparent 45%, var(--gt-red) 45% 55%, transparent 55%),
+    linear-gradient(-45deg, transparent 45%, var(--gt-red) 45% 55%, transparent 55%);
+  animation: none;
+}
+
+@keyframes gt-spin {
+  to { transform: rotate(360deg); }
+}
+
+.gt-piece.drag {
+  z-index: 5;
+}
+
+.gt-piece.drag .gt-coin {
+  transform: translateY(-10%) scale(1.2);
+}
+
+/* the move being played, hop by hop */
+.gt-piece.moving {
+  z-index: 4;
+  transition: transform 0.2s cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+
+.gt-coin.hop {
+  animation: gt-hop 0.23s ease-out both;
+}
+
+@keyframes gt-hop {
+  0% { transform: translateY(0) scale(1); }
+  45% { transform: translateY(-16%) scale(1.16); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+/* jumped gotis stay till the chain ends, then pop away */
+.gt-piece.hit .gt-coin {
+  opacity: 0.55;
+}
+
+.gt-piece.fade .gt-coin {
+  opacity: 0;
+  transform: scale(0.4) rotate(40deg);
+  transition: opacity 0.3s, transform 0.3s;
+}
+
+/* a fresh king: the crown flips in with a sparkle */
+.gt-piece.crowned .gt-crown {
+  transform-box: fill-box;
+  transform-origin: 50% 60%;
+  animation: gt-crown 0.8s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+
+.gt-piece.crowned::after {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 224, 130, 0.9), rgba(255, 193, 7, 0.35) 40%, transparent 68%);
+  animation: gt-burst 0.9s ease-out both;
+}
+
+@keyframes gt-crown {
+  from { transform: translateY(-60%) scale(0.2); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@keyframes gt-burst {
+  from { transform: scale(0.3); opacity: 1; }
+  to { transform: scale(1.4); opacity: 0; }
+}
+
+/* game over: the winner's gotis hop in a wave, the loser's dim */
+.gt-piece.cheer .gt-coin {
+  animation: gt-cheer 0.6s calc(var(--k) * 70ms + 200ms) ease-in-out 3 both;
+}
+
+.gt-piece.lost {
+  opacity: 0.45;
+  transition: opacity 0.8s;
+}
+
+@keyframes gt-cheer {
+  0%, 100% { transform: none; }
+  40% { transform: translateY(-22%) scale(1.12); }
+}
+
+/* hop arrows over the board */
+.gt-arrows {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  animation: gt-fade-in 0.25s ease-out both;
+}
+
+.gt-arrow path {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.gt-arrow .under {
+  stroke: rgba(20, 8, 0, 0.5);
+  stroke-width: 0.17;
+}
+
+.gt-arrow .over {
+  stroke-width: 0.085;
+}
+
+.gt-arrow.go .over { stroke: var(--gt-go); }
+.gt-arrow.cap .over { stroke: var(--gt-cap); stroke-width: 0.1; }
+
+.gt-arrow.last .under {
+  stroke: rgba(20, 8, 0, 0.35);
+  stroke-width: 0.13;
+}
+
+.gt-arrow.last .over {
+  stroke: #ffe082;
+  stroke-width: 0.065;
+  stroke-dasharray: 0.13 0.09;
+  opacity: 0.9;
+}
+
+/* step numbers on a chain's landings */
+.gt-step circle {
+  stroke: rgba(20, 8, 0, 0.6);
+  stroke-width: 0.025;
+}
+
+.gt-step.go circle { fill: var(--gt-go); }
+.gt-step.cap circle { fill: var(--gt-cap); }
+.gt-step.last circle { fill: #ffe082; }
+
+.gt-step text {
+  font-size: 0.22px;
+  font-weight: 900;
+  text-anchor: middle;
+  fill: #2a1606;
+}
+
+@keyframes gt-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+
+/* chips: the small coin, the tray of taken gotis and the player offering a draw */
 .gt-chip {
   display: inline-block;
   width: 18px;
@@ -202,12 +419,79 @@
 .gt-chip .gt-coin {
   width: 18px;
   height: 18px;
-  margin: 0;
 }
 .pg-table .seat.pg-chip.gt-offering {
   box-shadow:
     0 0 0 2px #7cfca0,
     0 0 14px rgba(124, 252, 160, 0.6);
+}
+.gt-tag {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+}
+.gt-tag .gt-tray {
+  min-width: 0;
+  padding-right: 5px;
+}
+.gt-tag .gt-tray-coin {
+  margin-left: -9px;
+}
+.gt-tag .gt-tray-coin:first-child {
+  margin-left: 0;
+}
+.gt-tag .gt-tray.empty {
+  display: none;
+}
+.gt-left {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+/* the gotis a player has taken: small coins in a slotted wooden tray */
+.gt-tray {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 20px;
+  max-width: 100%;
+  padding: 1px 7px 1px 3px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.45), rgba(40, 22, 10, 0.55));
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-sizing: border-box;
+}
+.gt-tray.empty small {
+  padding: 0 4px;
+  font-size: 12px;
+  opacity: 0.7;
+  white-space: nowrap;
+}
+.gt-tray-coins {
+  display: flex;
+  min-width: 0;
+  overflow: hidden;
+}
+.gt-tray-coin {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-left: -7px;
+  animation: gt-drop 0.35s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+.gt-tray-coin:first-child {
+  margin-left: 0;
+}
+.gt-tray-n {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 900;
+  color: #ffe082;
+}
+@keyframes gt-drop {
+  from { transform: translateY(-60%) scale(1.4); opacity: 0; }
+  to { transform: none; opacity: 1; }
 }
 
 /* under the board: the ⚑ button, my waiting offer, their offer with Yes / No */
@@ -223,6 +507,14 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
+}
+.gt-tools-btn {
+  min-height: 40px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(70, 42, 22, 0.95), rgba(36, 20, 10, 0.95));
+  border: 1px solid rgba(255, 220, 170, 0.4);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.5);
+  color: #ffe9c4;
 }
 .gt-wait {
   font-size: 13px;
@@ -245,7 +537,7 @@
   max-width: 100%;
   padding: 8px 12px;
   border-radius: 14px;
-  background: rgba(0, 0, 0, 0.45);
+  background: rgba(28, 18, 10, 0.9);
   box-shadow: inset 0 0 0 2px #7cfca0;
   animation: gt-ask 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
 }
@@ -261,25 +553,63 @@
   margin: 0;
 }
 @keyframes gt-ask {
-  from {
-    transform: translateY(8px) scale(0.92);
-    opacity: 0;
-  }
-  to {
-    transform: none;
-    opacity: 1;
-  }
+  from { transform: translateY(8px) scale(0.92); opacity: 0; }
+  to { transform: none; opacity: 1; }
 }
+
+/* podium recap: each side's tray */
+.gt-recap-sides {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 6px;
+}
+.gt-recap-side {
+  display: grid;
+  justify-items: start;
+  gap: 3px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.28);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+.gt-recap-side.won {
+  box-shadow: inset 0 0 0 2px #ffd54f, 0 0 14px rgba(255, 200, 60, 0.35);
+}
+.gt-recap-who {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+}
+.gt-recap-side .gt-tray {
+  width: 100%;
+}
+.gt-recap-side small {
+  font-size: 12px;
+  opacity: 0.85;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .gt-sq.to::after,
+  .gt-sq.to::before,
   .gt-piece::before,
+  .gt-piece::after,
   .gt-coin.hop,
-  .gt-piece.crowned .gt-coin,
+  .gt-piece.crowned .gt-crown,
+  .gt-piece.cheer .gt-coin,
+  .gt-arrows,
+  .gt-tray-coin,
   .gt-draw-ask {
     animation: none !important;
   }
+  .gt-piece.crowned::after {
+    display: none;
+  }
   .gt-piece,
-  .gt-piece.moving {
+  .gt-piece.moving,
+  .gt-coin,
+  .gt-piece.lost,
+  .gt-piece.fade .gt-coin {
     transition: none;
   }
 }

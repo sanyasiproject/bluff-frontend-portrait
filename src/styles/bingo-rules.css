@@ -1,0 +1,96 @@
+/* ---------- Bingo rules: four illustrated steps on paper cards, then the fine print ---------- */
+
+.bg-rules {
+  display: grid;
+  gap: 10px;
+  text-align: left;
+}
+
+.bg-rule-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bg-rule-step {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 4px;
+  padding: 8px 10px 10px;
+  border-radius: 16px;
+  background:
+    radial-gradient(90% 60% at 50% 0%, rgba(255, 200, 120, 0.14), transparent 70%),
+    linear-gradient(170deg, rgba(90, 24, 60, 0.75), rgba(40, 8, 30, 0.8));
+  box-shadow: inset 0 0 0 1px rgba(255, 200, 61, 0.3);
+  text-align: center;
+}
+
+.bg-rule-no {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #ffe58a, #ffb400);
+  color: #3a2000;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.bg-art {
+  display: block;
+  width: 100%;
+  max-width: 170px;
+  height: auto;
+  font-family: inherit;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.35));
+}
+
+.bg-art-tap {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bg-art-tap 1.6s ease-in-out infinite;
+}
+
+.bg-rule-step b {
+  color: #ffd98a;
+  font-size: 13.5px;
+  line-height: 1.25;
+}
+
+.bg-rule-step p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.bg-rule-more {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 8px 12px 8px 26px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.2);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+@keyframes bg-art-tap {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(0.88); opacity: 0.8; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg-art-tap {
+    animation: none;
+  }
+}

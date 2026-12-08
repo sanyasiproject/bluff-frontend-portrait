@@ -73,6 +73,20 @@ export const D: Dict = {
   'Reach the far side for a king': 'आख़िरी किनारे पर पहुँचो, राजा बनो',
   "No moves left? You lose": 'कोई चाल नहीं बची? आप हारे',
   kings: 'राजा',
+  // trays and the drawn rules
+  'No captures yet': 'अभी कोई नहीं काटी',
+  '1 · Move': '1 · चलो',
+  'Slide a goti one square diagonally forward, dark squares only.': 'गोटी को एक ख़ाना तिरछा आगे सरकाओ, सिर्फ़ गहरे ख़ानों पर।',
+  '2 · Jump to take': '2 · कूदो और काटो',
+  'Hop over a rival goti onto the empty square behind it. It’s yours.': 'विरोधी की गोटी के ऊपर से उसके पीछे वाले ख़ाली ख़ाने पर कूदो। वो गोटी आपकी।',
+  '3 · Keep jumping': '3 · कूदते रहो',
+  'Can you jump again from where you land? Go on. The whole chain is one move.': 'जहाँ उतरे वहाँ से फिर कूद सकते हो? कूदो। पूरी लड़ी एक ही चाल है।',
+  '4 · Crown a king': '4 · राजा बनाओ',
+  'Reach the far row and your goti becomes a king 👑. Kings move backward too.': 'आख़िरी लाइन पर पहुँचो तो गोटी राजा बनती है 👑। राजा पीछे भी चलता है।',
+  '5 · Must capture': '5 · काटना ज़रूरी',
+  'With Must capture on, a jump has to be taken. Orange gotis show who can.': 'काटना ज़रूरी चालू हो तो कूदकर काटना ही पड़ेगा। नारंगी गोटियाँ बताती हैं कौन काट सकती है।',
+  '6 · Win': '6 · जीत',
+  'Take all their gotis, or leave them with no move.': 'उनकी सारी गोटियाँ काट लो, या उनकी कोई चाल न छोड़ो।',
   // the server's lines
   'That move is not allowed': 'यह चाल नहीं चल सकते',
   'Take the most pieces you can': 'जितनी ज़्यादा गोटियाँ हो सकें उतनी काटो',
@@ -97,5 +111,6 @@ export const P: Pattern[] = [
   [/^(Classic 8 × 8|Russian 8 × 8|International 10 × 10) · Must capture: (Yes|No) · ⏳ (\d+) of (\d+)$/, (m) => `${STYLE_HI[m[1]]} · काटना ज़रूरी: ${m[2] === 'Yes' ? 'हाँ' : 'नहीं'} · ⏳ ${m[4]} में से ${m[3]}`],
   [/^(Classic 8 × 8|Russian 8 × 8|International 10 × 10) · (\d+) moves$/, (m) => `${STYLE_HI[m[1]]} · ${m[2]} चालें`],
   [/^(White|Black) · took (\d+)$/, (m) => `${SIDE_HI[m[1]]} · ${m[2]} काटीं`],
+  [/^(\d+) left · 👑 (\d+)$/, '$1 बचीं · 👑 $2'],
   [/^⚪ (\d+) left · ⚫ (\d+) left$/, '⚪ $1 बचीं · ⚫ $2 बचीं'],
 ];

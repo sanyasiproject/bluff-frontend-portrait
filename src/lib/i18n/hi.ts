@@ -37,6 +37,11 @@ import * as uttt from './hi.uttt';
 import * as wordhunt from './hi.wordhunt';
 import * as goti from './hi.goti';
 import * as kanche from './hi.kanche';
+import * as bingo from './hi.bingo';
+import * as nava from './hi.nava';
+import * as rasta from './hi.rasta';
+import * as ank from './hi.ank';
+import * as tapu from './hi.tapu';
 import * as fairplay from './hi.fairplay';
 import * as adminstats from './hi.adminstats';
 import * as adminops from './hi.adminops';
@@ -50,7 +55,7 @@ import * as account from './hi.account';
 import type { Dict, Pattern } from './types';
 
 // later files win on the same exact line
-const dicts: Dict[] = [history.D, gifts.D, common.D, cards.D, titles.D, home.D, lobby1.D, lobby2.D, table.D, over.D, crazy7.D, rang.D, profile.D, social.D, missions.D, shop.D, league.D, hub.D, gamesinfo.D, ludo.D, snakes.D, rmcs.D, darts.D, dots.D, colorwar.D, fruit.D, spikes.D, chess.D, chessrules.D, carrom.D, bomb.D, seabattle.D, gomoku.D, sikka.D, uttt.D, wordhunt.D, goti.D, kanche.D, extra.D, errors.D, fairplay.D, adminstats.D, adminops.D, adminrooms.D, offline.D, priv.D, uprightFix.D, account.D];
+const dicts: Dict[] = [history.D, gifts.D, common.D, cards.D, titles.D, home.D, lobby1.D, lobby2.D, table.D, over.D, crazy7.D, rang.D, profile.D, social.D, missions.D, shop.D, league.D, hub.D, gamesinfo.D, ludo.D, snakes.D, rmcs.D, darts.D, dots.D, colorwar.D, fruit.D, spikes.D, chess.D, chessrules.D, carrom.D, bomb.D, seabattle.D, gomoku.D, sikka.D, uttt.D, wordhunt.D, goti.D, kanche.D, bingo.D, nava.D, rasta.D, ank.D, tapu.D, extra.D, errors.D, fairplay.D, adminstats.D, adminops.D, adminrooms.D, offline.D, priv.D, uprightFix.D, account.D];
 
 export const HI_DICT = new Map<string, string>(dicts.flatMap((d) => Object.entries(d)));
 
@@ -83,6 +88,8 @@ export const HI_PATTERNS: Pattern[] = [
   ...spikes.P,
   ...chess.P,
   ...carrom.P,
+  // rasta before bomb: bomb's '(.+) left' would catch 'has no walls left'
+  ...rasta.P,
   ...bomb.P,
   ...seabattle.P,
   ...gomoku.P,
@@ -91,6 +98,10 @@ export const HI_PATTERNS: Pattern[] = [
   ...wordhunt.P,
   ...goti.P,
   ...kanche.P,
+  ...bingo.P,
+  ...nava.P,
+  ...ank.P,
+  ...tapu.P,
   ...crazy7.P,
   ...over.P,
   ...lobby2.P,

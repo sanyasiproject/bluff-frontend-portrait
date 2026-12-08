@@ -1,0 +1,142 @@
+/* Navakankari motion (transform/opacity only): drops, slides, flights, the gold sweep and sparks of a line, the take, the medallion, the win wave */
+.nv-to {
+  animation: nv-breathe 1.1s ease-in-out infinite alternate;
+}
+@keyframes nv-breathe {
+  from { transform: scale(0.82); opacity: 0.7; }
+  to { transform: scale(1); opacity: 1; }
+}
+.nv-piece.can:not(.dim) .nv-ring {
+  animation: nv-glow 1.2s ease-in-out infinite alternate;
+}
+@keyframes nv-glow {
+  from { opacity: 0.5; }
+  to { opacity: 1; }
+}
+.nv-coin.drop {
+  animation: nv-drop 0.42s cubic-bezier(0.3, 0.7, 0.4, 1.35) both;
+}
+@keyframes nv-drop {
+  0% { transform: translateY(-0.5px) scale(1.45); opacity: 0; }
+  55% { transform: translateY(0) scale(0.94); opacity: 1; }
+  100% { transform: none; }
+}
+.nv-coin.slid {
+  animation: nv-slide 0.36s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+}
+@keyframes nv-slide {
+  from { transform: translate(var(--dx), var(--dy)); }
+  to { transform: none; }
+}
+.nv-coin.flew {
+  animation: nv-fly 0.65s cubic-bezier(0.4, 0, 0.3, 1) both;
+}
+@keyframes nv-fly {
+  0% { transform: translate(var(--dx), var(--dy)); }
+  50% { transform: translate(calc(var(--dx) / 2), calc(var(--dy) / 2 - 0.5px)) scale(1.5); }
+  100% { transform: none; }
+}
+/* a line of three: the gold bar sweeps along it, then flashes; its gotis pop */
+.nv-millbar.flat {
+  animation: nv-sweep-x 0.38s cubic-bezier(0.2, 0.8, 0.3, 1) both, nv-flash 0.4s ease-in-out 0.4s 4 alternate;
+}
+.nv-millbar.up {
+  animation: nv-sweep-y 0.38s cubic-bezier(0.2, 0.8, 0.3, 1) both, nv-flash 0.4s ease-in-out 0.4s 4 alternate;
+}
+@keyframes nv-sweep-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes nv-sweep-y {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+@keyframes nv-flash {
+  from { opacity: 1; }
+  to { opacity: 0.45; }
+}
+.nv-piece.lit .nv-coin {
+  animation: nv-pop 0.45s cubic-bezier(0.3, 0.7, 0.4, 1.5) 0.25s both;
+}
+@keyframes nv-pop {
+  50% { transform: scale(1.22); }
+}
+.nv-spark circle {
+  fill: #fff3b0;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: nv-spark 0.7s cubic-bezier(0.2, 0.7, 0.3, 1) 0.3s;
+}
+@keyframes nv-spark {
+  0% { transform: rotate(var(--a)) translateX(0) scale(0.5); opacity: 1; }
+  100% { transform: rotate(var(--a)) translateX(0.75px) scale(1); opacity: 0; }
+}
+/* the take: the doomed wobble, a taken goti lifts off and fades */
+.nv-piece.doomed .nv-coin {
+  animation: nv-wobble 0.55s ease-in-out infinite;
+}
+.nv-piece.doomed .nv-ring,
+.nv-piece.doomed .nv-cross {
+  animation: nv-glow 0.6s ease-in-out infinite alternate;
+}
+@keyframes nv-wobble {
+  25% { transform: rotate(-10deg) scale(1.06); }
+  75% { transform: rotate(10deg) scale(1.06); }
+}
+.nv-piece.gone .nv-coin {
+  animation: nv-gone 0.8s ease-in forwards;
+}
+@keyframes nv-gone {
+  0% { transform: none; opacity: 1; }
+  35% { transform: translateY(-0.12px) scale(1.3) rotate(-8deg); opacity: 1; }
+  100% { transform: translateY(-0.5px) scale(0.5) rotate(25deg); opacity: 0; }
+}
+.nv-gone-x {
+  animation: nv-fade-in 0.4s ease-out both;
+}
+@keyframes nv-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+/* the medallion pops in on each new phase; a take pulses */
+.nv-medal {
+  animation: nv-medal-in 0.45s cubic-bezier(0.3, 0.7, 0.4, 1.4) both;
+}
+.nv-medal.m-take {
+  animation: nv-medal-in 0.45s cubic-bezier(0.3, 0.7, 0.4, 1.4) both, nv-throb 0.8s ease-in-out 0.45s infinite alternate;
+}
+@keyframes nv-medal-in {
+  from { transform: scale(0.3) rotate(-30deg); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes nv-throb {
+  from { transform: scale(1); }
+  to { transform: scale(1.1); }
+}
+/* the win: the winner's gotis hop in a wave */
+.nv-piece.win .nv-coin {
+  animation: nv-hop 0.5s cubic-bezier(0.3, 0.7, 0.4, 1) calc(0.5s + var(--i, 0) * 0.06s) 3 both;
+}
+@keyframes nv-hop {
+  45% { transform: translateY(-0.12px) scale(1.12); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nv-to,
+  .nv-ring,
+  .nv-cross,
+  .nv-coin,
+  .nv-millbar,
+  .nv-medal,
+  .nv-gone-x,
+  .nv-piece .nv-coin {
+    animation: none !important;
+  }
+  .nv-spark,
+  .nv-piece.gone {
+    display: none;
+  }
+  .nv-piece {
+    transition: none;
+  }
+}

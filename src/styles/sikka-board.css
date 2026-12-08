@@ -1,0 +1,294 @@
+/* Sikka Line stand: carved wood and brass, coins that drop, bounce and line up. Motion: transform / opacity only */
+
+.sk-svg {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+
+.sk-svg.live {
+  cursor: pointer;
+}
+
+.sk-svg:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
+.sk-shadow,
+.sk-back,
+.sk-face,
+.sk-grain,
+.sk-pits,
+.sk-bevel,
+.sk-crest,
+.sk-stud,
+.sk-pillar,
+.sk-plinth,
+.sk-plinth-lip,
+.sk-col-light,
+.sk-slot,
+.sk-land,
+.sk-threat,
+.sk-ripple,
+.sk-last,
+.sk-win,
+.sk-strike,
+.sk-ghost {
+  pointer-events: none;
+}
+
+/* the plate casts a thin shadow on the coins behind it; brass lips round every hole */
+.sk-face {
+  filter: drop-shadow(0 0.05px 0.04px rgba(0, 0, 0, 0.6));
+}
+
+.sk-pits circle {
+  stroke: #d9a845;
+  stroke-opacity: 0.55;
+  stroke-width: 0.03;
+}
+
+.sk-bevel {
+  fill: none;
+  stroke: rgba(255, 214, 160, 0.32);
+  stroke-width: 0.035;
+}
+
+.sk-crest {
+  filter: drop-shadow(0 0.06px 0.05px rgba(0, 0, 0, 0.55));
+}
+
+.sk-plinth {
+  filter: drop-shadow(0 0.05px 0.06px rgba(0, 0, 0, 0.5));
+}
+
+.sk-plinth-lip {
+  fill: rgba(255, 214, 160, 0.28);
+}
+
+/* coin slots on the crest: dark, lit in my colour on my turn, shut when the column is full */
+.sk-slot {
+  fill: #140801;
+  stroke: #d9a845;
+  stroke-opacity: 0.7;
+  stroke-width: 0.025;
+}
+
+.sk-svg.live .sk-col:not(.full) .sk-slot {
+  fill: color-mix(in srgb, var(--my, #fff) 45%, #140801);
+}
+
+.sk-svg.live .sk-col.on .sk-slot {
+  fill: var(--my, #fff);
+}
+
+.sk-col.full .sk-slot {
+  opacity: 0.35;
+}
+
+.sk-col-hit {
+  fill: transparent;
+}
+
+.sk-col-light {
+  fill: color-mix(in srgb, var(--my, #fff) 22%, transparent);
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.sk-svg.live .sk-col.on .sk-col-light {
+  opacity: 1;
+}
+
+.sk-svg.live .sk-col.full .sk-col-light {
+  fill: rgba(0, 0, 0, 0.28);
+  opacity: 1;
+}
+
+/* where the held coin will land */
+.sk-land circle {
+  fill: var(--my, #fff);
+  fill-opacity: 0.4;
+  stroke: #fff;
+  stroke-width: 0.045;
+  stroke-dasharray: 0.12 0.08;
+  animation: sk-pulse 0.7s ease-in-out infinite alternate;
+}
+
+@keyframes sk-pulse {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+
+/* the held coin bobs over its slot */
+.sk-ghost {
+  animation: sk-bob 0.6s ease-in-out infinite alternate;
+}
+
+@keyframes sk-bob {
+  from { transform: translateY(-0.05px); }
+  to { transform: translateY(0.04px); }
+}
+
+/* a rival lines up here next drop: an orange ring that breathes */
+.sk-threat {
+  fill: rgba(255, 120, 20, 0.16);
+  stroke: #ff8a1f;
+  stroke-width: 0.07;
+  filter: drop-shadow(0 0 0.1px #ff6d00);
+  animation: sk-threat 0.75s ease-in-out infinite alternate;
+}
+
+@keyframes sk-threat {
+  from { opacity: 0.45; transform: scale(0.94); }
+  to { opacity: 1; transform: scale(1.06); }
+}
+
+/* a fresh coin drops from its slot, squashes a little and bounces twice */
+.sk-coin.fresh {
+  animation: sk-fall var(--fall-ms, 600ms) linear both;
+}
+
+@keyframes sk-fall {
+  0% {
+    transform: translateY(var(--fall));
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.6);
+  }
+  60% {
+    transform: translateY(0) scale(1.05, 0.92);
+    animation-timing-function: cubic-bezier(0, 0.4, 0.4, 1);
+  }
+  75% {
+    transform: translateY(-0.2px);
+    animation-timing-function: cubic-bezier(0.6, 0, 1, 0.6);
+  }
+  87% {
+    transform: translateY(0) scale(1.02, 0.97);
+    animation-timing-function: cubic-bezier(0, 0.4, 0.4, 1);
+  }
+  94% {
+    transform: translateY(-0.05px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+/* the landing ring spreads out, then the last coin keeps a white ring */
+.sk-ripple {
+  fill: none;
+  stroke: rgba(255, 240, 200, 0.85);
+  stroke-width: 0.05;
+  opacity: 0;
+  animation: sk-ripple 0.55s ease-out calc(var(--win-ms, 0ms) * 0.6) both;
+}
+
+@keyframes sk-ripple {
+  from { opacity: 0.9; transform: scale(0.75); }
+  to { opacity: 0; transform: scale(1.5); }
+}
+
+.sk-last {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 0.055;
+  filter: drop-shadow(0 0 0.05px #000);
+  animation: sk-in 0.25s ease-out calc(var(--win-ms, 0ms) * 0.6) backwards;
+}
+
+@keyframes sk-in {
+  from { opacity: 0; }
+}
+
+/* the line: rings pop on one by one, the coins swell, a gold strike runs through, the rest dim */
+.sk-win {
+  fill: none;
+  stroke: #ffe082;
+  stroke-width: 0.08;
+  filter: drop-shadow(0 0 0.12px #ffd54f) drop-shadow(0 0 0.25px #ff9800);
+  animation:
+    sk-win-in 0.35s ease-out calc(var(--win-ms, 0ms) + var(--i) * 130ms) backwards,
+    sk-glow 0.9s ease-in-out calc(var(--win-ms, 0ms) + 1100ms) infinite alternate;
+}
+
+@keyframes sk-win-in {
+  from { opacity: 0; transform: scale(1.7); }
+}
+
+@keyframes sk-glow {
+  to { opacity: 0.55; }
+}
+
+.sk-coin.won {
+  animation: sk-won 0.45s ease-out calc(var(--win-ms, 0ms) + var(--i) * 130ms) forwards;
+}
+
+.sk-coin.fresh.won {
+  animation:
+    sk-fall var(--fall-ms, 600ms) linear both,
+    sk-won 0.45s ease-out calc(var(--win-ms, 0ms) + var(--i) * 130ms) forwards;
+}
+
+@keyframes sk-won {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1.07); }
+}
+
+.sk-svg.has-win .sk-coin:not(.won) {
+  animation: sk-dim 0.6s ease calc(var(--win-ms, 0ms) + 700ms) forwards;
+}
+
+@keyframes sk-dim {
+  to { opacity: 0.42; }
+}
+
+.sk-strike {
+  fill: none;
+  stroke: #fff3c4;
+  stroke-width: 0.13;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 0.12px #ffd54f) drop-shadow(0 0 0.3px #ff9800);
+  animation: sk-strike 0.5s ease-out calc(var(--win-ms, 0ms) + var(--n, 4) * 130ms + 150ms) backwards;
+}
+
+@keyframes sk-strike {
+  from { opacity: 0; transform: scaleX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk-coin.fresh,
+  .sk-coin.won,
+  .sk-coin.fresh.won,
+  .sk-land circle,
+  .sk-ghost,
+  .sk-threat,
+  .sk-ripple,
+  .sk-last,
+  .sk-win,
+  .sk-strike {
+    animation: none;
+  }
+
+  .sk-svg.has-win .sk-coin:not(.won) {
+    animation: none;
+    opacity: 0.42;
+  }
+
+  .sk-ripple {
+    opacity: 0;
+  }
+
+  .sk-col-light {
+    transition: none;
+  }
+}

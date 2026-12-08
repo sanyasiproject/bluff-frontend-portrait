@@ -32,6 +32,11 @@ export const TABLE_LOAD = {
   sikka: () => import('./sikka/SikkaTable').then((m) => ({ default: m.SikkaTable })),
   goti: () => import('./goti/GotiTable').then((m) => ({ default: m.GotiTable })),
   kanche: () => import('./kanche/KancheTable').then((m) => ({ default: m.KancheTable })),
+  bingo: () => import('./bingo/BingoTable').then((m) => ({ default: m.BingoTable })),
+  nava: () => import('./nava/NavaTable').then((m) => ({ default: m.NavaTable })),
+  rasta: () => import('./rasta/RastaTable').then((m) => ({ default: m.RastaTable })),
+  ank: () => import('./ank/AnkTable').then((m) => ({ default: m.AnkTable })),
+  tapu: () => import('./tapu/TapuTable').then((m) => ({ default: m.TapuTable })),
 } satisfies Record<PluggedKind, () => Promise<{ default: ComponentType<PluggedTableProps> }>>;
 
 /** tables whose chunk already arrived (prefetched in the lobby or at home) */
@@ -125,5 +130,25 @@ export const GAME_UI: Record<PluggedKind, GameUi> = {
   kanche: {
     Table: tableFor('kanche'),
     Rules: lazyRetry(() => import('./kanche/Rules').then((m) => ({ default: m.KancheRules }))),
+  },
+  bingo: {
+    Table: tableFor('bingo'),
+    Rules: lazyRetry(() => import('./bingo/Rules').then((m) => ({ default: m.BingoRules }))),
+  },
+  nava: {
+    Table: tableFor('nava'),
+    Rules: lazyRetry(() => import('./nava/Rules').then((m) => ({ default: m.NavaRules }))),
+  },
+  rasta: {
+    Table: tableFor('rasta'),
+    Rules: lazyRetry(() => import('./rasta/Rules').then((m) => ({ default: m.RastaRules }))),
+  },
+  ank: {
+    Table: tableFor('ank'),
+    Rules: lazyRetry(() => import('./ank/Rules').then((m) => ({ default: m.AnkRules }))),
+  },
+  tapu: {
+    Table: tableFor('tapu'),
+    Rules: lazyRetry(() => import('./tapu/Rules').then((m) => ({ default: m.TapuRules }))),
   },
 };

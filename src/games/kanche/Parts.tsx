@@ -1,29 +1,35 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { cx } from '../../lib/cards';
 import type { KancheDir } from '../../types';
 import { DIR_ARROW, kancheColourName, kancheHex } from './lib';
 import { Marble } from './Tray';
 
-// Small pieces of the Kanche table: the round pill, the gift warning, the cross pad, the lock banner and flying points
+// Small pieces of the Kanche table: the round meter, the tilt dock (arrows + Tilt button), the outcome chips, the lock banner and flying points
 
-/** "Chakkar 3/14", gold "Aakhri Chakkar" in the last round */
+/** "Chakkar 3/14" with a bead per round, gold "Aakhri Chakkar" in the last round */
 export function RoundPill({ round, supply }: { round: number; supply: number }) {
   const last = round >= supply;
   return (
-    <p className={cx('kc-round', last && 'last')} key={last ? 'last' : 'round'}>
-      {last ? '⏳ Aakhri Chakkar' : `🔮 Chakkar ${round}/${supply}`}
-    </p>
+    <div className={cx('kc-round', last && 'last')} key={last ? 'last' : 'round'} role="status">
+      <span>{last ? '⏳ Aakhri Chakkar' : `🔮 Chakkar ${round}/${supply}`}</span>
+      <i className="kc-pips" aria-hidden>
+        {Array.from({ length: supply }, (_, k) => (
+          <i key={k} className={cx(k < round - 1 && 'done', k === round - 1 && 'now')} />
+        ))}
+      </i>
+    </div>
   );
 }
 
-/** the red chip a tilt shows when it would lock someone else's marbles */
-export function GiftChips({ gifts }: { gifts: [number, number][] }) {
-  if (gifts.length === 0) return null;
+/** what the looked-at tilt does: gold LOCK +n for me, red GIFT +n for someone else */
+export function GiftChips({ gifts, own }: { gifts: [number, number][]; own: number }) {
+  if (gifts.length === 0 && own === 0) return null;
   return (
     <div className="kc-gifts" role="status">
+      {own > 0 && <span className="kc-gift good">{`🔒 LOCK +${own}`}</span>}
       {gifts.map(([c, k]) => (
         <span key={c} className="kc-gift" style={{ '--mc': kancheHex(c) } as CSSProperties}>
-          <Marble colour={c} className="tiny" />
+          <Marble colour={c} />
           {`GIFT +${k} ${kancheColourName(c)}`}
         </span>
       ))}
@@ -31,25 +37,34 @@ export function GiftChips({ gifts }: { gifts: [number, number][] }) {
   );
 }
 
-const PAD: [KancheDir, string][] = [
-  ['up', 'Tilt up'],
-  ['left', 'Tilt left'],
-  ['right', 'Tilt right'],
-  ['down', 'Tilt down'],
-];
+const ARROW_NAME: Record<KancheDir, string> = { up: 'Tilt up', down: 'Tilt down', left: 'Tilt left', right: 'Tilt right' };
+const ROW: KancheDir[] = ['left', 'up', 'down', 'right'];
 
-/** the cross pad under the tray: tap an arrow to see the tilt, then ✓ (or the same arrow) to tilt */
-export function TiltPad({ pick, live, onTap, onGo }: { pick: KancheDir | null; live: boolean; onTap: (dir: KancheDir) => void; onGo: () => void }) {
+/** the dock under the tray: four arrows (a tap shows the tilt), the big Tilt button (red when it gifts), Undo place and the outcome */
+export function TiltDock({ pick, live, gift, wait, onTap, onGo, undo, outcome }: { pick: KancheDir | null; live: boolean; gift: boolean; wait: string; onTap: (dir: KancheDir) => void; onGo: () => void; undo: ReactNode; outcome: ReactNode }) {
+  const ready = live && !!pick;
   return (
-    <div className={cx('kc-pad', live && 'live')}>
-      {PAD.map(([d, label]) => (
-        <button key={d} className={cx('kc-arrow', d, pick === d && 'on')} aria-label={label} aria-pressed={pick === d} disabled={!live} onClick={() => onTap(d)}>
-          {DIR_ARROW[d]}
-        </button>
-      ))}
-      <button className={cx('kc-go', pick && 'ready')} aria-label="Tilt now" disabled={!live || !pick} onClick={onGo}>
-        ✓
+    <div className={cx('kc-dock', live && 'live')}>
+      <div className="kc-pad" role="group" aria-label="Tilt">
+        {ROW.map((d) => (
+          <button key={d} className={cx('kc-arrow', d, pick === d && 'on')} aria-label={ARROW_NAME[d]} aria-pressed={pick === d} disabled={!live} onClick={() => onTap(d)}>
+            {DIR_ARROW[d]}
+          </button>
+        ))}
+      </div>
+      <button className={cx('kc-go', ready && 'ready', ready && gift && 'gift')} aria-label="Tilt now" disabled={!ready} onClick={onGo}>
+        {ready ? (
+          <>
+            <b aria-hidden>{gift ? '🎁' : '✓'}</b>
+            <span>Tilt</span>
+            <i aria-hidden>{pick ? DIR_ARROW[pick] : ''}</i>
+          </>
+        ) : (
+          <span className="kc-go-wait">{wait}</span>
+        )}
       </button>
+      <div className="kc-dock-undo">{undo}</div>
+      <div className="kc-dock-out">{outcome}</div>
     </div>
   );
 }

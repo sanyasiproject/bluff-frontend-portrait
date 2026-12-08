@@ -1,7 +1,9 @@
+// Sikka Line stand: a carved wooden takht with brass-rimmed holes, a crest of coin slots, pillars and a plinth
+import '../../styles/sikka-board.css';
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent as RPE } from 'react';
 import { cx } from '../../lib/cards';
-
-// Sikka Line stand: a wooden frame with round holes, coins falling with a bounce behind it, ghost coin, last ring, winning glow
+import { sikkaDropRow } from '../../types';
+import { Coin, HOLE, holePath, SikkaDefs } from './Art';
 
 interface Props {
   cols: number;
@@ -15,32 +17,35 @@ interface Props {
   /** my turn: taps drop coins */
   live: boolean;
   myColor: number;
+  /** cells where a rival lines up next drop (shown on my turn) */
+  threats?: number[];
   onDrop: (col: number) => void;
   /** a tap on a full column */
   onFull?: () => void;
-  /** the ghost coin moved to a column */
+  /** the held coin moved to a column */
   onPick?: (col: number) => void;
 }
 
 /** frame sizes in cell units */
-const SIDE = 0.42;
-const TOP = 1.35;
-const BOT = 0.6;
-const HOLE = 0.4;
+const SK_SIDE = 0.5;
+const SK_TOP = 1.3;
+const SK_BOT = 0.6;
+/** where a held coin waits, half in its slot */
+const HELD_Y = -0.86;
 
 /** the stand's width / height, for sizing the stage */
-export const sikkaRatio = (cols: number, rows: number) => (cols + SIDE * 2) / (rows + TOP + BOT);
+export const sikkaRatio = (cols: number, rows: number) => (cols + SK_SIDE * 2) / (rows + SK_TOP + SK_BOT);
 /** how long a coin takes to fall to a row */
-export const fallMs = (row: number) => Math.round(260 + 140 * Math.sqrt(row + 1));
+export const fallMs = (row: number) => Math.round(300 + 150 * Math.sqrt(row + 1));
 
-const holePath = (x: number, y: number, r: number) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${r * 2} 0a${r} ${r} 0 1 0 ${-r * 2} 0Z`;
+const ID = 'sk';
 
-export function SikkaBoard({ cols, rows, cells, palette, last, win, live, myColor, onDrop, onFull, onPick }: Props) {
+export function SikkaBoard({ cols, rows, cells, palette, last, win, live, myColor, threats = [], onDrop, onFull, onPick }: Props) {
   const svg = useRef<SVGSVGElement>(null);
   const [hover, setHover] = useState<number | null>(null);
   const press = useRef<number | null>(null);
-  const W = cols + SIDE * 2;
-  const H = rows + TOP + BOT;
+  const W = cols + SK_SIDE * 2;
+  const H = rows + SK_TOP + SK_BOT;
   const full = (c: number) => cells[c] !== -1;
 
   useEffect(() => {
@@ -51,7 +56,7 @@ export function SikkaBoard({ cols, rows, cells, palette, last, win, live, myColo
   const colAt = (clientX: number): number | null => {
     const r = svg.current?.getBoundingClientRect();
     if (!r || !r.width) return null;
-    const c = Math.floor(((clientX - r.left) / r.width) * W - SIDE);
+    const c = Math.floor(((clientX - r.left) / r.width) * W - SK_SIDE);
     return c >= 0 && c < cols ? c : null;
   };
   const show = (c: number | null) => {
@@ -80,7 +85,6 @@ export function SikkaBoard({ cols, rows, cells, palette, last, win, live, myColo
     const c = press.current;
     press.current = null;
     if (e.pointerType !== 'mouse') setHover(null);
-    // lift on the column you pressed (or slid to) drops the coin
     if (c !== null && c === colAt(e.clientX)) tryDrop(c);
   };
   const key = (e: KeyboardEvent<SVGSVGElement>) => {
@@ -95,38 +99,46 @@ export function SikkaBoard({ cols, rows, cells, palette, last, win, live, myColo
     }
   };
 
-  // the front panel: one wooden plate with a round hole per cell
-  let face = `M${-0.14} ${-0.14}H${cols + 0.14}V${rows + 0.14}H${-0.14}Z`;
+  // the front plate: one carved plate with a round hole per cell
+  let face = `M-0.16 -0.16H${cols + 0.16}V${rows + 0.16}H-0.16Z`;
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) face += holePath(c + 0.5, r + 0.5, HOLE);
+  // the crest: a scalloped rail with one arch over each slot
+  let crest = 'M-0.24 -0.08V-0.5';
+  for (let c = 0; c < cols; c++) crest += `Q${c + 0.5} -0.86 ${c + 1} -0.5`;
+  crest += `H${cols + 0.24}V-0.08Z`;
 
+  const winSet = new Set(win ?? []);
+  const fallFor = last ? fallMs(last.row) : 0;
   const coins = cells.map((v, i) => {
     if (v < 0) return null;
     const r = Math.floor(i / cols);
     const c = i % cols;
     const fresh = !!last && last.row === r && last.col === c;
-    const style = fresh ? ({ '--fall': `${-(r + 0.5 + 0.72)}px`, '--fall-ms': `${fallMs(r)}ms` } as CSSProperties) : undefined;
+    const style = { '--i': win ? win.indexOf(i) : 0, ...(fresh && { '--fall': `${HELD_Y - (r + 0.5)}px`, '--fall-ms': `${fallFor}ms` }) } as CSSProperties;
     return (
       <g key={fresh ? `${i}-${last!.seq}` : i} transform={`translate(${c + 0.5} ${r + 0.5})`}>
-        <g className={cx('sk-coin', fresh && 'fresh')} style={style}>
-          <Coin color={v} />
+        <g className={cx('sk-coin', fresh && 'fresh', winSet.has(i) && 'won')} style={style}>
+          <Coin id={ID} color={v} />
         </g>
       </g>
     );
   });
 
-  const ghostCol = live && hover !== null ? hover : null;
-  const winA = win?.length ? win[0] : null;
-  const winB = win?.length ? win[win.length - 1] : null;
+  const ghostCol = live && hover !== null && !full(hover) ? hover : null;
+  const landRow = ghostCol !== null ? sikkaDropRow(cells, cols, rows, ghostCol) : -1;
   const ctr = (i: number) => ({ x: (i % cols) + 0.5, y: Math.floor(i / cols) + 0.5 });
+  const winA = win?.length ? ctr(win[0]) : null;
+  const winB = win?.length ? ctr(win[win.length - 1]) : null;
 
   return (
     <svg
       ref={svg}
-      className={cx('sk-svg', live && 'live')}
-      viewBox={`${-SIDE} ${-TOP} ${W} ${H}`}
+      className={cx('sk-svg', live && 'live', win && 'has-win')}
+      viewBox={`${-SK_SIDE} ${-SK_TOP} ${W} ${H}`}
       role="img"
       aria-label={`Coin stand, ${cols} columns by ${rows} rows`}
       tabIndex={live ? 0 : -1}
+      style={{ '--win-ms': `${fallFor}ms`, '--my': palette[myColor % palette.length] } as CSSProperties}
       onPointerDown={down}
       onPointerMove={move}
       onPointerUp={up}
@@ -134,83 +146,84 @@ export function SikkaBoard({ cols, rows, cells, palette, last, win, live, myColo
       onPointerLeave={(e) => e.pointerType === 'mouse' && setHover(null)}
       onKeyDown={key}
     >
-      <defs>
-        {palette.map((col, i) => (
-          <radialGradient key={col} id={`sk-c-${i}`} cx="0.38" cy="0.32" r="0.78">
-            <stop offset="0" stopColor="#fff" stopOpacity="0.85" />
-            <stop offset="0.2" stopColor={col} />
-            <stop offset="0.82" stopColor={col} />
-            <stop offset="1" stopColor="#000" stopOpacity="0.5" />
-          </radialGradient>
-        ))}
-        <linearGradient id="sk-wood" x1="0" y1="0" x2="0.3" y2="1">
-          <stop offset="0" stopColor="#c98d4e" />
-          <stop offset="0.5" stopColor="#a96a32" />
-          <stop offset="1" stopColor="#8a5223" />
-        </linearGradient>
-        <linearGradient id="sk-post" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#6e3f18" />
-          <stop offset="0.45" stopColor="#a8682f" />
-          <stop offset="1" stopColor="#5c3312" />
-        </linearGradient>
-      </defs>
+      <SikkaDefs id={ID} palette={palette} />
 
-      {/* the back board seen through the holes, side posts and feet */}
-      <rect className="sk-back" x={-0.1} y={-0.1} width={cols + 0.2} height={rows + 0.2} rx={0.12} />
-      <rect className="sk-post" x={-SIDE} y={-0.35} width={SIDE - 0.1} height={rows + 0.85} rx={0.08} fill="url(#sk-post)" />
-      <rect className="sk-post" x={cols + 0.1} y={-0.35} width={SIDE - 0.1} height={rows + 0.85} rx={0.08} fill="url(#sk-post)" />
-      <rect className="sk-foot" x={-SIDE - 0.05} y={rows + 0.38} width={SIDE + 0.55} height={0.18} rx={0.07} />
-      <rect className="sk-foot" x={cols - 0.5} y={rows + 0.38} width={SIDE + 0.55} height={0.18} rx={0.07} />
-
+      {/* floor shadow, the dark back with a groove per column, then the coins behind the plate */}
+      <ellipse className="sk-shadow" cx={cols / 2} cy={rows + 0.5} rx={cols / 2 + 0.9} ry={0.2} fill={`url(#${ID}-floor)`} />
+      <rect className="sk-back" x={-0.16} y={-0.3} width={cols + 0.32} height={rows + 0.46} fill="#120601" />
+      {Array.from({ length: cols }, (_, c) => (
+        <rect key={c} className="sk-back" x={c + 0.1} y={-0.3} width={0.8} height={rows + 0.3} rx={0.4} fill={`url(#${ID}-chan)`} />
+      ))}
       {coins}
 
-      <path className="sk-face" d={face} fill="url(#sk-wood)" fillRule="evenodd" />
-      <g className="sk-rims">
-        {cells.map((_, i) => {
-          const p = ctr(i);
-          return <circle key={i} cx={p.x} cy={p.y} r={HOLE} />;
-        })}
+      <path className="sk-face" d={face} fill={`url(#${ID}-wood)`} fillRule="evenodd" />
+      <path className="sk-grain" d={face} fill={`url(#${ID}-grain)`} fillRule="evenodd" />
+      <g className="sk-pits">
+        {cells.map((_, i) => (
+          <circle key={i} cx={ctr(i).x} cy={ctr(i).y} r={HOLE} fill={`url(#${ID}-pit)`} />
+        ))}
       </g>
+      <rect className="sk-bevel" x={-0.14} y={-0.14} width={cols + 0.28} height={rows + 0.28} rx={0.05} />
 
-      {/* full columns dim; arrows above the open ones */}
+      {/* crest with a slot per column, pillars with brass caps, the plinth */}
+      <path className="sk-crest" d={crest} fill={`url(#${ID}-dark)`} />
+      {Array.from({ length: cols + 1 }, (_, c) => (
+        <circle key={c} className="sk-stud" cx={c} cy={-0.47} r={0.05} fill={`url(#${ID}-brass)`} />
+      ))}
+      {[-0.46, cols + 0.16].map((x) => (
+        <g key={x} className="sk-pillar">
+          <rect x={x} y={-0.82} width={0.3} height={rows + 1} rx={0.1} fill={`url(#${ID}-post)`} />
+          <rect x={x - 0.03} y={-0.6} width={0.36} height={0.08} rx={0.03} fill={`url(#${ID}-brass)`} />
+          <rect x={x - 0.03} y={rows - 0.1} width={0.36} height={0.08} rx={0.03} fill={`url(#${ID}-brass)`} />
+          <circle cx={x + 0.15} cy={-0.9} r={0.14} fill={`url(#${ID}-brass)`} />
+        </g>
+      ))}
+      <rect className="sk-plinth" x={-SK_SIDE - 0.02} y={rows + 0.12} width={W + 0.04} height={0.3} rx={0.08} fill={`url(#${ID}-dark)`} />
+      <rect className="sk-plinth-lip" x={-SK_SIDE + 0.04} y={rows + 0.13} width={W - 0.08} height={0.04} rx={0.02} />
+
+      {/* columns: a slot mouth each (lit on my turn, shut when full), a light down the picked one */}
       {Array.from({ length: cols }, (_, c) => (
-        <g key={c} className={cx('sk-col', full(c) && 'full', ghostCol === c && 'on')}>
-          <rect className="sk-col-hit" x={c} y={-TOP} width={1} height={rows + TOP + 0.14} />
-          {full(c) ? (
-            <rect className="sk-col-dim" x={c + 0.06} y={-0.08} width={0.88} height={rows + 0.16} rx={0.1} />
-          ) : (
-            <path className="sk-arrow" d={`M${c + 0.3} ${-0.38}L${c + 0.5} ${-0.16}L${c + 0.7} ${-0.38}`} />
-          )}
+        <g key={c} className={cx('sk-col', full(c) && 'full', ghostCol === c && 'on', last?.col === c && 'last')}>
+          <rect className="sk-col-hit" x={c} y={-SK_TOP} width={1} height={rows + SK_TOP + 0.14} />
+          <rect className="sk-col-light" x={c + 0.04} y={-0.14} width={0.92} height={rows + 0.28} rx={0.12} />
+          <rect className="sk-slot" x={c + 0.14} y={-0.42} width={0.72} height={0.15} rx={0.075} />
         </g>
       ))}
 
-      {last && <circle key={`l${last.seq}`} className="sk-last" cx={last.col + 0.5} cy={last.row + 0.5} r={HOLE + 0.03} />}
-      {win?.map((i) => {
-        const p = ctr(i);
-        return <circle key={`w${i}`} className="sk-win" cx={p.x} cy={p.y} r={HOLE + 0.02} />;
-      })}
-      {winA !== null && winB !== null && (
-        <path key={`s${win!.join()}`} className="sk-strike" d={`M${ctr(winA).x} ${ctr(winA).y}L${ctr(winB).x} ${ctr(winB).y}`} pathLength={1} />
+      {ghostCol !== null && landRow >= 0 && (
+        <g transform={`translate(${ghostCol + 0.5} ${landRow + 0.5})`} className="sk-land">
+          <circle r={HOLE - 0.06} />
+        </g>
+      )}
+      {threats.map((i) => (
+        <g key={`t${i}`} transform={`translate(${ctr(i).x} ${ctr(i).y})`}>
+          <circle className="sk-threat" r={HOLE + 0.02} />
+        </g>
+      ))}
+      {last && (
+        <g key={`l${last.seq}`} transform={`translate(${last.col + 0.5} ${last.row + 0.5})`}>
+          <circle className="sk-ripple" r={HOLE} />
+          {!win && <circle className="sk-last" r={HOLE + 0.03} />}
+        </g>
+      )}
+      {win?.map((i, k) => (
+        <g key={`w${i}`} transform={`translate(${ctr(i).x} ${ctr(i).y})`}>
+          <circle className="sk-win" r={HOLE + 0.03} style={{ '--i': k } as CSSProperties} />
+        </g>
+      ))}
+      {winA && winB && (
+        <g key={`s${win!.join()}`} transform={`translate(${winA.x} ${winA.y}) rotate(${(Math.atan2(winB.y - winA.y, winB.x - winA.x) * 180) / Math.PI})`}>
+          <path className="sk-strike" d={`M0 0H${Math.hypot(winB.x - winA.x, winB.y - winA.y)}`} style={{ '--n': win!.length } as CSSProperties} />
+        </g>
       )}
 
-      {ghostCol !== null && !full(ghostCol) && (
-        <g transform={`translate(${ghostCol + 0.5} -0.8)`}>
+      {ghostCol !== null && (
+        <g transform={`translate(${ghostCol + 0.5} ${HELD_Y})`}>
           <g className="sk-ghost">
-            <Coin color={myColor} />
+            <Coin id={ID} color={myColor} />
           </g>
         </g>
       )}
     </svg>
-  );
-}
-
-/** a glossy coin with a raised rim */
-function Coin({ color }: { color: number }) {
-  return (
-    <>
-      <circle r={HOLE - 0.02} fill={`url(#sk-c-${Math.max(0, color)})`} />
-      <circle r={HOLE - 0.1} className="sk-coin-rim" />
-      <ellipse rx={0.16} ry={0.09} cx={-0.12} cy={-0.17} fill="#fff" opacity={0.5} />
-    </>
   );
 }

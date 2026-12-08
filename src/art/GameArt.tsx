@@ -1,6 +1,8 @@
 // A drawn illustration per game, filling a tile's art area (16:10, cropped to fit); unknown kinds get an emoji scene
 import { GAME_CATALOG, type GameKind } from '../types';
 import { useArtIds } from './scenes/common';
+import { AnkScene } from './scenes/AnkScene';
+import { BingoScene } from './scenes/BingoScene';
 import { BluffScene } from './scenes/BluffScene';
 import { BombScene } from './scenes/BombScene';
 import { CarromScene } from './scenes/CarromScene';
@@ -12,12 +14,18 @@ import { DotsScene } from './scenes/DotsScene';
 import { FallbackScene } from './scenes/FallbackScene';
 import { FruitScene } from './scenes/FruitScene';
 import { GomokuScene } from './scenes/GomokuScene';
+import { GotiScene } from './scenes/GotiScene';
+import { KancheScene } from './scenes/KancheScene';
 import { LudoScene } from './scenes/LudoScene';
+import { NavaScene } from './scenes/NavaScene';
 import { RangScene } from './scenes/RangScene';
+import { RastaScene } from './scenes/RastaScene';
 import { RmcsScene } from './scenes/RmcsScene';
 import { SeaBattleScene } from './scenes/SeaBattleScene';
+import { SikkaScene } from './scenes/SikkaScene';
 import { SnakesScene } from './scenes/SnakesScene';
 import { SpikesScene } from './scenes/SpikesScene';
+import { TapuScene } from './scenes/TapuScene';
 import { UtttScene } from './scenes/UtttScene';
 import { WordHuntScene } from './scenes/WordHuntScene';
 
@@ -37,7 +45,8 @@ export interface GameArtProps {
 
 const DRAWN = { ludo: LudoScene, bluff: BluffScene, crazy7: Crazy7Scene, rang: RangScene, snakes: SnakesScene, rmcs: RmcsScene,
   darts: DartsScene, dots: DotsScene, colorwar: ColorWarScene, fruit: FruitScene, spikes: SpikesScene, chess: ChessScene,
-  carrom: CarromScene, bomb: BombScene, seabattle: SeaBattleScene, gomoku: GomokuScene, uttt: UtttScene, wordhunt: WordHuntScene } as const;
+  carrom: CarromScene, bomb: BombScene, seabattle: SeaBattleScene, gomoku: GomokuScene, uttt: UtttScene, wordhunt: WordHuntScene,
+  sikka: SikkaScene, goti: GotiScene, kanche: KancheScene, bingo: BingoScene, nava: NavaScene, rasta: RastaScene, ank: AnkScene, tapu: TapuScene } as const;
 
 export function GameArt({ kind, className, colors, emoji, fit = 'slice', title }: GameArtProps) {
   const id = useArtIds();
