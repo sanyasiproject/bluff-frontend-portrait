@@ -1,5 +1,5 @@
 // Shapes every table game shares with the room: events, stats, the TableGame contract (pure: only types.ts).
-import type { Card, CarromFoul, DartThrow, FruitItemKind, GameConfig, MissionCounter, Rank, RangCard, RangColor, SnakesLastMove, SpikeDir, Suit } from './types.js';
+import type { Card, CarromFoul, DartThrow, FruitItemKind, GameConfig, KancheDir, MissionCounter, RastaWall, Rank, RangCard, RangColor, SnakesLastMove, SpikeDir, Suit } from './types.js';
 
 /**
  * How a player really plays Bluff, counted from every play the server saw (the true cards, caught or not).
@@ -162,7 +162,59 @@ export type GameEvent =
   | { kind: 'seabattle'; ev: SeaEvent }
   | { kind: 'gomoku'; ev: GomokuEvent }
   | { kind: 'uttt'; ev: UtttEvent }
-  | { kind: 'wordhunt'; ev: WordHuntEvent };
+  | { kind: 'wordhunt'; ev: WordHuntEvent }
+  | { kind: 'sikka'; ev: SikkaEvent }
+  | { kind: 'goti'; ev: GotiEvent }
+  | { kind: 'kanche'; ev: KancheEvent }
+  | { kind: 'bingo'; ev: BingoEvent }
+  | { kind: 'nava'; ev: NavaEvent }
+  | { kind: 'rasta'; ev: RastaEvent }
+  | { kind: 'ank'; ev: AnkEvent }
+  | { kind: 'tapu'; ev: TapuEvent };
+
+/** Bingo: a player done arranging, play starts (setup over), a number called (lines: each player's completed lines after it) */
+export type BingoEvent =
+  | { type: 'ready'; playerId: string; auto: boolean }
+  | { type: 'start'; starter: string }
+  | { type: 'call'; playerId: string; num: number; lines: Record<string, number>; auto: boolean };
+
+/** Navakankari: a goti placed or moved (mills: lines it made), a goti taken, a resignation */
+export type NavaEvent =
+  | { type: 'place'; playerId: string; to: number; mills: number; auto: boolean }
+  | { type: 'move'; playerId: string; from: number; to: number; fly: boolean; mills: number; auto: boolean }
+  | { type: 'remove'; playerId: string; at: number; victim: string; auto: boolean }
+  | { type: 'resign'; playerId: string };
+
+/** Rasta Rok: a pawn step (jump: over or beside a pawn), a wall */
+export type RastaEvent =
+  | { type: 'step'; playerId: string; from: number; to: number; jump: boolean; auto: boolean }
+  | { type: 'wall'; playerId: string; wall: RastaWall; auto: boolean };
+
+/** Ank Nishana: a round starts, someone locked an answer (never the answer), a round ends (firstExact: who got the bonus) */
+export type AnkEvent =
+  | { type: 'round'; round: number }
+  | { type: 'lock'; playerId: string }
+  | { type: 'reveal'; round: number; firstExact: string | null; exact: string[] };
+
+/** Tapu: a step, a tile sunk, a player out (could not move at the start of their turn) */
+export type TapuEvent =
+  | { type: 'move'; playerId: string; from: number; to: number; auto: boolean }
+  | { type: 'sink'; playerId: string; at: number; auto: boolean }
+  | { type: 'out'; playerId: string; place: number };
+
+/** Sikka Line: a coin dropped; blocked: it took the cell that would have given someone else the line */
+export type SikkaEvent = { type: 'drop'; playerId: string; col: number; row: number; auto: boolean; blocked: boolean };
+
+/** Goti Kood: a move (full path, squares taken), a draw offer or answer, a resignation */
+export type GotiEvent =
+  | { type: 'move'; playerId: string; path: number[]; captured: number[]; crowned: boolean; auto: boolean }
+  | { type: 'draw'; playerId: string; what: 'offer' | 'declined' | 'agreed' }
+  | { type: 'resign'; playerId: string };
+
+/** Kanche Jhatka: a marble placed (or moved before the tilt); a tilt with its rolls, locks and gifts (member id → marbles locked for them by this tilt) */
+export type KancheEvent =
+  | { type: 'place'; playerId: string; cell: number }
+  | { type: 'tilt'; playerId: string; placed: number | null; dir: KancheDir; moves: [number, number][]; locked: number[]; gifts: Record<string, number>; lost: boolean; auto: boolean };
 
 /** Five in a Row: a stone (blocked: it cut off someone's four or open three) */
 export type GomokuEvent = { type: 'stone'; playerId: string; at: number; blocked: boolean };

@@ -1,0 +1,297 @@
+/* Carrom shot dock (same file in both apps): striker slider, power meter, Soft/Full, fine aim, Cancel and Shoot */
+
+.cs-dock {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  max-width: 460px;
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding: 7px 9px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(58, 34, 16, 0.92), rgba(30, 17, 8, 0.94));
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(255, 213, 79, 0.18);
+  color: #fff3dc;
+  font-size: 13px;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  opacity: 0.6;
+  transition: opacity 0.2s, box-shadow 0.2s;
+}
+
+.cs-dock.live {
+  opacity: 1;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), inset 0 0 0 1.5px rgba(255, 213, 79, 0.55);
+}
+
+.cs-row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  box-sizing: border-box;
+  gap: 6px;
+  min-width: 0;
+}
+
+.cs-step,
+.cs-range button,
+.cs-cancel,
+.cs-shoot {
+  flex: none;
+  min-width: 40px;
+  height: 38px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.12);
+  color: inherit;
+  font: inherit;
+  font-weight: 800;
+  font-size: 16px;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cs-step:active:not(:disabled),
+.cs-range button:active,
+.cs-cancel:active:not(:disabled) {
+  background: rgba(255, 255, 255, 0.24);
+  transform: scale(0.96);
+}
+
+.cs-dock button:disabled,
+.cs-dock input:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* the striker slider: a fat thumb that looks like the striker */
+.cs-slider {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.cs-slider::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #b71c1c 0 6px, rgba(255, 236, 200, 0.35) 6px calc(100% - 6px), #b71c1c calc(100% - 6px));
+}
+
+.cs-slider::-moz-range-track {
+  height: 8px;
+  border-radius: 99px;
+  background: rgba(255, 236, 200, 0.35);
+}
+
+.cs-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 30px;
+  height: 30px;
+  margin-top: -11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff, #e8eef5 45%, #9fb1c4);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55), inset 0 0 0 3px rgba(80, 110, 150, 0.35);
+}
+
+.cs-slider::-moz-range-thumb {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff, #e8eef5 45%, #9fb1c4);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.55), inset 0 0 0 3px rgba(80, 110, 150, 0.35);
+}
+
+/* the power meter */
+.cs-meter {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 30px;
+  overflow: hidden;
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.cs-meter i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 9px;
+  background: linear-gradient(90deg, #2e7d32, #69f0ae);
+  transition: width 0.06s linear;
+}
+
+.cs-meter[data-tone='mid'] i { background: linear-gradient(90deg, #69f0ae, #ffd54f); }
+.cs-meter[data-tone='hot'] i { background: linear-gradient(90deg, #69f0ae, #ffd54f 55%, #ffa040); }
+.cs-meter[data-tone='max'] i { background: linear-gradient(90deg, #69f0ae, #ffd54f 40%, #ffa040 70%, #ff5252); }
+
+.cs-meter span {
+  position: relative;
+  display: block;
+  padding: 0 10px;
+  line-height: 30px;
+  font-weight: 900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+
+.cs-range {
+  display: flex;
+  flex: none;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 11px;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.cs-range button {
+  height: 32px;
+  font-size: 12px;
+  background: transparent;
+}
+
+.cs-range button.on {
+  background: #ffd54f;
+  color: #3a2208;
+}
+
+.cs-fine .cs-step {
+  flex: 1;
+  min-width: 34px;
+}
+
+.cs-cancel {
+  background: rgba(255, 82, 82, 0.25);
+}
+
+.cs-shoot {
+  flex: 2;
+  min-width: 92px;
+  background: linear-gradient(180deg, #ffe082, #ffb300);
+  color: #3a2208;
+  font-size: 15px;
+  box-shadow: 0 3px 10px rgba(255, 179, 0, 0.4);
+  animation: cs-ready 1.4s ease-in-out infinite;
+}
+
+.cs-shoot:disabled {
+  animation: none;
+  background: rgba(255, 255, 255, 0.15);
+  color: inherit;
+  box-shadow: none;
+}
+
+@keyframes cs-ready {
+  50% { box-shadow: 0 3px 16px rgba(255, 213, 79, 0.85); }
+}
+
+.cs-help {
+  justify-content: space-between;
+  min-height: 38px;
+}
+
+.cs-hint {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+  font-size: 12px;
+  line-height: 1.25;
+  opacity: 0.9;
+}
+
+.cs-quick {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cs-quick input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: #ffb300;
+}
+
+/* one short row under the board (landscape) */
+.cs-dock.cs-bar {
+  max-width: none;
+  padding: 5px 6px;
+  border-radius: 12px;
+  font-size: 12px;
+}
+
+.cs-bar .cs-row {
+  gap: 5px;
+}
+
+.cs-bar .cs-step,
+.cs-bar .cs-cancel {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 6px;
+  font-size: 15px;
+}
+
+.cs-bar .cs-slider {
+  flex: 1.4;
+  min-width: 90px;
+  height: 34px;
+}
+
+.cs-bar .cs-meter {
+  flex: 1;
+  min-width: 84px;
+  height: 30px;
+}
+
+.cs-bar .cs-range button {
+  height: 30px;
+  padding: 0 7px;
+}
+
+.cs-bar .cs-shoot {
+  flex: none;
+  min-width: 96px;
+  height: 34px;
+}
+
+.cs-bar .cs-quick {
+  font-size: 11px;
+}
+
+.cs-bar .cs-quick span {
+  max-width: 44px;
+  line-height: 1.1;
+}
+
+.cs-overlay .cs-arrows {
+  animation: cs-nudge 1.3s ease-in-out infinite;
+}
+
+@keyframes cs-nudge {
+  50% { opacity: 0.35; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cs-shoot,
+  .cs-overlay .cs-arrows {
+    animation: none;
+  }
+}

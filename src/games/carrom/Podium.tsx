@@ -21,7 +21,7 @@ export function CarromPodium({ view, cv, order, onDone }: { view: RoomView; cv: 
         <>
           <p className="label">🎯 Game recap</p>
           <ul>
-            <li>{`${cv.mode === 'classic' ? 'Classic' : 'Freestyle'} · ${cv.results.length || cv.board} ${(cv.results.length || cv.board) === 1 ? 'board' : 'boards'} played`}</li>
+            <li>{`${cv.mode === 'classic' ? 'Classic' : 'Points'} · ${cv.results.length || cv.board} ${(cv.results.length || cv.board) === 1 ? 'board' : 'boards'} played`}</li>
             {cv.results.map((r) => (
               <li key={r.board} data-no-translate>{`Board ${r.board}: ${r.winners.map(name).join(' & ')} +${r.points}`}</li>
             ))}

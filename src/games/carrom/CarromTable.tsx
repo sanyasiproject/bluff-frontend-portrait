@@ -6,11 +6,18 @@ import { useOnChange } from '../../components/tableParts';
 import { useTurnEndsAt } from '../../components/TurnTimer';
 import type { PluggedTableProps } from '../registry';
 import { PartyChips, PartyEnd, partyColor, partyOrder, PartyStrip, PartyTopbar, usePartyTable, type PartyToast } from '../dots/party';
-import { AimLayer, useStrikerAim } from './Aim';
-import { CarromBoard } from './Board';
+import { CarromBoard, FRAME, SURFACE } from './Board';
+import { ShotDock, ShotOverlay, useShotControls, type Pt } from './shotKit';
 import { Pieces, PieceShape, type PieceInfo, type PieceKind } from './Pieces';
 import { CarromPodium } from './Podium';
 import { strikerAt, toScreen } from './geometry';
+
+/** board units under a pointer, from the wrap's box (the board fills it, frame included) */
+function boardPoint(el: HTMLElement, e: { clientX: number; clientY: number }): Pt {
+  const r = el.getBoundingClientRect();
+  const span = SURFACE + FRAME * 2;
+  return { x: (((e.clientX - r.left) / r.width) * span - FRAME) / SURFACE, y: (((e.clientY - r.top) / r.height) * span - FRAME) / SURFACE };
+}
 import { useShotAnim, type Shot } from './useShotAnim';
 import { CARROM, STRIKER, strikerSpot, type CarromCoin, type CarromSide } from './lib';
 import { CARROM_FOUL_TEXT, type CarromView } from '../../types';
@@ -60,21 +67,28 @@ function CarromInner({ view, actions, bubbles, auth, cv }: PluggedTableProps & {
 
   const anim = useShotAnim(mySide);
   const coins = anim.playing ? anim.playing.before : cv.coins;
-  const screenCoins = useMemo(() => cv.coins.map((c) => toScreen(mySide, c.x, c.y)), [cv.coins, mySide]);
   const canShoot = myTurn && !t.busy && sent === null && !anim.playing && !t.watching;
 
-  const { aim, place, handlers } = useStrikerAim(wrap, canShoot, cv.coins, mySide, (x, du, df, power) => {
-    unlockAudio();
-    const shot: Shot = { seq: (cv.last?.seq ?? 0) + 1, side: mySide, x, dx: du, dy: df, power, before: cv.coins };
-    setSent(shot.seq);
-    // play my own shot at once; the server's copy of it is then skipped
-    anim.play(shot);
-    void t.act(() => actions.gameMove({ kind: 'carrom', move: { type: 'shot', x, dx: du, dy: df, power } }));
+  const shot = useShotControls({
+    enabled: canShoot,
+    coins: cv.coins,
+    side: mySide,
+    toPoint: (e) => (wrap.current ? boardPoint(wrap.current, e) : null),
+    onBlocked: () => say('The striker is on a coin: slide it off', 'bad'),
+    onShoot: (x, du, df, power) => {
+      unlockAudio();
+      const next: Shot = { seq: (cv.last?.seq ?? 0) + 1, side: mySide, x, dx: du, dy: df, power, before: cv.coins };
+      setSent(next.seq);
+      // play my own shot at once; the server's copy of it is then skipped
+      anim.play(next);
+      void t.act(() => actions.gameMove({ kind: 'carrom', move: { type: 'shot', x, dx: du, dy: df, power } }));
+    },
   });
+  const { aim } = shot;
   // my turn starts: the striker comes to the middle (or the nearest free spot)
   useOnChange(myTurn ? `${cv.turnId}:${cv.last?.seq ?? 0}` : null, (k) => {
     if (!k) return;
-    place(0.5);
+    shot.place(0.5);
     if (!cv.last || cv.last.playerId !== view.meId) {
       sfx.turn();
       if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(60);
@@ -146,16 +160,20 @@ function CarromInner({ view, actions, bubbles, auth, cv }: PluggedTableProps & {
       : myTurn
         ? coverMe
           ? '👑 Cover the queen! Pocket your own coin'
-          : aim.mode === 'pull'
-            ? `Power ${Math.round(aim.power * 100)}% · let go to shoot`
-            : aim.blocked
-              ? 'The striker is on a coin: slide it off'
-              : 'Your shot! Slide ↔ then pull back ↓'
+          : shot.blocked
+            ? 'The striker is on a coin: slide it off'
+            : aim.phase === 'set'
+              ? 'Aim set · fine-tune or Shoot'
+              : aim.phase === 'pull'
+                ? aim.cancel
+                  ? 'Let go here to cancel'
+                  : 'Pull back any way, let go to set the aim'
+                : 'Your shot! Place the striker, then pull back'
         : `${t.name(cv.turnId)} ${cv.turnId === view.meId ? 'are' : 'is'} aiming…`;
 
   return (
     <main className={cx('table ld-table pg-table cr-table', `cr-${cv.mode}`)}>
-      <PartyTopbar t={t} view={view} actions={actions} chip={<>🎯<span>{` Carrom · ${cv.mode === 'classic' ? 'Classic' : 'Freestyle'}`}</span></>} />
+      <PartyTopbar t={t} view={view} actions={actions} chip={<>🎯<span>{` Carrom · ${cv.mode === 'classic' ? 'Classic' : 'Points'}`}</span></>} />
 
       <PartyChips
         t={t}
@@ -183,18 +201,23 @@ function CarromInner({ view, actions, bubbles, auth, cv }: PluggedTableProps & {
         )}
       />
 
-      <PartyStrip toast={toast} status={status} mine={myTurn} live={canShoot && aim.mode === 'idle'} />
+      <PartyStrip toast={toast} status={status} mine={myTurn} live={canShoot && aim.phase === 'idle'} />
 
       <div className="pg-stage cr-stage">
-        <div ref={wrap} className={cx('cr-wrap', canShoot && 'live', coverMe && 'cover')} {...handlers}>
+        <div ref={wrap} className={cx('cr-wrap', canShoot && 'live', coverMe && 'cover')} {...shot.handlers}>
           <CarromBoard />
           <Pieces key={anim.playing ? `p${anim.playing.seq}` : `s${cv.last?.seq ?? 0}`} pieces={pieces} bind={anim.bind} />
-          {canShoot && <AimLayer aim={aim} coins={screenCoins} live={canShoot} />}
+          {canShoot && (
+            <svg className="cr-aim" viewBox={`${-FRAME} ${-FRAME} ${SURFACE + FRAME * 2} ${SURFACE + FRAME * 2}`} aria-hidden>
+              <ShotOverlay c={shot} k={SURFACE} />
+            </svg>
+          )}
           {coverMe && !anim.playing && <span className="cr-cover">👑 Cover the queen!</span>}
         </div>
       </div>
 
       <div className="pg-foot cr-foot">
+        {t.playing && !t.watching && cv.sides[view.meId] !== undefined && <ShotDock c={shot} live={canShoot} />}
         <div className="cr-tray" style={{ '--pc': colorOf(view.meId) } as CSSProperties}>
           <span className="cr-tray-label">{t.watching ? '🎯' : cv.teams ? 'Your team pocketed' : 'You pocketed'}</span>
           <span className="cr-tray-coins">

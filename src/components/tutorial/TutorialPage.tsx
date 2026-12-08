@@ -71,7 +71,7 @@ const RULE_PICS: Partial<Record<GameKind, [string, string][]>> = {
   ],
   carrom: [
     ['↔️', 'Slide the striker on your baseline'],
-    ['🎯', 'Pull back and let go to shoot'],
+    ['🎯', 'Pull back anywhere to aim, then Shoot'],
     ['⚪', 'Pocket your coins to shoot again'],
     ['👑', 'Cover the queen with your next coin'],
   ],
