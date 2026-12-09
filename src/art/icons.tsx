@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 
 export type IconName =
   | 'missions' | 'league' | 'shop' | 'spin' | 'friends' | 'howto' | 'profile'
-  | 'coins' | 'gem' | 'xp' | 'play' | 'back' | 'settings';
+  | 'coins' | 'gem' | 'xp' | 'play' | 'back' | 'settings' | 'cups';
 
 export interface IconProps {
   name: IconName;
@@ -59,6 +59,19 @@ const ICONS: Record<IconName, { accent: string; draw: (a: string) => ReactNode }
         <path d="M7 3.5h10V9a5 5 0 0 1-10 0z" {...L} />
         <path d="M7 5.5H4.2a3 3 0 0 0 3.2 4.4M17 5.5h2.8a3 3 0 0 1-3.2 4.4M12 14v3.5M8 20.5h8" {...L} />
         <path d="M12 5.6l1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2-1.6-1.5 2.2-.3z" fill={a} />
+      </>
+    ),
+  },
+  // a bracket of four feeding into a small cup (league is the big trophy)
+  cups: {
+    accent: GOLD,
+    draw: (a) => (
+      <>
+        <path d="M2.4 4.2h3.8v6h-3.8M2.4 13.8h3.8v6h-3.8M6.2 7.2h3v9.6h-3M9.2 12h3" {...L} strokeWidth="1.8" />
+        <path d="M13.4 5h7.6v3.6a3.8 3.8 0 0 1-7.6 0z" fill={a} />
+        <path d="M13.4 5h7.6v3.6a3.8 3.8 0 0 1-7.6 0z" {...L} strokeWidth="1.6" />
+        <path d="M13.4 6.6h-1.1M21 6.6h1.1M17.2 12.4v3.4M14.8 19.6h4.8M15.8 15.8h2.8l.6 3.8h-4z" {...L} strokeWidth="1.6" />
+        <path d="M15.2 6.6v1.8" stroke="#fff" strokeOpacity="0.8" strokeWidth="1.3" strokeLinecap="round" />
       </>
     ),
   },

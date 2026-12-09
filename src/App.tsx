@@ -23,12 +23,15 @@ import { isPlugged } from './types';
 import { useAuth } from './useAuth';
 import { useBluff } from './useBluff';
 import { useSendLudoLook } from './games/ludo/looks';
-import { LazyAdminPanel, LazyCrazy7Table, LazyLobby, LazyRangTable, LazyTable, prefetchScreens } from './lazyScreens';
+import { LazyAdminPanel, LazyCrazy7Table, LazyCupsScreen, LazyLobby, LazyRangTable, LazyTable, prefetchScreens } from './lazyScreens';
 import { syncStatusBar } from './lib/statusBar';
 import { RoomVoteContext, VoteBanner } from './components/RemoveVote';
-import { CupTab } from './components/CupCard';
 import { lazyRetry } from './lib/lazyRetry';
 import { wasOpen } from './offline/save';
+import { CupAlerts } from './cups/CupAlerts';
+import { CupMatchLobby } from './cups/CupMatchLobby';
+import { useLiveCups } from './cups/kit';
+import { closeCups, openCups, useCupNav } from './cups/nav';
 
 // 📴 offline pass-and-play on one phone, no server needed
 const OfflineApp = lazyRetry(() => import('./offline/OfflineApp').then((m) => ({ default: m.OfflineApp })));
@@ -81,6 +84,9 @@ const G7_PREVIEWS = import.meta.env.DEV
 const g7Preview = import.meta.env.DEV ? (['gomoku', 'ultimate', 'wordhunt'] as const).find((k) => new URLSearchParams(location.search).has(`${k}Preview`)) : undefined;
 // dev only: ?homePreview=1 skips the intro, to see Home without a server
 const homePreview = import.meta.env.DEV && new URLSearchParams(location.search).has('homePreview');
+// dev only: ?cupsPreview=home|create|lobby|ko|match|over|busy|… shows the cups screens on fake data (every mode: cups/Preview.tsx)
+const CupsPreview = import.meta.env.DEV ? lazy(() => import('./cups/Preview').then((m) => ({ default: m.CupsPreview }))) : null;
+const cupsPreview = import.meta.env.DEV ? new URLSearchParams(location.search).get('cupsPreview') : null;
 
 export default function App() {
   const { status, connectionId, view, notes, reactions, bubbles, flyers, invites, replaced, pendingWatch, nudged, rejoining, lost, pinAsk, actions } = useBluff();
@@ -99,6 +105,10 @@ export default function App() {
   const inRoom = view !== null;
   const { refresh } = auth;
   const settled = view?.coinResults != null;
+  // cups live outside rooms: their screens show whenever no room is open (logged-in players only)
+  const cups = useLiveCups(auth, actions);
+  const cupNav = useCupNav();
+  const cupsOpen = cupNav.open && auth.user !== null;
 
   useEffect(() => {
     const t = setTimeout(() => setIntroShown(true), 900);
@@ -147,7 +157,7 @@ export default function App() {
 
   // night lobby look on the hub screens; the lobby keeps the player's felt with night chrome; tables keep theirs
   const offlineUi = offline && !view ? (offlinePlaying ? 'table' : 'night') : null;
-  const ui = offlineUi === 'table' ? null : offlineUi ? 'night' : (ludoPreview || snakesPreview || rmcsPreview || fruitPreview || spikesPreview || partyPreview || chessPreview || n3Preview || g7Preview) && !artGallery ? null : !view || replaced ? 'night' : view.phase === 'lobby' ? 'lobby' : null;
+  const ui = offlineUi === 'table' ? null : offlineUi ? 'night' : (ludoPreview || snakesPreview || rmcsPreview || fruitPreview || spikesPreview || partyPreview || chessPreview || n3Preview || g7Preview || cupsPreview === 'busy') && !artGallery ? null : !view || replaced ? 'night' : view.phase === 'lobby' ? 'lobby' : null;
   useEffect(() => {
     const root = document.documentElement;
     if (ui) root.dataset.ui = ui;
@@ -219,6 +229,12 @@ export default function App() {
         <LudoPreview auth={auth} />
       </Suspense>
     );
+  } else if (cupsPreview !== null && CupsPreview) {
+    screen = (
+      <Suspense fallback={null}>
+        <CupsPreview />
+      </Suspense>
+    );
   } else if (!booted && !replaced && !homePreview) {
     screen = <Splash status={status} />;
   } else if (replaced) {
@@ -247,6 +263,8 @@ export default function App() {
     );
   } else if (!view && adminOpen && auth.user?.role === 'admin') {
     screen = <LazyAdminPanel auth={auth} onBack={() => setAdminOpen(false)} onWatch={(code) => actions.adminWatch(code, auth.user?.displayName ?? 'Admin')} />;
+  } else if (!view && cupsOpen) {
+    screen = <LazyCupsScreen source={cups} />;
   } else if (!view) {
     screen = (
       <Home
@@ -258,8 +276,13 @@ export default function App() {
         pendingWatch={pendingWatch}
         onOffline={(resume) => setOffline({ resume })}
         pinAsk={pinAsk}
+        onCups={openCups}
+        cupsLogin={cupNav.open && cupNav.fromLink}
       />
     );
+  } else if (view.phase === 'lobby' && view.cupMatch) {
+    // a cup match room: who's expected and the countdown, no room settings
+    screen = <CupMatchLobby view={view} actions={actions} source={cups} />;
   } else if (view.phase === 'lobby') {
     screen = <LazyLobby view={view} actions={actions} auth={auth} nudged={nudged} />;
   } else if (isPlugged(view.config.game)) {
@@ -279,17 +302,15 @@ export default function App() {
   }
 
   // a new screen or room clears a shown error
-  const screenKey = !view ? (offline ? 'offline' : adminOpen ? 'admin' : 'home') : `${view.code}:${view.phase === 'lobby' ? 'lobby' : view.config.game}`;
+  const screenKey = !view ? (offline ? 'offline' : adminOpen ? 'admin' : cupsOpen ? 'cups' : 'home') : `${view.code}:${view.phase === 'lobby' ? 'lobby' : view.config.game}`;
   const invite = invites[invites.length - 1];
   const seatedInGame = view?.phase === 'playing' && view.players.some((p) => p.id === view.meId);
 
   return (
-    <>
+    <RoomVoteContext.Provider value={view && !replaced ? { view, actions } : null}>
       {/* lazy screens show the night background with a short line while their chunk arrives */}
-      <ErrorBoundary where={screenKey} resetKey={screenKey} onHome={view ? actions.goHome : () => setAdminOpen(false)}>
-        <RoomVoteContext.Provider value={view && !replaced ? { view, actions } : null}>
-          <Suspense fallback={<main className="screen center-screen screen-loading">Loading…</main>}>{screen}</Suspense>
-        </RoomVoteContext.Provider>
+      <ErrorBoundary where={screenKey} resetKey={screenKey} onHome={view ? actions.goHome : () => (setAdminOpen(false), closeCups())}>
+        <Suspense fallback={<main className="screen center-screen screen-loading">Loading…</main>}>{screen}</Suspense>
         {import.meta.env.DEV && <CrashProbe tick={view} />}
       </ErrorBoundary>
       {/* shop win bursts and entry flashes, for both games and the lobby */}
@@ -298,8 +319,6 @@ export default function App() {
       {view && !replaced && status === 'online' && <SeatHeld view={view} />}
       {/* a remove vote running in my room */}
       {view && !replaced && <VoteBanner view={view} actions={actions} />}
-      {/* a knockout cup on: its bracket one tap away over any game */}
-      {view && !replaced && <CupTab view={view} />}
       <Toasts notes={notes} />
       <Reactions items={reactions} />
       <LiveVoiceSync view={replaced ? null : view} />
@@ -315,9 +334,11 @@ export default function App() {
           onIgnore={() => actions.dismissInvite(invite.key)}
         />
       )}
+      {/* cups: my match is ready (a pill over the table while I'm playing), a friend's cup invite; held back while another popup is up */}
+      {auth.user && !replaced && <CupAlerts source={cups} busy={seatedInGame} hidden={!!invite || auth.bonus > 0} />}
       {auth.bonus > 0 && !invite && <BonusPopup amount={auth.bonus} streak={auth.user?.loginStreak} onClose={auth.clearBonus} />}
       {/* admin gifts after the daily bonus popup */}
       {auth.gifts.length > 0 && auth.bonus === 0 && !invite && <GiftPopup gifts={auth.gifts} onClose={auth.clearGifts} />}
-    </>
+    </RoomVoteContext.Provider>
   );
 }

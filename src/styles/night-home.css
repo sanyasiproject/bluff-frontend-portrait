@@ -488,3 +488,124 @@
     transition: none;
   }
 }
+
+/* the dock at the top of Home: one row of small tiles that swipes sideways */
+.home-dock.home-dock-top {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 2px 0 6px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+.home-dock.home-dock-top::-webkit-scrollbar {
+  display: none;
+}
+.home-dock.home-dock-top > .panel {
+  flex: 0 0 auto;
+  width: 88px;
+  min-height: 0;
+  grid-template-columns: 1fr;
+  grid-template-areas: 'icon' 'name' 'pill';
+  justify-items: center;
+  row-gap: 4px;
+  padding: 10px 6px 8px;
+  font-size: 12px;
+  text-align: center;
+  scroll-snap-align: start;
+}
+.home-dock.home-dock-top .grow {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 1.15;
+}
+.home-dock.home-dock-top :is(.missions-pill, .league-pill, .shop-entry-pill) {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10px;
+}
+.home-dock.home-dock-top :is(.missions-chevron, .league-chevron, .shop-entry-chevron) {
+  display: none;
+}
+
+/* the Cups tile in the top row: wide, gold and shining */
+.home-dock.home-dock-top > .panel.cups-hero-tile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 172px;
+  padding: 8px 12px 8px 8px;
+  border: 1.5px solid rgba(255, 205, 80, 0.75);
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255, 214, 102, 0.35), transparent 60%),
+    linear-gradient(135deg, #5a2a06 0%, #3b1a5c 55%, #2a1150 100%);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25) inset, 0 6px 18px rgba(255, 171, 26, 0.28);
+  text-align: left;
+  overflow: hidden;
+}
+.cups-hero-tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 240, 200, 0.28) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: cups-tile-sheen 3.6s ease-in-out 1s infinite;
+  pointer-events: none;
+}
+@keyframes cups-tile-sheen {
+  0%, 60% { transform: translateX(-120%); }
+  100% { transform: translateX(120%); }
+}
+.cups-hero-tile .cups-tile-art {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+}
+.cups-hero-tile .cups-tile-text {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+.cups-hero-tile .cups-tile-name {
+  font-size: 17px;
+  font-weight: 900;
+  color: #ffd667;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.4);
+}
+.cups-hero-tile .cups-tile-line {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: rgba(255, 244, 220, 0.85);
+}
+.cups-hero-tile.is-ready .cups-tile-line {
+  color: #9dff8a;
+}
+.cups-hero-tile .cups-tile-badge {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #fff;
+  background: linear-gradient(180deg, #ff5b8a, #e0344f);
+  box-shadow: 0 2px 6px rgba(224, 52, 79, 0.5);
+}
+.cups-hero-tile.is-ready {
+  animation: cups-tile-pulse 1.8s ease-in-out infinite;
+}
+@keyframes cups-tile-pulse {
+  50% { box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25) inset, 0 0 22px rgba(255, 205, 80, 0.7); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cups-hero-tile::after, .cups-hero-tile.is-ready { animation: none; }
+}

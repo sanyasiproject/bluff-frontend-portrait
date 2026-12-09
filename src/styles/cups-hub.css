@@ -1,0 +1,2844 @@
+/* cups (Upright): one cup's page: header chips and menu, lobby, hero and ticket, road strip, matches, tabs, players, sheets, ceremony.
+   Portrait first: one column that scrolls with the page; nothing sits on top of anything else. */
+
+/* the two panes stack as one column; panes and their cards keep their own height (never squeezed into overlap) */
+.cup-hub > .page-body > *,
+.cup-hub .cups-pane > * {
+  flex-shrink: 0;
+}
+
+.cup-hub .cups-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* ---------- header: name, code chip, ⋯ menu ---------- */
+.cup-hub .cups-head-title .cups-trophy {
+  flex: none;
+}
+
+.cups-trophy.is-grey {
+  filter: grayscale(1) brightness(0.8);
+  opacity: 0.75;
+}
+
+.cup-hub-name {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cup-code-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 8px 0 12px;
+  border: 1px solid var(--cup-rim);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 197, 49, 0.2), rgba(255, 197, 49, 0.06));
+  color: var(--nt-gold-hi);
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.15s var(--nt-bounce);
+}
+
+.cup-code-chip b {
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+}
+
+.cup-code-share {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(255, 197, 49, 0.2);
+}
+
+.cup-code-chip:active {
+  transform: scale(0.94);
+}
+
+.cup-menu {
+  position: relative;
+}
+
+.cup-menu-btn,
+.cup-x,
+.cup-tools-btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--nt-border);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--nt-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.cup-menu-btn.on {
+  border-color: var(--cup-rim);
+  background: rgba(255, 197, 49, 0.18);
+}
+
+.cup-menu-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  min-width: 190px;
+  margin: 0;
+  padding: 6px;
+  border: 1px solid var(--cup-rim);
+  border-radius: 16px;
+  background: linear-gradient(180deg, #2a1a6e, #1a0f48);
+  box-shadow: var(--nt-shadow);
+  list-style: none;
+  animation: cup-menu-in 0.16s ease-out backwards;
+  transform-origin: top right;
+}
+
+.cup-menu-list button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  color: var(--nt-text);
+  font: inherit;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cup-menu-list button:hover,
+.cup-menu-list button:focus-visible {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.cup-menu-list button.danger {
+  color: #ff9aa6;
+}
+
+@keyframes cup-menu-in {
+  from { opacity: 0; transform: scale(0.92) translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- basic states: reconnecting, not found, loading ---------- */
+.cup-hub.is-offline .cups-pane :is(.btn, .share-btn, .cup-act, .cup-mc-go) {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.cup-hub-solo {
+  grid-column: 1 / -1;
+  align-items: center;
+  justify-content: center;
+}
+
+.cup-missing {
+  align-items: center;
+  width: min(460px, 100%);
+}
+
+.cup-missing-code {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.cup-missing-code span {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 44px;
+  border: 2px dashed rgba(255, 128, 145, 0.55);
+  border-radius: 10px;
+  color: #ffb3bf;
+  font-size: 22px;
+  font-weight: 900;
+}
+
+.cup-missing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* ---------- format chip, the path and rule chips ---------- */
+.cup-fmt-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 10px 2px 7px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(139, 92, 255, 0.4), rgba(255, 79, 163, 0.32));
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.cup-fmt-chip em {
+  padding: 0 5px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.22);
+  font-size: 0.85em;
+  font-style: normal;
+}
+
+.cup-path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cup-path-step {
+  display: flex;
+  flex-direction: column;
+  padding: 5px 11px;
+  border: 1px solid rgba(255, 197, 49, 0.35);
+  border-radius: 12px;
+  background: rgba(255, 197, 49, 0.08);
+  line-height: 1.2;
+}
+
+.cup-path-step b {
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.cup-path-step small {
+  color: var(--nt-dim);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.cup-path-step.is-cup {
+  justify-content: center;
+  padding: 4px 9px;
+  font-size: 18px;
+}
+
+.cup-path-arrow {
+  color: var(--nt-gold);
+  font-weight: 900;
+}
+
+.cup-rules {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cup-rules-games {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cup-rules-mode {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(62, 230, 255, 0.14);
+  color: var(--nt-cyan);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.cup-rules-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cup-rules-chips li {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  color: var(--nt-dim);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.cup-link-btn {
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  color: var(--nt-cyan);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.cup-more-btn {
+  align-self: center;
+  margin-top: 4px;
+  padding: 6px 14px;
+  border: 1px dashed rgba(255, 255, 255, 0.25);
+  border-radius: 999px;
+  background: none;
+  color: var(--nt-dim);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.cup-online-dot {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--nt-bg-2);
+  border-radius: 50%;
+  background: #4ade80;
+}
+
+.cup-online-dot.off {
+  background: #6b6593;
+}
+
+.cup-crown {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  font-size: 15px;
+  line-height: 1;
+  transform: translateX(-50%) rotate(-8deg);
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.4));
+}
+
+/* ---------- lobby: the card with the one button ---------- */
+.cup-lobby-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  overflow: hidden;
+  border: 1px solid var(--cup-rim);
+  border-radius: var(--cup-r);
+  background:
+    radial-gradient(120% 90% at 15% 0%, rgba(255, 197, 49, 0.2), transparent 60%),
+    linear-gradient(160deg, rgba(139, 92, 255, 0.28), rgba(26, 15, 72, 0.6));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), var(--nt-shadow);
+}
+
+.cup-lobby-rays {
+  position: absolute;
+  top: -60%;
+  left: -20%;
+  width: 90%;
+  aspect-ratio: 1;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 215, 94, 0.12) 0deg 8deg, transparent 8deg 22deg);
+  border-radius: 50%;
+  mask-image: radial-gradient(circle, #000 20%, transparent 68%);
+  -webkit-mask-image: radial-gradient(circle, #000 20%, transparent 68%);
+  pointer-events: none;
+  animation: cup-spin 40s linear infinite;
+}
+
+.cup-lobby-top {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.cup-lobby-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+}
+
+.cup-lobby-text h3 {
+  margin: 2px 0 0;
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+.cup-lobby-text p {
+  margin: 0;
+  color: var(--nt-dim);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.cup-go-btn {
+  position: relative;
+  min-height: 46px;
+  font-size: 17px;
+}
+
+.cup-lobby-why {
+  position: relative;
+  margin: -4px 0 0;
+  color: #ffc2cb;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.cup-lobby-note {
+  position: relative;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--nt-dim);
+  font-size: 13px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.cup-lobby-wait {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 14px;
+  background: rgba(10, 5, 34, 0.45);
+  color: var(--nt-dim);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.cup-lobby-wait > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---------- the invite card: big code and one share row ---------- */
+.cup-invite {
+  gap: 10px;
+}
+
+.cup-invite-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.cup-invite-label {
+  color: var(--nt-dim);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cup-invite-code {
+  display: flex;
+  gap: 5px;
+}
+
+.cup-invite-code span {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 40px;
+  border: 1px solid rgba(255, 197, 49, 0.5);
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgba(255, 197, 49, 0.22), rgba(255, 197, 49, 0.06));
+  color: var(--nt-gold-hi);
+  font-size: 22px;
+  font-weight: 900;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  animation: cup-pop-in 0.4s var(--nt-bounce) backwards;
+}
+
+/* the kit's share row (WhatsApp · Share · Copy) and Friends, one row */
+.cup-invite-row {
+  display: flex;
+  gap: 6px;
+}
+
+.cup-invite-row > .share-row.cup-share {
+  flex: 3.3 1 0;
+  flex-wrap: nowrap;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+}
+
+.cup-invite-row > .share-row.cup-share > .share-btn,
+.cup-invite-row > .share-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 6px 2px;
+  border-color: var(--nt-border);
+  color: var(--nt-text);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.cup-invite-row > .share-row.cup-share > .share-btn.whatsapp {
+  flex-grow: 1.25;
+  border-color: transparent;
+  background: linear-gradient(180deg, #3ae374, #1fae55);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 3px 0 #13803d;
+}
+
+.cup-invite-row .share-btn span {
+  font-size: 17px;
+}
+
+.cup-invite-friends {
+  flex: 1 1 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.cup-act {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--nt-border);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--nt-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 900;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.cup-act.is-wa {
+  border-color: transparent;
+  background: linear-gradient(180deg, #3ae374, #1fae55);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 3px 0 #13803d;
+}
+
+.cup-act.is-wa.is-big {
+  min-height: 46px;
+  padding: 0 16px;
+  font-size: 15px;
+}
+
+.cup-act:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+/* ---------- players grid ---------- */
+.cup-lobby-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 10px 6px;
+  margin: 0;
+  padding: 4px 0 0;
+  list-style: none;
+}
+
+.cup-lobby-tile > :is(button, span) {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  padding: 8px 4px 6px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  color: inherit;
+  font: inherit;
+  animation: cup-pop-in 0.35s var(--nt-bounce) backwards;
+}
+
+.cup-lobby-tile > button {
+  cursor: pointer;
+}
+
+.cup-lobby-tile.me > :is(button, span) {
+  border-color: rgba(62, 230, 255, 0.5);
+  background: rgba(62, 230, 255, 0.08);
+}
+
+.cup-lobby-tile.away .avatar {
+  opacity: 0.7;
+}
+
+.cup-lobby-tile b {
+  overflow: hidden;
+  max-width: 100%;
+  font-size: 12px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cup-lobby-tile .cup-you {
+  font-size: 9px;
+}
+
+.cup-lobby-tile .avatar {
+  position: relative;
+}
+
+.cup-lobby-tile.spot > button {
+  border: 2px dashed rgba(255, 255, 255, 0.22);
+  background: none;
+  color: var(--nt-dim);
+}
+
+.cup-lobby-tile.spot i {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.07);
+  font-size: 22px;
+  font-style: normal;
+  font-weight: 900;
+}
+
+.cup-lobby-more {
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  color: var(--nt-faint);
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.cup-plan-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* ---------- teams: cards in team colours, tap two to pair ---------- */
+.cup-tm-teams {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cup-tm-team {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid color-mix(in srgb, var(--team) 60%, transparent);
+  border-radius: 14px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--team) 26%, transparent), rgba(10, 5, 34, 0.3));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  animation: cup-pop-in 0.35s var(--nt-bounce) backwards;
+}
+
+.cup-tm-team-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--team);
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.cup-tm-team-name i {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  font-size: 13px;
+  font-style: normal;
+}
+
+.cup-tm-none {
+  color: var(--nt-faint);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.cup-tm-person {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 4px 8px 4px 4px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: rgba(10, 5, 34, 0.35);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+button.cup-tm-person {
+  cursor: pointer;
+}
+
+.cup-tm-person b {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cup-tm-person .cup-crown {
+  position: static;
+  transform: none;
+}
+
+.cup-tm-person.me {
+  border-color: rgba(62, 230, 255, 0.5);
+}
+
+.cup-tm-person.picked {
+  border-color: var(--nt-gold);
+  background: rgba(255, 197, 49, 0.2);
+  box-shadow: 0 0 0 3px rgba(255, 197, 49, 0.25);
+  transform: translateY(-1px);
+}
+
+.cup-tm-person.empty {
+  border: 1px dashed rgba(255, 255, 255, 0.3);
+  background: none;
+  color: var(--nt-faint);
+}
+
+.cup-tm-person.empty i {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  font-style: normal;
+  font-weight: 900;
+}
+
+.cup-tm-person.empty small {
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.cup-tm-free {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border: 1px dashed rgba(255, 255, 255, 0.2);
+  border-radius: 14px;
+}
+
+.cup-tm-free > small {
+  color: var(--nt-dim);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.cup-tm-free-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* ---------- who plays whom (host arranges) ---------- */
+.cup-seeds-wait {
+  margin: 0;
+  color: var(--nt-faint);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.cup-seeds-bracket {
+  min-height: 120px;
+  overflow-x: auto;
+}
+
+.cup-seeds-boxes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cup-seeds-box {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  background: rgba(10, 5, 34, 0.3);
+}
+
+.cup-seeds-box > b {
+  color: var(--nt-gold-hi);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.cup-seeds-side {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 8px 3px 3px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cup-seeds-side:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.cup-seeds-side.me {
+  border-color: rgba(62, 230, 255, 0.5);
+}
+
+.cup-seeds-side.picked {
+  border-color: var(--nt-gold);
+  background: rgba(255, 197, 49, 0.2);
+  box-shadow: 0 0 0 3px rgba(255, 197, 49, 0.22);
+}
+
+/* ---------- the hero: one line, one button ---------- */
+.cup-hero {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  min-height: 132px;
+  padding: 14px;
+  overflow: hidden;
+  border: 1px solid var(--nt-border);
+  border-radius: var(--cup-r);
+  background: linear-gradient(160deg, rgba(139, 92, 255, 0.3), rgba(26, 15, 72, 0.65));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), var(--nt-shadow);
+  animation: cup-rise-in 0.35s ease-out backwards;
+}
+
+.cup-hero.is-live {
+  border-color: rgba(255, 64, 88, 0.45);
+  background: radial-gradient(90% 120% at 100% 0%, rgba(255, 64, 88, 0.22), transparent 60%), linear-gradient(160deg, rgba(139, 92, 255, 0.3), rgba(26, 15, 72, 0.65));
+}
+
+.cup-hero.is-pass,
+.cup-hero.is-table {
+  border-color: var(--cup-rim);
+  background: radial-gradient(90% 120% at 100% 20%, rgba(255, 197, 49, 0.2), transparent 60%), linear-gradient(160deg, rgba(139, 92, 255, 0.3), rgba(26, 15, 72, 0.65));
+}
+
+.cup-hero.is-out,
+.cup-hero.is-paused {
+  background: linear-gradient(160deg, rgba(120, 112, 170, 0.22), rgba(26, 15, 72, 0.6));
+}
+
+.cup-hero-text {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.cup-hero-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--nt-dim);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.cup-hero-title {
+  margin: 2px 0 0;
+  font-size: 21px;
+  font-weight: 900;
+  line-height: 1.12;
+}
+
+.cup-hero-line {
+  margin: 0;
+  color: var(--nt-dim);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.cup-hero-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.cup-hero-acts .btn {
+  min-height: 42px;
+  font-size: 15px;
+}
+
+.cup-hero-art {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34%;
+  max-width: 150px;
+}
+
+.cup-hero-art > svg.nt-art {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22), 0 8px 18px rgba(5, 2, 20, 0.4);
+  transform: rotate(4deg);
+}
+
+.cup-hero-faces {
+  display: flex;
+  gap: 4px;
+}
+
+.cup-hero-rank {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 92px;
+  height: 92px;
+  border: 3px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.2), rgba(10, 5, 34, 0.5));
+}
+
+.cup-hero-rank.in {
+  border-color: rgba(157, 255, 90, 0.7);
+  box-shadow: 0 0 18px rgba(157, 255, 90, 0.25);
+}
+
+.cup-hero-rank b {
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.cup-hero-rank i {
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 900;
+}
+
+.cup-hero-rank i.up { color: #9dff5a; }
+.cup-hero-rank i.down { color: #ff8091; }
+
+/* host: a match has waited too long */
+.cup-nudge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px 7px 12px;
+  border: 1px solid rgba(255, 171, 26, 0.45);
+  border-radius: 14px;
+  background: rgba(255, 171, 26, 0.12);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.cup-nudge > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.cup-tools-btn.cup-nudge-btn,
+.cup-tools-btn.cup-tools-wide {
+  width: auto;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+/* ---------- the ticket: my ready match ---------- */
+.cup-ticket {
+  --stub: 32%;
+  --notch: 11px;
+  position: relative;
+  flex: none;
+  filter: drop-shadow(0 0 1px rgba(255, 215, 94, 0.95)) drop-shadow(0 0 10px rgba(255, 197, 49, 0.3));
+  animation: cup-rise-in 0.4s ease-out backwards;
+}
+
+/* the notches at the tear line are cut with a mask; the glow above follows them */
+.cup-ticket-in {
+  position: relative;
+  display: flex;
+  min-height: 150px;
+  border-radius: var(--cup-r);
+  background: linear-gradient(150deg, #3b2490, #24145f 60%, #1b0f4a);
+  mask: radial-gradient(circle var(--notch) at var(--stub) 0, transparent 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at var(--stub) 100%, transparent 98%, #000) bottom / 100% 51% no-repeat;
+  -webkit-mask: radial-gradient(circle var(--notch) at var(--stub) 0, transparent 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at var(--stub) 100%, transparent 98%, #000) bottom / 100% 51% no-repeat;
+}
+
+.cup-ticket-in::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(80% 100% at 70% 0%, rgba(255, 215, 94, 0.25), transparent 65%);
+  pointer-events: none;
+  animation: cup-glow 2.4s ease-in-out infinite;
+}
+
+.cup-ticket-stub {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: var(--stub);
+  overflow: hidden;
+  border-radius: var(--cup-r) 0 0 var(--cup-r);
+  border-right: 2px dashed rgba(255, 215, 94, 0.55);
+}
+
+.cup-ticket-art {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.cup-ticket-art > svg,
+.cup-slot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cup-slot {
+  overflow: hidden;
+}
+
+.cup-slot-reel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  animation: cup-slot 1.6s cubic-bezier(0.15, 0.75, 0.25, 1) 0.3s both;
+}
+
+.cup-slot-cell {
+  flex: none;
+  height: 100%;
+}
+
+.cup-slot-cell > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+@keyframes cup-slot {
+  from { transform: translateY(0); }
+  to { transform: translateY(var(--to, 0)); }
+}
+
+.cup-ticket-game {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 14px 8px 6px;
+  background: linear-gradient(180deg, transparent, rgba(5, 2, 20, 0.85));
+  font-size: 13px;
+  font-weight: 900;
+  text-align: center;
+}
+
+.cup-ticket-main {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 10px 12px 12px;
+}
+
+.cup-ticket-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cup-ticket-kicker {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--nt-gold-hi);
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.cup-ticket-kicker i {
+  font-style: normal;
+}
+
+.cup-ticket-free {
+  color: var(--nt-faint);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.cup-ticket-vs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.cup-ticket-face {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+
+.cup-ticket-face b {
+  overflow: hidden;
+  max-width: 100%;
+  font-size: 13px;
+  font-weight: 900;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cup-ticket-face.is-me {
+  animation: cup-slide-l 0.5s var(--nt-bounce) 0.1s backwards;
+}
+
+.cup-ticket-face.is-them {
+  animation: cup-slide-r 0.5s var(--nt-bounce) 0.2s backwards;
+}
+
+.cup-ticket-face.is-me .avatar {
+  box-shadow: 0 0 0 3px var(--nt-cyan), 0 0 14px rgba(62, 230, 255, 0.4);
+}
+
+.cup-ticket-stack {
+  display: flex;
+}
+
+.cup-ticket-stack > .cup-avs + .cup-avs {
+  margin-left: -12px;
+}
+
+.cup-ticket-vsmark {
+  color: var(--nt-gold);
+  font-size: 22px;
+  font-style: italic;
+  font-weight: 900;
+  text-shadow: 0 2px 0 #b86e00, 0 0 14px rgba(255, 197, 49, 0.5);
+  animation: cup-vs-in 0.5s var(--nt-bounce) 0.35s backwards;
+}
+
+.cup-ticket-series {
+  color: var(--nt-dim);
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.cup-ticket-play {
+  min-height: 44px;
+  margin-top: auto;
+  font-size: 18px;
+}
+
+/* ---------- road to the trophy ---------- */
+.cup-road {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 12px 6px;
+  border: 1px solid var(--nt-border);
+  border-radius: var(--cup-r);
+  background: var(--cup-glass);
+}
+
+.cup-road-title {
+  color: var(--nt-faint);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.cup-road-stops {
+  display: flex;
+  align-items: flex-start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cup-road-stop {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+/* the line from the stop before */
+.cup-road-stop + .cup-road-stop::before {
+  content: '';
+  position: absolute;
+  top: 13px;
+  right: calc(50% + 15px);
+  left: calc(-50% + 15px);
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.cup-road-stop.passed::before {
+  background: linear-gradient(90deg, var(--nt-gold-lo), var(--nt-gold-hi));
+  box-shadow: 0 0 6px rgba(255, 197, 49, 0.45);
+}
+
+.cup-road-dot {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  background: rgba(10, 5, 34, 0.6);
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.cup-road-dot i {
+  font-style: normal;
+}
+
+.cup-road-stop.is-won .cup-road-dot {
+  border-color: var(--nt-gold);
+  background: linear-gradient(180deg, var(--nt-gold-hi), var(--nt-gold-lo));
+  color: var(--nt-gold-ink);
+}
+
+.cup-road-stop.is-pass .cup-road-dot {
+  border-color: rgba(139, 92, 255, 0.8);
+  background: rgba(139, 92, 255, 0.35);
+  font-size: 12px;
+}
+
+.cup-road-stop.is-lost .cup-road-dot {
+  border-color: rgba(255, 128, 145, 0.55);
+  color: #ff8091;
+}
+
+.cup-road-stop.is-later .cup-road-dot {
+  border-style: dashed;
+}
+
+.cup-road-stop.here .cup-road-dot {
+  border-color: var(--nt-cyan);
+  background: none;
+  box-shadow: 0 0 0 3px rgba(62, 230, 255, 0.25);
+}
+
+.cup-road-stop.here.is-now .cup-road-dot::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border: 2px solid var(--nt-cyan);
+  border-radius: 50%;
+  animation: cup-ping 1.6s ease-out infinite;
+}
+
+.cup-road-dot .cup-avs .avatar {
+  width: 24px;
+  height: 24px;
+  font-size: 11px;
+}
+
+.cup-road-stop small {
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--nt-dim);
+  font-size: 11px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cup-road-stop.here small {
+  color: var(--nt-cyan);
+}
+
+.cup-road-stop.is-cup .cup-road-dot {
+  border: 0;
+  background: none;
+}
+
+.cup-road-stop.is-cup.won .cup-road-dot {
+  filter: drop-shadow(0 0 8px rgba(255, 197, 49, 0.7));
+}
+
+/* ---------- first-run cards ---------- */
+.cup-first {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--cup-rim);
+  border-radius: var(--cup-r);
+  background: linear-gradient(160deg, rgba(255, 197, 49, 0.14), rgba(26, 15, 72, 0.5));
+}
+
+.cup-first-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cup-first-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 6px;
+  border-radius: 14px;
+  background: rgba(10, 5, 34, 0.4);
+  text-align: center;
+  animation: cup-rise-in 0.4s ease-out backwards;
+}
+
+.cup-first-no {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--nt-gold);
+  color: var(--nt-gold-ink);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 900;
+}
+
+.cup-first-art svg {
+  display: block;
+  width: 84px;
+  height: 56px;
+}
+
+.cup-first-card b {
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.cup-first-card small {
+  color: var(--nt-dim);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.cup-first-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cup-first-head > b {
+  color: var(--nt-gold-hi);
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.cup-hub .cup-first-ok.btn.small {
+  min-height: 30px;
+  padding: 0 18px;
+}
+
+/* ---------- match cards ---------- */
+.cup-matchlist {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cup-list-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cup-list-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--nt-dim);
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.cup-list-head em {
+  padding: 0 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  font-style: normal;
+}
+
+.cup-list-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cup-mc {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 6px;
+  border: 1px solid var(--nt-border);
+  border-radius: 16px;
+  background: var(--cup-glass);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.cup-mc.is-live {
+  border-color: rgba(255, 64, 88, 0.4);
+}
+
+.cup-mc.is-ready {
+  border-color: rgba(157, 255, 90, 0.4);
+}
+
+.cup-mc.mine {
+  box-shadow: inset 3px 0 0 var(--nt-cyan), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.cup-mc.is-done {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.cup-mc-main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cup-mc-art,
+.cup-mini-art {
+  flex: none;
+  width: 54px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+.cup-mc-art > svg,
+.cup-mini-art > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cup-mc-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.cup-mc-top {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.cup-mc-top b {
+  flex: none;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.cup-mc-top small {
+  overflow: hidden;
+  color: var(--nt-faint);
+  font-size: 11px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cup-mc-vs,
+.cup-mc-many {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cup-mc-many {
+  flex-wrap: wrap;
+}
+
+.cup-mc-vs > .cup-side {
+  flex: 1 1 0;
+}
+
+.cup-mc .cup-side {
+  padding: 2px 8px 2px 2px;
+  font-size: 12px;
+}
+
+.cup-mc .cup-side .avatar {
+  width: 24px;
+  height: 24px;
+  font-size: 11px;
+}
+
+.cup-mc .cup-avs.empty i {
+  width: 24px;
+  height: 24px;
+}
+
+.cup-mc .cup-team-emoji {
+  width: 14px;
+  height: 14px;
+  font-size: 9px;
+}
+
+.cup-mc-v {
+  flex: none;
+  color: var(--nt-faint);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 900;
+}
+
+.cup-mc-note {
+  color: var(--nt-faint);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* the coin that settled it flips a couple of times */
+.cup-coin {
+  display: inline-block;
+  margin-right: 4px;
+  font-style: normal;
+  animation: cup-flip 0.8s ease-in-out 2 backwards;
+}
+
+@keyframes cup-flip {
+  0% { transform: rotateY(0deg) translateY(0); }
+  50% { transform: rotateY(540deg) translateY(-6px); }
+  100% { transform: rotateY(1080deg) translateY(0); }
+}
+
+.cup-mc-end {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+}
+
+.cup-mc-acts {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cup-mc-acts:empty {
+  display: none;
+}
+
+.cup-mc-go.btn.small {
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.cup-mc-acts .cup-tools-btn {
+  width: 30px;
+  height: 30px;
+}
+
+.cup-done-pill {
+  gap: 3px;
+  padding: 1px 8px 1px 2px;
+}
+
+.cup-done-pill .avatar {
+  width: 20px;
+  height: 20px;
+  font-size: 10px;
+}
+
+.cup-done-pill .cup-avs + .cup-avs {
+  margin-left: -6px;
+}
+
+.cup-done-pill .cup-team-emoji {
+  display: none;
+}
+
+/* ---------- live now (left pane) ---------- */
+.cup-livenow {
+  gap: 6px;
+  padding: 10px 10px 8px;
+}
+
+.cup-mini-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cup-mini {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 4px 3px 3px;
+  border-radius: 12px;
+  background: rgba(10, 5, 34, 0.3);
+}
+
+.cup-mini-main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cup-mini-art {
+  width: 40px;
+  height: 30px;
+  border-radius: 8px;
+}
+
+.cup-mini-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.cup-mini-text b {
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 900;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* a narrow pane: the picture goes, the status word and the action stay */
+@container (max-width: 300px) {
+  .cup-mini-art {
+    display: none;
+  }
+
+  .cup-mini > .cup-pill {
+    padding: 1px 7px;
+    font-size: 10px;
+  }
+}
+
+.cup-livenow {
+  container-type: inline-size;
+}
+
+.cup-mini-text small {
+  overflow: hidden;
+  color: var(--nt-dim);
+  font-size: 11px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- tabs ---------- */
+.cup-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.cup-tabs-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 0 4px;
+  background: linear-gradient(180deg, var(--nt-bg-1) 70%, transparent);
+}
+
+.cup-tabs-list {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+  padding: 3px;
+  border: 1px solid var(--nt-border);
+  border-radius: 999px;
+  background: rgba(10, 5, 34, 0.5);
+}
+
+.cup-tab {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--nt-dim);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 900;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.cup-tab.on {
+  background: linear-gradient(180deg, var(--nt-gold-hi), var(--nt-gold-lo));
+  color: var(--nt-gold-ink);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 2px 8px rgba(255, 171, 26, 0.3);
+}
+
+.cup-tab-icon {
+  display: inline-grid;
+  place-items: center;
+  font-size: 14px;
+  line-height: 1;
+}
+
+.cup-tabs-toggle {
+  display: flex;
+  flex: none;
+  padding: 3px;
+  border: 1px solid var(--nt-border);
+  border-radius: 999px;
+  background: rgba(10, 5, 34, 0.5);
+}
+
+.cup-tabs-toggle button {
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--nt-dim);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.cup-tabs-toggle button.on {
+  background: rgba(62, 230, 255, 0.2);
+  color: var(--nt-cyan);
+}
+
+.cup-tabs-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.cup-tabs-sub > .cup-tabs-toggle {
+  margin-left: auto;
+}
+
+.cup-stage-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cup-stage-chip {
+  padding: 4px 12px;
+  border: 1px solid var(--nt-border);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--nt-dim);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.cup-stage-chip.on {
+  border-color: rgba(255, 197, 49, 0.6);
+  background: rgba(255, 197, 49, 0.16);
+  color: var(--nt-gold-hi);
+}
+
+.cup-stage-chip.done i {
+  color: #9dff5a;
+  font-style: normal;
+}
+
+.cup-tab-body {
+  min-width: 0;
+  animation: cup-fade-in 0.25s ease-out backwards;
+}
+
+.cup-tab-body.is-bracket {
+  overflow-x: auto;
+}
+
+/* ---------- latest (the results ticker) ---------- */
+.cup-ticker {
+  gap: 6px;
+  padding: 10px 10px 8px;
+}
+
+.cup-ticker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cup-ticker-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.cup-ticker-line:first-child {
+  animation: cup-tick-in 0.45s ease-out backwards;
+}
+
+.cup-ticker-line i {
+  flex: none;
+  font-style: normal;
+}
+
+.cup-ticker-line span {
+  flex: 1;
+  min-width: 0;
+}
+
+.cup-ticker-line small {
+  flex: none;
+  color: var(--nt-faint);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.cup-ticker-line.is-champion span {
+  color: var(--nt-gold-hi);
+  font-weight: 900;
+}
+
+/* ---------- sheets: how it works, friends, host tools, boards, a match ---------- */
+.cup-friends,
+.cup-tools,
+.cup-boards,
+.cup-ms {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.cup-how-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cup-how-head h3 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.cup-how-head > .cup-x:last-child {
+  margin-left: auto;
+}
+
+.cup-friends-list,
+.cup-tools-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: min(60dvh, 420px);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.cup-friend {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.cup-friend .avatar {
+  position: relative;
+}
+
+.cup-friend-name {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.cup-friend-name b {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 900;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cup-friend-name small {
+  color: var(--nt-faint);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.cup-friend.online .cup-friend-name small {
+  color: #86efac;
+}
+
+.cup-friend-in {
+  color: #b8f59a;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.cup-friends-error {
+  margin: 0;
+  color: #ffb3bf;
+  font-weight: 700;
+  text-align: center;
+}
+
+.cup-tools-match {
+  margin: -4px 0 0;
+  color: var(--nt-dim);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.cup-tools-own {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 171, 26, 0.12);
+  color: #ffd79a;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.cup-tools-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--nt-border);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cup-tools-row:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.cup-tools-row > i {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(255, 197, 49, 0.16);
+  font-size: 15px;
+  font-style: normal;
+}
+
+.cup-tools-row > span {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cup-tools-row b {
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.cup-tools-row small {
+  color: var(--nt-faint);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.cup-board-row {
+  justify-content: space-between;
+}
+
+.cup-board-name {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.cup-board-row > em {
+  flex: none;
+  color: var(--nt-cyan);
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 900;
+}
+
+.cup-board-faces {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.cup-board-face {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.cup-board-face b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cup-ms-game {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cup-ms-chip {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--nt-dim);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.cup-ms .cup-mc-vs.big,
+.cup-ms .cup-mc-many.big {
+  gap: 6px;
+  padding: 8px;
+  border-radius: 16px;
+  background: rgba(10, 5, 34, 0.35);
+}
+
+.cup-ms .cup-mc-many.big {
+  flex-wrap: wrap;
+}
+
+.cup-ms-note {
+  margin: 0;
+  color: var(--nt-dim);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.cup-ms-games,
+.cup-ms-boards {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cup-ms-games li,
+.cup-ms-board {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.cup-ms-games i {
+  flex: none;
+  color: var(--nt-gold-hi);
+  font-style: normal;
+  font-weight: 900;
+}
+
+.cup-ms-board small {
+  color: var(--nt-faint);
+  font-weight: 800;
+}
+
+.cup-ms-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cup-ms-acts .btn {
+  flex: 1;
+}
+
+/* ---------- players tab ---------- */
+.cup-pl {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cup-pl-row,
+.cup-pl-team {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px 6px 6px;
+  border: 1px solid var(--nt-border);
+  border-radius: 14px;
+  background: var(--cup-glass);
+}
+
+.cup-pl-team {
+  flex-direction: column;
+  align-items: stretch;
+  padding: 8px;
+  border-color: color-mix(in srgb, var(--team) 55%, transparent);
+  background: linear-gradient(160deg, color-mix(in srgb, var(--team) 22%, transparent), rgba(10, 5, 34, 0.3));
+}
+
+.cup-pl-row.me,
+.cup-pl-team.me {
+  box-shadow: inset 0 0 0 1px rgba(62, 230, 255, 0.55);
+}
+
+.cup-pl-row.is-out,
+.cup-pl-team.is-out {
+  opacity: 0.6;
+}
+
+.cup-pl-row.is-champion,
+.cup-pl-team.is-champion {
+  border-color: rgba(255, 197, 49, 0.7);
+  background: linear-gradient(90deg, rgba(255, 197, 49, 0.22), rgba(255, 197, 49, 0.04));
+}
+
+.cup-pl-row > .avatar {
+  position: relative;
+}
+
+.cup-pl-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.cup-pl-text .cup-pl-state {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+
+.cup-pl-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cup-pl-person {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.cup-pl-person .avatar {
+  position: relative;
+}
+
+.cup-pl-person b {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 900;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cup-pl-person .cup-crown {
+  position: static;
+  transform: none;
+}
+
+.cup-pl-person.gone b {
+  color: var(--nt-faint);
+  text-decoration: line-through;
+}
+
+.cup-pl-state {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  color: var(--nt-dim);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.cup-pl-state i {
+  font-style: normal;
+}
+
+.cup-pl-state.is-live { color: #ff8091; }
+.cup-pl-state.is-ready { color: #9dff5a; }
+.cup-pl-state.is-champion { color: var(--nt-gold-hi); }
+
+/* ---------- the champion ceremony ---------- */
+.cup-cer {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1 0 auto;
+  gap: 6px;
+  padding: 18px 12px 0;
+  overflow: hidden;
+  border: 1px solid var(--cup-rim);
+  border-radius: var(--cup-r);
+  background:
+    radial-gradient(60% 45% at 50% 30%, rgba(255, 215, 94, 0.3), transparent 70%),
+    linear-gradient(180deg, #2c1a76, #160c40);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), var(--nt-shadow);
+}
+
+.cup-cer-rays {
+  position: absolute;
+  top: 34%;
+  left: 50%;
+  z-index: -1;
+  width: 170%;
+  aspect-ratio: 1;
+  margin: -85% 0 0 -85%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 215, 94, 0.2) 0deg 7deg, transparent 7deg 18deg);
+  mask-image: radial-gradient(circle, #000 8%, transparent 62%);
+  -webkit-mask-image: radial-gradient(circle, #000 8%, transparent 62%);
+  animation: cup-spin 50s linear infinite;
+}
+
+.cup-cer.is-mine .cup-cer-rays {
+  background: repeating-conic-gradient(from 0deg, rgba(255, 215, 94, 0.3) 0deg 7deg, rgba(255, 79, 163, 0.08) 7deg 18deg);
+}
+
+.cup-toran {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 44px;
+  animation: cup-sway 4s ease-in-out infinite;
+  transform-origin: 50% 0;
+}
+
+/* trophy, ribbon and name: centred in the room above the podium */
+.cup-cer-top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: inherit;
+  margin: auto 0;
+}
+
+.cup-cer-trophy {
+  line-height: 0;
+  animation: cup-trophy-in 0.9s var(--nt-bounce) backwards;
+}
+
+.cup-cer.look-kalash .cup-cer-trophy {
+  margin-top: 16px;
+}
+
+.cup-ribbon {
+  position: relative;
+  display: inline-block;
+  padding: 4px 26px;
+  background: linear-gradient(180deg, #ff5d7a, #d81b4a);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  clip-path: polygon(0 0, 100% 0, 94% 50%, 100% 100%, 0 100%, 6% 50%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  animation: cup-pop-in 0.5s var(--nt-bounce) 0.5s backwards;
+}
+
+.cup-ribbon.is-grey {
+  background: linear-gradient(180deg, #8e88b8, #615a8e);
+}
+
+.cup-cer-champ {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  animation: cup-rise-in 0.5s ease-out 0.7s backwards;
+}
+
+.cup-cer-champ b {
+  color: var(--nt-gold-hi);
+  font-size: 20px;
+  font-weight: 900;
+  text-shadow: 0 2px 10px rgba(255, 197, 49, 0.45);
+}
+
+.cup-cer-why {
+  margin: 4px 0 0;
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.cup-cer-sub {
+  margin: 0 0 16px;
+  color: var(--nt-dim);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* 2 · 1 · 3 */
+.cup-podium {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 360px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cup-podium-step {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.cup-podium-who {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  max-width: 100%;
+  animation: cup-rise-in 0.5s ease-out calc(var(--d) + 0.35s) backwards;
+}
+
+.cup-podium-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.cup-podium-side b {
+  overflow: hidden;
+  max-width: 100%;
+  font-size: 12px;
+  font-weight: 900;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cup-podium-block {
+  display: grid;
+  place-items: start center;
+  color: rgba(20, 10, 50, 0.72);
+  font-weight: 900;
+  width: 100%;
+  padding-top: 6px;
+  border-radius: 10px 10px 0 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.08));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  font-size: 24px;
+  line-height: 1;
+  transform-origin: 50% 100%;
+  animation: cup-grow 0.6s var(--nt-bounce) var(--d) backwards;
+}
+
+.cup-podium-step.p1 .cup-podium-block {
+  height: 64px;
+  background: linear-gradient(180deg, var(--nt-gold-hi), var(--nt-gold-lo));
+}
+
+.cup-podium-step.p2 .cup-podium-block {
+  height: 46px;
+  background: linear-gradient(180deg, #e9ecf5, #9aa3bf);
+}
+
+.cup-podium-step.p3 .cup-podium-block {
+  height: 34px;
+  background: linear-gradient(180deg, #f0b27a, #b86b3a);
+}
+
+/* ---------- my result, numbers and the next step ---------- */
+.cup-donebar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--nt-border);
+  border-radius: var(--cup-r);
+  background: var(--cup-glass);
+}
+
+.cup-donebar.is-mine {
+  border-color: var(--cup-rim);
+  background: linear-gradient(160deg, rgba(255, 197, 49, 0.2), rgba(26, 15, 72, 0.5));
+}
+
+.cup-donebar-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+}
+
+.cup-donebar-line {
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.cup-donebar-stats {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cup-donebar-stats li {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--nt-dim);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.cup-donebar-stats b {
+  color: var(--nt-text);
+}
+
+.cup-donebar-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cup-donebar-acts:empty {
+  display: none;
+}
+
+.cup-donebar-acts .btn {
+  flex: 1 1 auto;
+  min-height: 44px;
+}
+
+/* ---------- motion ---------- */
+@keyframes cup-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes cup-pop-in {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes cup-rise-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes cup-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes cup-glow {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+@keyframes cup-ping {
+  0% { opacity: 0.8; transform: scale(0.8); }
+  100% { opacity: 0; transform: scale(1.5); }
+}
+
+@keyframes cup-slide-l {
+  from { opacity: 0; transform: translateX(-24px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes cup-slide-r {
+  from { opacity: 0; transform: translateX(24px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes cup-vs-in {
+  from { opacity: 0; transform: scale(2.2) rotate(-12deg); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes cup-tick-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes cup-trophy-in {
+  from { opacity: 0; transform: translateY(30px) scale(0.5); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes cup-grow {
+  from { transform: scaleY(0); }
+  to { transform: none; }
+}
+
+@keyframes cup-sway {
+  0%, 100% { transform: rotate(-0.6deg); }
+  50% { transform: rotate(0.6deg); }
+}
+
+/* ---------- reduced motion: everything holds still ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .cup-menu-list,
+  .cup-lobby-rays,
+  .cup-invite-code span,
+  .cup-lobby-tile > :is(button, span),
+  .cup-tm-team,
+  .cup-hero,
+  .cup-ticket,
+  .cup-ticket-in::after,
+  .cup-slot-reel,
+  .cup-ticket-face,
+  .cup-ticket-vsmark,
+  .cup-road-stop.here.is-now .cup-road-dot::after,
+  .cup-first-card,
+  .cup-tab-body,
+  .cup-ticker-line:first-child,
+  .cup-cer-rays,
+  .cup-toran,
+  .cup-cer-trophy,
+  .cup-ribbon,
+  .cup-cer-champ,
+  .cup-podium-who,
+  .cup-podium-block,
+  .cup-coin {
+    animation: none;
+  }
+
+  .cup-code-chip {
+    transition: none;
+  }
+}
+
+.cup-cer.is-ended {
+  justify-content: center;
+  padding-bottom: 12px;
+}
+
+/* ---------- small phones (360 wide): tighter hero and ticket ---------- */
+.cup-hero,
+.cup-ticket {
+  container-type: inline-size;
+}
+
+.cup-hero-acts .btn {
+  white-space: nowrap;
+}
+
+@container (max-width: 340px) {
+  .cup-hero-art {
+    width: 28%;
+  }
+
+  .cup-hero-title {
+    font-size: 17px;
+  }
+
+  .cup-ticket-kicker > :is(i, .cup-ticket-your) {
+    display: none;
+  }
+
+  .cup-ticket-kicker {
+    letter-spacing: 0;
+  }
+}
+
+/* ---------- phone fixes: room for the cup's name, tabs that fit 360, rows that read left to right ---------- */
+/* the code chip stays small so the name keeps most of the header */
+.cup-code-chip {
+  gap: 4px;
+  height: 32px;
+  padding: 0 5px 0 9px;
+}
+
+.cup-code-chip b {
+  font-size: 13.5px;
+  letter-spacing: 0.08em;
+}
+
+.cup-code-share {
+  width: 22px;
+  height: 22px;
+}
+
+.cup-hub .cups-head-actions {
+  gap: 6px;
+}
+
+/* the tabs stick under the page header on a solid strip */
+.cup-tabs-bar {
+  top: calc(60px + env(safe-area-inset-top));
+  z-index: 1;
+  margin: 0 -16px;
+  padding: 6px 16px;
+  background: rgba(18, 11, 46, 0.96);
+}
+
+.cup-tabs-list {
+  gap: 2px;
+}
+
+.cup-tab {
+  gap: 4px;
+  padding: 0 6px;
+}
+
+@media (max-width: 380px) {
+  .cup-tab {
+    padding: 0 4px;
+    font-size: 12px;
+  }
+
+  .cup-tab-icon {
+    font-size: 12px;
+  }
+
+  .cup-code-chip b {
+    letter-spacing: 0.04em;
+  }
+}
+
+/* invite friends: face, name, then the button, left to right */
+.cup-friend {
+  text-align: left;
+}
+
+.cup-friend-name {
+  flex: 1;
+  min-width: 0;
+  align-items: flex-start;
+  text-align: left;
+}
+
+/* podium: names sit clear of the face badges */
+.cup-podium-side {
+  gap: 4px;
+}
+
+.cup-podium-side b {
+  line-height: 1.3;
+}
+
+/* done: both buttons share the row, and wrap as a full-width pair */
+.cup-donebar-acts > * {
+  flex: 1 1 auto;
+}
+
+/* small phones: a smaller game picture leaves the names more room */
+@media (max-width: 380px) {
+  .cup-mc-art {
+    width: 44px;
+    height: 34px;
+  }
+
+  .cup-mc {
+    gap: 6px;
+  }
+}

@@ -1,0 +1,2403 @@
+/* cups (Upright): the Cups home and the create wizard (plus How it works and the game picker).
+   Portrait first: one column, steps as tabs on top, Create sticks to the bottom. --cc-u is a fixed 4px step. */
+
+.cch,
+.ccw,
+.ccx-how-pop,
+.ccx-opts,
+.ccx-how-wrap {
+  --cc-u: 4px;
+  --cc-r: clamp(14px, calc(var(--cc-u) * 3.6), 22px);
+  --cc-gap: clamp(8px, calc(var(--cc-u) * 2.4), 16px);
+  --cc-text: clamp(12px, calc(var(--cc-u) * 3.3), 16px);
+  --cc-small: clamp(10.5px, calc(var(--cc-u) * 2.8), 13.5px);
+  --cc-name: clamp(13.5px, calc(var(--cc-u) * 3.8), 19px);
+  --cc-title: clamp(17px, calc(var(--cc-u) * 4.8), 26px);
+  --cc-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.04) 55%, rgba(18, 11, 46, 0.35));
+  --cc-sel: linear-gradient(150deg, rgba(255, 197, 49, 0.2), rgba(139, 92, 255, 0.18) 58%, rgba(18, 11, 46, 0.4));
+  --cc-sel-ring: 0 0 0 2px rgba(255, 197, 49, 0.55), 0 10px 26px rgba(255, 171, 26, 0.2);
+  --cc-ok: #9dff5a;
+  --cc-bad: #ff6b7f;
+}
+
+/* one column that scrolls with the page (no inner scroller, so the Create bar can stick); parts keep their height */
+.page.cups-split:is(.cch, .ccw) > .page-body {
+  overflow: visible;
+}
+
+.page.cups-split:is(.cch, .ccw) > .page-body > * {
+  flex-shrink: 0;
+}
+
+/* ---------- shared bits ---------- */
+.ccw-link,
+.cch-how {
+  appearance: none;
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  color: var(--nt-cyan);
+  font: inherit;
+  font-size: var(--cc-small);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.ccw-link:active,
+.cch-how:active {
+  transform: scale(0.96);
+}
+
+/* ---------- home: make a cup ---------- */
+.cch-make {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: 'art text' 'go go';
+  align-items: center;
+  gap: 8px 12px;
+  padding: clamp(10px, calc(var(--cc-u) * 3), 18px);
+  border: 1px solid rgba(255, 197, 49, 0.45);
+  border-radius: var(--cc-r);
+  background:
+    radial-gradient(110% 90% at 0% 0%, rgba(255, 197, 49, 0.24), transparent 62%),
+    radial-gradient(90% 80% at 100% 100%, rgba(255, 79, 163, 0.16), transparent 70%),
+    var(--cc-glass);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 10px 26px rgba(5, 2, 20, 0.35);
+  overflow: hidden;
+}
+
+.cch-make-art {
+  grid-area: art;
+  display: grid;
+  place-items: center;
+}
+
+.cch-make-art .cups-trophy {
+  width: clamp(56px, calc(var(--cc-u) * 17), 110px);
+  height: clamp(56px, calc(var(--cc-u) * 17), 110px);
+}
+
+.cch-make-text {
+  grid-area: text;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.cch-make-text b {
+  font-size: var(--cc-title);
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.cch-make-text small {
+  color: var(--nt-dim);
+  font-size: var(--cc-small);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.cch-make-go {
+  grid-area: go;
+  min-height: clamp(40px, calc(var(--cc-u) * 11), 56px);
+  font-size: clamp(15px, calc(var(--cc-u) * 4), 20px);
+}
+
+/* ---------- home: join with a code ---------- */
+.cch-join {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: clamp(10px, calc(var(--cc-u) * 2.8), 16px);
+  border: 1px solid var(--nt-border);
+  border-radius: var(--cc-r);
+  background: var(--cc-glass);
+}
+
+.cch-join-title {
+  font-size: var(--cc-text);
+  font-weight: 900;
+}
+
+.cch-code {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.cch-code-boxes {
+  position: relative;
+  display: flex;
+  flex: 1 1 150px;
+  gap: 4px;
+  min-width: 0;
+  cursor: text;
+}
+
+/* one real input over the boxes: it takes the typing, the boxes show it */
+.cch-code-input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  font-size: 16px;
+  caret-color: transparent;
+  cursor: text;
+}
+
+.cch-code-box {
+  display: grid;
+  flex: 1 1 0;
+  place-items: center;
+  min-width: 0;
+  height: clamp(38px, calc(var(--cc-u) * 10.5), 58px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 10px;
+  background: rgba(10, 5, 34, 0.6);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
+  color: var(--nt-gold-hi);
+  font-size: clamp(18px, calc(var(--cc-u) * 5.4), 28px);
+  font-style: normal;
+  font-weight: 900;
+  transition: transform 0.16s var(--nt-bounce);
+}
+
+.cch-code-box.full {
+  border-color: rgba(255, 197, 49, 0.55);
+  transform: translateY(-1px);
+}
+
+.cch-code-boxes:focus-within .cch-code-box.at {
+  border-color: var(--nt-cyan);
+  box-shadow: 0 0 0 3px rgba(62, 230, 255, 0.25);
+}
+
+.cch-code.bad .cch-code-box {
+  border-color: var(--cc-bad);
+}
+
+.cch-code-go {
+  flex: 1 0 auto;
+  min-width: 64px;
+  min-height: clamp(38px, calc(var(--cc-u) * 10.5), 58px);
+}
+
+.cch-code-error {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--cc-bad);
+  font-size: var(--cc-small);
+  font-weight: 800;
+}
+
+.cch-limit {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(255, 171, 26, 0.12);
+  color: var(--nt-gold-hi);
+  font-size: var(--cc-small);
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.cch-how {
+  align-self: flex-start;
+}
+
+/* the header's New cup when a cup needs me */
+.cch-new {
+  min-height: 36px;
+  padding: 0 14px;
+  font-weight: 900;
+}
+
+/* ---------- home: a short note that the list may be old ---------- */
+.cch-offline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px 6px 12px;
+  border: 1px solid rgba(255, 171, 26, 0.4);
+  border-radius: 999px;
+  background: rgba(255, 171, 26, 0.12);
+  color: var(--nt-gold-hi);
+  font-size: var(--cc-small);
+  font-weight: 800;
+}
+
+.cch-offline span {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---------- home: the cup that needs me, as a ticket ---------- */
+.cch-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex: none;
+  min-height: clamp(118px, calc(var(--cc-u) * 34), 200px);
+  border: 1px solid rgba(157, 255, 90, 0.6);
+  border-radius: var(--cc-r);
+  background:
+    radial-gradient(90% 120% at 100% 0%, rgba(157, 255, 90, 0.18), transparent 60%),
+    linear-gradient(135deg, rgba(40, 120, 70, 0.45), rgba(70, 40, 150, 0.5) 55%, rgba(18, 11, 46, 0.85));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 12px 30px rgba(5, 2, 20, 0.45);
+  overflow: hidden;
+  animation: cch-rise 0.45s var(--nt-bounce) backwards;
+}
+
+/* a soft breathing glow around a ready match (opacity only) */
+.cch-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow: inset 0 0 22px rgba(157, 255, 90, 0.45);
+  animation: cch-breathe 2.4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.cch-hero.live {
+  border-color: rgba(255, 197, 49, 0.65);
+  background: linear-gradient(135deg, rgba(150, 90, 10, 0.45), rgba(70, 40, 150, 0.5) 55%, rgba(18, 11, 46, 0.85));
+}
+
+.cch-hero.live::after {
+  box-shadow: inset 0 0 22px rgba(255, 197, 49, 0.45);
+}
+
+.cch-hero-rays {
+  position: absolute;
+  top: 50%;
+  left: 15%;
+  z-index: -1;
+  width: 520px;
+  height: 520px;
+  margin: -260px 0 0 -260px;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, 0.07) 0deg 9deg, transparent 9deg 24deg);
+  border-radius: 50%;
+  mask-image: radial-gradient(circle, #000 15%, transparent 62%);
+  -webkit-mask-image: radial-gradient(circle, #000 15%, transparent 62%);
+  animation: cch-spin 40s linear infinite;
+  pointer-events: none;
+}
+
+/* the ticket's stub: the game, then a perforated edge */
+.cch-hero-stub {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 30%;
+  max-width: 220px;
+  padding: 10px;
+  background: rgba(10, 5, 34, 0.35);
+}
+
+.cch-hero-stub::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: -1px;
+  bottom: 0;
+  width: 2px;
+  background: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0 6px, transparent 6px 12px);
+}
+
+.cch-hero-art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 6px 16px rgba(5, 2, 20, 0.5), inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+.cch-hero-art > svg {
+  display: block;
+}
+
+.cch-hero-game {
+  font-size: var(--cc-small);
+  font-weight: 900;
+  text-align: center;
+}
+
+.cch-hero-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(4px, calc(var(--cc-u) * 1.4), 10px);
+  min-width: 0;
+  padding: clamp(8px, calc(var(--cc-u) * 2.6), 18px) clamp(10px, calc(var(--cc-u) * 3.4), 22px);
+}
+
+.cch-hero-cup {
+  appearance: none;
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 2px 10px 2px 4px;
+  border: 1px solid rgba(255, 197, 49, 0.35);
+  border-radius: 999px;
+  background: rgba(10, 5, 34, 0.45);
+  color: var(--nt-gold-hi);
+  font: inherit;
+  font-size: var(--cc-small);
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.cch-hero-cup > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cch-hero-title {
+  font-size: var(--cc-title);
+  font-weight: 900;
+  line-height: 1.12;
+  text-shadow: 0 2px 10px rgba(5, 2, 20, 0.5);
+}
+
+.cch-hero-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: clamp(8px, calc(var(--cc-u) * 2.4), 16px);
+}
+
+.cch-hero-vs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.cch-hero-vs-mark {
+  color: var(--nt-gold-hi);
+  font-size: var(--cc-small);
+  font-style: normal;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.cch-hero-more {
+  color: var(--nt-dim);
+  font-size: var(--cc-small);
+  font-style: normal;
+  font-weight: 900;
+}
+
+.cch-hero-ring {
+  flex: none;
+  margin-bottom: 12px;
+}
+
+.cch-hero-play {
+  flex: 1 0 auto;
+  min-width: clamp(110px, calc(var(--cc-u) * 32), 200px);
+  min-height: clamp(42px, calc(var(--cc-u) * 11.5), 60px);
+  margin-left: auto;
+  font-size: clamp(16px, calc(var(--cc-u) * 4.6), 22px);
+}
+
+/* ---------- home: my cups ---------- */
+.cch-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cch-list-title {
+  margin: 2px 2px 0;
+  color: var(--nt-dim);
+  font-size: var(--cc-small);
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.cch-card {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, calc(var(--cc-u) * 2.8), 16px);
+  width: 100%;
+  padding: clamp(8px, calc(var(--cc-u) * 2.2), 14px) clamp(10px, calc(var(--cc-u) * 2.8), 16px);
+  border: 1px solid var(--nt-border);
+  border-radius: var(--cc-r);
+  background: var(--cc-glass);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 6px 18px rgba(5, 2, 20, 0.25);
+  color: var(--nt-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.18s var(--nt-bounce);
+  animation: cch-rise 0.4s var(--nt-bounce) backwards;
+  animation-delay: calc(var(--i, 0) * 50ms);
+}
+
+.cch-card:active {
+  transform: scale(0.98);
+}
+
+.cch-card.is-ready {
+  border-color: rgba(157, 255, 90, 0.55);
+}
+
+.cch-card.is-won {
+  border-color: rgba(255, 197, 49, 0.55);
+  background: linear-gradient(135deg, rgba(255, 197, 49, 0.16), rgba(255, 255, 255, 0.04) 60%);
+}
+
+.cch-card-trophy {
+  display: grid;
+  flex: none;
+  place-items: center;
+}
+
+.cch-card-trophy .cups-trophy {
+  width: clamp(36px, calc(var(--cc-u) * 10.5), 60px);
+  height: clamp(36px, calc(var(--cc-u) * 10.5), 60px);
+}
+
+.cch-card.is-done .cch-card-trophy,
+.cch-card.is-out .cch-card-trophy {
+  opacity: 0.55;
+  filter: grayscale(0.7);
+}
+
+.cch-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.cch-card-name {
+  overflow: hidden;
+  font-size: var(--cc-name);
+  font-weight: 900;
+  line-height: 1.15;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cch-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  color: var(--nt-dim);
+  font-size: var(--cc-small);
+  font-weight: 700;
+}
+
+.cch-fmt {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(255, 79, 163, 0.16);
+  color: #ffb6d9;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.cch-card-games {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.cch-card-games i {
+  display: block;
+  width: clamp(24px, calc(var(--cc-u) * 7), 38px);
+  height: clamp(16px, calc(var(--cc-u) * 4.6), 25px);
+  border-radius: 5px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+
+.cch-card-games i > svg {
+  display: block;
+}
+
+.cch-card-games em {
+  font-style: normal;
+  font-weight: 900;
+}
+
+.cch-card-count {
+  white-space: nowrap;
+}
+
+.cch-card-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  color: var(--nt-dim);
+  font-size: var(--cc-small);
+  font-weight: 800;
+}
+
+.cch-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+}
+
+.cch-card.is-ready .cch-card-status { color: var(--cc-ok); }
+.cch-card.is-live .cch-card-status,
+.cch-card.is-won .cch-card-status { color: var(--nt-gold-hi); }
+.cch-card.is-lobby .cch-card-status { color: var(--nt-cyan); }
+.cch-card.is-out .cch-card-status,
+.cch-card.is-done .cch-card-status { color: var(--nt-faint); }
+.cch-card.is-done .cch-dot,
+.cch-card.is-out .cch-dot { box-shadow: none; }
+
+.cch-card-champ {
+  color: var(--nt-gold-hi);
+}
+
+.cch-card-status .cup-count {
+  font-size: 1em;
+}
+
+.cch-card-go {
+  flex: none;
+  color: var(--nt-faint);
+  font-size: 1.5em;
+  font-style: normal;
+  font-weight: 900;
+}
+
+/* finished cups fold away */
+.cch-fold {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border: 1px dashed var(--nt-border);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--nt-dim);
+  font: inherit;
+  font-size: var(--cc-small);
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.cch-fold i {
+  font-style: normal;
+  transition: transform 0.2s ease;
+}
+
+.cch-done.open .cch-fold i {
+  transform: rotate(180deg);
+}
+
+/* ---------- home: the trophy shelf strip ---------- */
+.cch-shelf {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 197, 49, 0.28);
+  border-radius: var(--cc-r);
+  background: linear-gradient(90deg, rgba(255, 197, 49, 0.12), rgba(255, 197, 49, 0.02) 70%);
+}
+
+.cch-shelf.empty {
+  border-style: dashed;
+  opacity: 0.85;
+}
+
+.cch-shelf-head {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.cch-shelf-head b {
+  font-size: var(--cc-text);
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.cch-shelf-head small,
+.cch-shelf-hint {
+  margin: 0;
+  color: var(--nt-dim);
+  font-size: var(--cc-small);
+  font-weight: 700;
+}
+
+/* trophies stand on a gold plank */
+.cch-shelf-row {
+  display: flex;
+  flex: 1;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 2px 4px 6px;
+  overflow-x: auto;
+  list-style: none;
+  background: linear-gradient(180deg, transparent calc(100% - 5px), rgba(255, 197, 49, 0.55) calc(100% - 5px), rgba(160, 90, 10, 0.6));
+  border-radius: 0 0 4px 4px;
+  scrollbar-width: none;
+}
+
+.cch-shelf-row::-webkit-scrollbar {
+  display: none;
+}
+
+.cch-shelf-row li {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: clamp(54px, calc(var(--cc-u) * 16), 90px);
+  animation: cch-rise 0.4s var(--nt-bounce) backwards;
+  animation-delay: calc(var(--i, 0) * 60ms + 150ms);
+}
+
+.cch-shelf-row .cups-trophy {
+  width: clamp(30px, calc(var(--cc-u) * 9), 50px);
+  height: clamp(30px, calc(var(--cc-u) * 9), 50px);
+}
+
+.cch-shelf-row small {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--nt-dim);
+  font-size: clamp(9.5px, calc(var(--cc-u) * 2.5), 12px);
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- home: loading ---------- */
+.cch-skel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cch-skel i {
+  position: relative;
+  display: block;
+  height: clamp(58px, calc(var(--cc-u) * 16), 90px);
+  border-radius: var(--cc-r);
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+.cch-skel i.cch-skel-hero {
+  height: clamp(118px, calc(var(--cc-u) * 34), 200px);
+}
+
+.cch-skel i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, rgba(255, 255, 255, 0.09) 50%, transparent 80%);
+  transform: translateX(-100%);
+  animation: cch-shimmer 1.3s ease-in-out infinite;
+}
+
+/* ---------- home: no cups yet ---------- */
+.cch-first {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cc-gap);
+}
+
+.cch-first-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cch-first-head b {
+  font-size: var(--cc-title);
+  font-weight: 900;
+}
+
+.cch-first-head small {
+  color: var(--nt-dim);
+  font-size: var(--cc-text);
+  font-weight: 700;
+}
+
+.cch-first-styles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cch-style {
+  appearance: none;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+  grid-template-areas: 'art name' 'art line';
+  align-content: center;
+  gap: 2px 10px;
+  padding: 8px;
+  border: 1px solid var(--nt-border);
+  border-radius: var(--cc-r);
+  background: var(--cc-glass);
+  color: var(--nt-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.18s var(--nt-bounce);
+  animation: cch-rise 0.4s var(--nt-bounce) backwards;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+.cch-style:active {
+  transform: scale(0.97);
+}
+
+.cch-style-art {
+  grid-area: art;
+  align-self: center;
+  padding: 3px;
+  border-radius: 10px;
+  background: rgba(10, 5, 34, 0.45);
+}
+
+.cch-style-name {
+  grid-area: name;
+  align-self: end;
+  font-size: var(--cc-text);
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.cch-style-line {
+  grid-area: line;
+  align-self: start;
+  color: var(--nt-dim);
+  font-size: var(--cc-small);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+/* a style as steps with small gold arrows */
+.ccs-flow {
+  display: inline;
+}
+
+/* a step never breaks inside; lines break between steps */
+.ccs-flow > span {
+  white-space: nowrap;
+}
+
+.ccs-arrow {
+  margin: 0 0.28em;
+  color: var(--nt-gold);
+  font-style: normal;
+  font-weight: 900;
+}
+
+/* ---------- wizard: the steps with their values (Wide: the left rail) ---------- */
+.ccw-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ccw-step {
+  appearance: none;
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  padding: clamp(8px, calc(var(--cc-u) * 2.2), 14px) clamp(10px, calc(var(--cc-u) * 2.6), 16px);
+  border: 1px solid var(--nt-border);
+  border-radius: var(--cc-r);
+  background: var(--cc-glass);
+  color: var(--nt-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.18s var(--nt-bounce), border-color 0.2s ease;
+}
+
+.ccw-step:active {
+  transform: scale(0.98);
+}
+
+.ccw-step.on {
+  border-color: rgba(255, 197, 49, 0.75);
+  background: linear-gradient(135deg, rgba(139, 92, 255, 0.38), rgba(255, 79, 163, 0.22) 70%, rgba(18, 11, 46, 0.35));
+  box-shadow: 0 0 0 1px rgba(255, 197, 49, 0.3), 0 8px 22px rgba(255, 79, 163, 0.18);
+}
+
+.ccw-step-no {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: clamp(24px, calc(var(--cc-u) * 6.6), 36px);
+  height: clamp(24px, calc(var(--cc-u) * 6.6), 36px);
+  margin-top: 1px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: var(--cc-small);
+  font-weight: 900;
+}
+
+.ccw-step.on .ccw-step-no {
+  background: linear-gradient(180deg, var(--nt-gold-hi), var(--nt-gold-lo));
+  color: var(--nt-gold-ink);
+  box-shadow: 0 0 12px rgba(255, 197, 49, 0.5);
+}
+
+.ccw-step.bad .ccw-step-no {
+  background: var(--cc-bad);
+  color: #fff;
+}
+
+.ccw-step-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.ccw-step-name {
+  color: var(--nt-faint);
+  font-size: clamp(9.5px, calc(var(--cc-u) * 2.5), 12px);
+  font-weight: 900;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.ccw-step.on .ccw-step-name {
+  color: var(--nt-gold-hi);
+}
+
+.ccw-step-value {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: var(--cc-text);
+  font-weight: 900;
+  line-height: 1.2;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.ccw-step-arts {
+  display: inline-flex;
+  gap: 2px;
+  margin-right: 6px;
+  vertical-align: -0.25em;
+}
+
+.ccw-step-arts i {
+  display: block;
+  width: clamp(22px, calc(var(--cc-u) * 6.2), 34px);
+  height: clamp(14px, calc(var(--cc-u) * 4), 22px);
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+}
+
+.ccw-step-arts i > svg,
+.ccr-chip-arts i > svg,
+.ccg-stage-pick i > svg {
+  display: block;
+}
+
+.ccw-step-sub {
+  overflow: hidden;
+  color: var(--nt-dim);
+  font-size: var(--cc-small);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Create, always in reach */
+.ccw-dock {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ccw-fix {
+  appearance: none;
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 107, 127, 0.45);
+  border-radius: 12px;
+  background: rgba(255, 107, 127, 0.14);
+  color: #ffb0bb;
+  font: inherit;
+  font-size: var(--cc-small);
+  font-weight: 900;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ccw-error {
+  margin: 0;
+  color: var(--cc-bad);
+  font-size: var(--cc-small);
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.ccw-create {
+  min-height: clamp(44px, calc(var(--cc-u) * 12), 62px);
+  font-size: clamp(16px, calc(var(--cc-u) * 4.6), 22px);
+}
+
+.ccw-create.wait {
+  filter: saturate(0.55) brightness(0.9);
+}
+
+/* the open step */
+.ccw-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cc-gap);
+  min-width: 0;
+  animation: ccw-in 0.3s ease-out backwards;
+}
+
+.ccw-step-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--cc-gap);
+  min-width: 0;
+}
+
+.ccw-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.ccw-head h3 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--cc-title);
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+.ccw-head-note {
+  color: var(--nt-dim);
+  font-size: var(--cc-small);
+  font-weight: 800;
+}
+
+.ccw-next {
+  align-self: flex-end;
+  min-height: 40px;
+  padding: 0 18px;
+  font-weight: 900;
+}
+
+/* ---------- step 1: style ---------- */
+.ccs-who .cup-seg-opt {
+  min-height: clamp(38px, calc(var(--cc-u) * 10.5), 56px);
+}
+
+.ccs-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(6px, calc(var(--cc-u) * 2.2), 14px);
+}
+
+.ccs-card {
+  appearance: none;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, calc(var(--cc-u) * 2.4), 16px);
+  min-width: 0;
+  padding: clamp(7px, calc(var(--cc-u) * 2), 14px);
+  border: 1px solid var(--nt-border);
+  border-radius: var(--cc-r);
+  background: var(--cc-glass);
+  color: var(--nt-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.18s var(--nt-bounce), border-color 0.2s ease;
+  animation: cch-rise 0.4s var(--nt-bounce) backwards;
+  animation-delay: calc(var(--i, 0) * 50ms);
+}
+
+.ccs-card:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.ccs-card.on {
+  border-color: var(--nt-gold);
+  background: var(--cc-sel);
+  box-shadow: var(--cc-sel-ring);
+}
+
+.ccs-card.off {
+  opacity: 0.42;
+  filter: grayscale(0.7);
+  cursor: default;
+}
+
+.ccs-art {
+  flex: none;
+  width: 44%;
+  max-width: 190px;
+  padding: 3px;
+  border-radius: 12px;
+  background: rgba(10, 5, 34, 0.5);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.ccs-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.ccs-name {
+  font-size: var(--cc-name);
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.ccs-line {
+  color: var(--nt-dim);
+  font-size: var(--cc-small);
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.ccs-good {
+  color: var(--cc-ok);
+  font-size: var(--cc-small);
+  font-weight: 800;
+}
+
+.ccs-card.off .ccs-good {
+  color: var(--nt-dim);
+}
+
+.ccs-tick {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, var(--nt-gold-hi), var(--nt-gold-lo));
+  box-shadow: 0 3px 10px rgba(255, 171, 26, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  color: var(--nt-gold-ink);
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 900;
+}
+
+.ccs-after {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--nt-border);
+  border-radius: var(--cc-r);
+  background: rgba(10, 5, 34, 0.35);
+  animation: cch-rise 0.35s var(--nt-bounce) backwards;
+}
+
+.ccs-after-title {
+  font-size: var(--cc-text);
+  font-weight: 900;
+}
+
+.ccs-after-chips,
+.ccm-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* ---------- step 2: games ---------- */
+.ccg-modes .cup-seg-opt {
+  min-height: clamp(40px, calc(var(--cc-u) * 11), 58px);
+}
+
+.ccg-stages {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ccg-stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 6px 10px;
+  border: 1px solid var(--nt-border);
+  border-radius: 14px;
+  background: rgba(10, 5, 34, 0.35);
+}
+
+.ccg-stage-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 7.5em;
+}
+
+.ccg-stage-name b {
+  font-size: var(--cc-text);
+  font-weight: 900;
+}
+
+.ccg-stage-name small {
+  color: var(--nt-faint);
+  font-size: var(--cc-small);
+  font-weight: 800;
+}
+
+.ccg-stage-picks {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.ccg-stage-pick {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 3px;
+  border: 1px solid var(--nt-border);
+  border-radius: 999px;
+  background: var(--nt-card);
+  color: var(--nt-dim);
+  font: inherit;
+  font-size: var(--cc-small);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.ccg-stage-pick i {
+  display: block;
+  width: 28px;
+  height: 20px;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.ccg-stage-pick.on {
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--nt-violet), var(--nt-pink));
+  color: #fff;
+}
+
+.ccg-stage-pick.bad {
+  opacity: 0.4;
+}
+
+.ccg-stage-pick.bad.on {
+  opacity: 1;
+  background: rgba(255, 107, 127, 0.4);
+}
+
+/* the picker: category chips, then a tile per game */
+.ccx-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ccx-cats {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ccx-cats::-webkit-scrollbar {
+  display: none;
+}
+
+.ccx-cats .nt-chip {
+  flex: none;
+  min-height: 32px;
+  font-size: var(--cc-small);
+}
+
+.ccx-cats small {
+  opacity: 0.7;
+}
+
+.ccx-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(clamp(104px, calc(var(--cc-u) * 29), 172px), 1fr));
+  gap: clamp(6px, calc(var(--cc-u) * 2), 12px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ccx-tile {
+  position: relative;
+  min-width: 0;
+  animation: cch-rise 0.35s var(--nt-bounce) backwards;
+  animation-delay: calc(min(var(--i, 0), 12) * 25ms);
+}
+
+.ccx-tile-btn {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 1px solid var(--nt-border);
+  border-radius: 14px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c1) 30%, transparent), rgba(18, 11, 46, 0.7) 70%);
+  color: var(--nt-text);
+  font: inherit;
+  text-align: left;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.18s var(--nt-bounce), border-color 0.2s ease;
+}
+
+.ccx-tile-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.ccx-tile.on .ccx-tile-btn {
+  border-color: var(--nt-gold);
+  box-shadow: var(--cc-sel-ring);
+}
+
+.ccx-tile.blocked .ccx-tile-btn {
+  cursor: default;
+}
+
+.ccx-tile.blocked .ccx-tile-art,
+.ccx-tile.blocked .ccx-tile-name {
+  opacity: 0.45;
+  filter: grayscale(0.85);
+}
+
+.ccx-tile-art {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+
+.ccx-tile-art > svg {
+  display: block;
+}
+
+.ccx-tile-tick {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--nt-gold-hi), var(--nt-gold-lo));
+  box-shadow: 0 2px 8px rgba(5, 2, 20, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  color: var(--nt-gold-ink);
+  font-size: 12px;
+  font-weight: 900;
+  animation: ccx-pop 0.3s var(--nt-bounce) backwards;
+}
+
+.ccx-tile-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  padding: 5px 8px 7px;
+}
+
+.ccx-tile-name {
+  overflow: hidden;
+  font-size: var(--cc-small);
+  font-weight: 900;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ccx-tile-meta,
+.ccx-tile-why,
+.ccx-tile-opts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 6px;
+  color: var(--nt-dim);
+  font-size: clamp(9.5px, calc(var(--cc-u) * 2.5), 12px);
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.ccx-tile-why {
+  color: #ffb0bb;
+}
+
+.ccx-tile-warn {
+  color: var(--nt-gold-hi);
+  font-style: normal;
+}
+
+.ccx-tile-opts {
+  color: var(--nt-cyan);
+}
+
+.ccx-tile-gear {
+  appearance: none;
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  background: rgba(10, 5, 34, 0.7);
+  font-size: 14px;
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+/* one game's settings */
+.ccx-opts {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+}
+
+.ccx-opts-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ccx-opts-art {
+  display: block;
+  width: 64px;
+  height: 40px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.ccx-opts-art > svg {
+  display: block;
+}
+
+.ccx-opts-head h3 {
+  margin: 0;
+  font-size: var(--cc-title);
+  font-weight: 900;
+}
+
+.ccx-opt {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ccx-opt-label {
+  font-size: var(--cc-text);
+  font-weight: 900;
+}
+
+.ccx-opt-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.ccx-opt-chips .nt-chip {
+  min-height: 30px;
+  font-size: var(--cc-small);
+}
+
+.ccx-opt-hint {
+  color: var(--nt-dim);
+  font-size: var(--cc-small);
+  font-weight: 700;
+}
+
+/* ---------- step 3: ready ---------- */
+.ccr-problems {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 107, 127, 0.5);
+  border-radius: 14px;
+  background: rgba(255, 107, 127, 0.12);
+  list-style: none;
+}
+
+.ccr-problems li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #ffc2ca;
+  font-size: var(--cc-small);
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.ccr-problem-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.ccr-fix {
+  appearance: none;
+  flex: none;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--cc-bad);
+  color: #fff;
+  font: inherit;
+  font-size: var(--cc-small);
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.ccr-id {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--cc-gap);
+}
+
+.ccr-name {
+  display: flex;
+  flex: 1 1 200px;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ccr-name small,
+.ccr-when-title {
+  color: var(--nt-dim);
+  font-size: var(--cc-small);
+  font-weight: 900;
+}
+
+.ccr-name .input {
+  min-height: clamp(40px, calc(var(--cc-u) * 11), 56px);
+  font-size: max(16px, var(--cc-name));
+  font-weight: 900;
+}
+
+.ccr-trophies {
+  display: flex;
+  flex: 0 1 auto;
+  gap: 5px;
+}
+
+.ccr-trophy {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  width: clamp(58px, calc(var(--cc-u) * 16.5), 96px);
+  padding: 4px 2px 5px;
+  border: 1px solid var(--nt-border);
+  border-radius: 14px;
+  background: var(--cc-glass);
+  color: var(--nt-dim);
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.18s var(--nt-bounce);
+}
+
+.ccr-trophy:active {
+  transform: scale(0.95);
+}
+
+.ccr-trophy .cups-trophy {
+  width: clamp(34px, calc(var(--cc-u) * 10), 58px);
+  height: clamp(34px, calc(var(--cc-u) * 10), 58px);
+}
+
+.ccr-trophy small {
+  font-size: clamp(9px, calc(var(--cc-u) * 2.4), 12px);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.ccr-trophy.on {
+  border-color: var(--nt-gold);
+  background: var(--cc-sel);
+  box-shadow: var(--cc-sel-ring);
+  color: var(--nt-gold-hi);
+}
+
+.ccr-when {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ccr-when-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(5px, calc(var(--cc-u) * 1.8), 12px);
+}
+
+.ccr-when-opt {
+  appearance: none;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas: 'icon name' 'icon line';
+  align-items: center;
+  gap: 0 8px;
+  padding: clamp(6px, calc(var(--cc-u) * 1.8), 12px) clamp(8px, calc(var(--cc-u) * 2.2), 14px);
+  border: 1px solid var(--nt-border);
+  border-radius: 14px;
+  background: var(--cc-glass);
+  color: var(--nt-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.18s var(--nt-bounce);
+}
+
+.ccr-when-opt:active {
+  transform: scale(0.97);
+}
+
+.ccr-when-opt.on {
+  border-color: var(--nt-gold);
+  background: var(--cc-sel);
+  box-shadow: var(--cc-sel-ring);
+}
+
+.ccr-when-icon {
+  grid-area: icon;
+  font-size: clamp(18px, calc(var(--cc-u) * 5.2), 28px);
+  line-height: 1;
+}
+
+.ccr-when-opt b {
+  grid-area: name;
+  font-size: var(--cc-text);
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+.ccr-when-opt small {
+  grid-area: line;
+  color: var(--nt-dim);
+  font-size: var(--cc-small);
+  font-weight: 700;
+}
+
+/* the cup as a summary card */
+.ccr-sum {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: clamp(10px, calc(var(--cc-u) * 2.8), 18px);
+  border: 1px solid rgba(255, 197, 49, 0.4);
+  border-radius: var(--cc-r);
+  background:
+    radial-gradient(80% 120% at 100% 0%, rgba(255, 197, 49, 0.16), transparent 60%),
+    var(--cc-glass);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.ccr-sum-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ccr-sum-title {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.ccr-sum-title b {
+  overflow: hidden;
+  font-size: var(--cc-name);
+  font-weight: 900;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ccr-sum-title .ccs-flow {
+  color: var(--nt-dim);
+  font-size: var(--cc-small);
+  font-weight: 800;
+}
+
+/* the way to the trophy: step chips joined by a gold line */
+.ccr-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ccr-flow-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 4px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 12px;
+  background: rgba(10, 5, 34, 0.45);
+  animation: cch-rise 0.35s var(--nt-bounce) backwards;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+
+.ccr-flow-step::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: -14px;
+  width: 14px;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(255, 197, 49, 0.3), var(--nt-gold));
+}
+
+.ccr-flow-step b {
+  font-size: var(--cc-small);
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.ccr-flow-step small {
+  color: var(--nt-dim);
+  font-size: clamp(9.5px, calc(var(--cc-u) * 2.5), 12px);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.ccr-flow-cup {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.ccr-sum-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin: 0;
+  color: var(--nt-dim);
+  font-size: var(--cc-small);
+  font-weight: 800;
+}
+
+.ccr-sum-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.ccr-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border: 1px solid var(--nt-border);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  font-size: var(--cc-small);
+  font-weight: 800;
+}
+
+.ccr-chip-arts {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.ccr-chip-arts i {
+  display: block;
+  width: 24px;
+  height: 16px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+/* ---------- More rules ---------- */
+.ccm {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--nt-border);
+  border-radius: var(--cc-r);
+  background: rgba(10, 5, 34, 0.32);
+  overflow: hidden;
+}
+
+.ccm-toggle {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: clamp(8px, calc(var(--cc-u) * 2.4), 14px) 12px;
+  border: 0;
+  background: none;
+  color: var(--nt-text);
+  font: inherit;
+  font-size: var(--cc-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.ccm-toggle b {
+  flex: none;
+  font-weight: 900;
+}
+
+.ccm-toggle-sum {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--nt-dim);
+  font-size: var(--cc-small);
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ccm-chev {
+  flex: none;
+  font-style: normal;
+  font-weight: 900;
+  transition: transform 0.2s ease;
+}
+
+.ccm.open .ccm-chev {
+  transform: rotate(180deg);
+}
+
+.ccm-rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0 6px 6px;
+  list-style: none;
+}
+
+.ccm-row {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.ccm-head {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: clamp(7px, calc(var(--cc-u) * 2), 12px) 6px;
+  border: 0;
+  background: none;
+  color: var(--nt-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ccm-icon {
+  flex: none;
+  width: 1.6em;
+  text-align: center;
+}
+
+.ccm-label {
+  flex: 1;
+  min-width: 0;
+  font-size: var(--cc-text);
+  font-weight: 800;
+}
+
+.ccm-value {
+  flex: none;
+  max-width: 55%;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(255, 197, 49, 0.14);
+  color: var(--nt-gold-hi);
+  font-size: var(--cc-small);
+  font-weight: 900;
+  text-align: right;
+}
+
+.ccm-row-chev {
+  flex: none;
+  color: var(--nt-faint);
+  font-style: normal;
+  font-weight: 900;
+  transition: transform 0.2s ease;
+}
+
+.ccm-row.on .ccm-row-chev {
+  transform: rotate(90deg);
+}
+
+.ccm-row.on {
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.ccm-ctl {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 8px 10px 2.4em;
+  animation: ccw-in 0.25s ease-out backwards;
+}
+
+.ccm-ctl .cup-seg {
+  align-self: stretch;
+}
+
+.ccm-hint {
+  color: var(--nt-dim);
+  font-size: var(--cc-small);
+  font-weight: 700;
+}
+
+/* ---------- How it works ---------- */
+.ccx-how-pop {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+}
+
+.ccx-how-title {
+  margin: 0;
+  font-size: var(--cc-title);
+  font-weight: 900;
+}
+
+.ccx-how {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px 16px;
+}
+
+.ccx-how-art {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 8px;
+  border: 1px solid var(--nt-border);
+  border-radius: 16px;
+  background: rgba(10, 5, 34, 0.45);
+}
+
+.ccx-how-art > svg {
+  max-height: clamp(110px, 34dvh, 280px);
+}
+
+.ccx-how-art figcaption {
+  color: var(--nt-gold-hi);
+  font-size: var(--cc-small);
+  font-weight: 900;
+  text-align: center;
+}
+
+.ccx-how-steps,
+.ccx-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ccx-how-steps li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--cc-text);
+  font-weight: 800;
+  line-height: 1.25;
+  animation: ccw-in 0.3s ease-out backwards;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+.ccx-how-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: clamp(28px, calc(var(--cc-u) * 7.6), 40px);
+  height: clamp(28px, calc(var(--cc-u) * 7.6), 40px);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15);
+}
+
+.ccx-how-know {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ccx-how-know li {
+  padding: 3px 10px;
+  border: 1px solid var(--nt-border);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--nt-dim);
+  font-size: var(--cc-small);
+  font-weight: 700;
+}
+
+.ccx-how-ok {
+  align-self: center;
+  min-width: 160px;
+}
+
+/* cups in three steps */
+.ccx-intro {
+  flex-direction: row;
+  gap: 8px;
+}
+
+.ccx-intro li {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px 8px;
+  border: 1px solid var(--nt-border);
+  border-radius: 16px;
+  background: var(--cc-glass);
+  text-align: center;
+  animation: cch-rise 0.4s var(--nt-bounce) backwards;
+  animation-delay: calc(var(--i, 0) * 80ms);
+}
+
+.ccx-intro-no {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  color: var(--nt-gold-hi);
+  font-size: var(--cc-small);
+  font-weight: 900;
+}
+
+.ccx-intro-icon {
+  font-size: clamp(22px, calc(var(--cc-u) * 6.4), 34px);
+  line-height: 1.1;
+}
+
+.ccx-intro-text {
+  font-size: var(--cc-small);
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.cch-how-styles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cch-how-style {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 6px;
+  border-radius: 14px;
+  background: rgba(10, 5, 34, 0.4);
+}
+
+.cch-how-style figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cch-how-style b {
+  font-size: var(--cc-small);
+  font-weight: 900;
+}
+
+.cch-how-style small {
+  color: var(--nt-dim);
+  font-size: clamp(9.5px, calc(var(--cc-u) * 2.5), 12px);
+  font-weight: 700;
+}
+
+/* ---------- motion (transform and opacity only) ---------- */
+@keyframes cch-rise {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+}
+
+@keyframes ccw-in {
+  from { opacity: 0; transform: translateX(14px); }
+}
+
+@keyframes ccx-pop {
+  from { opacity: 0; transform: scale(0.4); }
+}
+
+@keyframes cch-breathe {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+@keyframes cch-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes cch-shimmer {
+  to { transform: translateX(100%); }
+}
+
+/* ---------- portrait: steps as three tabs on top, the step, then Create stuck to the bottom ---------- */
+.ccw-rail {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+/* number and step name on one line, the value under them */
+.ccw-step {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 6px;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #2a1c66, #1c1248);
+}
+
+.ccw-step-text {
+  display: contents;
+}
+
+.ccw-step-no {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  font-size: 11px;
+}
+
+.ccw-step-name {
+  grid-column: 2;
+  font-size: 10px;
+}
+
+.ccw-step-value {
+  display: block;
+  grid-column: 1 / -1;
+  overflow: hidden;
+  font-size: 13.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ccw-step-arts i {
+  width: 22px;
+  height: 14px;
+}
+
+.ccw-step-sub {
+  display: none;
+}
+
+.ccw-main {
+  order: 1;
+}
+
+/* Create stays in reach at the bottom of the screen, on a solid night strip */
+.ccw-dock {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  order: 2;
+  margin: 0 -16px calc(-28px - env(safe-area-inset-bottom));
+  padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(18, 11, 46, 0.97);
+  box-shadow: 0 -10px 24px rgba(5, 2, 20, 0.5);
+}
+
+.ccw-next {
+  margin-bottom: 4px;
+}
+
+/* style cards: one per row, the picture left of the words */
+.ccs-cards {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+
+.ccs-card {
+  padding: 10px 12px 10px 10px;
+}
+
+.ccs-art {
+  width: 116px;
+}
+
+/* games: three across */
+.ccx-tiles {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cch-list {
+  display: flex;
+  flex-direction: column;
+}
+
+/* the wizard fills the screen so Create sits on the bottom edge even on a short step */
+.page.cups-split.ccw {
+  display: flex;
+  flex-direction: column;
+}
+
+.page.cups-split.ccw > .page-head {
+  flex: none;
+}
+
+.page.cups-split.ccw > .page-body {
+  flex: 1 0 auto;
+}
+
+.ccw-dock {
+  margin-top: auto;
+}
+
+/* Ready: the four trophies share the row; the three "when" cards stack icon over words */
+.ccr-trophies {
+  display: grid;
+  flex: 1 1 100%;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.ccr-trophy {
+  width: auto;
+  min-width: 0;
+  padding: 6px 2px;
+}
+
+.ccr-trophy small {
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+
+.ccr-when-opt {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'icon' 'name' 'line';
+  justify-items: center;
+  gap: 3px;
+  padding: 10px 6px;
+  text-align: center;
+}
+
+/* the wizard fills the screen so Create sits on the bottom edge even on a short step */
+.page.cups-split.ccw {
+  display: flex;
+  flex-direction: column;
+}
+
+.page.cups-split.ccw > .page-head {
+  flex: none;
+}
+
+.page.cups-split.ccw > .page-body {
+  flex: 1 0 auto;
+}
+
+.ccw-dock {
+  margin-top: auto;
+}
+
+/* Ready: the four trophies share the row; the three "when" cards stack icon over words */
+.ccr-trophies {
+  display: grid;
+  flex: 1 1 100%;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.ccr-trophy {
+  width: auto;
+  min-width: 0;
+  padding: 6px 2px;
+}
+
+.ccr-trophy small {
+  overflow: hidden;
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+
+.ccr-when-opt {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: 'icon' 'name' 'line';
+  justify-items: center;
+  gap: 3px;
+  padding: 10px 6px;
+  text-align: center;
+}
+
+/* ---------- reduced motion: everything holds still ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .cch-hero,
+  .cch-hero::after,
+  .cch-hero-rays,
+  .cch-card,
+  .cch-shelf-row li,
+  .cch-skel i::after,
+  .cch-style,
+  .ccw-main,
+  .ccs-card,
+  .ccs-after,
+  .ccx-tile,
+  .ccx-tile-tick,
+  .ccr-flow-step,
+  .ccm-ctl,
+  .ccx-how-steps li,
+  .ccx-intro li {
+    animation: none;
+  }
+
+  .cch-code-box,
+  .ccw-step,
+  .ccs-card,
+  .ccx-tile-btn,
+  .ccr-trophy,
+  .ccr-when-opt,
+  .cch-card,
+  .cch-style,
+  .ccm-chev,
+  .ccm-row-chev,
+  .cch-fold i {
+    transition: none;
+  }
+}
+
+/* a tall screen (a laptop): the cup's shape under the steps, live while picking */
+.ccw-rail-sum {
+  display: none;
+}
+
+/* the shelf in the rail (when a cup needs me, Create moves to the header and the shelf takes its place) */
+.cch-rail .cch-shelf {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.cch-rail .cch-shelf-head {
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+/* in the rail the way to the trophy runs down, joined by a short gold line */
+.ccw-rail-sum .ccr-flow {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.ccw-rail-sum .ccr-flow-step::after {
+  top: 100%;
+  right: auto;
+  left: 18px;
+  width: 2px;
+  height: 10px;
+  background: linear-gradient(180deg, rgba(255, 197, 49, 0.3), var(--nt-gold));
+}
+
+.ccw-rail-sum .ccr-flow-cup {
+  margin-left: 6px;
+}
+
+/* upright: a cup that needs me comes before Create and Join */
+.page.cch.has-hero > .page-body > .cch-main {
+  order: -1;
+}
+

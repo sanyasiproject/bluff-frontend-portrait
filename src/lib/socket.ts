@@ -37,7 +37,8 @@ export const setRejoining = (on: boolean) => {
 
 export async function request<T extends object = object>(event: string, payload: object = {}): Promise<T> {
   // offline: fail at once instead of waiting out the 10 s timeout
-  if (!socket.connected || (rejoining && event !== 'room:rejoin')) throw new Error(RECONNECTING);
+  // cups live outside rooms, so their events don't wait for a room rejoin
+  if (!socket.connected || (rejoining && event !== 'room:rejoin' && !event.startsWith('cup:'))) throw new Error(RECONNECTING);
   let res: Ack<T>;
   try {
     res = await socket.timeout(10_000).emitWithAck(event, payload);

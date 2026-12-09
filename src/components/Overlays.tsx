@@ -30,6 +30,7 @@ import { LieRecapBox } from './LieRecap';
 import { SecretsReveal } from './SecretMissions';
 import { RankedLine } from './Ranked';
 import { useOffline } from '../offline/context';
+import { CupGameOverBar } from '../cups/CupGameOverBar';
 
 /** open popups, newest last: Escape closes only the top one */
 const openPopups: object[] = [];
@@ -402,25 +403,31 @@ export function GameOver({ view, onLobby, onRematch, startLevel, onPickSaza, onS
           </div>
         )}
         {offline ? <p className="muted small off-over-note">📴 Offline game · no coins, XP or ratings</p> : <CoinSummary view={view} nameOf={nameOf} startLevel={startLevel ?? null} />}
-        {onRematch ? (
-          <button
-            className="btn primary block shine"
-            disabled={busy}
-            onClick={async () => {
-              setBusy(true);
-              await onRematch();
-              setBusy(false);
-            }}
-          >
-            {/* a cup on: the next game of the bracket, whose players the room seats */}
-            {view.cup && !view.cup.championId ? '🏆 Next cup game' : `🔁 Play again${view.config.stake > 0 ? ` · 🪙 ${formatCoins(view.config.stake)} each` : ''}`}
-          </button>
+        {/* a cup match: the series score or the result and the way back to the cup, instead of rematch and lobby */}
+        {view.cupMatch ? (
+          <CupGameOverBar view={view} />
         ) : (
-          <p className="muted small">Waiting for the host to play again…</p>
+          <>
+            {onRematch ? (
+              <button
+                className="btn primary block shine"
+                disabled={busy}
+                onClick={async () => {
+                  setBusy(true);
+                  await onRematch();
+                  setBusy(false);
+                }}
+              >
+                🔁 Play again{view.config.stake > 0 ? ` · 🪙 ${formatCoins(view.config.stake)} each` : ''}
+              </button>
+            ) : (
+              <p className="muted small">Waiting for the host to play again…</p>
+            )}
+            <button className="btn ghost block" onClick={onLobby}>
+              {offline ? '👥 Change players' : 'Back to lobby'}
+            </button>
+          </>
         )}
-        <button className="btn ghost block" onClick={onLobby}>
-          {offline ? '👥 Change players' : 'Back to lobby'}
-        </button>
       </div>
     </Backdrop>
   );

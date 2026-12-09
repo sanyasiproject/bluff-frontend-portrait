@@ -8,11 +8,13 @@ import { END_REASON, perfInfo } from './catalog';
 
 // The game's end: result and reason, my rating change ("800 → 814, +14"), Analyse, Rematch and Continue
 
-export function ChessEnd({ cv, me, nameOf, onAnalyse, onRematch, onDone }: { cv: ChessView; me: Color | null; nameOf: (c: Color) => string; onAnalyse: () => void; onRematch?: () => void; onDone: () => void }) {
+export function ChessEnd({ cv, me, nameOf, onAnalyse, onRematch, onDone, cupLeft = null }: { cv: ChessView; me: Color | null; nameOf: (c: Color) => string; onAnalyse: () => void; onRematch?: () => void; onDone: () => void; cupLeft?: Color | null }) {
   const r = cv.result;
   const winner = r?.winner ?? null;
   const aborted = r?.reason === 'abort';
-  const title = aborted ? 'Game aborted' : winner === null ? '½–½ Draw' : me ? (winner === me ? '🏆 You won!' : 'You lost') : `${winner === 'w' ? 'White' : 'Black'} wins`;
+  // a cup match left early: it counts as the leaver's loss
+  const leftIsMe = !!cupLeft && cupLeft === me;
+  const title = cupLeft ? (leftIsMe ? 'You left the game' : `${nameOf(cupLeft)} left the game`) : aborted ? 'Game aborted' : winner === null ? '½–½ Draw' : me ? (winner === me ? '🏆 You won!' : 'You lost') : `${winner === 'w' ? 'White' : 'Black'} wins`;
   const score = aborted ? '' : winner === null ? '½ – ½' : winner === 'w' ? '1 – 0' : '0 – 1';
   const side = me ?? 'w';
   const before = cv.ratings?.[side]?.r;
@@ -28,7 +30,7 @@ export function ChessEnd({ cv, me, nameOf, onAnalyse, onRematch, onDone }: { cv:
       <div className={cx('confirm-box ch-end', me && winner === me && 'won')}>
         <h3>{title}</h3>
         <p className="ch-end-reason">
-          {score && <b>{score}</b>} {r ? (END_REASON[r.reason] ?? r.reason) : ''}
+          {cupLeft ? (leftIsMe ? 'In the cup it counts as your loss' : `In the cup it counts as ${nameOf(cupLeft)}'s loss`) : <>{score && <b>{score}</b>} {r ? (END_REASON[r.reason] ?? r.reason) : ''}</>}
         </p>
         <p className="muted small">{`${nameOf('w')} vs ${nameOf('b')} · ${perf.icon} ${perf.name}${cv.rated ? ' · Rated' : ' · Casual'}`}</p>
         {cv.rated && before !== undefined && (

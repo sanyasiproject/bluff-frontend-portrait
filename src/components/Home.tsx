@@ -32,6 +32,11 @@ import { activeBanner, gameOpen, useAppSettings } from '../lib/appSettings';
 import { AppBannerBar, MaintenanceCard } from './HomeNotices';
 import { BannerSpotlight } from './BannerSpotlight';
 import { SeasonStrip } from './SeasonStrip';
+import { CupHomeStrip } from '../cups/CupAlerts';
+import { cupsSource } from '../cups/kit';
+import { useCupBadge } from '../cups/live';
+import { openCup } from '../cups/nav';
+import { Trophy } from '../cups/Trophy';
 
 interface HomeProps {
   status: ConnStatus;
@@ -45,6 +50,43 @@ interface HomeProps {
   onOffline: (resume: boolean) => void;
   /** a locked room asked for its PIN */
   pinAsk?: PinAsk | null;
+  /** opens the 🏆 Cups screens (logged-in players) */
+  onCups?: () => void;
+  /** a ?cup= link waits for a login: Log in opens by itself for guests */
+  cupsLogin?: boolean;
+}
+
+/** 🏆 Cups dock tile: wide and gold, so it stands out; the pill counts my matches ready to play */
+function CupsButton({ onOpen }: { onOpen: () => void }) {
+  const ready = useCupBadge(cupsSource());
+  return (
+    <button className={cx('panel missions-entry cups-entry cups-hero-tile', ready > 0 && 'is-ready')} aria-label={ready > 0 ? `Cups, ${ready} ready to play` : 'Cups'} onClick={onOpen}>
+      <span className="cups-tile-art" aria-hidden>
+        <Trophy look="gold" size={44} glow shine />
+      </span>
+      <span className="cups-tile-text">
+        <b className="cups-tile-name">Cups</b>
+        <small className="cups-tile-line">{ready > 0 ? `▶ ${ready} ready to play` : 'Tournaments with friends'}</small>
+      </span>
+      <span className="cups-tile-badge">{ready > 0 ? ready : 'NEW'}</span>
+    </button>
+  );
+}
+
+/** guests: the same tile, locked; it opens Log in */
+function CupsGuestButton({ onLogin }: { onLogin: () => void }) {
+  return (
+    <button className="panel missions-entry cups-entry cups-hero-tile" onClick={onLogin}>
+      <span className="cups-tile-art" aria-hidden>
+        <Trophy look="gold" size={44} glow shine />
+      </span>
+      <span className="cups-tile-text">
+        <b className="cups-tile-name">Cups</b>
+        <small className="cups-tile-line">🔒 Log in to play</small>
+      </span>
+      <span className="cups-tile-badge">NEW</span>
+    </button>
+  );
 }
 
 /** the phone's own network state (no Wi-Fi or data at all) */
@@ -63,13 +105,15 @@ function useNetOnline(): boolean {
   return on;
 }
 
-export function Home({ status, connectionId, actions, auth, onOpenAdmin, pendingWatch, onOffline, pinAsk = null }: HomeProps) {
+export function Home({ status, connectionId, actions, auth, onOpenAdmin, pendingWatch, onOffline, pinAsk = null, onCups, cupsLogin }: HomeProps) {
   const [name, setName] = useState(loadName);
   const [code, setCode] = useState('');
   const [invite, setInvite] = useState(inviteCode);
   const [busy, setBusy] = useState(false);
   const [slow, setSlow] = useState(false);
   const [accountSheet, setAccountSheet] = useState<'login' | 'register' | null>(null);
+  // a guest who tapped Cups lands on Cups once logged in
+  const [cupsAfterLogin, setCupsAfterLogin] = useState(false);
   /** How to play: choosing a lesson, then the lesson itself */
   const [chooser, setChooser] = useState(false);
   const [lesson, setLesson] = useState<GameKind | null>(null);
@@ -88,6 +132,19 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
   const [offlineSaved] = useState(() => loadGame());
   // logged-in players always play under their account name
   const playName = auth.user?.displayName ?? name.trim();
+
+  // a cup invite link opened by a guest: cups need an account, so Log in comes up first
+  const askCupLogin = !!cupsLogin && !auth.user && !auth.checking;
+  useEffect(() => {
+    if (askCupLogin) setAccountSheet('login');
+  }, [askCupLogin]);
+  useEffect(() => {
+    if (!cupsAfterLogin) return;
+    if (auth.user) {
+      setCupsAfterLogin(false);
+      onCups?.();
+    } else if (!accountSheet) setCupsAfterLogin(false);
+  }, [cupsAfterLogin, auth.user, accountSheet, onCups]);
 
   // a sleeping free server needs up to a minute to wake up
   useEffect(() => {
@@ -178,6 +235,37 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
       <BannerSpotlight banner={activeBanner(settings)} />
       <SeasonStrip season={settings?.season} />
 
+      {/* the dock, at the top so no one has to scroll for it: a row of tiles that swipes sideways */}
+      <nav className="home-dock home-dock-top" aria-label="More to do">
+        {auth.user && onCups && <CupsButton onOpen={onCups} />}
+        {!auth.user && auth.accountsOn === true && !auth.checking && <CupsGuestButton onLogin={() => (setCupsAfterLogin(true), setAccountSheet('login'))} />}
+        <SpinButton auth={auth} />
+        <MissionsButton auth={auth} online={online} />
+        <SeasonPassHomeButton auth={auth} online={online} />
+        <LeagueButton auth={auth} online={online} />
+        <ShopButton auth={auth} online={online} />
+        <button className="panel missions-entry off-dock-btn" onClick={() => onOffline(false)}>
+          <span className="missions-entry-emoji" aria-hidden>
+            📴
+          </span>
+          <span className="grow">Play offline (one phone)</span>
+          <span className="missions-pill">{offlineSaved ? 'Resume' : 'No internet'}</span>
+          <span className="missions-chevron" aria-hidden>
+            ›
+          </span>
+        </button>
+        <button className="panel missions-entry how-to-btn" onClick={() => setChooser(true)}>
+          <span className="missions-entry-emoji" aria-hidden>
+            <Icon name="howto" size={26} />
+          </span>
+          <span className="grow">How to play</span>
+          <span className="missions-pill">Rules · practice</span>
+          <span className="missions-chevron" aria-hidden>
+            ›
+          </span>
+        </button>
+      </nav>
+
       {!online && (
         <p className="server-status">
           <span className="dot" />
@@ -200,6 +288,8 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
       )}
 
       {guestHint}
+      {/* cups that need me: a ready match (▶ with its countdown), a lobby filling up, or a guest's cup link */}
+      <CupHomeStrip onLogin={() => setAccountSheet('login')} />
 
       {pendingWatch ? (
         <section className="panel stack invite-card">
@@ -321,12 +411,25 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
                 className="input code-input"
                 value={code}
                 placeholder="CODE"
-                aria-label="Room code"
+                aria-label="Room or cup code"
                 autoCapitalize="characters"
                 autoComplete="off"
                 spellCheck={false}
-                onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4))}
+                onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5))}
               />
+              {/* 5 letters is a cup: its page opens (guests log in first; the code waits through log in or sign up) */}
+              {code.length === 5 ? (
+                <button
+                  className="btn"
+                  disabled={busy}
+                  onClick={() => {
+                    openCup(code, { login: !auth.user });
+                    if (!auth.user) setAccountSheet('login');
+                  }}
+                >
+                  🏆 Open cup
+                </button>
+              ) : (
               <button
                 className="btn"
                 disabled={!playName || code.length !== 4 || !online || busy || maint}
@@ -337,40 +440,13 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
               >
                 Join
               </button>
+              )}
             </div>
           </section>
         </>
       )}
 
       <OnlineFriends auth={auth} onJoin={(userId, watch) => actions.joinFriend(userId, watch, auth.user?.displayName ?? name)} />
-      {/* the dock: daily spin, missions, season pass, league, shop and lessons as glass tiles */}
-      <nav className="home-dock" aria-label="More to do">
-        <SpinButton auth={auth} />
-        <MissionsButton auth={auth} online={online} />
-        <SeasonPassHomeButton auth={auth} online={online} />
-        <LeagueButton auth={auth} online={online} />
-        <ShopButton auth={auth} online={online} />
-        <button className="panel missions-entry off-dock-btn" onClick={() => onOffline(false)}>
-          <span className="missions-entry-emoji" aria-hidden>
-            📴
-          </span>
-          <span className="grow">Play offline (one phone)</span>
-          <span className="missions-pill">{offlineSaved ? 'Resume' : 'No internet'}</span>
-          <span className="missions-chevron" aria-hidden>
-            ›
-          </span>
-        </button>
-        <button className="panel missions-entry how-to-btn" onClick={() => setChooser(true)}>
-          <span className="missions-entry-emoji" aria-hidden>
-            <Icon name="howto" size={26} />
-          </span>
-          <span className="grow">How to play</span>
-          <span className="missions-pill">Rules · practice</span>
-          <span className="missions-chevron" aria-hidden>
-            ›
-          </span>
-        </button>
-      </nav>
       <HomeNameCard auth={auth} />
       <NotifyCard auth={auth} />
       <InstallCard />

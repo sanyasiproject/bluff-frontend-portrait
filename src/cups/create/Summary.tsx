@@ -1,0 +1,55 @@
+// "Your cup" on the Ready step: trophy and name, the way to the trophy as steps (from the engine's shape), about how many matches, the games
+import { useMemo, type CSSProperties } from 'react';
+import { GameArt } from '../../art/GameArt';
+import { cx } from '../../lib/cards';
+import { gameInfo, type CupSettings } from '../../types';
+import { cupShape } from '../engine';
+import { Trophy } from '../Trophy';
+import { MODE_INFO, bestOfText, joinText, sidesText } from './presets';
+import { StyleFlow } from './StyleStep';
+
+export function CupSummary({ s, className }: { s: CupSettings; className?: string }) {
+  const shape = useMemo(() => cupShape(s, s.maxSides), [s]);
+  const list = s.games.list;
+  return (
+    <section className={cx('ccr-sum', className)} aria-label="Your cup">
+      <header className="ccr-sum-head">
+        <Trophy look={s.trophy} size={46} glow />
+        <span className="ccr-sum-title">
+          <b data-no-translate>{s.name.trim() || 'Your cup'}</b>
+          <StyleFlow s={s} />
+        </span>
+      </header>
+      <ol className="ccr-flow" aria-label="The way to the trophy">
+        {shape.steps.map((st, i) => (
+          <li key={st.key} className="ccr-flow-step" style={{ '--i': i } as CSSProperties}>
+            <b>{st.name}</b>
+            <small>{st.detail}</small>
+          </li>
+        ))}
+        <li className="ccr-flow-cup" aria-label="Trophy">
+          <Trophy look={s.trophy} size={30} />
+        </li>
+      </ol>
+      <p className="ccr-sum-line">
+        <span>{`With ${sidesText(s)}`}</span>
+        <span>{shape.matches === 1 ? 'about 1 match' : `about ${shape.matches} matches`}</span>
+      </p>
+      <div className="ccr-sum-chips">
+        <span className="ccr-chip ccr-chip-games">
+          <span className="ccr-chip-arts" aria-hidden>
+            {list.slice(0, 4).map((p) => (
+              <i key={p.game}>
+                <GameArt kind={p.game} />
+              </i>
+            ))}
+          </span>
+          {list.length === 1 ? gameInfo(list[0].game).name : `${list.length} games · ${MODE_INFO[s.games.mode].name}`}
+        </span>
+        <span className="ccr-chip">⏱ {joinText(s.turnUpMin)}</span>
+        {(s.bestOf > 1 || s.finalBestOf > 1) && <span className="ccr-chip">🔁 {bestOfText(s)}</span>}
+        {s.teams && <span className="ccr-chip">👥 Teams of 2</span>}
+      </div>
+    </section>
+  );
+}

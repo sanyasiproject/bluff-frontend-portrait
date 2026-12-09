@@ -14,7 +14,8 @@ export function VoteRemoveButton({ targetId, name, onDone }: { targetId: string;
   const [sure, setSure] = useState(false);
   if (!ctx) return null;
   const { view, actions } = ctx;
-  if (!canStartRemoveVote(view, targetId)) return null;
+  // cup matches: the cup decides who plays, so no remove votes
+  if (view.cupMatch || !canStartRemoveVote(view, targetId)) return null;
   const host = targetId === view.hostId;
   return sure ? (
     <div className="confirm-inline">

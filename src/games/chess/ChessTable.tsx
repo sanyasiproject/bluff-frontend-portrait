@@ -45,6 +45,9 @@ function ChessInner({ view, actions, bubbles, auth, cv }: PluggedTableProps & { 
   const t = usePartyTable(view);
   const s = useChessTable(view, cv, actions);
   const nameOf = useNames(view, cv);
+  // in a cup an aborted game is the leaver's loss: whoever left, else the side that never moved
+  const cupLeft: Color | null =
+    view.cupMatch && cv.result?.reason === 'abort' ? ((['w', 'b'] as Color[]).find((c) => view.leftPlayers.some((p) => p.id === cv.players[c])) ?? cv.turn) : null;
   const [analyse, setAnalyse] = useState(false);
   const dragApi: DragApi = useRef(null);
   const watching = !s.me;
@@ -150,7 +153,7 @@ function ChessInner({ view, actions, bubbles, auth, cv }: PluggedTableProps & { 
         view={view}
         actions={actions}
         auth={auth}
-        podium={endReady && <ChessEnd cv={cv} me={s.me} nameOf={nameOf} onAnalyse={() => setAnalyse(true)} onRematch={t.isHost ? () => void actions.rematch() : undefined} onDone={() => t.setPodiumDone(true)} />}
+        podium={endReady && <ChessEnd cv={cv} me={s.me} nameOf={nameOf} onAnalyse={() => setAnalyse(true)} onRematch={t.isHost && !view.cupMatch ? () => void actions.rematch() : undefined} onDone={() => t.setPodiumDone(true)} cupLeft={cupLeft} />}
       />
       )}
       {analyse && (

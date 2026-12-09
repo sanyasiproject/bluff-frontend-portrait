@@ -35,6 +35,7 @@ import { LudoLookPicker } from '../games/ludo/LookPicker';
 import { ProfileTabs, useProfileTab } from './ProfileTabs';
 import { Rolling } from './Rolling';
 import { plural } from '../lib/common';
+import { TrophyShelf } from '../cups/TrophyShelf';
 
 interface Props {
   auth: Auth;
@@ -203,6 +204,10 @@ export function ProfilePage({ auth, onClose, onOpenAdmin, roomCode, onInvite, on
               </>
             )}
           </section>
+          {/* cups won as trophies, once this account has played a cup */}
+          {((s.cupsPlayed ?? 0) > 0 || (user.trophies?.length ?? 0) > 0) && (
+            <TrophyShelf trophies={user.trophies ?? []} won={s.cupsWon} played={s.cupsPlayed} className="panel" />
+          )}
           <ChessProfileButton auth={auth} />
           <GameStats stats={s} />
           <section className="panel stack-tight">

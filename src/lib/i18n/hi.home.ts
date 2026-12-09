@@ -28,6 +28,8 @@ export const D: Dict = {
   'Rejoin room': 'कमरे में वापस जाएँ',
   as: 'इस नाम से:',
   'Log in to play': 'खेलने के लिए लॉग इन करें',
+  'Tournaments with friends': 'दोस्तों के साथ टूर्नामेंट',
+  '🔒 Log in to play': '🔒 खेलने के लिए लॉग इन करें',
   'Guest play is off right now. Log in or make a free account to': 'अभी मेहमान के रूप में खेलना बंद है। लॉग इन करें या फ़्री अकाउंट बनाएँ, फिर',
   "You're invited": 'आपको बुलाया गया है',
   'Create my own room instead': 'इसके बजाय अपना कमरा बनाएँ',
@@ -101,6 +103,7 @@ export const D: Dict = {
 };
 
 export const P: Pattern[] = [
+  [/^▶ (\d+) ready to play$/, '▶ $1 खेलने को तैयार'],
   [/^(\d+) friends online$/, '$1 दोस्त ऑनलाइन'],
   [/^(\d+) friend requests?$/, '$1 दोस्ती के अनुरोध'],
   [/^Waiting for (.+) to let you in…$/, '$1 के अंदर आने देने का इंतज़ार…'],
