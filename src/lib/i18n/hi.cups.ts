@@ -58,6 +58,22 @@ export const D: Dict = {
   'Trophy shelf': 'ट्रॉफ़ी शेल्फ़',
   'No cups won yet': 'अभी कोई कप नहीं जीता',
   'Win a cup to put its trophy here': 'कप जीतें और उसकी ट्रॉफ़ी यहाँ रखें',
+  // named cups and trophy tiers
+  'Knockout Cup': 'नॉकआउट कप',
+  'Tables Cup': 'टेबल कप',
+  'League Shield': 'लीग शील्ड',
+  'Grand Cup': 'ग्रैंड कप',
+  'Team Knockout Cup': 'टीम नॉकआउट कप',
+  'Team Tables Cup': 'टीम टेबल कप',
+  'Team League Shield': 'टीम लीग शील्ड',
+  'Team Grand Cup': 'टीम ग्रैंड कप',
+  '🥉 Bronze': '🥉 ब्रॉन्ज़',
+  '🥈 Silver': '🥈 सिल्वर',
+  '🥇 Gold': '🥇 गोल्ड',
+  '👑 Legend': '👑 लेजेंड',
+  'Last:': 'पिछला:',
+  "You're playing for": 'आप इसके लिए खेल रहे हैं',
+  'More players and wins = a stronger trophy': 'ज़्यादा खिलाड़ी और जीत = और दमदार ट्रॉफ़ी',
   // ready popups, the pill over a game, the Home strip
   'Opening…': 'खुल रहा है…',
   'Leave and play': 'छोड़ें और खेलें',
@@ -106,7 +122,13 @@ const trLabel = (label: string, tr: (s: string) => string) => label.split(' · '
 /** "in 2nd place": पहले / दूसरे / तीसरे, else 4वें */
 const placeHi = (n: number) => `${n === 1 ? 'पहले' : n === 2 ? 'दूसरे' : n === 3 ? 'तीसरे' : `${n}वें`} स्थान पर`;
 
+/** trophy tiers in Hindi letters */
+const TIER_HI: Record<string, string> = { Bronze: 'ब्रॉन्ज़', Silver: 'सिल्वर', Gold: 'गोल्ड', Legend: 'लेजेंड' };
+
 export const P: Pattern[] = [
+  // named cups: the tier the wizard promises and the one the champion won
+  [/^Up to (Bronze|Silver|Gold|Legend) with (\d+) (players|teams)$/, (m) => `${m[2]} ${m[3] === 'teams' ? 'टीमों' : 'खिलाड़ियों'} के साथ ${TIER_HI[m[1]]} तक`],
+  [/^(Bronze|Silver|Gold|Legend) · (.+)$/, (m, tr) => `${TIER_HI[m[1]]} · ${tr(m[2])}`],
   [/^Your (.+) is ready$/, (m, tr) => `आपका ${tr(m[1])} तैयार है`],
   [/^Waiting for (\d+) players…$/, '$1 खिलाड़ियों का इंतज़ार…'],
   [/^Waiting for (.+)…$/, '$1 का इंतज़ार…'],

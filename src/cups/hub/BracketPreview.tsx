@@ -8,6 +8,7 @@ import { allTables, liveSides, planCup, refresh, reportGame } from '../engine';
 import { FIXTURES, ME, baseSettings } from '../fixtures';
 import { CupPreviewShell, cupToast } from '../kit';
 import { Trophy } from '../Trophy';
+import { cupArt } from '../trophyArt';
 import { Bracket } from './Bracket';
 import { Race } from './Race';
 import { Standings } from './Standings';
@@ -232,14 +233,14 @@ function Frame() {
     <div className="page nt-scope cups-page cups-split">
       <header className="page-head cups-head">
         <h2 className="grow cups-head-title">
-          <Trophy look={cup.settings.trophy} size={30} />
+          <Trophy {...cupArt(cup)} size={30} />
           <span data-no-translate>{cup.settings.name}</span>
         </h2>
       </header>
       <div className="page-body" style={{ gridTemplateColumns: 'minmax(0, 0.8fr) minmax(0, 1.4fr)' }}>
         <div className="cups-pane">
           <section className="cup-sec" style={{ minHeight: 150, display: 'grid', placeItems: 'center', textAlign: 'center' }}>
-            <Trophy look={cup.settings.trophy} size={72} glow />
+            <Trophy {...cupArt(cup)} size={72} glow />
             <p className="muted" style={{ margin: 0 }}>
               Hero (HUB-A) · {cup.status}
             </p>

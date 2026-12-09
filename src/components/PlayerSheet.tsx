@@ -152,7 +152,7 @@ export function PlayerSheet({ auth, name, username, level, avatar = null, childr
               ))}
             </p>
           )}
-          {p.trophies && p.trophies.length > 0 && <TrophyShelf trophies={p.trophies} won={p.stats.cupsWon} played={p.stats.cupsPlayed} compact />}
+          {p.trophies && p.trophies.length > 0 && <TrophyShelf trophies={p.trophies} won={p.stats.cupsWon} played={p.stats.cupsPlayed} kinds={p.stats.cupKinds} compact />}
           {p.status === 'friend' && <RivalPanel auth={auth} username={p.username} />}
           {friend}
         </>

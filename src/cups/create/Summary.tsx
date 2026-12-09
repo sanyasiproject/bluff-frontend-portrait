@@ -5,16 +5,18 @@ import { cx } from '../../lib/cards';
 import { gameInfo, type CupSettings } from '../../types';
 import { cupShape } from '../engine';
 import { Trophy } from '../Trophy';
+import { settingsArt } from '../trophyArt';
 import { MODE_INFO, bestOfText, joinText, sidesText } from './presets';
 import { StyleFlow } from './StyleStep';
 
 export function CupSummary({ s, className }: { s: CupSettings; className?: string }) {
   const shape = useMemo(() => cupShape(s, s.maxSides), [s]);
+  const art = useMemo(() => settingsArt(s), [s]);
   const list = s.games.list;
   return (
     <section className={cx('ccr-sum', className)} aria-label="Your cup">
       <header className="ccr-sum-head">
-        <Trophy look={s.trophy} size={46} glow />
+        <Trophy {...art} size={46} />
         <span className="ccr-sum-title">
           <b data-no-translate>{s.name.trim() || 'Your cup'}</b>
           <StyleFlow s={s} />
@@ -28,7 +30,7 @@ export function CupSummary({ s, className }: { s: CupSettings; className?: strin
           </li>
         ))}
         <li className="ccr-flow-cup" aria-label="Trophy">
-          <Trophy look={s.trophy} size={30} />
+          <Trophy {...art} size={30} glow={false} shine={false} />
         </li>
       </ol>
       <p className="ccr-sum-line">

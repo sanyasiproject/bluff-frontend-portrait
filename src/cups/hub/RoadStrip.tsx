@@ -4,6 +4,7 @@ import type { CupMatchView, CupView } from '../../types';
 import { SideAvatars } from '../bits';
 import { matchSides, placeOrder } from '../engine';
 import { Trophy } from '../Trophy';
+import { cupArt } from '../trophyArt';
 import { shortName } from './util';
 
 type StopState = 'won' | 'lost' | 'now' | 'next' | 'later' | 'pass';
@@ -84,7 +85,7 @@ export function RoadStrip({ cup, side }: { cup: CupView; side: string }) {
         ))}
         <li className={cx('cup-road-stop is-cup', (stops[stops.length - 1].state === 'won' || champion) && 'passed', champion && 'won', out && 'lost')}>
           <span className="cup-road-dot">
-            <Trophy look={cup.settings.trophy} size={26} className={cx(out && 'is-grey')} />
+            <Trophy {...cupArt(cup)} size={26} className={cx(out && 'is-grey')} />
           </span>
           <small>Cup</small>
         </li>

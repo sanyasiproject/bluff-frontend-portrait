@@ -7,6 +7,7 @@ import { SideAvatars } from '../bits';
 import { liveSides, matchSides, ordinal, phaseName, sideStatus, standings } from '../engine';
 import type { CupsSource } from '../source';
 import { Trophy } from '../Trophy';
+import { cupArt } from '../trophyArt';
 import { BoardChooser } from './MatchSheet';
 import { FormatChip } from './Rules';
 import { Ticket } from './Ticket';
@@ -149,6 +150,7 @@ export function Hero({ cup, mine, source, offline, onBracket }: HubViewProps & {
   }, [woKey]);
   const [busy, setBusy] = useState(false);
   const live = bestLive(cup);
+  const art = cupArt(cup);
   const fmt = <FormatChip settings={cup.settings} />;
   const kickerOf = (m: CupMatchView | null) => (
     <>
@@ -217,14 +219,14 @@ export function Hero({ cup, mine, source, offline, onBracket }: HubViewProps & {
     case 'pass': {
       const feeder = view.next ? feedersOf(cup, view.next).find((x) => x.status === 'live') : null;
       return (
-        <Card cls="is-pass" kicker={kickerOf(view.next)} title="Free pass 🎟️" line={view.next ? `Straight to ${matchName(view.next)}` : 'Straight to the next round'} art={<Trophy look={cup.settings.trophy} size={84} glow />}>
+        <Card cls="is-pass" kicker={kickerOf(view.next)} title="Free pass 🎟️" line={view.next ? `Straight to ${matchName(view.next)}` : 'Straight to the next round'} art={<Trophy {...art} size={84} glow />}>
           {feeder && <WatchBtn cup={cup} m={feeder} source={source} />}
         </Card>
       );
     }
     case 'walkover':
       return (
-        <Card cls="is-pass" kicker={kickerOf(view.m)} title={`${sidesText(cup, view.m.absent ?? [])} didn't come`} line={view.next ? `You go on to ${matchName(view.next)}` : 'You go on'} art={<Trophy look={cup.settings.trophy} size={84} glow />} />
+        <Card cls="is-pass" kicker={kickerOf(view.m)} title={`${sidesText(cup, view.m.absent ?? [])} didn't come`} line={view.next ? `You go on to ${matchName(view.next)}` : 'You go on'} art={<Trophy {...art} size={84} glow />} />
       );
     case 'waiting': {
       const after = view.m ? waitsFor(cup, view.m) : null;
@@ -236,20 +238,20 @@ export function Hero({ cup, mine, source, offline, onBracket }: HubViewProps & {
     }
     case 'missed':
       return (
-        <Card cls="is-out" kicker={kickerOf(view.m)} title={`You missed ${matchName(view.m)}`} line={view.place ? `You're out · ${ordinal(view.place)}` : "You're out"} art={<Trophy look={cup.settings.trophy} size={84} className="is-grey" />}>
+        <Card cls="is-out" kicker={kickerOf(view.m)} title={`You missed ${matchName(view.m)}`} line={view.place ? `You're out · ${ordinal(view.place)}` : "You're out"} art={<Trophy {...art} size={84} className="is-grey" />}>
           {keepWatching}
         </Card>
       );
     case 'out':
       return (
-        <Card cls="is-out" kicker={fmt} title={view.left ? 'You left the cup' : `You're out${view.place ? ` · ${ordinal(view.place)}` : ''}`} line="Cheer the others on" art={<Trophy look={cup.settings.trophy} size={84} className="is-grey" />}>
+        <Card cls="is-out" kicker={fmt} title={view.left ? 'You left the cup' : `You're out${view.place ? ` · ${ordinal(view.place)}` : ''}`} line="Cheer the others on" art={<Trophy {...art} size={84} className="is-grey" />}>
           {keepWatching}
         </Card>
       );
     default: {
       const n = cup.matches.filter((m) => m.status === 'live' && m.slots.length > 1).length;
       return (
-        <Card cls="is-watching" kicker={fmt} title="You're watching" line={live ? `${n === 1 ? '1 match' : `${n} matches`} live now` : 'No match is live right now'} art={live ? <span className="cup-hero-faces">{liveSides(cup, live).slice(0, 2).map((s) => <SideAvatars key={s} cup={cup} side={s} size="md" />)}</span> : <Trophy look={cup.settings.trophy} size={84} glow />}>
+        <Card cls="is-watching" kicker={fmt} title="You're watching" line={live ? `${n === 1 ? '1 match' : `${n} matches`} live now` : 'No match is live right now'} art={live ? <span className="cup-hero-faces">{liveSides(cup, live).slice(0, 2).map((s) => <SideAvatars key={s} cup={cup} side={s} size="md" />)}</span> : <Trophy {...art} size={84} glow />}>
           {live ? <WatchBtn cup={cup} m={live} source={source} primary /> : <button type="button" className="btn ghost" onClick={onBracket}>🏆 See the bracket</button>}
         </Card>
       );

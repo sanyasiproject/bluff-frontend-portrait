@@ -10,6 +10,7 @@ import { peekMyCups, primeCup, readyAlerts, useCupAlerts, useCupPlay, useMyCups,
 import { openCup, openCups, useCupNav } from './nav';
 import type { CupsSource } from './source';
 import { Trophy } from './Trophy';
+import { linkArt } from './trophyArt';
 import '../styles/cups.css';
 
 /** one ready match in the popup's list (several at once) */
@@ -235,7 +236,7 @@ function GuestStrip({ source, onLogin, className }: { source: CupsSource; onLogi
   return (
     <div className={cx('cup-strip', className)} role="region" aria-label="Cup invite">
       <button type="button" className="cup-strip-item is-invite" onClick={onLogin}>
-        <Trophy look={card?.trophy ?? 'gold'} size={30} glow />
+        <Trophy {...linkArt(card ?? {})} size={30} glow />
         <span className="cup-strip-text">
           <b data-no-translate>{card?.name ?? code}</b>
           <small>{nav.by ? `${nav.by} invited you` : "You're invited"}</small>
@@ -262,7 +263,7 @@ export function CupHomeStrip({ onLogin, className }: { onLogin?: () => void; cla
   return (
     <div className={cx('cup-strip', className)} role="region" aria-label="Your cups">
       <button type="button" className={cx('cup-strip-item', top.ready ? 'is-ready' : 'is-lobby')} disabled={!!opening} onClick={go}>
-        <Trophy look={top.trophy} size={30} glow={top.ready} />
+        <Trophy {...linkArt(data?.cups.find((c) => c.id === top.cupId) ?? top)} size={30} glow={top.ready} />
         <span className="cup-strip-text">
           <b data-no-translate>{top.name}</b>
           <small>{top.matchId && isOpening(top.cupId, top.matchId) ? 'Opening table…' : top.line}</small>

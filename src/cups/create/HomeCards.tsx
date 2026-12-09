@@ -4,12 +4,14 @@ import { useState, type CSSProperties } from 'react';
 import { GameArt } from '../../art/GameArt';
 import { Avatar } from '../../components/Avatar';
 import { cx } from '../../lib/cards';
-import { gameInfo, type CupCard, type CupFormat, type CupMatchView, type CupTrophy, type CupView } from '../../types';
+import { CUP_TIER_NAMES, gameInfo, type CupCard, type CupFormat, type CupMatchView, type CupTrophy, type CupView } from '../../types';
 import { Countdown, SideAvatars, isMySide } from '../bits';
 import { cupToast, prefetchGame, type CupMe } from '../kit';
 import { useCupView } from '../live';
 import type { CupsSource } from '../source';
+import { shelfCups } from '../shelf';
 import { Trophy } from '../Trophy';
+import { linkArt } from '../trophyArt';
 
 /** "⚔️ Knockout", "📊 Points table", "🧩 Groups" */
 export const FORMAT_CHIP: Record<CupFormat, string> = { knockout: '⚔️ Knockout', league: '📊 Points table', groups: '🧩 Groups' };
@@ -36,7 +38,7 @@ export function MyCupCard({ card, onOpen, style }: { card: CupCard; onOpen: (cod
   return (
     <button type="button" className={cx('cch-card', `is-${st.tone}`)} style={style} onClick={() => onOpen(card.code)}>
       <span className="cch-card-trophy" aria-hidden>
-        <Trophy look={card.trophy} size={40} glow={st.tone === 'won' || st.tone === 'ready'} />
+        <Trophy {...linkArt(card)} size={40} glow={st.tone === 'won' || st.tone === 'ready'} />
       </span>
       <span className="cch-card-body">
         <b className="cch-card-name" data-no-translate>
@@ -115,7 +117,7 @@ export function ReadyHero({ source, card, me, onOpen, offline }: { source: CupsS
       </div>
       <div className="cch-hero-main">
         <button type="button" className="cch-hero-cup" onClick={() => onOpen(card.code)}>
-          <Trophy look={card.trophy} size={20} />
+          <Trophy {...linkArt(card)} size={20} />
           <span data-no-translate>{card.name}</span>
           <i aria-hidden>›</i>
         </button>
@@ -145,8 +147,9 @@ export function ReadyHero({ source, card, me, onOpen, offline }: { source: CupsS
   );
 }
 
-/** my trophies in one slim strip (or a hint to win the first) */
+/** my named cups in one slim strip, best first, with "×N" (or a hint to win the first) */
 export function TrophyStrip({ trophies }: { trophies: CupTrophy[] }) {
+  const cups = shelfCups(trophies);
   return (
     <section className={cx('cch-shelf', trophies.length === 0 && 'empty')} aria-label="Trophy shelf">
       <header className="cch-shelf-head">
@@ -157,10 +160,11 @@ export function TrophyStrip({ trophies }: { trophies: CupTrophy[] }) {
         <p className="cch-shelf-hint">Win a cup to put its trophy here</p>
       ) : (
         <ul className="cch-shelf-row">
-          {trophies.map((t, i) => (
-            <li key={`${t.cupId}-${i}`} style={{ '--i': i } as CSSProperties} title={t.name}>
-              <Trophy look={t.trophy} size={34} glow={i === 0} />
-              <small data-no-translate>{t.name}</small>
+          {cups.map((c, i) => (
+            <li key={c.key} className={`tier-${c.tier}`} style={{ '--i': i } as CSSProperties} title={`${CUP_TIER_NAMES[c.tier]} · ${c.name}`}>
+              <Trophy kind={c.kind} tier={c.tier} size={34} />
+              <small>{c.name}</small>
+              <b className="cch-shelf-count">{`×${c.count}`}</b>
             </li>
           ))}
         </ul>

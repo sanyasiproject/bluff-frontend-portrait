@@ -9,6 +9,7 @@ import { cupSettingsProblems, cupSideRange, planShape } from '../engine';
 import { cupToast } from '../kit';
 import { primeCup } from '../live';
 import { Trophy } from '../Trophy';
+import { cupArt } from '../trophyArt';
 import { devOpen } from './dev';
 import { InviteCard, InviteSheet } from './InviteFriends';
 import { HowItWorks } from '../HowItWorks';
@@ -140,7 +141,7 @@ function LobbyCard({ cup, mine, me, source, offline, onLeave }: HubViewProps & {
     <section className={cx('cup-lobby-card', visitor && 'is-visitor')}>
       <span className="cup-lobby-rays" aria-hidden />
       <div className="cup-lobby-top">
-        <Trophy look={cup.settings.trophy} size={64} glow shine={!st.reason} />
+        <Trophy {...cupArt(cup)} size={64} glow shine={!st.reason} />
         <div className="cup-lobby-text">
           <FormatChip settings={cup.settings} />
           <h3>{title}</h3>

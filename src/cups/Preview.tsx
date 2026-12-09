@@ -1,5 +1,6 @@
 // Dev only: the cups screens on fake data, no server.
-// ?cupsPreview=home|create|lobby|teams|ko|ko4|league|groups|ipl|done|tiebreak|rests|match|over|busy|strip|ping|bracket|art
+// ?cupsPreview=home|create|lobby|teams|ko|ko4|league|groups|ipl|done|tiebreak|rests|match|over|busy|strip|ping|bracket|art|trophies
+// trophies: the named cups in every tier (&size=, &shelf=1: the shelves)
 // (tiebreak: a tie at a knockout cut being played again; rests: a finished 1v1 league ranked by points per game)
 // match: &all=1 (everyone here), &teams=1 (2v2), &four=1 (a game of 4 I watch), &hold=1 (the match is paused)
 // over: &next=series|champion|play|wait|out|four|boards|decider (&decided=1 is champion)
@@ -18,6 +19,7 @@ import type { CupsSource } from './source';
 const CupsScreen = lazy(() => import('./CupsScreen').then((m) => ({ default: m.CupsScreen })));
 const PreviewArt = lazy(() => import('./PreviewArt').then((m) => ({ default: m.PreviewArt })));
 const BracketPreview = lazy(() => import('./hub/BracketPreview').then((m) => ({ default: m.BracketPreview })));
+const TrophyPreview = lazy(() => import('./TrophyPreview').then((m) => ({ default: m.TrophyPreview })));
 
 const q = new URLSearchParams(location.search);
 const MODE = q.get('cupsPreview') || 'home';
@@ -97,6 +99,7 @@ export function CupsPreview() {
   } else if (MODE === 'strip') screen = <CupPreviewHome />;
   else if (MODE === 'art') screen = <PreviewArt />;
   else if (MODE === 'bracket') screen = <BracketPreview />;
+  else if (MODE === 'trophies') screen = <TrophyPreview />;
   else screen = <CupsScreen source={source} />;
   return (
     <CupPreviewShell me={MODE === 'strip' && q.has('guest') ? null : ME} source={source} online={!q.has('offline')} push={MODE === 'ping' ? (q.has('install') ? 'install' : 'off') : null}>

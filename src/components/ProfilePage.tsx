@@ -206,7 +206,7 @@ export function ProfilePage({ auth, onClose, onOpenAdmin, roomCode, onInvite, on
           </section>
           {/* cups won as trophies, once this account has played a cup */}
           {((s.cupsPlayed ?? 0) > 0 || (user.trophies?.length ?? 0) > 0) && (
-            <TrophyShelf trophies={user.trophies ?? []} won={s.cupsWon} played={s.cupsPlayed} className="panel" />
+            <TrophyShelf trophies={user.trophies ?? []} won={s.cupsWon} played={s.cupsPlayed} kinds={s.cupKinds} className="panel" />
           )}
           <ChessProfileButton auth={auth} />
           <GameStats stats={s} />

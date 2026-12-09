@@ -2,6 +2,7 @@
 import { cx } from '../lib/cards';
 import type { CupMatchLink } from '../types';
 import { Trophy } from './Trophy';
+import { linkArt } from './trophyArt';
 
 /** 1, ½, 1½ */
 export const pointsText = (n: number): string => {
@@ -24,7 +25,7 @@ export function CupRoomChip({ link, className }: { link: CupMatchLink; className
   const detail = [link.label, link.board > 0 ? (link.board === 3 ? 'Decider' : `Board ${link.board}`) : null, link.bestOf > 1 ? `Best of ${link.bestOf}` : null].filter(Boolean).join(' · ');
   return (
     <div className={cx('cup-room-chip', className)}>
-      <Trophy look={link.trophy} size={34} glow />
+      <Trophy {...linkArt(link)} size={34} glow />
       <span className="cup-room-chip-text">
         <b data-no-translate>{link.name}</b>
         <small>{detail}</small>

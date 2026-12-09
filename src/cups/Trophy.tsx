@@ -1,10 +1,17 @@
-// Cup trophies drawn in SVG (20 to 200 px): gold cup, silver star, diamond cup with gems, kalash with mango leaves
+// Cup trophies drawn in SVG (20 to 200 px): the named cups by tier (NamedTrophy), and the older looks: gold cup, silver star, diamond cup, kalash
 import { useId, type CSSProperties, type ReactNode } from 'react';
 import { cx } from '../lib/cards';
-import type { CupTrophyLook } from '../types';
+import type { CupKind, CupTier, CupTrophyLook } from '../types';
+import { NamedTrophy } from './trophy/Named';
+import { Grad, starFacets, starPath, url, type Id } from './trophy/svg';
 
 export interface TrophyProps {
-  look: CupTrophyLook;
+  /** an older trophy's look (used when there's no kind) */
+  look?: CupTrophyLook;
+  /** the named cup: its shape */
+  kind?: CupKind;
+  /** how hard it was to win: its metal and how strongly it shines (default Gold) */
+  tier?: CupTier;
   /** width and height in px (default 64) */
   size?: number;
   /** a soft halo behind it */
@@ -16,52 +23,11 @@ export interface TrophyProps {
   title?: string;
 }
 
-type Id = (name: string) => string;
 interface Look {
   glow: string;
   draw: (id: Id) => ReactNode;
   /** the solid parts, where the glint shows */
   clip: ReactNode;
-}
-
-const url = (id: string) => `url(#${id})`;
-
-/** a 5-point star path round (cx, cy) */
-function starPath(cx: number, cy: number, outer: number, inner: number): string {
-  const pts: string[] = [];
-  for (let i = 0; i < 10; i++) {
-    const r = i % 2 ? inner : outer;
-    const a = -Math.PI / 2 + (i * Math.PI) / 5;
-    pts.push(`${(cx + r * Math.cos(a)).toFixed(2)} ${(cy + r * Math.sin(a)).toFixed(2)}`);
-  }
-  return `M${pts.join('L')}Z`;
-}
-
-/** the star's facets: each point split in a lit half and a shaded half */
-function starFacets(cx: number, cy: number, outer: number, inner: number): { lit: string; shade: string } {
-  const at = (i: number) => {
-    const r = i % 2 ? inner : outer;
-    const a = -Math.PI / 2 + (i * Math.PI) / 5;
-    return `${(cx + r * Math.cos(a)).toFixed(2)} ${(cy + r * Math.sin(a)).toFixed(2)}`;
-  };
-  let lit = '';
-  let shade = '';
-  for (let p = 0; p < 10; p += 2) {
-    lit += `M${cx} ${cy}L${at((p + 9) % 10)}L${at(p)}Z`;
-    shade += `M${cx} ${cy}L${at(p)}L${at(p + 1)}Z`;
-  }
-  return { lit, shade };
-}
-
-/** a gradient from stops [offset, colour] */
-function Grad({ id, stops, vertical, x1, y1, x2, y2 }: { id: string; stops: [number, string][]; vertical?: boolean; x1?: number; y1?: number; x2?: number; y2?: number }) {
-  return (
-    <linearGradient id={id} x1={x1 ?? 0} y1={y1 ?? 0} x2={x2 ?? (vertical ? 0 : 1)} y2={y2 ?? (vertical ? 1 : 0)}>
-      {stops.map(([o, c]) => (
-        <stop key={o} offset={o} stopColor={c} />
-      ))}
-    </linearGradient>
-  );
 }
 
 const GOLD: [number, string][] = [[0, '#fff4b8'], [0.28, '#ffd54a'], [0.62, '#f2a51c'], [1, '#a85d05']];
@@ -251,9 +217,10 @@ const SPARKS: [number, number, number, number][] = [
 ];
 
 /** a cup's trophy, drawn */
-export function Trophy({ look, size = 64, glow, shine, className, title }: TrophyProps) {
+export function Trophy({ look, kind, tier, size = 64, glow, shine, className, title }: TrophyProps) {
   const base = 'tr' + useId().replace(/[^a-zA-Z0-9]/g, '');
   const id: Id = (name) => `${base}-${name}`;
+  if (kind || !look) return <NamedTrophy id={id} kind={kind ?? 'knockout'} tier={tier ?? 'gold'} size={size} glow={glow} shine={shine} className={className} title={title} />;
   const L = LOOKS[look] ?? gold;
   return (
     <svg

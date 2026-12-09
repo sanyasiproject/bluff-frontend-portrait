@@ -10,6 +10,7 @@ import { useCupPlay, useCupView } from './live';
 import { openCup } from './nav';
 import type { CupsSource } from './source';
 import { Trophy } from './Trophy';
+import { linkArt } from './trophyArt';
 import '../styles/cups.css';
 
 /** the cups engine, loaded the first time a cup game ends (every room's game over is in the first download; the engine isn't) */
@@ -220,7 +221,7 @@ export function CupGameOverBar({ view, source: given }: { view: RoomView; source
   return (
     <div className={cx('cup-go', link.decided && 'decided', loud && 'go')}>
       <div className="cup-go-head">
-        <Trophy look={link.trophy} size={40} glow shine={!!link.decided} />
+        <Trophy {...linkArt(link)} size={40} glow shine={!!link.decided} />
         <span className="cup-go-title">
           <b data-no-translate>{link.name}</b>
           <small>{[link.label, link.board === 3 ? 'Decider' : link.board > 0 ? `Board ${link.board}` : null, link.bestOf > 1 ? `Best of ${link.bestOf}` : null].filter(Boolean).join(' · ')}</small>

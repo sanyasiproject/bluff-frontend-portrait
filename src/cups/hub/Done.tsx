@@ -11,6 +11,7 @@ import { cupLink, cupToast, sfx } from '../kit';
 import { primeCup } from '../live';
 import { openCup } from '../nav';
 import { Trophy } from '../Trophy';
+import { cupArt, tierCupText } from '../trophyArt';
 import { WhatsAppGlyph } from './InviteFriends';
 import { MatchSheet } from './MatchSheet';
 import { HubTabs } from './Tabs';
@@ -94,14 +95,16 @@ function Ceremony({ cup, mine }: Pick<HubViewProps, 'cup' | 'mine'>) {
     }, 650);
     return () => window.clearTimeout(t);
   }, [cup.id, won]);
+  const art = cupArt(cup);
   return (
     <section className={cx('cup-cer', `look-${cup.settings.trophy}`, won && 'is-mine')}>
       <span className="cup-cer-rays" aria-hidden />
       {cup.settings.trophy === 'kalash' && <Toran />}
       <div className="cup-cer-top">
         <div className="cup-cer-trophy" ref={trophy}>
-          <Trophy look={cup.settings.trophy} size={120} glow shine title={cup.settings.name} />
+          <Trophy {...art} size={120} glow shine title={cup.settings.name} />
         </div>
+        <span className={cx('cup-cer-named', `tier-${art.tier}`)}>{tierCupText(art, cup.settings.teams)}</span>
         <span className="cup-ribbon">
           <b>{won ? 'You won!' : 'Champion'}</b>
         </span>
@@ -128,7 +131,7 @@ function Ended({ cup }: { cup: CupView }) {
   return (
     <section className="cup-cer is-ended">
       <div className="cup-cer-trophy">
-        <Trophy look={cup.settings.trophy} size={110} className="is-grey" />
+        <Trophy {...cupArt(cup)} size={110} className="is-grey" />
       </div>
       <span className="cup-ribbon is-grey">
         <b>Cup ended</b>

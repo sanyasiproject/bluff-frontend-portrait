@@ -9,6 +9,7 @@ import type { CupCore, CupMatchView, CupSrc, CupStageView, CupView } from '../..
 import { SideAvatars, sideLabel, teamOf } from '../bits';
 import { finalOf, ordinal, placeOrder, planCup, stageMembers, standings } from '../engine';
 import { Trophy } from '../Trophy';
+import { cupArt } from '../trophyArt';
 import '../../styles/cups.css';
 import '../../styles/cups-bracket.css';
 
@@ -859,7 +860,7 @@ function TrophyBox({ view, b, style }: { view: CupView; b: Box; style: CSSProper
   const ended = !champ && view.status === 'ended';
   return (
     <div className={cx('cup-bk-box', 'k-trophy', champ && 'won', ended && 'ended')} style={style}>
-      <Trophy look={view.settings.trophy} size={Math.round(b.w * 0.56)} glow={!!champ} shine={!!champ} />
+      <Trophy {...cupArt(view)} size={Math.round(b.w * 0.56)} glow={!!champ} shine={!!champ} />
       {champ && <SideAvatars cup={view} side={champ} size="sm" />}
       {champ && (
         <b className="cup-bk-champ" data-no-translate>
@@ -884,7 +885,7 @@ function FullBracket({ onClose, ...props }: BracketProps & { onClose: () => void
   return createPortal(
     <div className="cup-bk-full nt-scope" role="dialog" aria-modal aria-label="Bracket">
       <header className="cup-bk-full-head">
-        <Trophy look={props.cup.settings.trophy} size={30} />
+        <Trophy {...cupArt(props.cup)} size={30} />
         <b data-no-translate>{props.cup.settings.name}</b>
         <button type="button" className="cup-bk-close" onClick={onClose} aria-label="Close">
           ✕

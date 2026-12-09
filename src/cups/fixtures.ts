@@ -563,6 +563,10 @@ export const RESTS: CupView = view('c-rests', 'RESTS', P('priya'), baseSettings(
 export const FIXTURES: Record<string, CupView> = { lobby: LOBBY, teams: TEAMS, ko: KO, ko4: KO4, league: LEAGUE, groups: GROUPS, ipl: IPL, done: DONE, tiebreak: TIEBREAK, rests: RESTS };
 
 export const MY_TROPHIES: CupTrophy[] = [
+  { cupId: 'new-1', name: 'Diwali Knockout', trophy: 'gold', format: 'knockout', sides: 16, teams: false, partner: null, at: NOW - 2 * DAY, kind: 'knockout', tier: 'legend', players: 16, wins: 4 },
+  { cupId: 'new-2', name: 'Sunday Tables', trophy: 'silver', format: 'knockout', sides: 9, teams: false, partner: null, at: NOW - 6 * DAY, kind: 'tables', tier: 'silver', players: 9, wins: 2 },
+  { cupId: 'new-3', name: 'Office League', trophy: 'kalash', format: 'league', sides: 8, teams: false, partner: null, at: NOW - 9 * DAY, kind: 'league', tier: 'gold', players: 8, wins: 5 },
+  { cupId: 'new-4', name: 'Quick Knockout', trophy: 'gold', format: 'knockout', sides: 4, teams: false, partner: null, at: NOW - 12 * DAY, kind: 'knockout', tier: 'bronze', players: 4, wins: 2 },
   { cupId: 'old-1', name: 'Navratri Knockout', trophy: 'gold', format: 'knockout', sides: 8, teams: false, partner: null, at: NOW - 20 * DAY },
   { cupId: 'old-2', name: 'Chai Break League', trophy: 'kalash', format: 'league', sides: 5, teams: false, partner: null, at: NOW - 41 * DAY },
   { cupId: 'old-3', name: 'Jodi Masters', trophy: 'diamond', format: 'groups', sides: 6, teams: true, partner: 'Priya', at: NOW - 70 * DAY },

@@ -9,7 +9,7 @@ import { applyStyle, gamesText, joinText, MODE_INFO, type CupStyle, startSetting
 import { ReadyStep, type RuleKey } from './create/ReadyStep';
 import { StyleFlow, StyleStep } from './create/StyleStep';
 import { CupSummary } from './create/Summary';
-import { cupSettingsProblems } from './engine';
+import { CUP_KIND_LOOK, cupKindOf, cupSettingsProblems } from './engine';
 import { HowItWorks } from './HowItWorks';
 import { CupFullPage, cupToast, useCupGames, useCupMe } from './kit';
 import { useCupView } from './live';
@@ -127,7 +127,8 @@ export function CreateCup({ source, initial, editCode, onDone, onCancel }: Creat
     }
     setBusy(true);
     setError(null);
-    const rules = { ...s, name: s.name.trim() };
+    // the old trophy look follows the named cup, for older apps
+    const rules = { ...s, name: s.name.trim(), trophy: CUP_KIND_LOOK[cupKindOf(s)] };
     try {
       if (editCode) {
         const cup = edit.cup;

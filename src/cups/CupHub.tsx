@@ -13,6 +13,7 @@ import { CupFullPage, useCupMe, useCupOnline } from './kit';
 import { useCupView } from './live';
 import type { CupsSource } from './source';
 import { Trophy } from './Trophy';
+import { cupArt } from './trophyArt';
 import '../styles/cups-hub.css';
 
 export interface CupHubProps {
@@ -39,7 +40,7 @@ export function CupHub({ source, code, onBack, onEdit }: CupHubProps) {
   const props: HubViewProps = { cup, me, mine, source, offline: !online };
   const title = (
     <>
-      <Trophy look={cup.settings.trophy} size={30} className={cx(cup.status === 'ended' && 'is-grey')} />
+      <Trophy {...cupArt(cup)} size={30} className={cx(cup.status === 'ended' && 'is-grey')} />
       <span className="cup-hub-name" data-no-translate>
         {cup.settings.name}
       </span>

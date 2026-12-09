@@ -12,6 +12,7 @@ import { useCupView } from './live';
 import { openCup } from './nav';
 import type { CupsSource } from './source';
 import { Trophy } from './Trophy';
+import { linkArt } from './trophyArt';
 import '../styles/cups.css';
 
 /** one expected player */
@@ -171,7 +172,7 @@ export function CupMatchLobby({ view, actions, source }: { view: RoomView; actio
           ‹ 🏆 Back to cup
         </button>
         <div className="cup-ml-title">
-          <Trophy look={link.trophy} size={46} glow shine />
+          <Trophy {...linkArt(link)} size={46} glow shine />
           <span>
             <b data-no-translate>{link.name}</b>
             <small>{detail}</small>
