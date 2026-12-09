@@ -1,5 +1,5 @@
 // Trophies grouped by named cup for shelves: each cup's best tier, how many times it was won, the latest one
-import { CUP_KINDS, CUP_TIER_NAMES, CUP_TIERS, type CupKind, type CupTier, type CupTrophy } from '../types';
+import { CUP_KINDS, CUP_TIER_NAMES, CUP_TIERS, CUPS, cupShelfKey, type CupKind, type CupTier, type CupTrophy, type FeaturedCup } from '../types';
 import { cupKindName, trophyKind, trophyTier } from './engine';
 
 const TIER_ICONS: Record<CupTier, string> = { bronze: '🥉', silver: '🥈', gold: '🥇', legend: '👑' };
@@ -27,7 +27,7 @@ export function shelfCups(trophies: CupTrophy[], kinds?: Partial<Record<CupKind,
   for (const t of trophies) {
     const kind = trophyKind(t);
     const tier = trophyTier(t);
-    const key = `${kind}:${t.teams ? 'team' : 'solo'}`;
+    const key = cupShelfKey(kind, t.teams);
     const got = byKey.get(key);
     if (!got) byKey.set(key, { key, kind, teams: t.teams, name: cupKindName(kind, t.teams), tier, count: 1, last: t });
     else {
@@ -46,3 +46,13 @@ export function shelfCups(trophies: CupTrophy[], kinds?: Partial<Record<CupKind,
   }
   return out.sort((a, b) => CUP_TIERS.indexOf(b.tier) - CUP_TIERS.indexOf(a.tier) || CUP_KINDS.indexOf(a.kind) - CUP_KINDS.indexOf(b.kind) || Number(a.teams) - Number(b.teams));
 }
+
+/** the trophy case on a profile: the pinned cups in their order, or the single best when none are pinned */
+export function caseCups(featured: FeaturedCup[] | undefined, trophies: CupTrophy[] | undefined, kinds?: Partial<Record<CupKind, number>>): ShelfCup[] {
+  const shelf = shelfCups(trophies ?? [], kinds);
+  const pinned = (featured ?? []).flatMap((f) => shelf.find((c) => c.key === cupShelfKey(f.kind, f.teams)) ?? []).slice(0, CUPS.featuredMax);
+  return pinned.length > 0 ? pinned : shelf.slice(0, 1);
+}
+
+/** "Legend · Knockout Cup · won ×4" */
+export const caseTipText = (c: ShelfCup): string => `${CUP_TIER_NAMES[c.tier]} · ${c.name} · won ×${c.count}`;

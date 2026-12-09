@@ -387,3 +387,15 @@ export function CupPreviewHome() {
     </Suspense>
   ) : null;
 }
+
+// dev only (dropped from production builds): the app's player sheet and profile with trophies pinned
+const PreviewCase = import.meta.env.DEV ? lazy(() => import('../components/TrophyCasePreview').then((m) => ({ default: m.TrophyCasePreview }))) : null;
+
+/** dev previews: someone's player sheet (sheet) or my profile (profile) with a trophy case; fail: saving pins fails */
+export function CupPreviewCase({ screen, fail }: { screen: 'sheet' | 'profile'; fail?: boolean }) {
+  return PreviewCase ? (
+    <Suspense fallback={null}>
+      <PreviewCase screen={screen} fail={fail} />
+    </Suspense>
+  ) : null;
+}

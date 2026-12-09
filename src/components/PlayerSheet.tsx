@@ -14,6 +14,7 @@ import { PastSeasons, RankChip } from './Ranked';
 import { RivalPanel } from './Rivals';
 import { MuteButton } from './MuteButton';
 import { TrophyShelf } from '../cups/TrophyShelf';
+import { TrophyCase } from '../cups/TrophyCase';
 
 const pct = (n: number | null) => (n === null ? '–' : `${n}%`);
 
@@ -119,6 +120,8 @@ export function PlayerSheet({ auth, name, username, level, avatar = null, childr
         {/* this season's ranked division (everyone starts at Bronze), then earlier seasons */}
         {p && <RankChip rank={p.rank} />}
         {p && <PastSeasons seasons={p.seasons} />}
+        {/* the cups they pinned to show, or their best one */}
+        {p && <TrophyCase featured={p.featuredCups} trophies={p.trophies} kinds={p.stats.cupKinds} className="player-case" />}
         {!username && <p className="muted small">Guest player · no account, so no profile</p>}
         {username && !auth.user && <p className="muted small">Log in to see player profiles</p>}
       </div>

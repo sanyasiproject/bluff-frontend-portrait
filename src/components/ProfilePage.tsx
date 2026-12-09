@@ -3,7 +3,7 @@ import { cx } from '../lib/cards';
 import { formatCoins, signedCoins } from '../lib/coins';
 import { monthYear } from '../lib/dates';
 import { achievementsOf, levelInfo, percent, winStreak } from '../lib/progress';
-import { divisionOf, LOGIN_BONUS, RANK_DIVISIONS, rankName, type GamePage, type GameSummary, type ProfileOverview } from '../types';
+import { cupShelfKey, divisionOf, LOGIN_BONUS, RANK_DIVISIONS, rankName, type GamePage, type GameSummary, type ProfileOverview } from '../types';
 import type { Auth } from '../useAuth';
 import type { InviteAck } from '../useBluff';
 import { Avatar } from './Avatar';
@@ -36,6 +36,7 @@ import { ProfileTabs, useProfileTab } from './ProfileTabs';
 import { Rolling } from './Rolling';
 import { plural } from '../lib/common';
 import { TrophyShelf } from '../cups/TrophyShelf';
+import { TrophyCase } from '../cups/TrophyCase';
 
 interface Props {
   auth: Auth;
@@ -102,6 +103,8 @@ export function ProfilePage({ auth, onClose, onOpenAdmin, roomCode, onInvite, on
           <span className="level-badge">Lv {lvl.level}</span>
         </div>
         <h2 className="profile-name" data-no-translate>{user.displayName}</h2>
+        {/* my trophy case: the pinned cups, or my best one */}
+        <TrophyCase featured={user.featuredCups} trophies={user.trophies} kinds={s.cupKinds} mini className="profile-case" />
         <p className="muted">
           @{user.username} · Joined {monthYear(user.createdAt)}
           {user.role === 'admin' && <span className="tag">Admin</span>}
@@ -206,7 +209,15 @@ export function ProfilePage({ auth, onClose, onOpenAdmin, roomCode, onInvite, on
           </section>
           {/* cups won as trophies, once this account has played a cup */}
           {((s.cupsPlayed ?? 0) > 0 || (user.trophies?.length ?? 0) > 0) && (
-            <TrophyShelf trophies={user.trophies ?? []} won={s.cupsWon} played={s.cupsPlayed} kinds={s.cupKinds} className="panel" />
+            <TrophyShelf
+              trophies={user.trophies ?? []}
+              won={s.cupsWon}
+              played={s.cupsPlayed}
+              kinds={s.cupKinds}
+              className="panel"
+              pins={(user.featuredCups ?? []).map((c) => cupShelfKey(c.kind, c.teams))}
+              onPins={auth.setFeaturedCups}
+            />
           )}
           <ChessProfileButton auth={auth} />
           <GameStats stats={s} />

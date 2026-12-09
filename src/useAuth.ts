@@ -185,6 +185,11 @@ export function useAuth() {
       const res = await api<{ user: PublicUser }>('/me/back', { body: { back }, token });
       setUser(res.user);
     },
+    /** named cups pinned to the profile, in order (shelf keys, at most 3); throws with the server's reason */
+    setFeaturedCups: async (keys: string[]) => {
+      const res = await api<{ user: PublicUser }>('/me/featured-cups', { body: { keys }, token });
+      setUser(res.user);
+    },
     /** this account finished or skipped a practice lesson; a local copy covers a failed request */
     markTutorial: async (game: GameKind) => {
       if (!token) return;

@@ -1,6 +1,6 @@
 // Dev only: the cups screens on fake data, no server.
 // ?cupsPreview=home|create|lobby|teams|ko|ko4|league|groups|ipl|done|tiebreak|rests|match|over|busy|strip|ping|bracket|art|trophies
-// trophies: the named cups in every tier (&size=, &shelf=1: the shelves)
+// trophies: the named cups in every tier (&size=, &shelf=1: the shelves, &pins=1: my pins; &sheet=1 / &profile=1: the trophy case)
 // (tiebreak: a tie at a knockout cut being played again; rests: a finished 1v1 league ranked by points per game)
 // match: &all=1 (everyone here), &teams=1 (2v2), &four=1 (a game of 4 I watch), &hold=1 (the match is paused)
 // over: &next=series|champion|play|wait|out|four|boards|decider (&decided=1 is champion)
