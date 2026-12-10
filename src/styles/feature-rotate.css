@@ -1,0 +1,68 @@
+/* Home's big featured game changing every few seconds: the new game slides in, a gold line fills while it stays */
+.nt-feature-swap {
+  animation: nt-feature-in 0.5s ease-out backwards;
+}
+
+.nt-feature-art.nt-feature-swap {
+  animation-name: nt-feature-art-in;
+  animation-duration: 0.7s;
+}
+
+.nt-feature-timer {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  height: 3px;
+  background: linear-gradient(90deg, var(--nt-gold-lo, #c98a00), var(--nt-gold, #ffc531));
+  opacity: 0.85;
+  transform-origin: left center;
+  animation: nt-feature-timer var(--rotate-ms, 4500ms) linear forwards;
+  pointer-events: none;
+}
+
+.nt-feature.is-held .nt-feature-timer {
+  animation-play-state: paused;
+}
+
+@keyframes nt-feature-in {
+  from {
+    opacity: 0;
+    transform: translateX(22px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes nt-feature-art-in {
+  from {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes nt-feature-timer {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nt-feature-swap {
+    animation: none;
+  }
+
+  .nt-feature-timer {
+    display: none;
+  }
+}

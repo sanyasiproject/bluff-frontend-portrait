@@ -372,7 +372,7 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
           {settings && maint && <MaintenanceCard settings={settings} />}
 
           {/* the featured game's big Play picks it and opens the create card */}
-          <FeaturedGame kind={featured} settings={settings} onPlay={() => pickGame(featured)} />
+          <FeaturedGame kind={featured} settings={settings} onPlay={pickGame} />
 
           <GameHub picked={picked} settings={settings} onPick={pickGame} />
 
