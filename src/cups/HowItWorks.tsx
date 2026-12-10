@@ -6,7 +6,7 @@ import { MODE_INFO, joinText, roundsText, styleOf } from './create/presets';
 import { StyleArt } from './create/StyleArt';
 import { StyleFlow } from './create/StyleStep';
 import { CupModal } from './kit';
-import { SampleCup } from './SampleCup';
+import { SampleCup, type SampleTab } from './SampleCup';
 import '../styles/cups-create.css';
 
 export interface HowItWorksProps {
@@ -104,7 +104,7 @@ function goodToKnow(s: CupSettings): Line[] {
 
 /** the steps and rules as a picture and two short lists, and a sample cup of this style to play through */
 function HowBody({ settings: s }: { settings: CupSettings }) {
-  const [sample, setSample] = useState(false);
+  const [sample, setSample] = useState<SampleTab | null>(null);
   return (
     <div className="ccx-how">
       <figure className="ccx-how-art">
@@ -130,10 +130,15 @@ function HowBody({ settings: s }: { settings: CupSettings }) {
           </li>
         ))}
       </ul>
-      <button type="button" className="btn ghost small csx-open" onClick={() => setSample(true)}>
-        ▶ See an example with 8 players
-      </button>
-      {sample && <SampleCup start={styleOf(s)} onClose={() => setSample(false)} />}
+      <div className="csx-opens">
+        <button type="button" className="btn ghost small csx-open" onClick={() => setSample(styleOf(s))}>
+          ▶ See an example with 8 players
+        </button>
+        <button type="button" className="btn ghost small csx-open" onClick={() => setSample('games')}>
+          🎮 Points per game
+        </button>
+      </div>
+      {sample && <SampleCup start={sample} kinds={[...new Set(s.games.list.map((g) => g.game))]} rule={s.points} onClose={() => setSample(null)} />}
     </div>
   );
 }

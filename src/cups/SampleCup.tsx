@@ -1,8 +1,11 @@
-// "See a sample cup": made-up players go through each cup style step by step (who plays whom, who goes on, the points table, the winner)
+// "See a sample cup": made-up players go through each cup style step by step (who plays whom, who goes on, the points table, the winner),
+// and a 🎮 Points per game tab: how each game ranks its players and the cup points per place
 import { useEffect, useState, type CSSProperties } from 'react';
 import { cx } from '../lib/cards';
+import type { CupPointsRule, GameKind } from '../types';
 import type { CupStyle } from './create/presets';
-import { CupModal } from './kit';
+import { GamePoints } from './GamePoints';
+import { CupModal, useCupGames } from './kit';
 import { SAMPLE_CUPS, SAMPLE_PLAYERS, type SampleBlock, type SampleGame } from './sampleCups';
 import { Trophy } from './Trophy';
 import '../styles/cups-sample.css';
@@ -112,9 +115,13 @@ function Block({ b }: { b: SampleBlock }) {
   );
 }
 
-/** the sample cups in a popup: a tab per style, Back / Next and Auto play through its steps */
-export function SampleCup({ start = 'ko', onClose }: { start?: CupStyle; onClose: () => void }) {
-  const [style, setStyle] = useState<CupStyle>(start);
+/** a style's sample, or the points per game */
+export type SampleTab = CupStyle | 'games';
+
+/** the sample cups in a popup: a tab per style, Back / Next and Auto play through its steps; the last tab is points per game (kinds: a cup's own games, else every listed game) */
+export function SampleCup({ start = 'ko', onClose, kinds, rule }: { start?: SampleTab; onClose: () => void; kinds?: GameKind[]; rule?: CupPointsRule }) {
+  const listed = useCupGames();
+  const [style, setStyle] = useState<SampleTab>(start);
   const [step, setStep] = useState(0);
   const [auto, setAuto] = useState(false);
   const cup = SAMPLE_CUPS.find((c) => c.style === style) ?? SAMPLE_CUPS[0];
@@ -129,7 +136,7 @@ export function SampleCup({ start = 'ko', onClose }: { start?: CupStyle; onClose
     return () => window.clearTimeout(t);
   }, [auto, step, last]);
 
-  const pick = (s: CupStyle) => {
+  const pick = (s: SampleTab) => {
     setStyle(s);
     setStep(0);
     setAuto(false);
@@ -144,7 +151,7 @@ export function SampleCup({ start = 'ko', onClose }: { start?: CupStyle; onClose
       <div className="csx">
         <header className="csx-head">
           <h3>See a sample cup</h3>
-          <p className="muted small">8 made-up players. Tap Next to see how they move through the cup.</p>
+          <p className="muted small">{style === 'games' ? 'How each game decides 1st, 2nd, 3rd… and the cup points for each place.' : '8 made-up players. Tap Next to see how they move through the cup.'}</p>
         </header>
         <div className="csx-tabs" role="tablist" aria-label="Cup style">
           {SAMPLE_CUPS.map((c) => (
@@ -152,40 +159,57 @@ export function SampleCup({ start = 'ko', onClose }: { start?: CupStyle; onClose
               {c.name}
             </button>
           ))}
-        </div>
-        <div className="csx-stage" key={`${style}:${step}`} aria-live="polite">
-          <p className="csx-step-no">
-            {`Step ${step + 1} of ${cup.steps.length}`} · <b>{now.title}</b>
-          </p>
-          <p className="csx-say">{now.say}</p>
-          <div className="csx-blocks">
-            {now.blocks.map((b, i) => (
-              <Block key={i} b={b} />
-            ))}
-          </div>
-        </div>
-        <footer className="csx-foot">
-          <button type="button" className="btn ghost small" disabled={step === 0} onClick={() => (setAuto(false), setStep((s) => Math.max(0, s - 1)))}>
-            ‹ Back
+          <button type="button" role="tab" aria-selected={style === 'games'} className={cx('csx-tab', style === 'games' && 'on')} onClick={() => pick('games')}>
+            🎮 Points per game
           </button>
-          <span className="csx-dots" aria-hidden>
-            {cup.steps.map((_, i) => (
-              <i key={i} className={cx(i === step && 'on', i < step && 'done')} />
-            ))}
-          </span>
-          <button type="button" className="btn ghost small" onClick={play}>
-            {auto ? '⏸ Pause' : step >= last ? '↺ Again' : '▶ Auto play'}
-          </button>
-          {step < last ? (
-            <button type="button" className="btn primary small" onClick={() => (setAuto(false), setStep((s) => s + 1))}>
-              Next ›
-            </button>
-          ) : (
-            <button type="button" className="btn primary small" onClick={onClose}>
-              Got it
-            </button>
-          )}
-        </footer>
+        </div>
+        {style === 'games' ? (
+          <>
+            <GamePoints kinds={kinds ?? listed.map((g) => g.kind)} rule={rule} />
+            <footer className="csx-foot">
+              <span />
+              <button type="button" className="btn primary small" onClick={onClose}>
+                Got it
+              </button>
+            </footer>
+          </>
+        ) : (
+          <>
+            <div className="csx-stage" key={`${style}:${step}`} aria-live="polite">
+              <p className="csx-step-no">
+                {`Step ${step + 1} of ${cup.steps.length}`} · <b>{now.title}</b>
+              </p>
+              <p className="csx-say">{now.say}</p>
+              <div className="csx-blocks">
+                {now.blocks.map((b, i) => (
+                  <Block key={i} b={b} />
+                ))}
+              </div>
+            </div>
+            <footer className="csx-foot">
+              <button type="button" className="btn ghost small" disabled={step === 0} onClick={() => (setAuto(false), setStep((s) => Math.max(0, s - 1)))}>
+                ‹ Back
+              </button>
+              <span className="csx-dots" aria-hidden>
+                {cup.steps.map((_, i) => (
+                  <i key={i} className={cx(i === step && 'on', i < step && 'done')} />
+                ))}
+              </span>
+              <button type="button" className="btn ghost small" onClick={play}>
+                {auto ? '⏸ Pause' : step >= last ? '↺ Again' : '▶ Auto play'}
+              </button>
+              {step < last ? (
+                <button type="button" className="btn primary small" onClick={() => (setAuto(false), setStep((s) => s + 1))}>
+                  Next ›
+                </button>
+              ) : (
+                <button type="button" className="btn primary small" onClick={onClose}>
+                  Got it
+                </button>
+              )}
+            </footer>
+          </>
+        )}
       </div>
     </CupModal>
   );
