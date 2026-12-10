@@ -41,6 +41,8 @@ export const D: Dict = {
   'Each blocked word is 2 to 30 characters': 'हर रोका गया शब्द 2 से 30 अक्षर का हो',
   'Up to 300 blocked words': 'ज़्यादा से ज़्यादा 300 रोके गए शब्द',
   'Voice is turned off for now': 'आवाज़ अभी बंद है',
+  'Voice is turned off in cups for now': 'कप में आवाज़ अभी बंद है',
+  'Voice in cups': 'कप में आवाज़',
   // Profile → Change password with the admin's code
   'Change password': 'पासवर्ड बदलो',
   'The admin turned this on for you. Enter the 6-digit code they sent you and pick a new password.': 'एडमिन ने यह आपके लिए चालू किया है। उनका भेजा 6 अंकों का कोड डालो और नया पासवर्ड चुनो।',

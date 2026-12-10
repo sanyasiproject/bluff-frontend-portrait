@@ -1,4 +1,4 @@
-// A cup match room before its game: the match, the game, who's here and who we wait for, the join timer and 👋 Nudge; it starts by itself
+// A cup match room before its game: the match, the game, who's here and who we wait for, the join timer, 👋 Nudge and live voice; it starts by itself
 import { useState, type CSSProperties } from 'react';
 import { GameArt } from '../art/GameArt';
 import { Avatar } from '../components/Avatar';
@@ -7,7 +7,7 @@ import { cx } from '../lib/cards';
 import { gameInfo, type CupView, type RoomView } from '../types';
 import { Countdown, teamOf } from './bits';
 import { pointsText, seriesText } from './CupRoomChip';
-import { cupToast, useCupMe, useServerNow, type CupRoomActions } from './kit';
+import { CupVoice, cupToast, useCupMe, useServerNow, type CupRoomActions } from './kit';
 import { useCupView } from './live';
 import { openCup } from './nav';
 import type { CupsSource } from './source';
@@ -226,6 +226,9 @@ export function CupMatchLobby({ view, actions, source }: { view: RoomView; actio
               )}
             </p>
             {!allHere && !hold && mine?.here && <NudgeButton source={source} cupId={link.cupId} matchId={link.matchId} who={missing.length === 1 && missing[0].name ? missing[0].name : 'them'} />}
+          </div>
+          <div className="cup-ml-voice">
+            <CupVoice view={view} onToast={actions.toast} />
           </div>
           {!mine && <p className="cup-ml-watch">👀 You're watching this match</p>}
         </section>

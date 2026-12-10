@@ -3,6 +3,7 @@
 import { lazy, Suspense, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { BackButton } from '../components/BackButton';
 import { WhatsAppIcon } from '../components/Icons';
+import { LiveVoiceButtons, LiveVoiceNotice } from '../components/LiveVoice';
 import { Backdrop, GameOver } from '../components/Overlays';
 import { RoomVoteContext } from '../components/RemoveVote';
 import { Toasts } from '../components/Toasts';
@@ -398,4 +399,16 @@ export function CupPreviewCase({ screen, fail }: { screen: 'sheet' | 'profile'; 
       <PreviewCase screen={screen} fail={fail} />
     </Suspense>
   ) : null;
+}
+
+// ---------- live voice ----------
+
+/** 🔊 Hear and 🎙️ Mic for the match's players, like any room (hidden while the admin has voice in cups off) */
+export function CupVoice({ view, onToast }: { view: RoomView; onToast: (text: string) => void }) {
+  return (
+    <>
+      <LiveVoiceButtons view={view} onToast={onToast} wide />
+      <LiveVoiceNotice />
+    </>
+  );
 }

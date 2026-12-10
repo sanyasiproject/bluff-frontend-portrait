@@ -364,6 +364,8 @@ export async function setMic(on: boolean): Promise<string | null> {
 export function voiceAllowed(view: RoomView, id: string | null): boolean {
   // an admin turned live voice off for the whole app
   if (!chatOn('voice', getAppSettings())) return false;
+  // the admin turned voice off in cup match rooms
+  if (view.cupMatch && !chatOn('cupVoice', getAppSettings())) return false;
   const seat = view.players.find((p) => p.id === id);
   if (seat) return !!seat.registered && !seat.bot && !!view.config.voice;
   const w = view.watchers.find((x) => x.id === id);
