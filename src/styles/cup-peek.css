@@ -1,0 +1,19 @@
+/* The whole cup over a match: its page in a layer above the table (and its sheets), the 🏆 button beside the voice buttons */
+.cup-peek {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+}
+
+.cup-peek-wait {
+  display: grid;
+  height: 100%;
+  place-items: center;
+  background: rgba(12, 6, 34, 0.85);
+  font-size: 48px;
+}
+
+.cup-peek-wide {
+  align-self: center;
+  margin-top: 6px;
+}

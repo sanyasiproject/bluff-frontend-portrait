@@ -22,6 +22,15 @@ export const D: Dict = {
   '10 mics are on already. Try again when someone turns theirs off': '10 माइक पहले से चालू हैं। किसी के माइक बंद करने पर फिर कोशिश करें',
   'Could not turn voice on': 'आवाज़ चालू नहीं हो सकी',
   'Could not turn the mic on': 'माइक चालू नहीं हो सका',
+  // the whole cup over a match
+  Cup: 'कप',
+  '🏆 See the whole cup ›': '🏆 पूरा कप देखें ›',
+  // admin 🏆 Cups
+  'Every cup in the lobby or running. Open one to see every match, the bracket or table and the players, and 👀 Watch any match. No host approval needed.': 'लॉबी में या चल रहे सभी कप। किसी को खोलें और हर मैच, ब्रैकेट या टेबल और खिलाड़ी देखें, और 👀 कोई भी मैच देखें। होस्ट की इजाज़त नहीं चाहिए।',
+  '👀 Open cup ›': '👀 कप खोलें ›',
+  'No cups right now.': 'अभी कोई कप नहीं।',
+  Running: 'चल रहा है',
+  Lobby: 'लॉबी',
 };
 
 export const P: Pattern[] = [

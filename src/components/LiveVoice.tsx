@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { CupPeekButton } from '../cups/CupPeek';
 import { CupVoiceButtons } from '../cups/voice/CupVoiceButtons';
 import { useCupVoice } from '../cups/voice/engine';
 import { useAppSettings } from '../lib/appSettings';
@@ -16,8 +17,14 @@ export function LiveVoiceSync({ view }: { view: RoomView | null }) {
 
 /** 🔊 hear and 🎙️ talk, each saying ON or OFF; for logged-in players with a seat (and watchers while the host lets them talk), while the host has voice on. wide: the lobby row, with words */
 export function LiveVoiceButtons({ view, onToast, wide = false }: { view: RoomView; onToast: (text: string) => void; wide?: boolean }) {
-  // a cup match room: everyone in the cup talks together
-  if (view.cupMatch) return <CupVoiceButtons cupId={view.cupMatch.cupId} wide={wide} />;
+  // a cup match room: 🏆 the whole cup over the game, and everyone in the cup talks together
+  if (view.cupMatch)
+    return (
+      <span className="live-voice cup-table-tools">
+        <CupPeekButton link={view.cupMatch} />
+        <CupVoiceButtons cupId={view.cupMatch.cupId} wide={wide} />
+      </span>
+    );
   return <RoomVoiceButtons view={view} onToast={onToast} wide={wide} />;
 }
 

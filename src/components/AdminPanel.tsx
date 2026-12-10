@@ -18,6 +18,7 @@ import { AdminSwitches } from "./AdminSwitches";
 import { AdminGames } from "./AdminGames";
 import { AdminEconomy } from "./AdminEconomy";
 import "../styles/admin-ops.css";
+import { AdminCups } from "./AdminCups";
 import { AdminRooms, takeBackToRooms } from "./AdminRooms";
 import { AdminUserPage } from "./AdminUserPage";
 import { BackButton } from "./BackButton";
@@ -29,7 +30,7 @@ import { DAY_MS } from '../lib/common';
 
 type SwitchKey = "guestsAllowed" | "pushInvites";
 
-type AdminTab = "stats" | "users" | "switches" | "games" | "economy" | "rooms";
+type AdminTab = "stats" | "users" | "switches" | "games" | "economy" | "rooms" | "cups";
 const ADMIN_TABS: { id: AdminTab; icon: string; label: string }[] = [
   { id: "stats", icon: "📊", label: "Stats" },
   { id: "users", icon: "👥", label: "Users" },
@@ -37,6 +38,7 @@ const ADMIN_TABS: { id: AdminTab; icon: string; label: string }[] = [
   { id: "games", icon: "🎮", label: "Games" },
   { id: "economy", icon: "🪙", label: "Economy" },
   { id: "rooms", icon: "🚪", label: "Rooms" },
+  { id: "cups", icon: "🏆", label: "Cups" },
 ];
 
 /** which day of the season it is (day 1 is the day it started); null when the server doesn't know */
@@ -371,6 +373,7 @@ export function AdminPanel({
       {tab === "games" && <AdminGames auth={auth} />}
       {tab === "economy" && <AdminEconomy auth={auth} onOpenUser={setOpenId} />}
       {tab === "rooms" && <AdminRooms auth={auth} onWatch={onWatch} />}
+      {tab === "cups" && <AdminCups auth={auth} onLeave={onBack} />}
 
       {tab === "users" && (
         <>

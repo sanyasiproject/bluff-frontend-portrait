@@ -1,0 +1,79 @@
+/* Admin 🏆 Cups: a card per cup in the lobby or running, with Open */
+.acx {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.acx-head {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.acx-head p {
+  margin: 0;
+}
+
+.acx-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.acx-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.acx-card.is-running {
+  border-color: rgba(255, 197, 49, 0.45);
+}
+
+.acx-top {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.acx-name {
+  overflow: hidden;
+  font-size: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.acx-status {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.acx-status.running {
+  background: rgba(74, 222, 128, 0.18);
+  color: #86efac;
+}
+
+.acx-line {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.acx-open {
+  align-self: flex-start;
+  margin-top: 4px;
+}

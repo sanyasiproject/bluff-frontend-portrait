@@ -20,6 +20,7 @@ import { watcherMuted } from '../lib/watchTalk';
 import { SazaTag } from './Saza';
 import { StreakMark, TurnCountdown } from './TurnTimer';
 import { CupRoomChip } from '../cups/CupRoomChip';
+import { CupPeekButton } from '../cups/CupPeek';
 
 // Table pieces other screens share (seat, seat sheet, game menu), kept apart so the Bluff table can load lazily
 
@@ -193,7 +194,12 @@ export function GameMenu({
   return (
     <Backdrop onClose={onClose}>
       <h3>Room {view.code}</h3>
-      {view.cupMatch && <CupRoomChip link={view.cupMatch} />}
+      {view.cupMatch && (
+        <>
+          <CupRoomChip link={view.cupMatch} />
+          <CupPeekButton link={view.cupMatch} wide />
+        </>
+      )}
       <p className="game-rules-line">
         {c.game !== 'rang' && !isPlugged(c.game) && `${c.decks === 2 ? '2 decks' : '1 deck'} · `}
         {isPlugged(c.game)
