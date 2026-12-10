@@ -364,8 +364,8 @@ export async function setMic(on: boolean): Promise<string | null> {
 export function voiceAllowed(view: RoomView, id: string | null): boolean {
   // an admin turned live voice off for the whole app
   if (!chatOn('voice', getAppSettings())) return false;
-  // the admin turned voice off in cup match rooms
-  if (view.cupMatch && !chatOn('cupVoice', getAppSettings())) return false;
+  // cup match rooms use the cup's voice instead
+  if (view.cupMatch) return false;
   const seat = view.players.find((p) => p.id === id);
   if (seat) return !!seat.registered && !seat.bot && !!view.config.voice;
   const w = view.watchers.find((x) => x.id === id);
@@ -391,7 +391,7 @@ export function syncLiveVoice(view: RoomView | null): void {
   if (!isOn()) {
     // 🔊 is on by default: once per room for a seated, logged-in player while the room allows voice (the mic stays off)
     const seat = view.players.find((p) => p.id === meId);
-    if (!autoHeard && !hearOffHere && !busy && !joining && seat?.registered && view.config.voice && chatOn('voice', getAppSettings())) {
+    if (!autoHeard && !hearOffHere && !busy && !joining && seat?.registered && view.config.voice && !view.cupMatch && chatOn('voice', getAppSettings())) {
       autoHeard = true;
       void setHear(true, true);
     }

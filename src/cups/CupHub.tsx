@@ -14,6 +14,8 @@ import { useCupView } from './live';
 import type { CupsSource } from './source';
 import { Trophy } from './Trophy';
 import { cupArt } from './trophyArt';
+import { CupVoiceButtons } from './voice/CupVoiceButtons';
+import { useCupVoicePage } from './voice/follow';
 import '../styles/cups-hub.css';
 
 export interface CupHubProps {
@@ -30,6 +32,8 @@ export function CupHub({ source, code, onBack, onEdit }: CupHubProps) {
   const me = devMe(useCupMe(), cup);
   const online = useCupOnline();
   const [dialog, setDialog] = useState<HubDialog>(firstDialog);
+  // the cup's voice follows its page (ended cups: none)
+  useCupVoicePage(cup && cup.status !== 'ended' ? cup.id : null);
   if (!cup)
     return (
       <CupFullPage title="Cup" onBack={onBack} className="cups-split cup-hub is-loading">
@@ -48,6 +52,7 @@ export function CupHub({ source, code, onBack, onEdit }: CupHubProps) {
   );
   const actions = (
     <>
+      {cup.status !== 'ended' && <CupVoiceButtons cupId={cup.id} />}
       <CodeChip cup={cup} me={me} />
       <HubMenu cup={cup} mine={mine} onEdit={onEdit} onDialog={setDialog} />
     </>

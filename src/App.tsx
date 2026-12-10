@@ -7,6 +7,7 @@ import { GiftPopup } from './components/GiftPopup';
 import { Reactions } from './components/Reactions';
 import { ShopFx } from './components/ShopFx';
 import { LiveVoiceSync } from './components/LiveVoice';
+import { CupVoiceSync } from './cups/voice/follow';
 import { JoinAsks } from './components/JoinAsks';
 import { Splash } from './components/Splash';
 import { CrashProbe, ErrorBoundary, LostGameCard } from './components/ErrorBoundary';
@@ -322,6 +323,7 @@ export default function App() {
       <Toasts notes={notes} />
       <Reactions items={reactions} />
       <LiveVoiceSync view={replaced ? null : view} />
+      <CupVoiceSync roomCup={replaced ? null : (view?.cupMatch?.cupId ?? null)} />
       {/* people asking me to let them in, top right on any screen */}
       <JoinAsks view={replaced ? null : view} onAnswer={actions.admit} />
       <Flyers items={flyers} onDone={actions.dropFlyer} />

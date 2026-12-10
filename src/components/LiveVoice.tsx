@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { CupVoiceButtons } from '../cups/voice/CupVoiceButtons';
 import { useAppSettings } from '../lib/appSettings';
 import { cx } from '../lib/cards';
 import { setHear, setMic, syncLiveVoice, useLiveVoice, voiceAllowed } from '../lib/liveVoice';
@@ -14,6 +15,12 @@ export function LiveVoiceSync({ view }: { view: RoomView | null }) {
 
 /** 🔊 hear and 🎙️ talk, each saying ON or OFF; for logged-in players with a seat (and watchers while the host lets them talk), while the host has voice on. wide: the lobby row, with words */
 export function LiveVoiceButtons({ view, onToast, wide = false }: { view: RoomView; onToast: (text: string) => void; wide?: boolean }) {
+  // a cup match room: everyone in the cup talks together
+  if (view.cupMatch) return <CupVoiceButtons cupId={view.cupMatch.cupId} wide={wide} />;
+  return <RoomVoiceButtons view={view} onToast={onToast} wide={wide} />;
+}
+
+function RoomVoiceButtons({ view, onToast, wide }: { view: RoomView; onToast: (text: string) => void; wide: boolean }) {
   const v = useLiveVoice();
   // re-render when the admin's voice switch changes
   useAppSettings();

@@ -7,12 +7,13 @@ import { cx } from '../lib/cards';
 import { gameInfo, type CupView, type RoomView } from '../types';
 import { Countdown, teamOf } from './bits';
 import { pointsText, seriesText } from './CupRoomChip';
-import { CupVoice, cupToast, useCupMe, useServerNow, type CupRoomActions } from './kit';
+import { cupToast, useCupMe, useServerNow, type CupRoomActions } from './kit';
 import { useCupView } from './live';
 import { openCup } from './nav';
 import type { CupsSource } from './source';
 import { Trophy } from './Trophy';
 import { linkArt } from './trophyArt';
+import { CupVoiceButtons } from './voice/CupVoiceButtons';
 import '../styles/cups.css';
 
 /** one expected player */
@@ -228,7 +229,7 @@ export function CupMatchLobby({ view, actions, source }: { view: RoomView; actio
             {!allHere && !hold && mine?.here && <NudgeButton source={source} cupId={link.cupId} matchId={link.matchId} who={missing.length === 1 && missing[0].name ? missing[0].name : 'them'} />}
           </div>
           <div className="cup-ml-voice">
-            <CupVoice view={view} onToast={actions.toast} />
+            <CupVoiceButtons cupId={link.cupId} wide />
           </div>
           {!mine && <p className="cup-ml-watch">👀 You're watching this match</p>}
         </section>

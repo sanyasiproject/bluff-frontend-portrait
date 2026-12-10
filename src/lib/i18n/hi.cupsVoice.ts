@@ -1,0 +1,29 @@
+import type { Dict, Pattern } from './types';
+
+// cups: one voice for everyone in a cup (players and watchers), the people list and the host's tools
+export const D: Dict = {
+  '🎧 Cup voice': '🎧 कप की आवाज़',
+  "Everyone in this cup can hear each other, in any match. Other cups can't hear you.": 'इस कप में सब एक-दूसरे को सुन सकते हैं, किसी भी मैच में हों। दूसरे कप वाले आपको नहीं सुन सकते।',
+  '🗣️ Watchers can talk': '🗣️ देखने वाले बोल सकते हैं',
+  'Nobody is in the voice yet.': 'अभी कोई आवाज़ में नहीं है।',
+  Host: 'होस्ट',
+  Player: 'खिलाड़ी',
+  Watching: 'देख रहे हैं',
+  'Turn mic off': 'माइक बंद करें',
+  'Allow mic': 'माइक चालू होने दें',
+  Done: 'हो गया',
+  'The host turned your mic off in this cup': 'होस्ट ने इस कप में आपका माइक बंद किया है',
+  'The host lets only players talk in this cup': 'इस कप में होस्ट सिर्फ़ खिलाड़ियों को बोलने देता है',
+  'Turn cup voice on first': 'पहले कप की आवाज़ चालू करें',
+  'They left the cup voice': 'वे कप की आवाज़ से चले गए',
+  'Only the host can do that': 'यह सिर्फ़ होस्ट कर सकता है',
+  "You can't turn off your own mic here": 'यहाँ आप अपना माइक बंद नहीं कर सकते',
+  'Voice is turned off in cups for now': 'कप में आवाज़ अभी बंद है',
+  'Could not turn voice on': 'आवाज़ चालू नहीं हो सकी',
+  'Could not turn the mic on': 'माइक चालू नहीं हो सका',
+};
+
+export const P: Pattern[] = [
+  [/^🎙️ (.+)$/, (m, tr) => `🎙️ ${tr(m[1])}`],
+  [/^(\d+) in · (\d+) 🎙️$/, '$1 अंदर · $2 🎙️'],
+];
