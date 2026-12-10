@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { Avatar } from '../../components/Avatar';
 import { cx } from '../../lib/cards';
+import { CUP_VOICE_MAX_MICS } from '../../types';
 import { cupToast, CupModal, useCupMe, useCupVoiceOn } from '../kit';
 import { setCupHear, setCupMic, setCupMuted, setCupWatchTalk, useCupVoice } from './engine';
 import '../../styles/cup-voice.css';
@@ -30,6 +31,7 @@ function PeopleSheet({ onClose }: { onClose: () => void }) {
       <div className="cvx">
         <h3>🎧 Cup voice</h3>
         <p className="muted small">Everyone in this cup can hear each other, in any match. Other cups can't hear you.</p>
+        <p className="muted small">{`🎙️ ${s.people.filter((p) => p.mic).length} of ${CUP_VOICE_MAX_MICS} mics on`}</p>
         {host && (
           <div className="cvx-row cvx-switch">
             <span className="grow">🗣️ Watchers can talk</span>
@@ -104,9 +106,9 @@ export function CupVoiceButtons({ cupId, wide = false }: { cupId: string; wide?:
           </span>
           <small>{wide ? `Mic · ${v.mic ? 'On' : 'Off'}` : v.mic ? 'ON' : 'OFF'}</small>
         </button>
-        <button type="button" className="live-btn cup-voice-people" aria-label={`Cup voice: ${count} in, ${talking} talking`} onClick={() => setPeople(true)}>
+        <button type="button" className="live-btn cup-voice-people" aria-label={`Cup voice: ${count} in, ${talking} of ${CUP_VOICE_MAX_MICS} mics on`} onClick={() => setPeople(true)}>
           <span className="live-icon">🎧</span>
-          <small>{wide ? `${count} in · ${talking} 🎙️` : `${count}`}</small>
+          <small>{wide ? `${count} in · ${talking}/${CUP_VOICE_MAX_MICS} 🎙️` : `${count}`}</small>
         </button>
       </div>
       {people && <PeopleSheet onClose={() => setPeople(false)} />}

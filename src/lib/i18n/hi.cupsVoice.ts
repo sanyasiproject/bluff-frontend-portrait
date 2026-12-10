@@ -19,11 +19,13 @@ export const D: Dict = {
   'Only the host can do that': 'यह सिर्फ़ होस्ट कर सकता है',
   "You can't turn off your own mic here": 'यहाँ आप अपना माइक बंद नहीं कर सकते',
   'Voice is turned off in cups for now': 'कप में आवाज़ अभी बंद है',
+  '10 mics are on already. Try again when someone turns theirs off': '10 माइक पहले से चालू हैं। किसी के माइक बंद करने पर फिर कोशिश करें',
   'Could not turn voice on': 'आवाज़ चालू नहीं हो सकी',
   'Could not turn the mic on': 'माइक चालू नहीं हो सका',
 };
 
 export const P: Pattern[] = [
+  [/^🎙️ (\d+) of (\d+) mics on$/, '🎙️ $2 में से $1 माइक चालू'],
   [/^🎙️ (.+)$/, (m, tr) => `🎙️ ${tr(m[1])}`],
-  [/^(\d+) in · (\d+) 🎙️$/, '$1 अंदर · $2 🎙️'],
+  [/^(\d+) in · (\d+)\/(\d+) 🎙️$/, '$1 अंदर · $2/$3 🎙️'],
 ];
