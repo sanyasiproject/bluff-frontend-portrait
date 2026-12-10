@@ -1,5 +1,6 @@
-import type { CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import '../styles/games-info.css';
+import { cx } from '../lib/cards';
 import { GameArt } from '../art/GameArt';
 import { percent } from '../lib/progress';
 import { GAME_CATALOG, type GameInfo, type GameKind, type LifetimeStats } from '../types';
@@ -27,11 +28,24 @@ function numbers(s: LifetimeStats, g: GameInfo) {
 /** Fruit duel: the server keeps 1000 − best reaction ms (highest kept), shown back as seconds */
 const bestReaction = (reflex?: number) => (reflex && reflex > 0 ? `${((1000 - reflex) / 1000).toFixed(2)}s` : '—');
 
-/** Profile: a card per game in the catalog */
+/** Profile: a card per game in the catalog; folded each time Profile opens (one line of totals, the cards on tap) */
 export function GameStats({ stats }: { stats: LifetimeStats }) {
+  const [open, setOpen] = useState(false);
+  const played = GAME_CATALOG.map((g) => ({ g, n: numbers(stats, g).played }));
+  const total = played.reduce((n, x) => n + x.n, 0);
+  const top = played.reduce<(typeof played)[number] | null>((best, x) => (x.n > (best?.n ?? 0) ? x : best), null);
   return (
     <section className="panel stack-tight game-stats">
-      <h3 className="section-title">🎮 Games</h3>
+      <button type="button" className="fold-head" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <span className="gs-head">
+          <h3 className="section-title">🎮 Games</h3>
+          <small className="muted">{total === 0 ? 'No games yet' : top ? `${total} played · most: ${top.g.name}` : `${total} played`}</small>
+        </span>
+        <span className={cx('fold-btn', open && 'open')}>
+          {open ? 'Hide' : 'Show'} <i aria-hidden>▾</i>
+        </span>
+      </button>
+      {open && (
       <div className="game-stat-grid">
         {GAME_CATALOG.map((g, i) => {
           const n = numbers(stats, g);
@@ -117,6 +131,7 @@ export function GameStats({ stats }: { stats: LifetimeStats }) {
           );
         })}
       </div>
+      )}
     </section>
   );
 }

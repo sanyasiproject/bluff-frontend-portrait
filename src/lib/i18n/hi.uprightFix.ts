@@ -2,6 +2,9 @@ import type { Dict, Pattern } from './types';
 
 // small fixes: log in / out while in a room, stake funnelling alerts
 export const D: Dict = {
+  'Jump back in': 'फिर से खेलें',
+  'Try this': 'यह आज़माएँ',
+  'New game': 'नया गेम',
   'Leave the room first': 'पहले रूम छोड़ें',
   'Leave the room first to log out': 'लॉग आउट के लिए पहले रूम छोड़ें',
   'Stake funnelling': 'दाँव से सिक्के जमा करना',

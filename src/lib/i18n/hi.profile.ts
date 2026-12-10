@@ -3,6 +3,8 @@ import { ORD } from './hi.cards';
 
 // Profile tabs, stats, recent games, name and avatar
 export const D: Dict = {
+  Show: 'दिखाएँ',
+  Hide: 'छिपाएँ',
   'Change your avatar': 'अपना अवतार बदलें',
   '· Joined': '· जुड़े',
   Joined: 'जुड़े',
@@ -98,6 +100,8 @@ export const D: Dict = {
 };
 
 export const P: Pattern[] = [
+  [/^(\d+) played · most: (.+)$/, (m, tr) => `${m[1]} खेले · सबसे ज़्यादा: ${tr(m[2])}`],
+  [/^(\d+) played$/, '$1 खेले'],
   [/^(\d+) XP to level (\d+)$/, 'लेवल $2 तक $1 XP'],
   [/^(.+) · caught (.+)$/, '$1 · $2 पकड़े गए'],
   [/^(\d+) bluffs?$/, '$1 झूठ'],

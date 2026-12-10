@@ -5907,6 +5907,21 @@ body::after {
   box-shadow: none;
 }
 
+/* Profile → Games folded: the title and one line of totals */
+.gs-head {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.gs-head small {
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* a section that folds: the whole head toggles it, and the Show / Hide pill makes that easy to spot */
 .fold-head {
   display: flex;

@@ -4,7 +4,7 @@ import '../styles/feature-rotate.css';
 import { GameArt } from '../art/GameArt';
 import { Icon } from '../art/icons';
 import { cx } from '../lib/cards';
-import { FEATURE_ROTATE_MS, useFeatureRotation } from '../lib/featureRotation';
+import { FEATURE_ROTATE_MS, useFeatureRotation, useFeatureSwipe } from '../lib/featureRotation';
 import { loadLastPlayed } from '../lib/gamePick';
 import { gameListed, isNewGame, listedGames } from '../lib/appSettings';
 import { byPopularity, GAME_CATEGORIES, gameInfo, type GameCategory, type GameKind, type PublicSettings } from '../types';
@@ -21,10 +21,12 @@ export function featuredKind(s: PublicSettings | null = null): GameKind {
 
 /** Home: one big card for the featured game with a gold Play button; it starts on the usual pick and moves through every game on Home every few seconds */
 export function FeaturedGame({ kind: start, settings = null, onPlay }: { kind: GameKind; settings?: PublicSettings | null; onPlay: (kind: GameKind) => void }) {
-  const list = useMemo(() => byPopularity(listedGames(settings), settings?.popular).map((x) => x.kind), [settings]);
+  const list = useMemo(() => byPopularity(listedGames(settings), settings?.popular, (g) => isNewGame(g, settings)).map((x) => x.kind), [settings]);
   // a finger or the mouse on the card keeps this game
   const [held, setHeld] = useState(false);
-  const kind = useFeatureRotation(start, list, held);
+  const { kind, step } = useFeatureRotation(start, list, held);
+  const swipe = useFeatureSwipe(step);
+  const play = () => !swipe.swiped() && onPlay(kind);
   const g = gameInfo(kind);
   const isNew = isNewGame(g, settings);
   return (
@@ -34,14 +36,30 @@ export function FeaturedGame({ kind: start, settings = null, onPlay }: { kind: G
       style={{ '--from': g.colors[0], '--to': g.colors[1], '--rotate-ms': `${FEATURE_ROTATE_MS}ms` } as CSSProperties}
       onPointerEnter={(e: PointerEvent) => e.pointerType === 'mouse' && setHeld(true)}
       onPointerLeave={() => setHeld(false)}
-      onPointerDown={() => setHeld(true)}
-      onPointerUp={(e: PointerEvent) => e.pointerType !== 'mouse' && setHeld(false)}
+      onPointerDown={(e: PointerEvent) => {
+        setHeld(true);
+        swipe.onPointerDown(e);
+      }}
+      onPointerUp={(e: PointerEvent) => {
+        if (e.pointerType !== 'mouse') setHeld(false);
+        swipe.onPointerUp(e);
+      }}
       onPointerCancel={() => setHeld(false)}
     >
       <div key={`art-${kind}`} className="nt-feature-art nt-feature-swap">
         <GameArt kind={kind} />
         {isNew && <span className="nt-badge new nt-feature-badge">New</span>}
       </div>
+      {list.length > 1 && (
+        <>
+          <button type="button" className="nt-feature-nav prev" aria-label="Previous game" onClick={() => step(-1)}>
+            ‹
+          </button>
+          <button type="button" className="nt-feature-nav next" aria-label="Next game" onClick={() => step(1)}>
+            ›
+          </button>
+        </>
+      )}
       {list.length > 1 && <span key={`t-${kind}`} className="nt-feature-timer" aria-hidden />}
       <div key={`txt-${kind}`} className="nt-feature-body nt-feature-swap">
         <p className="nt-feature-kicker">{isNew ? 'New game' : kind === start ? 'Jump back in' : 'Try this'}</p>
@@ -52,7 +70,7 @@ export function FeaturedGame({ kind: start, settings = null, onPlay }: { kind: G
             <Icon name="friends" size={16} />
             {playersText(g.minPlayers, g.maxPlayers)}
           </span>
-          <button type="button" className="nt-btn big nt-feature-play" onClick={() => onPlay(kind)}>
+          <button type="button" className="nt-btn big nt-feature-play" onClick={play}>
             <Icon name="play" size={22} />
             {`Play ${g.name}`}
           </button>
@@ -68,8 +86,8 @@ export function GameHub({ picked, settings = null, onPick }: { picked: GameKind 
   // read once per visit to Home; hidden or switched-off games left out
   const lastPlayed = useMemo(loadLastPlayed, []);
   const recent = lastPlayed.filter((k) => gameListed(k, settings));
-  // most played by everyone first (the server's last 30 days)
-  const listed = byPopularity(listedGames(settings), settings?.popular);
+  // NEW games first, then most played by everyone (the server's last 30 days)
+  const listed = byPopularity(listedGames(settings), settings?.popular, (g) => isNewGame(g, settings));
   const games = listed.filter((g) => cat === 'all' || g.category === cat);
 
   return (
