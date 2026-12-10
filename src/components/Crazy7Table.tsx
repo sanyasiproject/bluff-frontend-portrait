@@ -28,6 +28,7 @@ import { StreakMark, TurnCountdown, useTurnEndsAt } from './TurnTimer';
 import { Avatar } from './Avatar';
 import { SecretChip } from './SecretMissions';
 import { BUBBLE_MS } from '../lib/common';
+import { watchNoteFor } from '../lib/watchNote';
 
 /** "7♠", "10♥" */
 const short = (c: Card) => `${c.rank}${SUIT_SYMBOL[c.suit]}`;
@@ -589,7 +590,7 @@ export function Crazy7Table({ view, actions, bubbles, auth }: { view: RoomView; 
             {watching
               ? view.watchers.find((w) => w.id === view.meId)?.byChoice
                 ? '👀 Watching · switch to Playing in the lobby'
-                : "👀 Watching · you'll play next game"
+                : watchNoteFor(view, "👀 Watching · you'll play next game")
               : playing
                 ? 'Wait for your turn'
                 : ''}

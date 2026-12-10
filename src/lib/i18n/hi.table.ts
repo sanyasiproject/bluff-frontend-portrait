@@ -39,6 +39,8 @@ export const D: Dict = {
   'Tap cards to select': 'चुनने के लिए पत्तों पर टैप करें',
   'Watching · switch to Playing in the lobby': 'देख रहे हैं · लॉबी में खेलें चुनें',
   "Watching · you'll play next game": 'देख रहे हैं · अगले गेम में खेलेंगे',
+  '👀 Watching this cup match': '👀 कप का यह मैच देख रहे हैं',
+  'Watching this cup match': 'कप का यह मैच देख रहे हैं',
   "see these. Plan together, the other team can't.": 'ही ये देख सकते हैं। मिलकर प्लान करें, दूसरी टीम नहीं देख सकती।',
   'Only you and': 'सिर्फ़ आप और',
   'End the game now?': 'गेम अभी ख़त्म करें?',

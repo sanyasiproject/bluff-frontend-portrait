@@ -29,6 +29,7 @@ import { LiveVoiceButtons, LiveVoiceNotice } from './LiveVoice';
 import { SecretChip } from './SecretMissions';
 import { BUBBLE_MS } from '../lib/common';
 import { GameMenu, Seat, SeatSheet, useOnChange } from './tableParts';
+import { watchNoteFor } from '../lib/watchNote';
 
 /** watchers see what was really put down, outlined green (backs the claim, Kismat cards too) or red */
 function TruthRow({ cards, claim, kismat }: { cards: Card[]; claim: Rank; kismat: Rank | null }) {
@@ -671,7 +672,7 @@ export function Table({ view, actions, bubbles, auth }: { view: RoomView; action
             {watching
               ? view.watchers.find((w) => w.id === view.meId)?.byChoice
                 ? '👀 Watching · switch to Playing in the lobby'
-                : "👀 Watching · you'll play next game"
+                : watchNoteFor(view, "👀 Watching · you'll play next game")
               : selected.length > 0
                 ? `${selected.length} selected · play on your turn`
                 : ''}
