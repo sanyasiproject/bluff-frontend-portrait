@@ -1,0 +1,369 @@
+/* "See a sample cup": style tabs, the step's games, points tables and names, and Back / Next */
+.csx {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+}
+
+.csx-head h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.csx-head p {
+  margin: 2px 0 0;
+}
+
+.csx-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.csx-tab {
+  flex: none;
+  padding: 7px 12px;
+  border: 1px solid var(--nt-border);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--nt-dim);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.csx-tab.on {
+  border-color: var(--nt-gold);
+  background: var(--nt-gold);
+  color: var(--nt-gold-ink);
+}
+
+.csx-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 200px;
+  padding: 10px 12px;
+  border: 1px solid var(--nt-border);
+  border-radius: 16px;
+  background: rgba(10, 5, 34, 0.45);
+  animation: csx-in 0.35s ease-out backwards;
+}
+
+.csx-step-no {
+  margin: 0;
+  color: var(--nt-cyan);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.csx-step-no b {
+  color: var(--nt-text);
+  font-size: 15px;
+}
+
+.csx-say {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.csx-blocks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: flex-start;
+}
+
+.csx-block {
+  display: flex;
+  flex: 1 1 260px;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.csx-block h4 {
+  margin: 0;
+  color: var(--nt-dim);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.csx-games {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.csx-game {
+  position: relative;
+  display: flex;
+  flex: 1 1 130px;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid var(--nt-border);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.csx-game-label {
+  color: var(--nt-gold);
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.csx-game ol {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.csx-game ol li {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 26px;
+  padding: 2px 6px;
+  border-radius: 8px;
+}
+
+.csx-game ol li.on {
+  background: rgba(74, 222, 128, 0.14);
+}
+
+.csx-game ol li.out {
+  opacity: 0.6;
+}
+
+.csx-vs {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  color: var(--nt-faint);
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.csx-who {
+  display: inline-flex;
+  flex: 1;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.csx-who.dim {
+  text-decoration: line-through;
+  text-decoration-color: rgba(255, 255, 255, 0.4);
+}
+
+.csx-face {
+  display: grid;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--c);
+  color: #1a1030;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 900;
+}
+
+.csx-place {
+  color: var(--nt-dim);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.csx-mark {
+  display: grid;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.csx-mark.on {
+  background: var(--nt-lime);
+  color: #10301a;
+}
+
+.csx-mark.out {
+  background: rgba(251, 113, 133, 0.85);
+  color: #fff;
+}
+
+.csx-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.csx-table th {
+  padding: 2px 6px;
+  color: var(--nt-dim);
+  font-size: 11px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.csx-table td {
+  padding: 4px 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  text-align: center;
+}
+
+.csx-table .name {
+  text-align: left;
+}
+
+.csx-table tr.on td {
+  background: rgba(74, 222, 128, 0.12);
+}
+
+.csx-table tr.cut td {
+  border-bottom: 2px dashed var(--nt-lime);
+}
+
+.csx-cut-note {
+  color: var(--nt-lime);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.csx-names ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.csx-names li {
+  padding: 4px 10px 4px 4px;
+  border: 1px solid var(--nt-border);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.csx-names.out h4 {
+  color: #fb7185;
+}
+
+.csx-names.champ {
+  align-items: center;
+  text-align: center;
+}
+
+.csx-names.champ h4 {
+  color: var(--nt-gold);
+}
+
+.csx-names.champ li {
+  border-color: var(--nt-gold);
+  font-size: 16px;
+}
+
+.csx-foot {
+  position: sticky;
+  bottom: -8px;
+  z-index: 1;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  background: linear-gradient(180deg, rgba(26, 14, 64, 0), rgba(26, 14, 64, 0.96) 30%);
+}
+
+.csx-dots {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  justify-content: center;
+}
+
+.csx-dots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.csx-dots i.done {
+  background: var(--nt-gold-lo);
+}
+
+.csx-dots i.on {
+  background: var(--nt-gold);
+  transform: scale(1.3);
+}
+
+.csx-open {
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+.csx-how-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+@keyframes csx-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .csx-stage {
+    animation: none;
+  }
+}
+
+.csx-foot .btn {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* narrow phones: the buttons first, the step dots only when there's room */
+@media (max-width: 420px) {
+  .csx-dots {
+    display: none;
+  }
+
+  .csx-foot .btn {
+    padding-inline: 10px;
+  }
+}

@@ -6,13 +6,14 @@ import { CUPS, type CupCard, type MyCupsResponse } from '../types';
 import { EmptyArt } from './bits';
 import { CodeBox } from './create/CodeBox';
 import { HomeSkeleton, MyCupCard, ReadyHero, TrophyStrip } from './create/HomeCards';
-import { STYLES, applyStyle, startSettings, styleLine } from './create/presets';
+import { STYLES, applyStyle, startSettings, styleLine, type CupStyle } from './create/presets';
 import { StyleArt } from './create/StyleArt';
 import { StyleFlow } from './create/StyleStep';
 import { CupsIntro } from './HowItWorks';
 import { CupFullPage, CupModal, useCupGames, useCupMe } from './kit';
 import { useMyCups, type MyCupsState } from './live';
 import { openCreate } from './nav';
+import { SampleCup } from './SampleCup';
 import type { CupsSource } from './source';
 import { Trophy } from './Trophy';
 import '../styles/cups-create.css';
@@ -197,6 +198,8 @@ function HowCups({ onClose }: { onClose: () => void }) {
   const me = useCupMe();
   const games = useCupGames();
   const base = useMemo(() => startSettings(undefined, me?.name ?? '', games), [me?.name, games]);
+  const [sample, setSample] = useState<CupStyle | null>(null);
+  if (sample) return <SampleCup start={sample} onClose={() => setSample(null)} />;
   return (
     <CupModal onClose={onClose} wide>
       <div className="ccx-how-pop cch-howcups">
@@ -213,14 +216,22 @@ function HowCups({ onClose }: { onClose: () => void }) {
                     <StyleFlow s={s} />
                   </b>
                   <small>{styleLine(s)}</small>
+                  <button type="button" className="btn ghost small csx-open" onClick={() => setSample(style)}>
+                    ▶ See an example
+                  </button>
                 </figcaption>
               </figure>
             );
           })}
         </div>
-        <button type="button" className="btn primary ccx-how-ok" onClick={onClose}>
-          Got it
-        </button>
+        <div className="csx-how-foot">
+          <button type="button" className="btn ghost csx-open-all" onClick={() => setSample('ko')}>
+            ▶ See a sample cup
+          </button>
+          <button type="button" className="btn primary ccx-how-ok" onClick={onClose}>
+            Got it
+          </button>
+        </div>
       </div>
     </CupModal>
   );

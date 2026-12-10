@@ -1,11 +1,12 @@
 // How a cup runs, in plain words with its picture: the steps for its format, then the rules worth knowing; also the 3-step intro to cups
-import type { CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { cx } from '../lib/cards';
 import type { CupSettings } from '../types';
-import { MODE_INFO, joinText, roundsText } from './create/presets';
+import { MODE_INFO, joinText, roundsText, styleOf } from './create/presets';
 import { StyleArt } from './create/StyleArt';
 import { StyleFlow } from './create/StyleStep';
 import { CupModal } from './kit';
+import { SampleCup } from './SampleCup';
 import '../styles/cups-create.css';
 
 export interface HowItWorksProps {
@@ -101,8 +102,9 @@ function goodToKnow(s: CupSettings): Line[] {
   return out;
 }
 
-/** the steps and rules as a picture and two short lists */
+/** the steps and rules as a picture and two short lists, and a sample cup of this style to play through */
 function HowBody({ settings: s }: { settings: CupSettings }) {
+  const [sample, setSample] = useState(false);
   return (
     <div className="ccx-how">
       <figure className="ccx-how-art">
@@ -128,6 +130,10 @@ function HowBody({ settings: s }: { settings: CupSettings }) {
           </li>
         ))}
       </ul>
+      <button type="button" className="btn ghost small csx-open" onClick={() => setSample(true)}>
+        ▶ See an example with 8 players
+      </button>
+      {sample && <SampleCup start={styleOf(s)} onClose={() => setSample(false)} />}
     </div>
   );
 }
