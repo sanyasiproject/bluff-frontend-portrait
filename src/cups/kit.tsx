@@ -16,6 +16,7 @@ import { enablePush, pushState, pushTurnedOff } from '../lib/push';
 import { serverClock, serverNow as clockNow } from '../lib/serverClock';
 import { request, socket } from '../lib/socket';
 import { sfx as sounds } from '../lib/sounds';
+import { isMuted, onMuteChange } from '../lib/mute';
 import { loadPref, savePref } from '../lib/storage';
 import { APP_NAME, levelOf, type GameInfo, type GameKind, type PublicUser, type RoomView } from '../types';
 import type { Auth } from '../useAuth';
@@ -420,3 +421,7 @@ export function useCupVoiceOn(): boolean {
   const s = useAppSettings();
   return chatOn('voice', s) && chatOn('cupVoice', s);
 }
+
+/** muted by me on this phone (from their player card): their cup voice is silent for me too */
+export const cupUserMuted = (username: string): boolean => isMuted({ id: '', username });
+export const onCupMuteChange = (fn: () => void): (() => void) => onMuteChange(fn);

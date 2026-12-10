@@ -2,7 +2,7 @@
 // Phones talk directly (WebRTC); only pairs where someone's mic is on connect, so big cups of listeners stay light.
 import { useSyncExternalStore } from 'react';
 import type { CupRtcSignal, CupVoiceJoin, CupVoiceState } from '../../types';
-import { cupRequest, cupVoiceOnNow, onCupEvent, onCupReconnect } from '../kit';
+import { cupRequest, cupUserMuted, cupVoiceOnNow, onCupEvent, onCupMuteChange, onCupReconnect } from '../kit';
 
 /** a peer still not connected after this long shows ⚠️ */
 const STUCK_MS = 8_000;
@@ -10,6 +10,9 @@ const GATHER_MS = 2_500;
 const RETRY_MIN_MS = 2_000;
 const RETRY_MAX_MS = 30_000;
 const DISCONNECT_GRACE_MS = 5_000;
+/** with the mic on and nobody reached after this long, the one quiet line shows (once per cup) */
+const NOTICE_MS = 10_000;
+const NOTICE_TEXT = "Voice can't connect on this network";
 
 interface Peer {
   pc: RTCPeerConnection;
@@ -30,6 +33,8 @@ export interface CupVoiceSnapshot {
   state: CupVoiceState | null;
   /** people with their mic on this phone can't hear yet */
   stuck: string[];
+  /** the one quiet line when this network can't connect, or null */
+  notice: string | null;
 }
 
 let cupId: string | null = null;
@@ -46,9 +51,12 @@ let state: CupVoiceState | null = null;
 let micStream: MediaStream | null = null;
 const peers = new Map<string, Peer>();
 let tick: number | undefined;
+let notice: string | null = null;
+let noticeUsed = false;
+let noticeTimer: number | undefined;
 
 const listeners = new Set<() => void>();
-let snapshot: CupVoiceSnapshot = { cupId, hear, mic, busy, state, stuck: [] };
+let snapshot: CupVoiceSnapshot = { cupId, hear, mic, busy, state, stuck: [], notice };
 const isOn = () => hear || mic;
 
 function emit(): void {
@@ -60,7 +68,7 @@ function emit(): void {
         return talks && (!p || p.state === 'failed' || (p.state === 'connecting' && now - p.since > STUCK_MS));
       })
     : [];
-  snapshot = { cupId, hear, mic, busy, state, stuck };
+  snapshot = { cupId, hear, mic, busy, state, stuck, notice };
   listeners.forEach((l) => l());
   if (isOn() && tick === undefined) tick = window.setInterval(emit, 2_000);
   if (!isOn() && tick !== undefined) {
@@ -75,6 +83,12 @@ function wanted(): string[] {
   const mine = state.people.find((p) => p.id === meId);
   if (!mine) return [];
   return state.people.filter((p) => p.id !== meId && (p.mic || mine.mic || mic)).map((p) => p.id);
+}
+
+/** silent here: hearing is off, or I muted this person from their player card */
+function silenced(id: string): boolean {
+  const who = state?.people.find((p) => p.id === id);
+  return !hear || (!!who?.username && cupUserMuted(who.username));
 }
 
 function audioHome(): HTMLElement {
@@ -127,7 +141,7 @@ function newPeer(id: string): Peer {
   const audio = document.createElement('audio');
   audio.autoplay = true;
   audio.setAttribute('playsinline', '');
-  audio.muted = !hear;
+  audio.muted = silenced(id);
   audioHome().appendChild(audio);
   const peer: Peer = { pc, audio, state: 'connecting', since: Date.now(), retries };
   peers.set(id, peer);
@@ -142,6 +156,8 @@ function newPeer(id: string): Peer {
       peer.state = 'connected';
       peer.retries = 0;
       window.clearTimeout(peer.timer);
+      // someone is reachable: the quiet line can go
+      notice = null;
     } else if (s === 'failed') {
       peer.state = 'failed';
       retryLater(id, peer, 0);
@@ -231,9 +247,25 @@ async function join(withMic: boolean): Promise<void> {
   }
 }
 
+/** after the mic has been on a while with nobody reached, the one quiet line (once per cup) */
+function watchForNotice(): void {
+  window.clearTimeout(noticeTimer);
+  if (noticeUsed) return;
+  noticeTimer = window.setTimeout(() => {
+    const anyone = [...peers.values()].some((p) => p.state === 'connected');
+    if (mic && wanted().length > 0 && !anyone) {
+      notice = NOTICE_TEXT;
+      noticeUsed = true;
+      emit();
+    }
+  }, NOTICE_MS);
+}
+
 function turnOff(tellServer: boolean, id = cupId): void {
   hear = false;
   mic = false;
+  window.clearTimeout(noticeTimer);
+  notice = null;
   stopMic();
   closeAll();
   state = null;
@@ -246,6 +278,10 @@ function listen(): void {
   if (listening) return;
   listening = true;
   onCupEvent<CupRtcSignal>('cup:rtc', (s) => void onSignal(s));
+  // muting or unmuting someone on their player card takes effect on their cup voice at once
+  onCupMuteChange(() => {
+    for (const [id, p] of peers) p.audio.muted = silenced(id);
+  });
   onCupEvent<CupVoiceState | null>('cup:voiceState', (s) => {
     if (!s || s.cupId !== cupId) {
       // emptied by the admin's switch
@@ -256,6 +292,7 @@ function listen(): void {
       return;
     }
     state = s;
+    for (const [id, p] of peers) p.audio.muted = silenced(id);
     const mine = meId ? s.people.find((p) => p.id === meId) : null;
     // the host turned my mic off (or players only): stop sending at once
     if (mic && mine && !mine.mic) {
@@ -299,6 +336,7 @@ export function followCupVoice(next: string | null, me: string | null): void {
   cupId = target;
   meId = me;
   autoDone = false;
+  noticeUsed = false;
   state = null;
   emit();
   if (cupId && !autoDone) {
@@ -316,8 +354,8 @@ export async function setCupHear(on: boolean, auto = false): Promise<string | nu
     emit();
     if (on && !isOn()) await join(false);
     hear = on;
-    for (const p of peers.values()) {
-      p.audio.muted = !hear;
+    for (const [id, p] of peers) {
+      p.audio.muted = silenced(id);
       if (hear) void p.audio.play().catch(() => undefined);
     }
     if (!isOn()) turnOff(true);
@@ -352,9 +390,12 @@ export async function setCupMic(on: boolean): Promise<string | null> {
         throw err;
       }
       mic = true;
+      watchForNotice();
     } else {
       mic = false;
       stopMic();
+      window.clearTimeout(noticeTimer);
+      notice = null;
       if (hear) await join(false).catch(() => undefined);
     }
     for (const p of peers.values()) await sendMic(p.pc);

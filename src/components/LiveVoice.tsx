@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { CupVoiceButtons } from '../cups/voice/CupVoiceButtons';
+import { useCupVoice } from '../cups/voice/engine';
 import { useAppSettings } from '../lib/appSettings';
 import { cx } from '../lib/cards';
 import { setHear, setMic, syncLiveVoice, useLiveVoice, voiceAllowed } from '../lib/liveVoice';
@@ -60,21 +61,26 @@ function RoomVoiceButtons({ view, onToast, wide }: { view: RoomView; onToast: (t
 /** the one quiet line under the game's top bar when this network can't connect; never a popup */
 export function LiveVoiceNotice() {
   const v = useLiveVoice();
-  if (!v.notice) return null;
+  const cup = useCupVoice();
+  const notice = v.notice ?? cup.notice;
+  if (!notice) return null;
   return (
     <p className="live-notice" role="status">
-      🔇 {v.notice}
+      🔇 {notice}
     </p>
   );
 }
 
 /** a player's mic on their box: 🎙️ green when talking, crossed out when their mic is off, ⚠️ when this phone can't hear them yet */
-export function LiveMark({ player }: { player: Pick<PublicPlayer, 'id' | 'name' | 'live' | 'mic'> }) {
+export function LiveMark({ player }: { player: Pick<PublicPlayer, 'id' | 'name' | 'live' | 'mic'> & { username?: string | null } }) {
   const v = useLiveVoice();
-  if (!player.live) return null;
-  const stuck = v.stuck.includes(player.id);
+  const cup = useCupVoice();
+  // a cup match: the cup's voice says who is in and talking
+  const inCup = cup.cupId && player.username ? (cup.state?.people.find((x) => x.username === player.username) ?? null) : null;
+  if (!player.live && !inCup) return null;
+  const stuck = inCup ? cup.stuck.includes(inCup.id) : v.stuck.includes(player.id);
   // older servers don't say: treat them as talking
-  const talking = player.mic !== false;
+  const talking = inCup ? inCup.mic : player.mic !== false;
   const label = stuck ? `Can't hear ${player.name} right now` : talking ? `${player.name}'s mic is on` : `${player.name}'s mic is off`;
   return (
     <span className={cx('seat-live', stuck ? 'stuck' : talking ? 'mic-on' : 'mic-off')} aria-label={label} title={label}>
