@@ -73,7 +73,7 @@ export const GAME_RANKS: Record<GameKind, GameRank> = {
   carrom: {
     first: 'Most points at the end of the game',
     rest: 'Everyone else by points',
-    tie: 'Equal points share the place. Classic 1 v 1: a tie goes to the winner of the last board',
+    tie: 'Equal points share the place. Classic 1 v 1: a tie goes to the winner of the last board. A cup game of 3 or 4 plays Points mode, so everyone gets a place',
   },
   bomb: {
     first: 'Last one alive',

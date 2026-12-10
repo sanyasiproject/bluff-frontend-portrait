@@ -110,7 +110,7 @@ export const D: Dict = {
   'The winner: checkmate, time out or resign': 'जीतने वाला: शह-मात, समय ख़त्म या हार मानना',
   'The loser is 2nd': 'हारने वाला 2nd',
   'A draw: both share 1st': 'ड्रॉ: दोनों 1st',
-  'Equal points share the place. Classic 1 v 1: a tie goes to the winner of the last board': 'बराबर पॉइंट पर जगह बराबर। क्लासिक 1 बनाम 1: बराबरी पर आख़िरी बोर्ड जीतने वाला',
+  'Equal points share the place. Classic 1 v 1: a tie goes to the winner of the last board. A cup game of 3 or 4 plays Points mode, so everyone gets a place': 'बराबर पॉइंट पर जगह बराबर। क्लासिक 1 बनाम 1: बराबरी पर आख़िरी बोर्ड जीतने वाला। कप में 3 या 4 का गेम पॉइंट्स मोड में होता है, ताकि सबको अपनी जगह मिले',
   'Last one alive': 'आख़िर तक बचा रहने वाला',
   'The later you blow up, the higher you finish': 'जितनी देर से फटें, उतनी ऊँची जगह',
   'Game stopped early: by hearts left, equal hearts share the place': 'गेम जल्दी रुका: बचे दिलों से, बराबर दिल पर जगह बराबर',
