@@ -96,18 +96,18 @@ export const D: Dict = {
     '👻 गाड़ियाँ आपस में कभी नहीं टकरातीं: बाकी गाड़ियाँ पारदर्शी परछाईं जैसी दिखती हैं। हर गाड़ी पर लिखा नंबर उसकी अभी की जगह है, सड़क के ऊपर रेस के रास्ते पर और कोने की छोटी सूची में भी वही नंबर।',
   '👆 Tap the left or right side of the road, or swipe, to move one lane. Arrow keys ← → or A and D on a computer.':
     '👆 एक लेन खिसकने के लिए सड़क के बाएँ या दाएँ हिस्से को दबाओ, या उँगली सरकाओ। कंप्यूटर पर ← → तीर वाले बटन या A और D।',
-  '⏩ Your car drives at 115 km/h by itself. Hold Gas (or ↑ / W) for 144 km/h.':
-    '⏩ गाड़ी अपने आप 115 कि.मी./घं. पर चलती है। गैस (या ↑ / W) दबाए रखो तो 144 कि.मी./घं.।',
+  '⏩ Your car drives at 115 km/h by itself. Hold Gas (or ↑ / W) and it keeps speeding up, to 173 km/h; let go and it slows back.':
+    '⏩ गाड़ी अपने आप 115 कि.मी./घं. पर चलती है। गैस (या ↑ / W) दबाए रखो तो रफ़्तार बढ़ती जाती है, 173 कि.मी./घं. तक; छोड़ो तो वापस धीमी हो जाती है।',
   '🚧 Cones and 🕳️ potholes slow you down hard. 🛢️ Oil slows you and spins you: no steering, Gas or Nitro for a second.':
     '🚧 कोन और 🕳️ गड्ढे रफ़्तार बहुत घटाते हैं। 🛢️ तेल रफ़्तार घटाता है और गाड़ी घुमा देता है: एक सेकंड तक न स्टीयरिंग, न गैस, न नाइट्रो।',
   '🛣️ Normal race: just dodge and use your Gas. No cans and no Nitro.': '🛣️ सामान्य रेस: बस बचते चलो और गैस लगाओ। न कैन, न नाइट्रो।',
   '⚡ Super powers race: drive over a can to take it.': '⚡ सुपर पावर रेस: कैन लेने के लिए उसके ऊपर से गाड़ी निकालो।',
-  '⛽ A Nitro can fills your tank by 40 at once. Hold 💨 Nitro (or Space) for 173 km/h while the fuel lasts.':
-    '⛽ नाइट्रो कैन टैंक में तुरंत 40 भरता है। जब तक ईंधन है, 💨 नाइट्रो (या Space) दबाए रखो तो 173 कि.मी./घं.।',
+  '⛽ A Nitro can fills your tank by 40 at once. Hold 💨 Nitro (or Space) for 202 km/h while the fuel lasts.':
+    '⛽ नाइट्रो कैन टैंक में तुरंत 40 भरता है। जब तक ईंधन है, 💨 नाइट्रो (या Space) दबाए रखो तो 202 कि.मी./घं.।',
   '🛡️ 🦘 🚀 Shield, Jump and Turbo wait on the Power button: tap it (or E) when you need it. You keep one at a time; a new can replaces it.':
     '🛡️ 🦘 🚀 शील्ड, जंप और टर्बो पावर बटन पर रुके रहते हैं: ज़रूरत हो तब उसे (या E) दबाओ। एक बार में एक ही रहता है; नया कैन पुराने की जगह ले लेता है।',
-  '🛡️ Shield: for 4 seconds your next cone, pothole or oil does nothing. 🦘 Jump: 1 second in the air, over everything. 🚀 Turbo: 173 km/h for 2 seconds, no fuel needed.':
-    '🛡️ शील्ड: 4 सेकंड तक अगला कोन, गड्ढा या तेल कुछ नहीं बिगाड़ेगा। 🦘 जंप: 1 सेकंड हवा में, सबके ऊपर से। 🚀 टर्बो: 2 सेकंड तक 173 कि.मी./घं., ईंधन की ज़रूरत नहीं।',
+  '🛡️ Shield: for 4 seconds your next cone, pothole or oil does nothing. 🦘 Jump: 1 second in the air, over everything. 🚀 Turbo: 202 km/h for 2 seconds, no fuel needed.':
+    '🛡️ शील्ड: 4 सेकंड तक अगला कोन, गड्ढा या तेल कुछ नहीं बिगाड़ेगा। 🦘 जंप: 1 सेकंड हवा में, सबके ऊपर से। 🚀 टर्बो: 2 सेकंड तक 202 कि.मी./घं., ईंधन की ज़रूरत नहीं।',
   '🏁 First over the line wins. Once someone finishes, the rest have 15 seconds; then whoever got furthest places higher.':
     '🏁 जो पहले लाइन पार करे, वो जीते। किसी के पहुँचते ही बाकियों के पास 15 सेकंड होते हैं; फिर जो जितना आगे पहुँचा, उतना ऊपर।',
 };
