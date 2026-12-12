@@ -10,7 +10,7 @@ import '../styles/my-looks.css';
 // "New looks unlocked": after a level-up (kept across reloads by the last level seen, per account), on Home or in the lobby,
 // every design the new level opens with Use now. Dev only: ?looksPreview=unlock|page|lobby (&level=N, &game=kind)
 
-const MyLooksPage = lazy(() => import('./MyLooksPage').then((m) => ({ default: m.MyLooksPage })));
+const LooksTabPreview = lazy(() => import('./GameLooksList').then((m) => ({ default: m.LooksTabPreview })));
 const GameLookSheet = lazy(() => import('./GameLookTiles').then((m) => ({ default: m.GameLookSheet })));
 
 const seenKey = (userId: string) => `looks.seenLevel.${userId}`;
@@ -67,7 +67,7 @@ export function LookUnlocks({ auth, ready }: { auth: Auth; ready: boolean }) {
     const close = () => setDevOpen(false);
     return (
       <Suspense fallback={null}>
-        {devMode === 'page' ? <MyLooksPage auth={auth} onClose={close} level={devLevel} /> : <GameLookSheet kind={(devQuery?.get('game') ?? 'sprint') as GameKind} level={devLevel} guest={!auth.user} onClose={close} />}
+        {devMode === 'page' ? <LooksTabPreview auth={auth} onClose={close} level={devLevel} /> : <GameLookSheet kind={(devQuery?.get('game') ?? 'sprint') as GameKind} level={devLevel} guest={!auth.user} onClose={close} />}
       </Suspense>
     );
   }
@@ -82,7 +82,7 @@ export function LookUnlocks({ auth, ready }: { auth: Auth; ready: boolean }) {
     <Backdrop onClose={close}>
       <div className="ml-sheet ml-unlock">
         <h3>🎉 New looks unlocked</h3>
-        <p className="muted small">{`Level ${climb.to}: try them now, or any time in Profile → Looks → My looks.`}</p>
+        <p className="muted small">{`Level ${climb.to}: try them now, or any time in Profile → Looks.`}</p>
         <ul className="ml-unlocks">
           {list.map((u) => {
             const on = used[u.slot] === u.key;

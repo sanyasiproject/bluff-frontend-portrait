@@ -1,4 +1,4 @@
-/* My looks: the page (a folding row per game), design tiles, the lobby button and sheet, the "New looks unlocked" sheet. Motion: transform/opacity only */
+/* Game looks: the Looks tab's list (a folding row per game), design tiles, the lobby button and sheet, the "New looks unlocked" sheet. Motion: transform/opacity only */
 
 .ml-page {
   display: grid;
@@ -16,7 +16,7 @@
 .ml-games {
   display: grid;
   gap: 6px;
-  margin: 4px 0 12px;
+  margin: 4px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -57,13 +57,13 @@
   text-overflow: ellipsis;
 }
 .ml-game-now {
-  flex: none;
+  /* the icons give way long before the name does */
+  flex: 0 1000 auto;
+  min-width: 0;
+  overflow: hidden;
   font-size: 16px;
+  white-space: nowrap;
   opacity: 0.85;
-}
-small.ml-game-now {
-  font-size: 11px;
-  opacity: 0.7;
 }
 .ml-chev {
   flex: none;
@@ -71,8 +71,19 @@ small.ml-game-now {
   font-style: normal;
   opacity: 0.6;
 }
-.ml-game .ml-slots {
+.ml-game-body {
   padding: 0 10px 10px;
+}
+/* the Ludo looks and the table and card back pickers unfold inside a row: no panel or title of their own */
+.ml-game-body > .panel {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.ml-game-body > .panel > .section-title {
+  display: none;
 }
 
 /* one slot: its name, who sees it, a row of tiles */

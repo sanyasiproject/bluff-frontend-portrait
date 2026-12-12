@@ -28,11 +28,9 @@ import { ReplayPage } from './ReplayPage';
 import { XpGuide } from './XpGuide';
 import { DailyLadder, FormStrip, Meter } from './ProfileParts';
 import { GameHistory } from './GameHistory';
-import { LookPicker } from './LookPicker';
-import { MyLooksButton } from './MyLooksPage';
+import { GameLooksList } from './GameLooksList';
 import { GameStats } from './GameStats';
 import { ChessProfileButton } from '../games/chess/ProfileEntry';
-import { LudoLookPicker } from '../games/ludo/LookPicker';
 import { ProfileTabs, useProfileTab } from './ProfileTabs';
 import { Rolling } from './Rolling';
 import { plural } from '../lib/common';
@@ -312,11 +310,8 @@ export function ProfilePage({ auth, onClose, onOpenAdmin, roomCode, onInvite, on
           <button className="btn block" onClick={() => setAvatarOpen(true)}>
             🙂 Change avatar
           </button>
-          {/* every other game's designs, unlocked by level */}
-          <MyLooksButton auth={auth} />
-          <LookPicker auth={auth} />
-          {/* Ludo board and gotis: per phone, added beside the table and card looks */}
-          <LudoLookPicker level={lvl.level} />
+          {/* every game's looks in one folding list: designs, Ludo looks, and the table and card back for the card games */}
+          <GameLooksList auth={auth} level={lvl.level} />
           <ShopButton auth={auth} />
         </div>
       )}

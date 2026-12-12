@@ -5,13 +5,10 @@ import type { Dict, Pattern } from './types';
 
 export const D: Dict = {
   // the page
-  'My looks': 'मेरे लुक',
-  '🎨 My looks for every game': '🎨 हर गेम के लिए मेरे लुक',
+  '🎨 Game looks': '🎨 गेम लुक',
   'new designs unlock as you level up': 'लेवल बढ़ने पर नए डिज़ाइन खुलते हैं',
   'Log in and level up to unlock more': 'लॉग इन करो और लेवल बढ़ाओ, और डिज़ाइन खुलेंगे',
   'Everyone at the table sees your pick. Colours that tell players apart never change.': 'टेबल पर सब आपकी पसंद देखते हैं। खिलाड़ियों को अलग दिखाने वाले रंग कभी नहीं बदलते।',
-  'Ludo looks': 'लूडो लुक',
-  'Card back and table': 'पत्तों का पीछा और टेबल',
   'Log in to pick a card back and table': 'पत्तों का पीछा और टेबल चुनने के लिए लॉग इन करो',
   'Everyone sees it': 'सबको दिखता है',
   'Everyone sees it on your turn': 'आपकी बारी पर सबको दिखता है',
@@ -122,5 +119,5 @@ export const D: Dict = {
 
 export const P: Pattern[] = [
   [/^🔒 Unlocks at level (\d+)$/, '🔒 लेवल $1 पर खुलेगा'],
-  [/^Level (\d+): try them now, or any time in Profile → Looks → My looks\.$/, 'लेवल $1: अभी आज़माओ, या कभी भी प्रोफ़ाइल → लुक → मेरे लुक में।'],
+  [/^Level (\d+): try them now, or any time in Profile → Looks\.$/, 'लेवल $1: अभी आज़माओ, या कभी भी प्रोफ़ाइल → लुक में।'],
 ];
