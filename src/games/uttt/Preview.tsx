@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import type { Auth } from '../../useAuth';
 import { utttLineOf, type UtttMark, type UtttView } from '../../types';
 import { previewActions, previewView } from '../previewKit';
+import { previewMarkLooks } from './designs';
 import { UtttTable } from './UtttTable';
 
-// Dev only (?ultimatePreview=1): a local Ultimate Tic-Tac-Toe against a plain bot (=over the podium, =mid a game in progress)
+// Dev only (?ultimatePreview=1): a local Ultimate Tic-Tac-Toe against a plain bot (=over the podium, =mid a game in progress; &looks=x,o the two sides' mark designs)
 
 let query = '';
 const arg = () => new URLSearchParams(query).get('ultimatePreview') ?? '1';
@@ -74,5 +75,8 @@ export function UtttPreview({ auth, query: q }: { auth: Auth; query: string }) {
   const ended = !!uv.winner || uv.draw;
   const places = uv.winner ? { [uv.winner]: 1, [uv.winner === uv.x ? uv.o : uv.x]: 2 } : { me: 1, b1: 1 };
   const view = previewView('uttt', uv, [uv.x, uv.o], {}, ended ? { places } : null, uv.turnId, TURN_MS);
+  // a different design per side (me X, the bot O)
+  const looks = previewMarkLooks(query, arg());
+  view.players.forEach((p, i) => (p.look = { marks: looks[i] }));
   return <UtttTable view={view} actions={actions} bubbles={[]} auth={auth} />;
 }

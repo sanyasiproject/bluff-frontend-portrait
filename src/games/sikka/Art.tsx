@@ -1,6 +1,7 @@
 // Sikka Line art shared by the stand, the rules and the recap: gradients, a minted coin with its mark, a small still stand
 import '../../styles/sikka-art.css';
 import type { ReactNode } from 'react';
+import { CoinBody, type CoinLook } from './designs';
 
 /** hole radius in cell units */
 export const HOLE = 0.4;
@@ -87,14 +88,20 @@ function Mark({ i }: { i: number }) {
   );
 }
 
-/** a minted coin: metal body, a raised ring, the colour's mark and a shine */
-export function Coin({ id, color, r = HOLE - 0.03 }: { id: string; color: number; r?: number }) {
+/** a minted coin: metal body, a raised ring, the colour's mark and a shine; other designs change only the rim and trim */
+export function Coin({ id, color, r = HOLE - 0.03, look = 'plain' }: { id: string; color: number; r?: number; look?: CoinLook }) {
   const s = r / (HOLE - 0.03);
   return (
     <g transform={s === 1 ? undefined : `scale(${s})`}>
-      <circle r={HOLE - 0.03} fill={`url(#${id}-c${Math.max(0, color)})`} />
-      <circle r={0.28} fill="none" stroke="rgba(0,0,0,0.24)" strokeWidth={0.035} transform="translate(0.012 0.018)" />
-      <circle r={0.28} fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth={0.028} />
+      {look === 'plain' ? (
+        <>
+          <circle r={HOLE - 0.03} fill={`url(#${id}-c${Math.max(0, color)})`} />
+          <circle r={0.28} fill="none" stroke="rgba(0,0,0,0.24)" strokeWidth={0.035} transform="translate(0.012 0.018)" />
+          <circle r={0.28} fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth={0.028} />
+        </>
+      ) : (
+        <CoinBody id={id} look={look} color={Math.max(0, color)} />
+      )}
       <Mark i={Math.max(0, color)} />
       <ellipse rx={0.15} ry={0.07} cx={-0.12} cy={-0.19} fill="#fff" opacity={0.45} transform="rotate(-28 -0.12 -0.19)" />
     </g>
@@ -110,6 +117,8 @@ interface MiniProps {
   palette: readonly string[];
   /** cells of a made line: a strike through them */
   win?: readonly number[] | null;
+  /** each cell's coin design (Plain when missing) */
+  looks?: readonly (CoinLook | undefined)[];
   /** cells to ring: [cell, kind] */
   rings?: readonly [number, 'land' | 'block' | 'threat'][];
   /** a coin held above a column, with an arrow to where it lands */
@@ -122,7 +131,7 @@ interface MiniProps {
 }
 
 /** a small still stand for the rules and the recap */
-export function MiniStand({ id, cols, rows, cells, palette, win, rings, ghost, tags, label, className, children }: MiniProps) {
+export function MiniStand({ id, cols, rows, cells, palette, looks, win, rings, ghost, tags, label, className, children }: MiniProps) {
   const ctr = (i: number) => ({ x: (i % cols) + 0.5, y: Math.floor(i / cols) + 0.5 });
   let face = `M-0.16 -0.16H${cols + 0.16}V${rows + 0.16}H-0.16Z`;
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) face += holePath(c + 0.5, r + 0.5, HOLE);
@@ -137,7 +146,7 @@ export function MiniStand({ id, cols, rows, cells, palette, win, rings, ghost, t
       {cells.map((v, i) =>
         v < 0 ? null : (
           <g key={i} transform={`translate(${ctr(i).x} ${ctr(i).y})`} className={win?.includes(i) ? 'sk-mini-coin won' : 'sk-mini-coin'}>
-            <Coin id={id} color={v} />
+            <Coin id={id} color={v} look={looks?.[i]} />
           </g>
         ),
       )}

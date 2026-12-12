@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { dotsBoxesOf, dotsBoxLines, dotsLineCount, type DotsView, type PluggedMove, type PublicPlayer, type RoomView } from '../../types';
+import { dotsBoxesOf, dotsBoxLines, dotsLineCount, GAME_LOOKS, type DotsView, type PluggedMove, type PublicPlayer, type RoomView } from '../../types';
 import type { Auth } from '../../useAuth';
 import type { Actions } from '../../useBluff';
 import { DotsTable } from './DotsTable';
@@ -7,6 +7,8 @@ import { DotsTable } from './DotsTable';
 // Dev only (?dotsPreview=1): a local Dots and Boxes game against 3 bots, no server. ?dotsPreview=over shows the podium; ?dotsSize=4|6
 
 const IDS = ['me', 'b1', 'b2', 'b3'];
+/** every box look on show: seat i wears the next design, so all four are on the board */
+const BOXES = GAME_LOOKS.dots?.[0].looks.map((l) => l.id) ?? [];
 const player = (id: string, name: string, bot: boolean): PublicPlayer =>
   ({
     id,
@@ -93,6 +95,7 @@ export function DotsPreview({ auth }: { auth: Auth }) {
         : async () => null,
   });
   const players = [player('me', 'Ravi', false), player('b1', 'Priya', true), player('b2', 'Raju', true), player('b3', 'Meera', true)];
+  players.forEach((p, i) => (p.look = { boxes: BOXES[(i + 1) % BOXES.length] }));
   const finished = over || (dv.turnId === null && dv.last !== null);
   const shown: DotsView = over ? { ...dv, turnId: null, scores: { me: 9, b1: 6, b2: 7, b3: 3 } } : dv;
   const best = Math.max(...Object.values(shown.scores));

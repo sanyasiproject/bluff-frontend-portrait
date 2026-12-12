@@ -35,7 +35,7 @@ export function defaultAnswer(nums: readonly number[], values: readonly number[]
   return best;
 }
 
-export function AnkBuilder({ nums, target, live, busy, mine, watching, head, onLock, onSay }: {
+export function AnkBuilder({ nums, target, live, busy, mine, watching, head, onLock, onSay, look }: {
   nums: number[];
   target: number;
   live: boolean;
@@ -46,6 +46,8 @@ export function AnkBuilder({ nums, target, live, busy, mine, watching, head, onL
   head: ReactNode;
   onLock: (steps: AnkStep[], answer: number) => void;
   onSay: (text: string, tone: 'good' | 'bad' | '') => void;
+  /** my tile design (GAME_LOOKS ank tiles): classic maple when missing; made tiles and the gold / used marks stay */
+  look?: string;
 }) {
   const [steps, setSteps] = useState<AnkStep[]>([]);
   const [pick, setPick] = useState<number | null>(null);
@@ -153,7 +155,7 @@ export function AnkBuilder({ nums, target, live, busy, mine, watching, head, onL
 
   return (
     <>
-      <div className={cx('an-board', live && 'live', mine && 'locked', hit !== null && 'hit')}>
+      <div className={cx('an-board', live && 'live', mine && 'locked', hit !== null && 'hit', look && look !== 'classic' && `tl-${look}`)}>
         {head}
         <div className="an-tiles">{nums.map((_, i) => tile(i, i))}</div>
         <p key={oops?.key ?? (pick !== null && live ? 'w' : prompt)} className={cx('an-line', oops && 'bad', hit !== null && !oops && 'win')} aria-live="polite">

@@ -10,17 +10,17 @@ const XY = (p: number) => {
 };
 
 /** a goti at a point, about the board's size */
-function Goti({ p, seat, className }: { p: number; seat: number; className?: string }) {
+function Goti({ p, seat, look, className }: { p: number; seat: number; look?: string; className?: string }) {
   const { x, y } = XY(p);
   return (
     <g className={className} transform={`translate(${x} ${y}) scale(0.0085)`}>
-      <CoinShape seat={seat} />
+      <CoinShape seat={seat} look={look} />
     </g>
   );
 }
 
-/** a wooden board with gotis (point → seat) and extra marks on top */
-export function MiniBoard({ gotis, className, under, children }: { gotis: Record<number, number> | number[]; className?: string; under?: ReactNode; children?: ReactNode }) {
+/** a wooden board with gotis (point → seat) and extra marks on top; `looks` by seat (the recap's players), else Classic */
+export function MiniBoard({ gotis, looks, className, under, children }: { gotis: Record<number, number> | number[]; looks?: readonly string[]; className?: string; under?: ReactNode; children?: ReactNode }) {
   const list = Array.isArray(gotis) ? gotis.map((s, p) => [p, s] as const).filter(([, s]) => s >= 0) : Object.entries(gotis).map(([p, s]) => [Number(p), s] as const);
   return (
     <svg className={cx('nv-mini', className)} viewBox="-0.15 -0.15 7.3 7.3" aria-hidden>
@@ -32,7 +32,7 @@ export function MiniBoard({ gotis, className, under, children }: { gotis: Record
       ))}
       {under}
       {list.map(([p, s]) => (
-        <Goti key={p} p={p} seat={s} />
+        <Goti key={p} p={p} seat={s} look={looks?.[s]} />
       ))}
       {children}
     </svg>

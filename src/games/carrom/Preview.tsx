@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import type { Auth } from '../../useAuth';
 import { PREVIEW_IDS, previewActions, previewView } from '../previewKit';
 import { CarromTable } from './CarromTable';
+import { STRIKER_LOOKS } from './strikerArt';
 import { CARROM_SIDES, launchOf, nearestFit, simulate, startCoins, strikerSpot, toLocal, type CarromSide } from './lib';
 import { CARROM_TURN_MS, type CarromView } from '../../types';
 
 // Dev only (?carromPreview=1): a local Carrom board against bots with the shared physics, rules kept simple
-// (=4 for four players in 2 v 2, =free for Freestyle, =over for the podium)
+// (=4 for four players in 2 v 2, =free for Freestyle, =over for the podium). Every seat has a different striker design, shown on
+// that player's shots (&look=1..3 turns which one is mine)
 
 /** the preview's setting, from the address the page opened with */
 let query = '';
@@ -104,6 +106,8 @@ export function CarromPreview({ auth, query: q }: { auth: Auth; query: string })
   });
   const shown: CarromView = over ? { ...cv, turnId: null, scores: { me: 14, b1: 6 }, places: { me: 1, b1: 2 }, pocketed: { me: ['W1', 'W2', 'Q', 'W4'], b1: ['B1', 'B2'] }, results: [{ board: 1, winners: ['me'], points: 8 }] } : cv;
   const ended = Object.keys(shown.places).length > 0;
-  const view = previewView('carrom', shown, Object.keys(shown.sides), { mode: shown.mode, length: 'quick' }, ended ? { places: shown.places } : null, shown.turnId, 20000);
+  const room = previewView('carrom', shown, Object.keys(shown.sides), { mode: shown.mode, length: 'quick' }, ended ? { places: shown.places } : null, shown.turnId, 20000);
+  const shift = Math.abs(Number(new URLSearchParams(q).get('look')) || 0);
+  const view = { ...room, players: room.players.map((p, i) => ({ ...p, look: { striker: STRIKER_LOOKS[(i + shift) % STRIKER_LOOKS.length] } })) };
   return <CarromTable view={view} actions={actions} bubbles={[]} auth={auth} />;
 }

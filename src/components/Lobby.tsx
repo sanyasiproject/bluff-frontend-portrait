@@ -24,6 +24,7 @@ import {
   gameInfo,
   gameOpt,
   isPlugged,
+  levelOf,
   RANG_MAX_PICKS,
   RANK_DIVISIONS,
   rankName,
@@ -102,6 +103,7 @@ import { takePendingGame } from '../lib/gamePick';
 import { chatOn, gameDefaults, gameListed, gameOpen, useAppSettings } from '../lib/appSettings';
 import { SeasonStrip } from './SeasonStrip';
 import { GAME_UI } from '../games/registry';
+import { LobbyLookButton } from './GameLookTiles';
 
 /** per-phone voice choice; Cute is the default */
 function VoicePicker({ sample }: { sample: string }) {
@@ -1172,6 +1174,8 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
           📘 How to play: 1-minute practice game
         </button>
       )}
+      {/* my designs for this game (seated players and watchers alike; sent only while seated) */}
+      <LobbyLookButton kind={view.config.game} level={auth.user ? levelOf(auth.user.stats) : 1} guest={!auth.user} />
       <details className="panel rules">
         <summary>How to play {info.name}</summary>
         {plugged ? (

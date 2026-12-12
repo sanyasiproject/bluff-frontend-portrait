@@ -29,6 +29,8 @@ interface Props {
   goneSeat: number;
   /** the winner's seat once over (-1 a draw), else null */
   won: number | null;
+  /** each seat's goti design */
+  looks: readonly string[];
   medal: MedalKind;
   medalText: string;
   medalCount?: number;
@@ -36,11 +38,11 @@ interface Props {
   onDrop: (from: number, to: number) => void;
 }
 
-/** one goti centred on (0, 0), radius about a third of a board unit */
-function Coin({ seat }: { seat: number }) {
+/** one goti centred on (0, 0), radius about a third of a board unit, in its player's design */
+function Coin({ seat, look }: { seat: number; look?: string }) {
   return (
     <g transform="scale(0.0082)">
-      <CoinShape seat={seat} />
+      <CoinShape seat={seat} look={look} />
     </g>
   );
 }
@@ -58,7 +60,7 @@ const at = (p: number, dx = 0, dy = 0) => {
   return { transform: `translate(${x + dx}px, ${y + dy}px)` };
 };
 
-export function NavaBoard({ cells, mode, place, moves, risk, sel, flying, gold, standing, last, goneSeat, won, medal, medalText, medalCount, onPoint, onDrop }: Props) {
+export function NavaBoard({ cells, mode, place, moves, risk, sel, flying, gold, standing, last, goneSeat, won, looks, medal, medalText, medalCount, onPoint, onDrop }: Props) {
   const ref = useRef<SVGSVGElement>(null);
   const [drag, setDrag] = useState<{ from: number; x0: number; y0: number; dx: number; dy: number; moved: boolean } | null>(null);
   const movable = new Set(mode === 'move' ? moves.map((m) => m[0]) : []);
@@ -174,7 +176,7 @@ export function NavaBoard({ cells, mode, place, moves, risk, sel, flying, gold, 
             <circle className="nv-ring" r="0.45" />
             {riskSet.has(p) && canTake && <path className="nv-cross" d="M0 -0.62V-0.5M0 0.5V0.62M-0.62 0H-0.5M0.5 0H0.62" />}
             <g className={cx('nv-coin', arrive && (last.type === 'place' ? 'drop' : flew ? 'flew' : 'slid'))} key={arrive ? `c${seq}` : 'c'} style={slideFrom(p)}>
-              <Coin seat={s} />
+              <Coin seat={s} look={looks[s]} />
             </g>
             {shielded.has(p) && (
               <text className="nv-shield" x="0.3" y="-0.26">
@@ -195,7 +197,7 @@ export function NavaBoard({ cells, mode, place, moves, risk, sel, flying, gold, 
       {last && last.type === 'remove' && cells[last.to] === -1 && goneSeat >= 0 && (
         <g key={`gone${seq}`} className="nv-piece gone" style={at(last.to)}>
           <g className="nv-coin">
-            <Coin seat={goneSeat} />
+            <Coin seat={goneSeat} look={looks[goneSeat]} />
           </g>
         </g>
       )}

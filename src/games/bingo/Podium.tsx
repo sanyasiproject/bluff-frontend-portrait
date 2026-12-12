@@ -1,3 +1,4 @@
+import { gameLookOf } from '../../lib/gameLooks';
 import type { BingoView, RoomView } from '../../types';
 import { PartyPodium } from '../dots/PartyPodium';
 import { GridsStrip } from './Parts';
@@ -25,7 +26,7 @@ export function BingoPodium({ view, bv, onDone }: { view: RoomView; bv: BingoVie
       recap={
         <>
           <p className="label bg-recap-label">{`🎟️ Everyone's cards · ${bv.called.length} calls`}</p>
-          <GridsStrip bv={bv} order={order} name={name} meId={view.meId} />
+          <GridsStrip bv={bv} order={order} name={name} meId={view.meId} marker={gameLookOf(view.players, 'bingo', view.meId).marker} />
         </>
       }
     />

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { PluggedMove, PublicPlayer, RoomView } from '../../types';
+import { GAME_LOOKS, type PluggedMove, type PublicPlayer, type RoomView } from '../../types';
 import type { Auth } from '../../useAuth';
 import type { Actions } from '../../useBluff';
 import { SpikesTable } from './SpikesTable';
@@ -10,13 +10,16 @@ import { accept, finished, IDS, start, tick, type Sim } from './sim';
 
 // Dev only (?spikesPreview=1): a local Spike Attack against bots, no server needed.
 // ?spikesPreview=6|8|10 (or &size=N) picks the arena, =fast the fast speed, =over shows the podium; &seed=N fixes the crates;
-// &shift=N moves the crates N s into play (8 × 8 and up; default 40); =figs shows each little-person mood in one arena
+// &shift=N moves the crates N s into play (8 × 8 and up; default 40); =figs shows each little-person mood in one arena (&look=cat|robot|king|classic
+// dresses them all alike, else each wears the next look); in a game each seat wears the next look, so all four are on show
 
 const NAMES = ['Ravi', 'Asha', 'Bina', 'Meera'];
 /** the server's views go out at most this often */
 const PUSH_MS = 80;
-const player = (id: string, name: string, bot: boolean): PublicPlayer =>
-  ({ id, name, avatar: null, back: 'classic', table: 'classic', cardCount: 0, handValue: null, connected: true, place: null, registered: true, coins: 5000, username: null, level: 20, bot, ready: true, saza: null }) as PublicPlayer;
+/** the figure looks, in unlock order */
+const FIGS = GAME_LOOKS.spikes?.[0].looks.map((l) => l.id) ?? [];
+const player = (id: string, name: string, bot: boolean, look?: string): PublicPlayer =>
+  ({ id, name, avatar: null, back: 'classic', table: 'classic', cardCount: 0, handValue: null, connected: true, place: null, registered: true, coins: 5000, username: null, level: 20, bot, ready: true, saza: null, look: look ? { player: look } : undefined }) as PublicPlayer;
 
 export function SpikesPreview({ auth }: { auth: Auth }) {
   if (new URLSearchParams(location.search).get('spikesPreview') === 'figs') return <FigGallery />;
@@ -25,9 +28,11 @@ export function SpikesPreview({ auth }: { auth: Auth }) {
 
 /** dev: idle, running, scared, hit and out side by side */
 function FigGallery() {
-  const n = Number(new URLSearchParams(location.search).get('size') ?? 5) || 5;
+  const q = new URLSearchParams(location.search);
+  const n = Number(q.get('size') ?? 5) || 5;
   const base = { initial: 'A', lives: 3, me: false, ghost: false, safe: false, hits: 0, danger: null, moving: false, face: 1 };
-  const t = (id: string, x: number, y: number, seat: number, more: Partial<Token>): Token => ({ ...base, id, x, y, seat, color: PARTY_COLORS[seat % 4], name: id, ...more });
+  let k = 0;
+  const t = (id: string, x: number, y: number, seat: number, more: Partial<Token>): Token => ({ ...base, id, x, y, seat, color: PARTY_COLORS[seat % 4], name: id, look: q.get('look') ?? FIGS[++k % FIGS.length], ...more });
   const tokens = [
     t('Idle', 1, 1, 0, { me: true }),
     t('Run', 2.5, 1, 1, { moving: true, speed: 1 }),
@@ -77,7 +82,7 @@ function SpikesGame({ auth }: { auth: Auth }) {
           ? async () => setSim(start(size, arg === 'fast', seed, shiftMs))
           : async () => null,
   });
-  const players = IDS.map((id, i) => player(id, NAMES[i], i > 0));
+  const players = IDS.map((id, i) => player(id, NAMES[i], i > 0, FIGS[(i + 1) % FIGS.length]));
   const over = sim.sp.phase === 'over';
   const winners = over ? IDS.filter((id) => sim.sp.places[id] === 1) : [];
   const view = {

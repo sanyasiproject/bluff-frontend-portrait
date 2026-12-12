@@ -1,6 +1,7 @@
 import { useRef, useState, type PointerEvent } from 'react';
 import { cx } from '../../lib/cards';
 import { utttSendAfter, type UtttMark, type UtttView } from '../../types';
+import { markArt } from './designs';
 
 // Ultimate Tic-Tac-Toe on a chalkboard: thick big grid, thin small grids, glowing active boards, a send arrow while pressing
 
@@ -16,7 +17,18 @@ const boardMid = (board: number) => [(board % 3) * B + B / 2, Math.floor(board /
 const chalk = (x1: number, y1: number, x2: number, y2: number, w: number) => `M${x1} ${y1} Q ${(x1 + x2) / 2 + w} ${(y1 + y2) / 2 - w} ${x2} ${y2}`;
 
 
-export function Mark({ mark, x, y, s, color, className }: { mark: UtttMark; x: number; y: number; s: number; color: string; className?: string }) {
+/** a mark of size s at (x, y) in the player's design (Clean: the plain X and O below) */
+export function Mark({ mark, x, y, s, color, className, look }: { mark: UtttMark; x: number; y: number; s: number; color: string; className?: string; look?: string }) {
+  const art = markArt(mark, look, 10.5);
+  if (art) {
+    // the design's 100-unit box, a little inset so it matches the plain marks' size
+    const k = 0.88;
+    return (
+      <g className={cx('ut-mark', className)} style={{ color }}>
+        <g transform={`translate(${x + (s * (1 - k)) / 2} ${y + (s * (1 - k)) / 2}) scale(${(s * k) / 100})`}>{art}</g>
+      </g>
+    );
+  }
   const p = s * 0.24;
   return mark === 'X' ? (
     <g className={cx('ut-mark', className)} stroke={color}>
@@ -32,12 +44,14 @@ export function Mark({ mark, x, y, s, color, className }: { mark: UtttMark; x: n
 export interface UtttBoardProps {
   uv: UtttView;
   colors: Record<UtttMark, string>;
+  /** each side's design (GAME_LOOKS uttt `marks`) */
+  looks: Record<UtttMark, string>;
   myMark: UtttMark | null;
   can: boolean;
   onPlace: (board: number, cell: number) => void;
 }
 
-export function UtttBoard({ uv, colors, myMark, can, onPlace }: UtttBoardProps) {
+export function UtttBoard({ uv, colors, looks, myMark, can, onPlace }: UtttBoardProps) {
   const svg = useRef<SVGSVGElement>(null);
   const [press, setPress] = useState<{ board: number; cell: number } | null>(null);
   const active = new Set(uv.active);
@@ -126,16 +140,16 @@ export function UtttBoard({ uv, colors, myMark, can, onPlace }: UtttBoardProps) 
         const b = Math.floor(i / 9);
         const [x, y] = cellAt(b, i % 9);
         const isLast = uv.last && uv.last.board === b && uv.last.cell === i % 9;
-        return <Mark key={i} mark={m} x={x} y={y} s={C} color={colors[m]} className={cx('small', isLast && 'new', uv.boards[b] && 'faded')} />;
+        return <Mark key={i} mark={m} x={x} y={y} s={C} color={colors[m]} look={looks[m]} className={cx('small', isLast && 'new', uv.boards[b] && 'faded')} />;
       })}
       {uv.last && <rect className="ut-last" x={cellAt(uv.last.board, uv.last.cell)[0] + 0.5} y={cellAt(uv.last.board, uv.last.cell)[1] + 0.5} width={C - 1} height={C - 1} rx="1.2" />}
       {/* won small boards get a big stamp */}
       {uv.boards.map((w, b) =>
-        w === 'X' || w === 'O' ? <Mark key={`w${b}`} mark={w} x={(b % 3) * B + 2} y={Math.floor(b / 3) * B + 2} s={B - 4} color={colors[w]} className="stamp" /> : null,
+        w === 'X' || w === 'O' ? <Mark key={`w${b}`} mark={w} x={(b % 3) * B + 2} y={Math.floor(b / 3) * B + 2} s={B - 4} color={colors[w]} look={looks[w]} className="stamp" /> : null,
       )}
       {press && myMark && (
         <g className="ut-press">
-          <Mark mark={myMark} x={cellAt(press.board, press.cell)[0]} y={cellAt(press.board, press.cell)[1]} s={C} color={colors[myMark]} className="small ghost" />
+          <Mark mark={myMark} x={cellAt(press.board, press.cell)[0]} y={cellAt(press.board, press.cell)[1]} s={C} color={colors[myMark]} look={looks[myMark]} className="small ghost" />
           {free ? (
             <text className="ut-free" x={boardMid(press.cell)[0]} y={boardMid(press.cell)[1]}>
               FREE

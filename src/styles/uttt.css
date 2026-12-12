@@ -103,6 +103,16 @@
   line-height: 1;
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 }
+/* a designed mark on a chip (Brush, Crayon, Neon from uttt/designs.tsx), in the seat colour */
+.ut-icon-art {
+  display: inline-block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  overflow: visible;
+  vertical-align: -3px;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));
+}
 .ut-foot {
   display: flex;
   justify-content: center;

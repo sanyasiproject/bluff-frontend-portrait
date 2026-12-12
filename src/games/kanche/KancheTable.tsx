@@ -11,7 +11,7 @@ import { PartyChips, PartyEnd, PartyStrip, PartyTopbar, usePartyTable, type Part
 import { Banner, Flyers, GiftChips, RoundPill, TiltDock, type Flyer, type KancheBanner } from './Parts';
 import { KanchePodium } from './Podium';
 import { KancheTray, Marble, ROLL_MS, type TrayRoll } from './Tray';
-import { DIR_ARROW, droppedAt, giftsOf, kancheColourName, kancheHex, lockedOf, previewTilt } from './lib';
+import { DIR_ARROW, droppedAt, giftsOf, kancheColourName, kancheHex, lockedOf, marbleLooks, previewTilt } from './lib';
 import '../../styles/ludo.css';
 import '../../styles/pgames.css';
 import '../../styles/kanche.css';
@@ -34,6 +34,8 @@ function KancheInner({ view, actions, bubbles, auth, kv }: PluggedTableProps & {
   const colourOf = (id: string | null | undefined) => order.indexOf(id ?? '');
   const colorOf = (id: string) => kancheHex(kv.gone.includes(id) ? KANCHE_GREY : Math.max(0, colourOf(id)));
   const mine = colourOf(view.meId);
+  // each colour's marble look, as its player picked it (everyone sees it)
+  const looks = marbleLooks(view.players, kv.seats);
   const turnEndsAt = useTurnEndsAt(view);
   const playing = t.playing && !kv.winner;
   const myTurn = playing && !t.watching && kv.turnId === view.meId;
@@ -229,7 +231,7 @@ function KancheInner({ view, actions, bubbles, auth, kv }: PluggedTableProps & {
                   : pick
                     ? `Tap ✓ Tilt ${DIR_ARROW[pick]} to roll`
                     : 'Swipe the tray or tap an arrow';
-  const marble = (id: string) => <Marble colour={kv.gone.includes(id) ? KANCHE_GREY : Math.max(0, colourOf(id))} className="tiny" />;
+  const marble = (id: string) => <Marble colour={kv.gone.includes(id) ? KANCHE_GREY : Math.max(0, colourOf(id))} look={looks[colourOf(id)]} className="tiny" />;
   const over = view.phase === 'over' || !!kv.winner;
 
   return (
@@ -281,6 +283,7 @@ function KancheInner({ view, actions, bubbles, auth, kv }: PluggedTableProps & {
           onSwipe={tilt}
           mine={mine}
           lastDrop={lastDrop}
+          looks={looks}
         />
         <Banner b={banner} />
       </div>
@@ -304,7 +307,7 @@ function KancheInner({ view, actions, bubbles, auth, kv }: PluggedTableProps & {
                 </button>
               )
             }
-            outcome={<GiftChips gifts={gifts} own={ownLock} />}
+            outcome={<GiftChips gifts={gifts} own={ownLock} looks={looks} />}
           />
         )}
       </div>
@@ -312,7 +315,7 @@ function KancheInner({ view, actions, bubbles, auth, kv }: PluggedTableProps & {
         {t.watching ? `👀 Watching · ${kv.lockSize} touching lock` : `🔒 ${kv.lockSize} touching lock · ${kv.grow === 'pair' ? 'Pair' : 'Touch'} grow`}
       </p>
 
-      <PartyEnd t={t} view={view} actions={actions} auth={auth} anim={kv.last ? ROLL_MS + (kv.last.locked.length ? 1900 : 0) : 0} podium={<KanchePodium view={view} kv={kv} colorOf={colorOf} onDone={() => t.setPodiumDone(true)} />} />
+      <PartyEnd t={t} view={view} actions={actions} auth={auth} anim={kv.last ? ROLL_MS + (kv.last.locked.length ? 1900 : 0) : 0} podium={<KanchePodium view={view} kv={kv} colorOf={colorOf} looks={looks} onDone={() => t.setPodiumDone(true)} />} />
     </main>
   );
 }

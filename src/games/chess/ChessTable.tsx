@@ -8,6 +8,7 @@ import { CHESS_VARIANTS, type Color, type Role } from './lib';
 import type { ChessView } from './contract';
 import { Board, type DragApi } from './Board';
 import { PlayerCard } from './PlayerCard';
+import { chessFinishes } from './pieceFinish';
 import { MoveStrip } from './MoveStrip';
 import { ChessControls, ConfirmMoveBar, OfferBanner } from './Controls';
 import { ChessEnd } from './ChessEnd';
@@ -45,6 +46,8 @@ function ChessInner({ view, actions, bubbles, auth, cv }: PluggedTableProps & { 
   const t = usePartyTable(view);
   const s = useChessTable(view, cv, actions);
   const nameOf = useNames(view, cv);
+  // each side's pieces in its player's design, seen by everyone
+  const finish = useMemo(() => chessFinishes(view.players, cv.players), [view.players, cv.players.w, cv.players.b]);
   // in a cup an aborted game is the leaver's loss: whoever left, else the side that never moved
   const cupLeft: Color | null =
     view.cupMatch && cv.result?.reason === 'abort' ? ((['w', 'b'] as Color[]).find((c) => view.leftPlayers.some((p) => p.id === cv.players[c])) ?? cv.turn) : null;
@@ -80,6 +83,8 @@ function ChessInner({ view, actions, bubbles, auth, cv }: PluggedTableProps & { 
         rating={ratingText(cv.ratings?.[c])}
         ratingDiff={cv.status === 'over' ? cv.ratingDiff?.[c] : undefined}
         lead={cv.variant === 'crazyhouse' || cv.variant === 'horde' ? { roles: [], points: 0 } : lead[c]}
+        finish={finish[c]}
+        takenFinish={finish[other(c)]}
         clock={s.clocks ? s.clocks[c] : null}
         active={s.playing && s.pos?.turn === c}
         checks={cv.checks ? cv.checks[c] : undefined}
@@ -125,6 +130,7 @@ function ChessInner({ view, actions, bubbles, auth, cv }: PluggedTableProps & { 
           board={s.board}
           orient={s.orient}
           looks={s.looks}
+          finish={finish}
           last={s.last}
           check={s.check}
           moves={s.legal}
@@ -164,6 +170,7 @@ function ChessInner({ view, actions, bubbles, auth, cv }: PluggedTableProps & { 
           names={{ w: nameOf('w'), b: nameOf('b') }}
           orient={s.me ?? 'w'}
           result={resultText}
+          finish={finish}
           onClose={() => setAnalyse(false)}
         />
       )}

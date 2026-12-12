@@ -1,7 +1,9 @@
-// Goti Kood pieces: carrom coins with a thick edge, carved rings and gloss; kings stack two coins under a gold crown
+// Goti Kood pieces: carrom coins with a thick edge, carved rings and gloss; kings stack two coins under a gold crown;
+// each player's gotis in their own design (designs.tsx), Classic drawn here
 import type { CSSProperties } from 'react';
 import { cx } from '../../lib/cards';
 import type { GotiSide } from '../../types';
+import { GotiFace, isGotiDesign } from './designs';
 
 /** carved ring colours: the cut line and its lit lower lip */
 const CUT: Record<GotiSide, [string, string]> = { w: ['#a07a45', '#fffaf0'], b: ['#000000', '#7d6656'] };
@@ -59,8 +61,8 @@ function Crown() {
   );
 }
 
-/** one goti (a man, or a king: two coins stacked with a crown) drawn to fill its box */
-export function GotiCoin({ side, king, className }: { side: GotiSide; king?: boolean; className?: string }) {
+/** one goti (a man, or a king: two coins stacked with a crown) drawn to fill its box, in its player's design */
+export function GotiCoin({ side, king, look, className }: { side: GotiSide; king?: boolean; look?: string; className?: string }) {
   const [cut, lip] = CUT[side];
   // the coin's edge shows below its face; a king is a stack of two
   const t = king ? 13 : 6;
@@ -77,14 +79,20 @@ export function GotiCoin({ side, king, className }: { side: GotiSide; king?: boo
         )}
         <circle cy={king ? t - 7 : t} r="42" fill={`url(#gt-edge-${side})`} />
         <circle r="42" fill={`url(#gt-${side})`} />
-        <circle r="40.3" fill="none" stroke={`url(#gt-rim-${side})`} strokeWidth="3.2" />
-        {[29, 17].map((r) => (
-          <g key={r}>
-            <circle r={r} cy="1.1" fill="none" stroke={lip} strokeWidth="1.4" opacity="0.7" />
-            <circle r={r} fill="none" stroke={cut} strokeWidth="2.4" opacity={side === 'w' ? 0.55 : 0.75} />
-          </g>
-        ))}
-        {!king && <circle r="4.2" fill={cut} opacity="0.45" />}
+        {isGotiDesign(look) ? (
+          <GotiFace side={side} look={look} king={king} />
+        ) : (
+          <>
+            <circle r="40.3" fill="none" stroke={`url(#gt-rim-${side})`} strokeWidth="3.2" />
+            {[29, 17].map((r) => (
+              <g key={r}>
+                <circle r={r} cy="1.1" fill="none" stroke={lip} strokeWidth="1.4" opacity="0.7" />
+                <circle r={r} fill="none" stroke={cut} strokeWidth="2.4" opacity={side === 'w' ? 0.55 : 0.75} />
+              </g>
+            ))}
+            {!king && <circle r="4.2" fill={cut} opacity="0.45" />}
+          </>
+        )}
         <ellipse cx="-13" cy="-19" rx="22" ry="11" fill="url(#gt-gloss)" opacity={side === 'w' ? 0.8 : 0.42} transform="rotate(-28 -13 -19)" />
         {king && <Crown />}
       </g>
@@ -93,16 +101,16 @@ export function GotiCoin({ side, king, className }: { side: GotiSide; king?: boo
 }
 
 /** a small coin for the chips and the "You are" banner */
-export function GotiChip({ side }: { side: GotiSide }) {
+export function GotiChip({ side, look }: { side: GotiSide; look?: string }) {
   return (
     <span className="gt-chip" aria-label={side === 'w' ? 'White' : 'Black'}>
-      <GotiCoin side={side} />
+      <GotiCoin side={side} look={look} />
     </span>
   );
 }
 
-/** the rival gotis a side has taken, as a short stack of small coins */
-export function GotiTray({ side, n, max = 12 }: { side: GotiSide; n: number; max?: number }) {
+/** the rival gotis a side has taken, as a short stack of small coins (in their owner's design) */
+export function GotiTray({ side, n, max = 12, look }: { side: GotiSide; n: number; max?: number; look?: string }) {
   const shown = Math.min(n, max);
   return (
     <span className={cx('gt-tray', !n && 'empty')} aria-label={`${n} taken`}>
@@ -111,7 +119,7 @@ export function GotiTray({ side, n, max = 12 }: { side: GotiSide; n: number; max
           <span className="gt-tray-coins" aria-hidden>
             {Array.from({ length: shown }, (_, k) => (
               <span key={k} className="gt-tray-coin" style={{ ['--k' as string]: k } as CSSProperties}>
-                <GotiCoin side={side} />
+                <GotiCoin side={side} look={look} />
               </span>
             ))}
           </span>

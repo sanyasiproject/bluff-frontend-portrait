@@ -7,6 +7,7 @@ import { ChessRules } from './Rules';
 import { ChessAnalysis } from './Analysis';
 import { ChessProfile, type ChessSource } from './ChessProfile';
 import { ChessGame } from './lib';
+import type { PieceFinishes } from './pieceFinish';
 
 // Dev only: the chess lobby settings, an analysis and Profile → Chess with made-up data (see Preview.tsx)
 
@@ -16,10 +17,10 @@ function startFen(): string {
   return new ChessGame('standard').position().fen();
 }
 
-export function ChessPreviewPage({ mode, auth }: { mode: string; auth: Auth }) {
+export function ChessPreviewPage({ mode, auth, finish }: { mode: string; auth: Auth; finish?: PieceFinishes }) {
   if (mode === 'lobby') return <LobbyPreview />;
   if (mode === 'analysis')
-    return <ChessAnalysis game={{ variant: 'standard', initialFen: startFen(), moves: GAME }} id={null} names={{ w: 'Ravi', b: 'Meera' }} orient="w" result="*" onClose={() => history.back()} />;
+    return <ChessAnalysis game={{ variant: 'standard', initialFen: startFen(), moves: GAME }} id={null} names={{ w: 'Ravi', b: 'Meera' }} orient="w" result="*" finish={finish} onClose={() => history.back()} />;
   return <ChessProfile source={fakeSource} myId={auth.user?.id ?? 'me'} onClose={() => history.back()} />;
 }
 

@@ -94,6 +94,28 @@
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
 }
 
+/* the chip in each player's coin design (the colour stays) */
+.sk-chip-coin.anna {
+  position: relative;
+  background: radial-gradient(circle at 35% 30%, #fff 0 8%, var(--c) 24% 70%, #000 135%);
+}
+.sk-chip-coin.anna::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  border: 1.5px dotted rgba(255, 255, 255, 0.85);
+  border-radius: 50%;
+}
+.sk-chip-coin.star {
+  border-radius: 0;
+  clip-path: polygon(50% 0, 62.6% 19.5%, 85.4% 14.6%, 80.5% 37.4%, 100% 50%, 80.5% 62.6%, 85.4% 85.4%, 62.6% 80.5%, 50% 100%, 37.4% 80.5%, 14.6% 85.4%, 19.5% 62.6%, 0 50%, 19.5% 37.4%, 14.6% 14.6%, 37.4% 19.5%);
+}
+.sk-chip-coin.mohur {
+  box-shadow:
+    inset 0 0 0 2px #d9a845,
+    0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
 /* Jodi: each team's names together, in their colour */
 .sk-teams {
   display: flex;

@@ -5,6 +5,7 @@ import type { ChatBubble } from '../../useBluff';
 import { Avatar } from '../../components/Avatar';
 import type { Color, Role } from './lib';
 import { PieceSvg } from './pieces';
+import type { PieceFinish } from './pieceFinish';
 import { useChessLooks } from './looks';
 import { clockText } from './viewState';
 
@@ -19,6 +20,9 @@ export interface PlayerCardProps {
   rating?: string;
   ratingDiff?: number;
   lead: { roles: Role[]; points: number };
+  /** this side's piece design (pocket) and the other side's (the pieces taken) */
+  finish?: PieceFinish;
+  takenFinish?: PieceFinish;
   clock: number | null;
   active: boolean;
   checks?: number;
@@ -48,7 +52,7 @@ export function PlayerCard(p: PlayerCardProps) {
             {p.ratingDiff !== undefined && <span className={cx('ch-rdiff', p.ratingDiff >= 0 ? 'up' : 'down')}>{`${p.ratingDiff >= 0 ? '+' : ''}${p.ratingDiff}`}</span>}
             <span className="ch-lead" aria-label={p.lead.points ? `Up ${p.lead.points}` : undefined}>
               {p.lead.roles.map((r, i) => (
-                <PieceSvg key={i} role={r} color={p.color === 'w' ? 'b' : 'w'} set={looks.pieces} className="ch-lead-piece" />
+                <PieceSvg key={i} role={r} color={p.color === 'w' ? 'b' : 'w'} set={looks.pieces} finish={p.takenFinish} className="ch-lead-piece" />
               ))}
               {p.lead.points > 0 && <small>+{p.lead.points}</small>}
             </span>
@@ -79,7 +83,7 @@ export function PlayerCard(p: PlayerCardProps) {
                 onPointerDown={(e) => n && p.onPocketDown?.(r, e)}
                 aria-label={`${n} ${r}`}
               >
-                <PieceSvg role={r} color={p.color} set={looks.pieces} />
+                <PieceSvg role={r} color={p.color} set={looks.pieces} finish={p.finish} />
                 {n > 1 && <b>{n}</b>}
               </button>
             );

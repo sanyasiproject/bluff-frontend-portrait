@@ -2,6 +2,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { cx } from '../../lib/cards';
 import { decoOf, GOTI_MARKS, grassClass, landClass, rc, tileShape, type TileShape } from './island';
+import { tapuPawnArt } from './pawnArt';
 
 export interface TapuTrail {
   seq: number;
@@ -25,6 +26,8 @@ interface Props {
   pieces: readonly number[];
   /** each seat's colour */
   colors: readonly string[];
+  /** each seat's pawn look (tapuLooks); Classic when missing */
+  looks?: readonly string[];
   /** cells that glow as step targets */
   steps?: ReadonlySet<number>;
   /** tiles that may be sunk now */
@@ -71,13 +74,16 @@ const Deco = ({ kind }: { kind: 'palm' | 'tuft' | 'shell' | 'pebble' }) => (
   </svg>
 );
 
-/** a round goti in a seat colour with its seat mark */
-export function TapuGoti({ seat, color, className }: { seat: number; color: string; className?: string }) {
+/** a goti in a seat colour with its seat mark: round (Classic) or its player's pawn look */
+export function TapuGoti({ seat, color, className, look }: { seat: number; color: string; className?: string; look?: string }) {
+  const art = tapuPawnArt({ look, seat });
   return (
-    <i className={cx('tp-goti', className)} style={{ '--pc': color } as CSSProperties}>
-      <svg viewBox="0 0 10 10" aria-hidden>
-        <path d={GOTI_MARKS[seat % GOTI_MARKS.length]} />
-      </svg>
+    <i className={cx('tp-goti', art && `tl-look tl-${look}`, className)} style={{ '--pc': color } as CSSProperties}>
+      {art ?? (
+        <svg viewBox="0 0 10 10" aria-hidden>
+          <path d={GOTI_MARKS[seat % GOTI_MARKS.length]} />
+        </svg>
+      )}
     </i>
   );
 }
@@ -114,7 +120,7 @@ function Cell({ live, className, label, onClick, children }: { live: boolean; cl
 }
 
 export function TapuBoard(props: Props) {
-  const { size, tiles, pieces, colors, steps, sinkable, reach, moves, active = -1, mine = -1, champ = -1, trail, splash, splashDelay = 0, gone = [], mode, mini, onTap } = props;
+  const { size, tiles, pieces, colors, looks, steps, sinkable, reach, moves, active = -1, mine = -1, champ = -1, trail, splash, splashDelay = 0, gone = [], mode, mini, onTap } = props;
   const cells = Array.from({ length: size * size }, (_, i) => i);
   const xy = (i: number) => [(i % size) + 0.5, Math.floor(i / size) + 0.5];
   const fresh = splash && trail && trail.sunk !== null ? trail.sunk : null;
@@ -193,7 +199,7 @@ export function TapuBoard(props: Props) {
         {gone.map((g) => (
           <div key={g.key} className="tp-gone" style={rc(g.at, size) as CSSProperties}>
             <i className="tp-splash" />
-            <TapuGoti seat={g.seat} color={colors[g.seat] ?? '#fff'} />
+            <TapuGoti seat={g.seat} color={colors[g.seat] ?? '#fff'} look={looks?.[g.seat]} />
           </div>
         ))}
       </div>
@@ -208,7 +214,7 @@ export function TapuBoard(props: Props) {
             >
               {seat === champ && <i className="tp-rays" />}
               {seat === active && <i className="tp-halo" />}
-              <TapuGoti key={trail && at === trail.to ? trail.seq : 0} seat={seat} color={colors[seat] ?? '#fff'} />
+              <TapuGoti key={trail && at === trail.to ? trail.seq : 0} seat={seat} color={colors[seat] ?? '#fff'} look={looks?.[seat]} />
               {seat === champ && (
                 <svg className="tp-crown" viewBox="0 0 24 16" aria-hidden>
                   <path d="M2 14 1 4l6 4 5-7 5 7 6-4-1 10Z" />

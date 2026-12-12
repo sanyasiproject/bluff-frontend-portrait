@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, type CSSProperties, type PointerEvent as React
 import { cx } from '../../lib/cards';
 import { reducedMotion } from '../../lib/motion';
 import { KANCHE_EMPTY, KANCHE_GREY, KANCHE_PILLAR, type KancheDir } from '../../types';
-import { dragDir, fuseLinks, inwardOf, kancheHex, KANCHE_SYMBOLS, type TiltPreview } from './lib';
+import { dragDir, fuseLinks, inwardOf, kancheHex, KANCHE_SYMBOLS, marbleLookClass, type TiltPreview } from './lib';
 
 // The tray: a rosewood frame round carved wells, glass kanche with a cat's-eye swirl, fused locked groups; rolls replayed with the tray tipping; tap an edge cell to drop, swipe to tilt
 
@@ -18,10 +18,12 @@ export interface TrayRoll {
 export const ROLL_MS = 560;
 const TIP: Record<KancheDir, string> = { up: 'rotateX(9deg)', down: 'rotateX(-9deg)', left: 'rotateY(-9deg)', right: 'rotateY(9deg)' };
 
-/** a small marble icon with its colour-blind mark (chips, banners) */
-export function Marble({ colour, className, style }: { colour: number; className?: string; style?: CSSProperties }) {
+/** a small marble icon with its colour-blind mark and its owner's look (chips, banners) */
+export function Marble({ colour, className, style, look }: { colour: number; className?: string; style?: CSSProperties; look?: string }) {
+  const lk = colour !== KANCHE_GREY && marbleLookClass(look);
   return (
-    <i className={cx('kc-mini', colour === KANCHE_GREY ? 'grey' : `sym-${KANCHE_SYMBOLS[colour] ?? 'dot'}`, className)} style={{ '--mc': kancheHex(colour), ...style } as CSSProperties} aria-hidden>
+    <i className={cx('kc-mini', colour === KANCHE_GREY ? 'grey' : `sym-${KANCHE_SYMBOLS[colour] ?? 'dot'}`, lk, className)} style={{ '--mc': kancheHex(colour), ...style } as CSSProperties} aria-hidden>
+      {lk && <i className="kc-swirl" />}
       <i className="kc-sym" />
     </i>
   );
@@ -52,9 +54,11 @@ interface Props {
   /** rules sheet and recap: a small still tray with rings on some cells */
   mini?: boolean;
   marks?: number[];
+  /** each colour's marble look (marbleLooks); plain Glass when missing */
+  looks?: readonly string[];
 }
 
-export function KancheTray({ size, cells, locked, khatra, placed, edges, roll, ghost, lean, over, canSwipe, onTapCell, onLean, onSwipe, mine = -9, lastDrop = null, mini, marks = [] }: Props) {
+export function KancheTray({ size, cells, locked, khatra, placed, edges, roll, ghost, lean, over, canSwipe, onTapCell, onLean, onSwipe, mine = -9, lastDrop = null, mini, marks = [], looks }: Props) {
   const tiltRef = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const drag = useRef<{ x: number; y: number; id: number; edge: boolean; dir: KancheDir | null } | null>(null);
@@ -126,7 +130,7 @@ export function KancheTray({ size, cells, locked, khatra, placed, edges, roll, g
   };
 
   const marble = (i: number, c: number, key: string, cls: (string | false | undefined)[], style?: CSSProperties) => (
-    <span key={key} className={cx('kc-m', c === KANCHE_GREY ? 'grey' : `sym-${KANCHE_SYMBOLS[c] ?? 'dot'}`, ...cls)} style={{ ...pos(i), '--mc': kancheHex(c), ...style } as CSSProperties} aria-hidden>
+    <span key={key} className={cx('kc-m', c === KANCHE_GREY ? 'grey' : `sym-${KANCHE_SYMBOLS[c] ?? 'dot'}`, c !== KANCHE_GREY && marbleLookClass(looks?.[c]), ...cls)} style={{ ...pos(i), '--mc': kancheHex(c), ...style } as CSSProperties} aria-hidden>
       <i className="kc-glass">
         <i className="kc-swirl" />
         <i className="kc-sym" />

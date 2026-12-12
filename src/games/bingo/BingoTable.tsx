@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTimeouts } from '../../lib/useTimeouts';
 import { cx } from '../../lib/cards';
+import { gameLookOf } from '../../lib/gameLooks';
 import { confettiAt } from '../../lib/motion';
 import { useNow } from '../../lib/useNow';
 import { sfx, unlockAudio } from '../../lib/sounds';
@@ -41,6 +42,8 @@ function BingoInner({ view, actions, bubbles, auth, bv }: PluggedTableProps & { 
   const callEndsAt = play && bv.callEndsAt ? bv.callEndsAt + skew : null;
   const setupLeft = Math.max(0, Math.ceil((bv.setupEndsAt + skew - now) / 1000));
   const iReady = !!bv.ready[view.meId];
+  // my marker on my own card (only I see it)
+  const marker = gameLookOf(view.players, 'bingo', view.meId).marker;
   const [sent, setSent] = useState(false);
   const [toast, setToast] = useState<PartyToast | null>(null);
   const gridRef = useRef<HTMLDivElement>(null);
@@ -186,7 +189,7 @@ function BingoInner({ view, actions, bubbles, auth, bv }: PluggedTableProps & { 
             onReady={ready}
           />
         ) : showStrip ? (
-          <GridsStrip bv={bv} order={bv.seats} name={(id) => t.name(id)} meId={view.meId} />
+          <GridsStrip bv={bv} order={bv.seats} name={(id) => t.name(id)} meId={view.meId} marker={marker} />
         ) : (
           <>
             <CallBar
@@ -209,6 +212,7 @@ function BingoInner({ view, actions, bubbles, auth, bv }: PluggedTableProps & { 
                   gold={bv.winner === view.meId}
                   label="Your grid"
                   lit={Math.min(myLines.length, BINGO_GOAL)}
+                  marker={marker}
                   className={cx(myTurn && 'my-turn')}
                 />
               ) : (

@@ -1,5 +1,6 @@
-// Navakankari art: carved ivory and ebony gotis with a brass centre, the inlaid board lines and brass cups, the gotis-in-hand tray
+// Navakankari art: carved ivory and ebony gotis with a brass centre (or the player's design, designs.tsx), the inlaid board lines and brass cups, the gotis-in-hand tray
 import { cx } from '../../lib/cards';
+import { isNavaDesign, NavaShape } from './designs';
 
 /** the three squares and the four cross lines as one path (board units, 0..7) */
 export const BOARD_PATH = 'M0.5 0.5H6.5V6.5H0.5Z M1.5 1.5H5.5V5.5H1.5Z M2.5 2.5H4.5V4.5H2.5Z M3.5 0.5V2.5 M3.5 4.5V6.5 M0.5 3.5H2.5 M4.5 3.5H6.5';
@@ -53,8 +54,9 @@ export function NavaDefs() {
   );
 }
 
-/** a goti's shapes in a -50..50 box (seat 0 ivory, seat 1 ebony) */
-export function CoinShape({ seat }: { seat: number }) {
+/** a goti's shapes in a -50..50 box (seat 0 ivory, seat 1 ebony), in its player's design */
+export function CoinShape({ seat, look }: { seat: number; look?: string }) {
+  if (isNavaDesign(look)) return <NavaShape seat={seat} look={look} />;
   const s = seat === 1 ? 1 : 0;
   return (
     <>
@@ -70,19 +72,19 @@ export function CoinShape({ seat }: { seat: number }) {
 }
 
 /** one goti drawn to fill its box */
-export function NavaCoin({ seat, className }: { seat: number; className?: string }) {
+export function NavaCoin({ seat, look, className }: { seat: number; look?: string; className?: string }) {
   return (
     <svg className={cx('nv-coin', className)} viewBox="-50 -50 100 100" aria-hidden>
-      <CoinShape seat={seat} />
+      <CoinShape seat={seat} look={look} />
     </svg>
   );
 }
 
 /** a small coin for the seat chips and the "You are" banner */
-export function NavaChip({ seat }: { seat: number }) {
+export function NavaChip({ seat, look }: { seat: number; look?: string }) {
   return (
     <span className="nv-chip">
-      <NavaCoin seat={seat} />
+      <NavaCoin seat={seat} look={look} />
     </span>
   );
 }
@@ -116,26 +118,26 @@ export function Cup({ x, y }: { x: number; y: number }) {
 }
 
 /** a player's gotis still to place, in a carved tray of 9 slots (placed ones leave a hollow) */
-export function NavaTray({ seat, n, total = 9 }: { seat: number; n: number; total?: number }) {
+export function NavaTray({ seat, n, total = 9, look }: { seat: number; n: number; total?: number; look?: string }) {
   return (
     <span className="nv-tray" role="img" aria-label={`${n} to place`}>
       {Array.from({ length: total }, (_, i) => (
         <span key={i} className={cx('nv-slot', i < n && 'full')}>
-          {i < n && <NavaCoin seat={seat} />}
+          {i < n && <NavaCoin seat={seat} look={look} />}
         </span>
       ))}
     </span>
   );
 }
 
-/** the rival gotis a player has taken, as a little pile */
-export function NavaTaken({ seat, n }: { seat: number; n: number }) {
+/** the rival gotis a player has taken, as a little pile (in their owner's design) */
+export function NavaTaken({ seat, n, look }: { seat: number; n: number; look?: string }) {
   if (n <= 0) return null;
   return (
     <span className="nv-taken-row" aria-hidden>
       {Array.from({ length: n }, (_, i) => (
         <span key={i} className="nv-taken-coin">
-          <NavaCoin seat={seat} />
+          <NavaCoin seat={seat} look={look} />
         </span>
       ))}
     </span>

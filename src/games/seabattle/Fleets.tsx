@@ -15,6 +15,7 @@ export function FleetsStrip({
   ranking,
   nameOf,
   colorOf,
+  lookOf,
   meId,
   winners,
 }: {
@@ -24,6 +25,8 @@ export function FleetsStrip({
   /** a player's own name */
   nameOf: (id: string) => string;
   colorOf: (id: string) => string;
+  /** each player's ship design */
+  lookOf: (id: string) => string;
   meId: string;
   winners: string[];
 }) {
@@ -44,7 +47,7 @@ export function FleetsStrip({
               {id === meId ? <b>You</b> : <b data-no-translate>{nameOf(id)}</b>}
               {place ? <em>{MEDAL[place - 1] ?? `${place}th`}</em> : null}
             </span>
-            <Sea board={sea} ships={sea.ships} reveal size="mini" />
+            <Sea board={sea} ships={sea.ships} reveal size="mini" look={lookOf(id)} />
             <small className={cx('sb-fleet-left', left > 0 && 'afloat')}>{shipsLeft(left)}</small>
           </div>
         );

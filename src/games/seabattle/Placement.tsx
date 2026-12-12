@@ -7,7 +7,7 @@ import { Sea, ShipOnGrid } from './Sea';
 
 const same = (a: SeaShip[], b: SeaShip[]) => JSON.stringify(a) === JSON.stringify(b);
 
-export function Placement({ start, ready, secsLeft, onPlace, onReady }: { start: SeaShip[]; ready: boolean; secsLeft: number; onPlace: (ships: SeaShip[]) => void; onReady: () => void }) {
+export function Placement({ start, ready, secsLeft, onPlace, onReady, look }: { start: SeaShip[]; ready: boolean; secsLeft: number; onPlace: (ships: SeaShip[]) => void; onReady: () => void; look?: string }) {
   const [ships, setShips] = useState<SeaShip[]>(() => (start.length ? start : seaRandomFleet()));
   const [drag, setDrag] = useState<{ i: number; ship: SeaShip } | null>(null);
   const grab = useRef<{ i: number; dx: number; dy: number; moved: boolean; id: number; x0: number; y0: number } | null>(null);
@@ -78,7 +78,7 @@ export function Placement({ start, ready, secsLeft, onPlace, onReady }: { start:
       <div ref={grid} className="sb-place-sea" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
         <Sea board={null} ships={[]} size="big">
           {shown.map((s, k) => (
-            <ShipOnGrid key={k} ship={s} bad={bad.has(k)} style={drag?.i === k ? { zIndex: 5 } : undefined} />
+            <ShipOnGrid key={k} ship={s} bad={bad.has(k)} look={look} style={drag?.i === k ? { zIndex: 5 } : undefined} />
           ))}
         </Sea>
       </div>

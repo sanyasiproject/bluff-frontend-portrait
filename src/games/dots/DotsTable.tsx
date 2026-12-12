@@ -8,6 +8,7 @@ import { useOnChange } from '../../components/tableParts';
 import { useTurnEndsAt } from '../../components/TurnTimer';
 import type { PluggedTableProps } from '../registry';
 import { Grid, PlayerIcon } from './Grid';
+import { boxLooks } from './looks';
 import { PartyChips, PartyEnd, partyColor, partyOrder, PartyStrip, PartyTopbar, usePartyTable, type PartyToast } from './party';
 import { PartyPodium } from './PartyPodium';
 import '../../styles/ludo.css';
@@ -28,6 +29,8 @@ function DotsInner({ view, actions, bubbles, auth, dv }: PluggedTableProps & { d
   const order = partyOrder(view, Object.keys(dv.scores));
   const colorOf = (id: string | null | undefined) => partyColor(order, id);
   const iconOf = (id: string) => Math.max(0, order.indexOf(id));
+  // each player's box pattern, as they picked it (everyone sees it)
+  const looks = boxLooks(view.players, order);
   const turnEndsAt = useTurnEndsAt(view);
   const myTurn = t.playing && dv.turnId === view.meId;
   const [sent, setSent] = useState(false);
@@ -131,7 +134,7 @@ function DotsInner({ view, actions, bubbles, auth, dv }: PluggedTableProps & { d
 
       <div className="pg-stage db-stage">
         <div className="ld-board-wrap db-wrap" style={{ '--me': colorOf(view.meId) } as CSSProperties}>
-          <Grid dv={dv} colorOf={colorOf} iconOf={iconOf} canDraw={canDraw} onDraw={draw} />
+          <Grid dv={dv} colorOf={colorOf} iconOf={iconOf} looks={looks} canDraw={canDraw} onDraw={draw} />
         </div>
       </div>
 

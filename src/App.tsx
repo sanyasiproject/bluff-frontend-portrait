@@ -24,6 +24,8 @@ import { isPlugged } from './types';
 import { useAuth } from './useAuth';
 import { useBluff } from './useBluff';
 import { useSendLudoLook } from './games/ludo/looks';
+import { useSendGameLooks } from './lib/gameLooks';
+import { LookUnlocks } from './components/LookUnlocks';
 import { LazyAdminPanel, LazyCrazy7Table, LazyCupsScreen, LazyLobby, LazyRangTable, LazyTable, prefetchScreens } from './lazyScreens';
 import { syncStatusBar } from './lib/statusBar';
 import { RoomVoteContext, VoteBanner } from './components/RemoveVote';
@@ -84,6 +86,9 @@ const G7_PREVIEWS = import.meta.env.DEV
     }
   : null;
 const g7Preview = import.meta.env.DEV ? (['gomoku', 'ultimate', 'wordhunt'] as const).find((k) => new URLSearchParams(location.search).has(`${k}Preview`)) : undefined;
+// dev only: ?gotiPreview=1|cap|king|mid|over / ?navaPreview=1|mid|fly|take|over play those tables locally with a bot (=looks: every piece design)
+const B2_PREVIEWS = import.meta.env.DEV ? { goti: lazy(() => import('./games/goti/Preview').then((m) => ({ default: m.GotiPreview }))), nava: lazy(() => import('./games/nava/Preview').then((m) => ({ default: m.NavaPreview }))) } : null;
+const b2Preview = import.meta.env.DEV ? (['goti', 'nava'] as const).find((k) => new URLSearchParams(location.search).has(`${k}Preview`)) : undefined;
 // dev only: ?homePreview=1 skips the intro, to see Home without a server
 const homePreview = import.meta.env.DEV && new URLSearchParams(location.search).has('homePreview');
 // dev only: ?cupsPreview=home|create|lobby|ko|match|over|busy|… shows the cups screens on fake data (every mode: cups/Preview.tsx)
@@ -97,6 +102,10 @@ export default function App() {
   useLook(auth);
   // my Ludo gotis, dice and board go to the room so everyone sees them
   useSendLudoLook(view, connectionId, actions.ludoLook);
+  // my looks for every other game go to the room the same way, while I'm seated
+  const seatedHere = !!view?.players.some((p) => p.id === view.meId);
+  const myRoomLevel = view?.players.find((p) => p.id === view.meId)?.level ?? 1;
+  useSendGameLooks(view && seatedHere ? `${view.code}:${connectionId ?? ''}` : null, myRoomLevel, actions.gameLooks);
   const [adminOpen, setAdminOpen] = useState(false);
   // the offline screen; it opens again if the app was closed on it
   const [offline, setOffline] = useState<{ resume: boolean } | null>(() => (wasOpen() ? { resume: true } : null));
@@ -159,7 +168,7 @@ export default function App() {
 
   // night lobby look on the hub screens; the lobby keeps the player's felt with night chrome; tables keep theirs
   const offlineUi = offline && !view ? (offlinePlaying ? 'table' : 'night') : null;
-  const ui = offlineUi === 'table' ? null : offlineUi ? 'night' : (ludoPreview || snakesPreview || rmcsPreview || fruitPreview || spikesPreview || partyPreview || chessPreview || n3Preview || g7Preview || cupsPreview === 'busy') && !artGallery ? null : !view || replaced ? 'night' : view.phase === 'lobby' ? 'lobby' : null;
+  const ui = offlineUi === 'table' ? null : offlineUi ? 'night' : (ludoPreview || snakesPreview || rmcsPreview || fruitPreview || spikesPreview || partyPreview || chessPreview || n3Preview || g7Preview || b2Preview || cupsPreview === 'busy') && !artGallery ? null : !view || replaced ? 'night' : view.phase === 'lobby' ? 'lobby' : null;
   useEffect(() => {
     const root = document.documentElement;
     if (ui) root.dataset.ui = ui;
@@ -172,6 +181,13 @@ export default function App() {
     screen = (
       <Suspense fallback={null}>
         <ArtGallery />
+      </Suspense>
+    );
+  } else if (b2Preview && B2_PREVIEWS) {
+    const Preview = B2_PREVIEWS[b2Preview];
+    screen = (
+      <Suspense fallback={null}>
+        <Preview />
       </Suspense>
     );
   } else if (g7Preview && G7_PREVIEWS) {
@@ -342,6 +358,8 @@ export default function App() {
       {auth.bonus > 0 && !invite && <BonusPopup amount={auth.bonus} streak={auth.user?.loginStreak} onClose={auth.clearBonus} />}
       {/* admin gifts after the daily bonus popup */}
       {auth.gifts.length > 0 && auth.bonus === 0 && !invite && <GiftPopup gifts={auth.gifts} onClose={auth.clearGifts} />}
+      {/* new looks after a level-up: on Home or in the lobby only, after the other popups */}
+      <LookUnlocks auth={auth} ready={booted && !replaced && !invite && auth.bonus === 0 && auth.gifts.length === 0 && (view ? view.phase === 'lobby' : !offline && !adminOpen && !cupsOpen)} />
     </RoomVoteContext.Provider>
   );
 }

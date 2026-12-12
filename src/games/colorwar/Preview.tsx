@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { COLORWAR_BURST, COLORWAR_FIRST, type ColorWarCell, type ColorWarView, type PluggedMove, type PublicPlayer, type RoomView } from '../../types';
+import { COLORWAR_BURST, COLORWAR_FIRST, GAME_LOOKS, type ColorWarCell, type ColorWarView, type PluggedMove, type PublicPlayer, type RoomView } from '../../types';
 import type { Auth } from '../../useAuth';
 import type { Actions } from '../../useBluff';
 import { ColorWarTable } from './ColorWarTable';
@@ -8,6 +8,8 @@ import { neighbours } from './useBursts';
 // Dev only (?colorwarPreview=1): a local Colour Wars game against 3 bots, no server. ?colorwarPreview=over shows the podium; ?colorwarSize=7
 
 const IDS = ['me', 'b1', 'b2', 'b3'];
+/** every dot look on show: seat i wears the next design, so all four are on the board */
+const DOTS = GAME_LOOKS.colorwar?.[0].looks.map((l) => l.id) ?? [];
 const player = (id: string, name: string, bot: boolean): PublicPlayer =>
   ({
     id,
@@ -116,6 +118,7 @@ export function ColorWarPreview({ auth }: { auth: Auth }) {
         : async () => null,
   });
   const players = [player('me', 'Ravi', false), player('b1', 'Priya', true), player('b2', 'Raju', true), player('b3', 'Meera', true)];
+  players.forEach((p, i) => (p.look = { dots: DOTS[(i + 1) % DOTS.length] }));
   const finished = over || (cv.turnId === null && cv.last !== null);
   const shown: ColorWarView = over
     ? {

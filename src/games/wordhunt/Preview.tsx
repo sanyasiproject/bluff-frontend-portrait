@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Actions } from '../../useBluff';
 import type { Auth } from '../../useAuth';
-import { wordHuntPoints, type WordHuntRevealWord, type WordHuntView } from '../../types';
+import { GAME_LOOKS, wordHuntPoints, type WordHuntRevealWord, type WordHuntView } from '../../types';
 import { PREVIEW_IDS, previewActions, previewView } from '../previewKit';
 import { WordHuntTable } from './WordHuntTable';
 
 // Dev only (?wordhuntPreview=1): a local Word Grid Hunt against 2 bots on a fixed grid with a tiny demo word list
-// (=reveal starts at a round end, =over the podium, =5 a 5×5 grid). The real dictionary lives on the server
+// (=reveal starts at a round end, =over the podium, =5 a 5×5 grid). The real dictionary lives on the server.
+// &look=classic|wood|kagaz|neon is my tile design; &look=cycle shows the next one every 4 s
 
 let query = '';
 const arg = () => new URLSearchParams(query).get('wordhuntPreview') ?? '1';
@@ -35,6 +36,20 @@ interface Sim {
   wv: WordHuntView;
   found: Record<string, string[]>;
   solvable: string[];
+}
+
+const TILES = GAME_LOOKS.wordhunt?.[0].looks.map((l) => l.id) ?? [];
+
+/** my tile design from &look=, or every design in turn with &look=cycle */
+function usePreviewTiles(q: string): string | null {
+  const want = new URLSearchParams(q).get('look');
+  const [k, setK] = useState(0);
+  useEffect(() => {
+    if (want !== 'cycle') return;
+    const t = window.setInterval(() => setK((x) => x + 1), 4000);
+    return () => window.clearInterval(t);
+  }, [want]);
+  return want === 'cycle' ? TILES[k % TILES.length] : want;
 }
 
 const PLAY_MS = 60_000;
@@ -100,6 +115,7 @@ export function WordHuntPreview({ auth, query: q }: { auth: Auth; query: string 
   });
   const ref = useRef(sim);
   ref.current = sim;
+  const tiles = usePreviewTiles(q);
   useEffect(() => {
     const id = window.setInterval(() => setSim((s) => tick(s)), 1000);
     return () => window.clearInterval(id);
@@ -126,6 +142,7 @@ export function WordHuntPreview({ auth, query: q }: { auth: Auth; query: string 
   });
   const ended = sim.wv.phase === 'over';
   const ids = Object.keys(sim.wv.scores);
-  const view = previewView('wordhunt', sim.wv, ids, { grid: sim.wv.size, time: 120 }, ended ? { places: sim.wv.places } : null, null);
+  const plain = previewView('wordhunt', sim.wv, ids, { grid: sim.wv.size, time: 120 }, ended ? { places: sim.wv.places } : null, null);
+  const view = { ...plain, players: plain.players.map((p) => (p.id === plain.meId && tiles ? { ...p, look: { tiles } } : p)) };
   return <WordHuntTable view={view} actions={actions} bubbles={[]} auth={auth} />;
 }

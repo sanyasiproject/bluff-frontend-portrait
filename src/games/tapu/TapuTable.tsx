@@ -9,6 +9,7 @@ import { PARTY_COLORS, tapuMoves, tapuSinkable, type TapuMoveInput, type TapuVie
 import type { PluggedTableProps } from '../registry';
 import { PartyChips, PartyEnd, PartyStrip, PartyTopbar, usePartyTable, type PartyToast } from '../dots/party';
 import { TapuBoard, TapuGoti, type TapuGone, type TapuTrail } from './Board';
+import { tapuLooks } from './pawnArt';
 import { movesBySeat } from './island';
 import { StepBar, TurnPop } from './Parts';
 import { TapuPodium } from './Podium';
@@ -34,6 +35,8 @@ function TapuInner({ view, actions, bubbles, auth, tv }: PluggedTableProps & { t
   const seatOf = (id: string | null | undefined) => order.indexOf(id ?? '');
   const colorOf = (id: string | null | undefined) => PARTY_COLORS[Math.max(0, seatOf(id)) % PARTY_COLORS.length];
   const colors = order.map((_, i) => PARTY_COLORS[i % PARTY_COLORS.length]);
+  // each seat's pawn look, as its player picked it (everyone sees it)
+  const looks = tapuLooks(view.players, order);
   const mySeat = seatOf(view.meId);
   const turnEndsAt = useTurnEndsAt(view);
   const playing = t.playing && !tv.winner;
@@ -201,7 +204,7 @@ function TapuInner({ view, actions, bubbles, auth, tv }: PluggedTableProps & { t
         ? `${turnName} is stepping`
         : `${turnName} is sinking a tile`;
   const champ = t.over && !view.stopped && tv.winner ? seatOf(tv.winner) : -1;
-  const goti = (id: string) => <TapuGoti seat={Math.max(0, seatOf(id))} color={colorOf(id)} className="tiny" />;
+  const goti = (id: string) => <TapuGoti seat={Math.max(0, seatOf(id))} color={colorOf(id)} look={looks[seatOf(id)]} className="tiny" />;
 
   return (
     <main className={cx('table ld-table pg-table tp-table', myTurn && 'tp-my-turn')} style={{ '--turn-col': tv.turnId ? colorOf(tv.turnId) : '#fff' } as CSSProperties}>
@@ -244,6 +247,7 @@ function TapuInner({ view, actions, bubbles, auth, tv }: PluggedTableProps & { t
           tiles={tiles}
           pieces={pieces}
           colors={colors}
+          looks={looks}
           steps={steps}
           sinkable={sinkable}
           reach={reach}

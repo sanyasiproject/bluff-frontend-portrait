@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { cx } from '../../lib/cards';
+import { gameLookOf } from '../../lib/gameLooks';
 import { useNow } from '../../lib/useNow';
 import { sfx, unlockAudio } from '../../lib/sounds';
 import { useOnChange } from '../../components/tableParts';
@@ -177,7 +178,7 @@ function WordHuntInner({ view, actions, bubbles, auth, wv }: PluggedTableProps &
       </div>
 
       <div className="pg-stage wh-stage">
-        <LetterGrid grid={wv.grid} size={wv.size} live={playing && !t.watching} hidden={wv.phase === 'countdown'} flash={flash} onPath={setPath} onWord={(p) => void onWord(p)} />
+        <LetterGrid grid={wv.grid} size={wv.size} live={playing && !t.watching} hidden={wv.phase === 'countdown'} flash={flash} onPath={setPath} onWord={(p) => void onWord(p)} look={gameLookOf(view.players, 'wordhunt', view.meId).tiles} />
         {wv.phase === 'countdown' && (
           <div className="wh-count-in" key={secs}>
             {secs}

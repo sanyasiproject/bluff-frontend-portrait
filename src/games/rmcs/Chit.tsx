@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react';
 import { cx } from '../../lib/cards';
 import { RMCS_EMOJI, RMCS_NAMES, RMCS_POINTS, type RmcsRole } from '../../types';
 
-// A paper chit: folded (a little rolled note), or unfolded showing the role
+// A paper chit: folded (a little rolled note), or unfolded showing the role; drawn in its owner's chit design
 
 export type Spot = 'bottom' | 'left' | 'top' | 'right';
 
@@ -31,13 +31,15 @@ interface Props {
   big?: boolean;
   onTap?: () => void;
   label?: string;
+  /** the owner's chit design (GAME_LOOKS rmcs): paper, notebook, parchment or lifafa; only the paper changes, never the role colours */
+  look?: string;
 }
 
 /** the offset from the table's centre to each spot, for the deal flight */
 const FROM: Record<Spot, [string, string]> = { bottom: ['0px', '-150px'], top: ['0px', '150px'], left: ['120px', '0px'], right: ['-120px', '0px'] };
 const DELAY: Record<Spot, number> = { bottom: 0, left: 1, top: 2, right: 3 };
 
-export function Chit({ spot, role, opened, tapToOpen, candidate, suspect, spotlight, run, caught, points, round, big, onTap, label }: Props) {
+export function Chit({ spot, role, opened, tapToOpen, candidate, suspect, spotlight, run, caught, points, round, big, onTap, label, look }: Props) {
   const open = role !== null;
   const tappable = !!(tapToOpen || candidate) && !!onTap;
   const style = { '--fx': FROM[spot][0], '--fy': FROM[spot][1], '--d': `${DELAY[spot] * 110}ms` } as CSSProperties;
@@ -46,7 +48,7 @@ export function Chit({ spot, role, opened, tapToOpen, candidate, suspect, spotli
       <button
         key={round}
         type="button"
-        className={cx('rm-chit', open ? 'open' : 'folded', role && `role-${role}`, tappable && 'live', candidate && 'candidate', suspect && 'suspect', spotlight && 'spot', run && 'run', caught && 'caught')}
+        className={cx('rm-chit', open ? 'open' : 'folded', role && `role-${role}`, tappable && 'live', candidate && 'candidate', suspect && 'suspect', spotlight && 'spot', run && 'run', caught && 'caught', look && look !== 'paper' && `lk-${look}`)}
         disabled={!tappable}
         aria-label={label ?? (open && role ? `${RMCS_NAMES[role]} chit` : 'Folded chit')}
         onClick={tappable ? onTap : undefined}

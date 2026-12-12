@@ -1,6 +1,7 @@
 import { PARTY_COLORS, type RoomView, type SikkaView } from '../../types';
 import { PartyPodium } from '../dots/PartyPodium';
 import { MiniStand } from './Art';
+import type { CoinLook } from './designs';
 
 // Sikka Line game over: the line maker (or both Jodi partners) first, the rest by place, then longest line; the final stand as the recap
 
@@ -10,7 +11,7 @@ const lineWay = (win: readonly number[], cols: number) => {
   return d === 1 ? 'across' : d === cols ? 'down' : 'diagonally';
 };
 
-export function SikkaPodium({ view, sv, colorOf, onDone }: { view: RoomView; sv: SikkaView; colorOf: (id: string) => string; onDone: () => void }) {
+export function SikkaPodium({ view, sv, colorOf, looks, onDone }: { view: RoomView; sv: SikkaView; colorOf: (id: string) => string; looks?: readonly (CoinLook | undefined)[]; onDone: () => void }) {
   const order = sv.seats;
   const all = [...view.players, ...view.leftPlayers];
   const name = (id: string) => (id === view.meId ? 'You' : (all.find((p) => p.id === id)?.name ?? 'Someone'));
@@ -30,7 +31,7 @@ export function SikkaPodium({ view, sv, colorOf, onDone }: { view: RoomView; sv:
         <>
           <p className="label">🪙 Game recap</p>
           <div className="sk-recap">
-            <MiniStand id="skend" cols={sv.cols} rows={sv.rows} cells={sv.cells} palette={PARTY_COLORS} win={sv.win} label="The final board" />
+            <MiniStand id="skend" cols={sv.cols} rows={sv.rows} cells={sv.cells} palette={PARTY_COLORS} looks={looks} win={sv.win} label="The final board" />
             <ul>
               {lined ? (
                 <li>

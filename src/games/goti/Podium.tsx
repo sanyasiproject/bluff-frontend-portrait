@@ -1,6 +1,7 @@
 import type { GotiEnd, GotiView, RoomView } from '../../types';
 import { PartyPodium } from '../dots/PartyPodium';
 import { GotiChip, GotiTray } from './Coin';
+import type { GotiLooks } from './designs';
 import { countOf, isKing, SIDE_COLORS, SIDE_NAMES, sideOf as pieceSide, STYLE_NAMES } from './lib';
 
 // Goti Kood game over: the winner first (a draw keeps White first), how it ended, each side's tray of taken gotis
@@ -15,7 +16,7 @@ const END_LINE: Record<GotiEnd, string> = {
   left: '🚪 The other player left',
 };
 
-export function GotiPodium({ view, gv, onDone }: { view: RoomView; gv: GotiView; onDone: () => void }) {
+export function GotiPodium({ view, gv, looks, onDone }: { view: RoomView; gv: GotiView; looks: GotiLooks; onDone: () => void }) {
   const order = [gv.white, gv.black];
   const all = [...view.players, ...view.leftPlayers];
   const name = (id: string) => (id === view.meId ? 'You' : (all.find((p) => p.id === id)?.name ?? 'Someone'));
@@ -48,10 +49,10 @@ export function GotiPodium({ view, gv, onDone }: { view: RoomView; gv: GotiView;
             {(['w', 'b'] as const).map((s) => (
               <div key={s} className={winSide === s ? 'gt-recap-side won' : 'gt-recap-side'}>
                 <span className="gt-recap-who">
-                  <GotiChip side={s} />
+                  <GotiChip side={s} look={looks[s]} />
                   <b>{SIDE_NAMES[s]}</b>
                 </span>
-                <GotiTray side={s === 'w' ? 'b' : 'w'} n={gv.taken[s]} max={8} />
+                <GotiTray side={s === 'w' ? 'b' : 'w'} n={gv.taken[s]} max={8} look={looks[s === 'w' ? 'b' : 'w']} />
                 <small>{`${countOf(gv.cells, s)} left · 👑 ${kings(s)}`}</small>
               </div>
             ))}

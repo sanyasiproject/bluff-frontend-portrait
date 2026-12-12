@@ -9,7 +9,7 @@ import '../../styles/kanche-over.css';
 
 const noop = () => undefined;
 
-export function KanchePodium({ view, kv, colorOf, onDone }: { view: RoomView; kv: KancheView; colorOf: (id: string) => string; onDone: () => void }) {
+export function KanchePodium({ view, kv, colorOf, looks, onDone }: { view: RoomView; kv: KancheView; colorOf: (id: string) => string; looks?: readonly string[]; onDone: () => void }) {
   const order = kv.seats;
   const all = [...view.players, ...view.leftPlayers];
   const name = (id: string) => (id === view.meId ? 'You' : (all.find((p) => p.id === id)?.name ?? 'Someone'));
@@ -28,7 +28,7 @@ export function KanchePodium({ view, kv, colorOf, onDone }: { view: RoomView; kv
         <div className="kc-recap">
           {king && !view.stopped && (
             <p className="kc-king">
-              <Marble colour={colour(king)} />
+              <Marble colour={colour(king)} look={looks?.[colour(king)]} />
               <span>
                 👑 Kancha King: <b data-no-translate>{name(king)}</b>
               </span>
@@ -48,6 +48,7 @@ export function KanchePodium({ view, kv, colorOf, onDone }: { view: RoomView; kv
                 ghost={null}
                 lean={null}
                 over
+                looks={looks}
                 canSwipe={false}
                 onTapCell={noop}
                 onLean={noop}
@@ -57,7 +58,7 @@ export function KanchePodium({ view, kv, colorOf, onDone }: { view: RoomView; kv
             <ul className="kc-recap-rows">
               {ranking.map((id) => (
                 <li key={id}>
-                  <Marble colour={colour(id)} />
+                  <Marble colour={colour(id)} look={looks?.[colour(id)]} />
                   <b data-no-translate>{name(id)}</b>
                   <strong>{`🔒 ${score(id)}`}</strong>
                   <small>{`${kv.selfLocked[id] ?? 0} self · ${kv.gifted[id] ?? 0} gifted · biggest ${kv.biggest[id] ?? 0}`}</small>

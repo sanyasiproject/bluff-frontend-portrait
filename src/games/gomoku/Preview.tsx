@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import type { Auth } from '../../useAuth';
 import { gomokuCentre, type GomokuView } from '../../types';
 import { PREVIEW_IDS, previewActions, previewView } from '../previewKit';
+import { STONE_LOOKS } from './designs';
 import { GomokuTable } from './GomokuTable';
 
-// Dev only (?gomokuPreview=1): a local Five in a Row against a bot (=4 four players on 19×19, =over the podium)
+// Dev only (?gomokuPreview=1): a local Five in a Row against a bot (=4 four players on 19×19, =over the podium);
+// each seat shows the next stone design, starting from &look=smooth|glass|pebble|pearl for me
 
 let query = '';
 const arg = () => new URLSearchParams(query).get('gomokuPreview') ?? '1';
@@ -96,5 +98,8 @@ export function GomokuPreview({ auth, query: q }: { auth: Auth; query: string })
   const gv: GomokuView = over ? { ...g, winner: 'me', line: [0, 1, 2, 3, 4].map((k) => 7 * g.size + 3 + k), turnId: null, places: { me: 1, b1: 2 }, best: { me: 5, b1: 3 } } : g;
   const ended = !!gv.winner || gv.draw;
   const view = previewView('gomoku', gv, gv.seats, {}, ended ? { places: gv.places } : null, gv.turnId, TURN_MS);
+  // every seat a different design, so all of them show
+  const from = Math.max(0, STONE_LOOKS.indexOf(new URLSearchParams(query).get('look') as never));
+  view.players.forEach((p, i) => (p.look = { stones: STONE_LOOKS[(from + i) % STONE_LOOKS.length] }));
   return <GomokuTable view={view} actions={actions} bubbles={[]} auth={auth} />;
 }

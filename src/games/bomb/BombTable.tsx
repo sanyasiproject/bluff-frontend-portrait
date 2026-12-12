@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useTimeouts } from '../../lib/useTimeouts';
 import { cx } from '../../lib/cards';
+import { gameLookOf } from '../../lib/gameLooks';
 import { reducedMotion } from '../../lib/motion';
 import { useNow } from '../../lib/useNow';
 import { sfx, unlockAudio } from '../../lib/sounds';
@@ -208,7 +209,7 @@ function BombInner({ view, actions, bubbles, auth, bv }: PluggedTableProps & { b
         })}
         {(bv.phase === 'play' || bv.phase === 'countdown') && (
           <div ref={bomb} className="bm-bomb-at" style={{ left: `${x}%`, top: `${y}%` } as CSSProperties}>
-            <BombArt heat={bv.heat} held={bv.phase === 'play'} />
+            <BombArt heat={bv.heat} held={bv.phase === 'play'} look={gameLookOf(view.players, 'bomb', bv.holder).bomb} />
             {shaking && <i className="bm-x">❌</i>}
           </div>
         )}

@@ -3,9 +3,11 @@ import { SEA_PLACE_MS, SEA_SIZE, SEA_TURN_MS, seaRandomFleet, seaShipCells, type
 import type { Auth } from '../../useAuth';
 import { PREVIEW_IDS, previewActions, previewView } from '../previewKit';
 import { SeaTable } from './SeaTable';
+import { SHIP_LOOKS } from './ShipArt';
 
 // Dev only (?seabattlePreview=1): a local Sea Battle against 3 bots with powers (=2 two players, =battle skips
-// placement, =over the podium with every fleet revealed: Raju wins with ships afloat). Bots fire at random open cells
+// placement, =over the podium with every fleet revealed: Raju wins with ships afloat). Bots fire at random open cells.
+// Every seat has a different ship design (&look=1..3 turns which one is mine)
 
 /** the preview's setting, from the address the page opened with */
 let query = '';
@@ -186,6 +188,8 @@ export function SeaPreview({ auth, query: q }: { auth: Auth; query: string }) {
   const actions = previewActions(({ move }) => setSim(myMove(ref.current, move as Parameters<typeof myMove>[1])));
   const sv: SeaView = arg() === 'over' ? { ...sim.sv, phase: 'over', turnId: null, places: OVER_PLACES } : sim.sv;
   const ended = sv.phase === 'over';
-  const view = previewView('seabattle', sv, Object.keys(sv.seas), { powers: 'on' }, ended ? { places: sv.places } : null, sv.turnId);
+  const room = previewView('seabattle', sv, Object.keys(sv.seas), { powers: 'on' }, ended ? { places: sv.places } : null, sv.turnId);
+  const shift = Math.abs(Number(new URLSearchParams(q).get('look')) || 0);
+  const view = { ...room, players: room.players.map((p, i) => ({ ...p, look: { ships: SHIP_LOOKS[(i + shift) % SHIP_LOOKS.length] } })) };
   return <SeaTable view={view} actions={actions} bubbles={[]} auth={auth} />;
 }

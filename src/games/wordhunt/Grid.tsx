@@ -16,7 +16,7 @@ export interface GridFlash {
   tone: 'good' | 'bad' | 'dup';
 }
 
-export function LetterGrid({ grid, size, live, hidden, flash, onPath, onWord }: {
+export function LetterGrid({ grid, size, live, hidden, flash, onPath, onWord, look }: {
   grid: string[];
   size: number;
   live: boolean;
@@ -25,6 +25,8 @@ export function LetterGrid({ grid, size, live, hidden, flash, onPath, onWord }: 
   flash: GridFlash | null;
   onPath: (path: number[]) => void;
   onWord: (path: number[]) => void;
+  /** my tile design (GAME_LOOKS wordhunt tiles): classic maple when missing; the drag, found and wrong colours stay */
+  look?: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [path, setPath] = useState<number[]>([]);
@@ -92,7 +94,7 @@ export function LetterGrid({ grid, size, live, hidden, flash, onPath, onWord }: 
   return (
     <div
       ref={box}
-      className={cx('wh-grid', `n${size}`, live && 'live', hidden && 'hidden')}
+      className={cx('wh-grid', `n${size}`, live && 'live', hidden && 'hidden', look && look !== 'classic' && `lk-${look}`)}
       style={{ '--n': size } as CSSProperties}
       onPointerDown={onDown}
       onPointerMove={onMove}

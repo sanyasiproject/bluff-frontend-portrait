@@ -1,4 +1,4 @@
-import { memo, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
+import { memo, useId, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from 'react';
 import { cx } from '../../lib/cards';
 import { dotsLineAt, dotsLineCount, type DotsView } from '../../types';
 
@@ -66,8 +66,32 @@ const Paper = memo(function Paper({ size }: { size: number }) {
   );
 });
 
-export function Grid({ dv, colorOf, iconOf, canDraw, onDraw }: { dv: DotsView; colorOf: (id: string) => string; iconOf: (id: string) => number; canDraw: boolean; onDraw: (line: number) => void }) {
+/** box looks: white or dark marks laid over a player's colour on closed boxes (board units, a box is 1 × 1); lines stay plain */
+const LookPatterns = memo(function LookPatterns({ uid }: { uid: string }) {
+  return (
+    <defs>
+      <pattern id={`${uid}-b-stripes`} patternUnits="userSpaceOnUse" width={0.2} height={0.2} patternTransform="rotate(45)">
+        <rect width={0.08} height={0.2} fill="#fff" fillOpacity={0.42} />
+      </pattern>
+      <pattern id={`${uid}-b-polka`} patternUnits="userSpaceOnUse" width={0.25} height={0.25}>
+        <circle cx={0.125} cy={0.125} r={0.05} fill="#fff" fillOpacity={0.55} />
+      </pattern>
+      <pattern id={`${uid}-b-checks`} patternUnits="userSpaceOnUse" width={0.25} height={0.25}>
+        <rect width={0.125} height={0.125} fill="#000" fillOpacity={0.2} />
+        <rect x={0.125} y={0.125} width={0.125} height={0.125} fill="#000" fillOpacity={0.2} />
+      </pattern>
+    </defs>
+  );
+});
+
+export function Grid({ dv, colorOf, iconOf, looks, canDraw, onDraw }: { dv: DotsView; colorOf: (id: string) => string; iconOf: (id: string) => number; looks?: Readonly<Record<string, string>>; canDraw: boolean; onDraw: (line: number) => void }) {
   const size = dv.size;
+  // pattern ids for this board (each player's box look draws over their colour)
+  const uid = `db${useId().replace(/:/g, '')}`;
+  const lookOf = (owner: string) => {
+    const look = looks?.[owner];
+    return look && look !== 'solid' ? look : null;
+  };
   const svg = useRef<SVGSVGElement>(null);
   const start = useRef<[number, number] | null>(null);
   const [pick, setPick] = useState<number | null>(null);
@@ -123,13 +147,16 @@ export function Grid({ dv, colorOf, iconOf, canDraw, onDraw }: { dv: DotsView; c
   return (
     <svg ref={svg} className={cx('db-svg', canDraw && 'live')} viewBox={`-0.5 -0.5 ${size + 1} ${size + 1}`} {...handlers} role="img" aria-label="Dots and boxes board">
       <Paper size={size} />
+      <LookPatterns uid={uid} />
       {Object.entries(dv.boxes).map(([b, owner]) => {
         const box = Number(b);
         const r = Math.floor(box / size);
         const c = box % size;
+        const look = lookOf(owner);
         return (
           <g key={box} className={cx('db-box', fresh.has(box) && 'fresh')} style={{ '--pc': colorOf(owner) } as CSSProperties}>
             <rect x={c + 0.06} y={r + 0.06} width={0.88} height={0.88} rx={0.08} />
+            {look && <rect x={c + 0.06} y={r + 0.06} width={0.88} height={0.88} rx={0.08} style={{ fill: `url(#${uid}-b-${look})` }} />}
             <path d={iconPath(iconOf(owner))} transform={`translate(${c + 0.5} ${r + 0.52}) scale(0.24)`} />
           </g>
         );

@@ -29,6 +29,7 @@ import { XpGuide } from './XpGuide';
 import { DailyLadder, FormStrip, Meter } from './ProfileParts';
 import { GameHistory } from './GameHistory';
 import { LookPicker } from './LookPicker';
+import { MyLooksButton } from './MyLooksPage';
 import { GameStats } from './GameStats';
 import { ChessProfileButton } from '../games/chess/ProfileEntry';
 import { LudoLookPicker } from '../games/ludo/LookPicker';
@@ -311,6 +312,8 @@ export function ProfilePage({ auth, onClose, onOpenAdmin, roomCode, onInvite, on
           <button className="btn block" onClick={() => setAvatarOpen(true)}>
             🙂 Change avatar
           </button>
+          {/* every other game's designs, unlocked by level */}
+          <MyLooksButton auth={auth} />
           <LookPicker auth={auth} />
           {/* Ludo board and gotis: per phone, added beside the table and card looks */}
           <LudoLookPicker level={lvl.level} />

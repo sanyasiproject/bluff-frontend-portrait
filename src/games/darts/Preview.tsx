@@ -3,9 +3,11 @@ import { DARTS_PER_TURN, dartScore, type DartsView, type PluggedMove, type Publi
 import type { Auth } from '../../useAuth';
 import type { Actions } from '../../useBluff';
 import { DartsTable } from './DartsTable';
+import { FLIGHT_LOOKS } from './flights';
 
 // Dev only (?dartsPreview=1): a local Darts game against 3 bots, no server. ?dartsPreview=over shows the podium.
-// window.dartsLeft = 40 sets my points left, to try checkouts and busts
+// window.dartsLeft = 40 sets my points left, to try checkouts and busts. Every seat throws a different flight design
+// (&look=1..3 turns which one is mine)
 
 const IDS = ['me', 'b1', 'b2', 'b3'];
 const player = (id: string, name: string, bot: boolean): PublicPlayer =>
@@ -132,7 +134,8 @@ export function DartsPreview({ auth }: { auth: Auth }) {
           }
         : async () => null,
   });
-  const players = [player('me', 'Ravi', false), player('b1', 'Priya', true), player('b2', 'Raju', true), player('b3', 'Meera', true)];
+  const shift = Math.abs(Number(new URLSearchParams(location.search).get('look')) || 0);
+  const players = [player('me', 'Ravi', false), player('b1', 'Priya', true), player('b2', 'Raju', true), player('b3', 'Meera', true)].map((p, i) => ({ ...p, look: { flights: FLIGHT_LOOKS[(i + shift) % FLIGHT_LOOKS.length] } }));
   const finished = over || (dv.turnId === null && dv.last !== null);
   const shown: DartsView = over
     ? {

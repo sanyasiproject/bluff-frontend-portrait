@@ -7,9 +7,11 @@ import type { ChessView } from './contract';
 import { ChessTable } from './ChessTable';
 import { speedOf } from './catalog';
 import { ChessPreviewPage } from './PreviewPages';
+import { finishOf, type PieceFinishes } from './pieceFinish';
 
 // Dev only (?chessPreview=1): a local game against a bot, no server. =over the end sheet, =watch two bots with the
-// watcher engine, =lobby / =analysis / =profile those screens. ?chessVariant=atomic, ?chessTime=3+2, ?chessFen=<start>
+// watcher engine, =lobby / =analysis / =profile those screens. ?chessVariant=atomic, ?chessTime=3+2, ?chessFen=<start>,
+// &looks=classic|carved|marble|royal for White, then Black (default: carved, royal)
 
 // App hands over the address it started with (the app may tidy the address bar before this chunk loads)
 let q = new URLSearchParams(location.search);
@@ -17,6 +19,12 @@ let MODE = q.get('chessPreview') ?? '1';
 let VARIANT = (q.get('chessVariant') ?? 'standard') as ChessVariant;
 let TIME = q.get('chessTime') ?? '3+2';
 let FEN = q.get('chessFen') ?? undefined;
+let FINISH = finishesOf(q);
+
+function finishesOf(p: URLSearchParams): PieceFinishes {
+  const l = (p.get('looks') ?? 'carved,royal').split(',');
+  return { w: finishOf(l[0]), b: finishOf(l[1] ?? l[0]) };
+}
 
 const player = (id: string, name: string, bot: boolean): PublicPlayer =>
   ({ id, name, avatar: null, back: 'classic', table: 'classic', cardCount: 0, handValue: null, connected: true, place: null, registered: !bot, coins: 5000, username: null, level: 20, bot, ready: true, saza: null }) as PublicPlayer;
@@ -42,11 +50,12 @@ function readQuery(search: string) {
   VARIANT = (q.get('chessVariant') ?? 'standard') as ChessVariant;
   TIME = q.get('chessTime') ?? '3+2';
   FEN = q.get('chessFen') ?? undefined;
+  FINISH = finishesOf(q);
 }
 
 export function ChessPreview({ auth, query }: { auth: Auth; query: string }) {
   if (query) readQuery(query);
-  if (['lobby', 'analysis', 'profile'].includes(MODE)) return <ChessPreviewPage mode={MODE} auth={auth} />;
+  if (['lobby', 'analysis', 'profile'].includes(MODE)) return <ChessPreviewPage mode={MODE} auth={auth} finish={FINISH} />;
   return <TablePreview auth={auth} />;
 }
 
@@ -131,7 +140,7 @@ function TablePreview({ auth }: { auth: Auth }) {
     now: Date.now(),
     opening: { eco: 'C50', name: 'Italian Game' },
   };
-  const players = watch ? [player('b1', 'Raju', true), player('b2', 'Meera', true)] : [player('me', 'Ravi', false), player('b2', 'Meera', true)];
+  const players = (watch ? [player('b1', 'Raju', true), player('b2', 'Meera', true)] : [player('me', 'Ravi', false), player('b2', 'Meera', true)]).map((p) => ({ ...p, look: { pieces: FINISH[p.id === ids.w ? 'w' : 'b'] } }));
   const view = {
     code: 'CHESS',
     meId: watch ? 'viewer' : 'me',

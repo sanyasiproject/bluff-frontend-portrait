@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { cx } from '../../lib/cards';
+import { StoneBody, StoneLookDefs, type StoneLook } from './designs';
 import { usePanZoom } from './usePanZoom';
 
 // Five in a Row board: a wooden board with grid lines and star points, glossy stones, last-move ring, the winning line
@@ -27,6 +28,8 @@ export interface StoneBoardProps {
   size: number;
   board: number[];
   colors: string[];
+  /** each seat's stone design (Smooth when missing) */
+  looks?: StoneLook[];
   last: number | null;
   ghost: number | null;
   ghostSeat: number;
@@ -38,7 +41,7 @@ export interface StoneBoardProps {
   zoomable: boolean;
 }
 
-export function StoneBoard({ size, board, colors, last, ghost, ghostSeat, line, can, onTap, zoomable }: StoneBoardProps) {
+export function StoneBoard({ size, board, colors, looks = [], last, ghost, ghostSeat, line, can, onTap, zoomable }: StoneBoardProps) {
   const S = size + 1;
   const stars = STARS[size] ?? [];
   const grainPaths = useMemo(() => grain(S), [S]);
@@ -51,6 +54,11 @@ export function StoneBoard({ size, board, colors, last, ghost, ghostSeat, line, 
   const inLine = new Set(line ?? []);
   const at = (i: number) => [(i % size) + 1, Math.floor(i / size) + 1] as const;
   const lineEnds = line && line.length > 1 ? [at(line[0]), at(line[line.length - 1])] : null;
+  const lookOf = (seat: number): StoneLook => looks[seat] ?? 'smooth';
+  // the designs on the board (and the ghost's), so only their gradients are made
+  const used = new Set(board.filter((s) => s >= 0).map(lookOf));
+  if (ghost !== null) used.add(lookOf(ghostSeat));
+  const ghostLook = lookOf(ghostSeat);
 
   return (
     <div className={cx('gk-board', can && 'live', pz.zoomed && 'zoomed')} {...pz.bind}>
@@ -69,6 +77,7 @@ export function StoneBoard({ size, board, colors, last, ghost, ghostSeat, line, 
                 <stop offset="1" stopColor={shade(c, -0.45)} />
               </radialGradient>
             ))}
+            <StoneLookDefs id="gkd" colors={colors} looks={used} />
           </defs>
           <rect x="0" y="0" width={S} height={S} rx="0.35" fill="url(#gk-wood)" />
           <g className="gk-grain">
@@ -88,17 +97,32 @@ export function StoneBoard({ size, board, colors, last, ghost, ghostSeat, line, 
           {board.map((seat, i) => {
             if (seat < 0) return null;
             const [x, y] = at(i);
+            const look = lookOf(seat);
             return (
               <g key={i} className={cx('gk-stone', i === last && 'new', inLine.has(i) && 'win')}>
                 <circle className="gk-shadow" cx={x + 0.06} cy={y + 0.09} r={0.45} />
-                <circle cx={x} cy={y} r={0.45} fill={`url(#gk-st-${seat})`} />
+                {look === 'smooth' ? (
+                  <circle cx={x} cy={y} r={0.45} fill={`url(#gk-st-${seat})`} />
+                ) : (
+                  <g transform={`translate(${x} ${y})`}>
+                    <g className="gk-look">
+                      <StoneBody id="gkd" look={look} i={seat} color={colors[seat]} r={0.45} seed={i} />
+                    </g>
+                  </g>
+                )}
               </g>
             );
           })}
           {last !== null && board[last] >= 0 && <circle className="gk-last" cx={at(last)[0]} cy={at(last)[1]} r={0.2} />}
           {ghost !== null && board[ghost] < 0 && (
             <g className="gk-ghost">
-              <circle cx={at(ghost)[0]} cy={at(ghost)[1]} r={0.45} fill={`url(#gk-st-${ghostSeat})`} />
+              {ghostLook === 'smooth' ? (
+                <circle cx={at(ghost)[0]} cy={at(ghost)[1]} r={0.45} fill={`url(#gk-st-${ghostSeat})`} />
+              ) : (
+                <g transform={`translate(${at(ghost)[0]} ${at(ghost)[1]})`}>
+                  <StoneBody id="gkd" look={ghostLook} i={ghostSeat} color={colors[ghostSeat]} r={0.45} seed={ghost} />
+                </g>
+              )}
               <circle className="gk-ghost-ring" cx={at(ghost)[0]} cy={at(ghost)[1]} r={0.62} />
             </g>
           )}

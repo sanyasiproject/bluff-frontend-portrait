@@ -9,6 +9,7 @@ import { MoveStrip } from './MoveStrip';
 import { EngineLines } from './EngineLines';
 import { JUDGE_TONE, PgnButton, ReviewSummary } from './AnalysisParts';
 import { useChessLooks } from './looks';
+import type { PieceFinishes } from './pieceFinish';
 import { barCp, evalText, type GameInput } from './engine/protocol';
 import { useEngineLines, useReview } from './engine/useEngine';
 import { checkSquare, rebuildGame } from './viewState';
@@ -25,6 +26,8 @@ export interface AnalysisProps {
   names: Record<Color, string>;
   orient: Color;
   result?: string;
+  /** each side's piece design, when the game's players are known */
+  finish?: PieceFinishes;
   onClose: () => void;
 }
 
@@ -32,7 +35,7 @@ const BAD = new Set(['inaccuracy', 'mistake', 'blunder']);
 /** the review's white-POV eval as "+1.2", or "#3" / "#-2" for mates (stored as ±(10000 − moves)) */
 const evalLabel = (e: number) => (Math.abs(e) >= 9000 ? (e > 0 ? `#${10000 - e}` : `#-${10000 + e}`) : evalText({ cp: e, mate: null }));
 
-export function ChessAnalysis({ game, id, names, orient: start, result, onClose }: AnalysisProps) {
+export function ChessAnalysis({ game, id, names, orient: start, result, finish, onClose }: AnalysisProps) {
   const looks = useChessLooks();
   const g = useMemo(() => rebuildGame(game.variant, game.initialFen, game.moves), [game]);
   const total = g.moves.length;
@@ -97,7 +100,7 @@ export function ChessAnalysis({ game, id, names, orient: start, result, onClose 
           }}
         >
           <EvalBar cp={cp} orient={orient} label={label} />
-          <Board variant={game.variant} board={pos.board()} orient={orient} looks={looks} last={lastMove ? { from: lastMove.from, to: lastMove.to } : null} check={checkSquare(pos)} arrows={arrows} />
+          <Board variant={game.variant} board={pos.board()} orient={orient} looks={looks} finish={finish} last={lastMove ? { from: lastMove.from, to: lastMove.to } : null} check={checkSquare(pos)} arrows={arrows} />
         </div>
         <div className="ch-steps">
           <button onClick={() => setPly(0)} aria-label="First move">

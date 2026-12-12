@@ -1,0 +1,239 @@
+/* My looks: the page (a folding row per game), design tiles, the lobby button and sheet, the "New looks unlocked" sheet. Motion: transform/opacity only */
+
+.ml-page {
+  display: grid;
+  gap: 8px;
+}
+.ml-intro {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--nt-gold, var(--gold));
+}
+.ml-page > .muted {
+  margin: 0;
+}
+.ml-games {
+  display: grid;
+  gap: 6px;
+  margin: 4px 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.ml-game {
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+.ml-game.open {
+  background: rgba(255, 255, 255, 0.09);
+}
+.ml-game-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 6px 12px;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+}
+.ml-game-emoji {
+  flex: none;
+  width: 26px;
+  font-size: 22px;
+  text-align: center;
+}
+.ml-game-head b {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 14px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ml-game-now {
+  flex: none;
+  font-size: 16px;
+  opacity: 0.85;
+}
+small.ml-game-now {
+  font-size: 11px;
+  opacity: 0.7;
+}
+.ml-chev {
+  flex: none;
+  width: 12px;
+  font-style: normal;
+  opacity: 0.6;
+}
+.ml-game .ml-slots {
+  padding: 0 10px 10px;
+}
+
+/* one slot: its name, who sees it, a row of tiles */
+.ml-slots {
+  display: grid;
+  gap: 10px;
+}
+.ml-slot-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 5px;
+  font-size: 13px;
+}
+.ml-slot-head small {
+  font-size: 11px;
+  opacity: 0.65;
+}
+.ml-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.ml-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  min-width: 0;
+  padding: 7px 3px 6px;
+  border: 0;
+  border-radius: 12px;
+  font: inherit;
+  color: inherit;
+  background: rgba(0, 0, 0, 0.22);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+  transition: transform 0.1s ease-out;
+}
+.ml-tile:active {
+  transform: scale(0.96);
+}
+.ml-emoji {
+  font-size: 24px;
+  line-height: 1.1;
+}
+.ml-tile b {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.2;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ml-tile small {
+  font-size: 10px;
+  font-weight: 700;
+  opacity: 0.7;
+  white-space: nowrap;
+}
+.ml-tile.on {
+  background: rgba(255, 213, 79, 0.14);
+  box-shadow:
+    inset 0 0 0 2px var(--nt-gold-hi, #ffd54f),
+    0 0 12px rgba(255, 213, 79, 0.25);
+  animation: ml-pick 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+}
+.ml-tile.on small {
+  color: var(--nt-gold-hi, #ffd54f);
+  opacity: 1;
+}
+.ml-tile.locked {
+  cursor: default;
+}
+.ml-tile.locked .ml-emoji,
+.ml-tile.locked b {
+  opacity: 0.4;
+  filter: grayscale(0.8);
+}
+@keyframes ml-pick {
+  from {
+    transform: scale(0.9);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+.ml-hint {
+  margin: 6px 0 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--nt-gold, var(--gold));
+  animation: ml-in 0.25s ease-out both;
+}
+@keyframes ml-in {
+  from {
+    transform: translateY(-3px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* sheets: one game's looks in the lobby, the Ludo / card pickers from the page, new unlocks */
+.ml-sheet {
+  display: grid;
+  gap: 10px;
+}
+.ml-sheet h3 {
+  margin: 0;
+}
+.ml-sheet > .muted {
+  margin: 0;
+}
+.ml-lobby-btn {
+  align-self: center;
+}
+.ml-unlocks {
+  display: grid;
+  gap: 6px;
+  max-height: min(55vh, 420px);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.ml-unlocks li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+}
+.ml-unlock-text {
+  display: grid;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.ml-unlock-text b {
+  font-size: 14px;
+}
+.ml-unlock-text small {
+  overflow: hidden;
+  font-size: 11px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  opacity: 0.7;
+}
+.ml-unlocks .btn {
+  flex: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ml-tile,
+  .ml-tile.on,
+  .ml-hint {
+    animation: none;
+    transition: none;
+  }
+}

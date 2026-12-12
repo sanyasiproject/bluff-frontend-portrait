@@ -6,8 +6,8 @@ import { NavaCoin } from './NavaArt';
 
 export { NavaChip } from './NavaArt';
 
-/** a player's row above (rival) or below (me) the board: the carved tray while placing, then their taken pile */
-export function NavaHand({ seat, left, took, placing, label, mine, turn }: { seat: number; left: number; took: number; placing: boolean; label: string; mine: boolean; turn: boolean }) {
+/** a player's row above (rival) or below (me) the board: the carved tray while placing, then their taken pile (each goti in its owner's design, `looks` by seat) */
+export function NavaHand({ seat, looks, left, took, placing, label, mine, turn }: { seat: number; looks: readonly string[]; left: number; took: number; placing: boolean; label: string; mine: boolean; turn: boolean }) {
   return (
     <div className={cx('nv-hand', mine && 'mine', turn && 'turn')}>
       <span className="nv-hand-label">{label}</span>
@@ -15,7 +15,7 @@ export function NavaHand({ seat, left, took, placing, label, mine, turn }: { sea
         <span className="nv-tray" role="img" aria-label={`${left} to place`}>
           {Array.from({ length: 9 }, (_, i) => (
             <span key={i} className={cx('nv-slot', i < left && 'full')}>
-              {i < left && <NavaCoin seat={seat} />}
+              {i < left && <NavaCoin seat={seat} look={looks[seat]} />}
             </span>
           ))}
         </span>
@@ -23,7 +23,7 @@ export function NavaHand({ seat, left, took, placing, label, mine, turn }: { sea
         <span className="nv-pile" aria-hidden>
           {Array.from({ length: took }, (_, i) => (
             <span key={i} className="nv-pile-coin">
-              <NavaCoin seat={1 - seat} />
+              <NavaCoin seat={1 - seat} look={looks[1 - seat]} />
             </span>
           ))}
         </span>

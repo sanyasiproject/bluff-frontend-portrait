@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { BOMB_ARROWS, BOMB_INKS, type BombTask, type BombView } from '../../types';
 import type { Auth } from '../../useAuth';
 import { PREVIEW_IDS, previewActions, previewView } from '../previewKit';
+import { BOMB_LOOKS } from './BombArt';
 import { BombTable } from './BombTable';
 
 // Dev only (?bombPreview=1): a local Bomb Pass against 3 bots (=2 for two players, =over for the podium).
-// The fuse here is short so a BOOM comes quickly
+// The fuse here is short so a BOOM comes quickly. Every seat has a different bomb design, worn by the bomb while they hold it
+// (&look=1..3 turns which one is mine)
 
 /** the preview's setting, from the address the page opened with */
 let query = '';
@@ -132,6 +134,8 @@ export function BombPreview({ auth, query: q }: { auth: Auth; query: string }) {
   const actions = previewActions((m) => setSim((s) => answer(s, 'me', (m.move as { choice: number }).choice)));
   const bv: BombView = over ? { ...sim.bv, phase: 'over', holder: null, hearts: { me: 2, b1: 0, b2: 0, b3: 0 }, places: { me: 1, b2: 2, b1: 3, b3: 4 }, round: 7 } : sim.bv;
   const ended = bv.phase === 'over';
-  const view = previewView('bomb', bv, Object.keys(bv.hearts), { hearts: 3, speed: 'normal' }, ended ? { places: bv.places } : null, bv.holder);
+  const room = previewView('bomb', bv, Object.keys(bv.hearts), { hearts: 3, speed: 'normal' }, ended ? { places: bv.places } : null, bv.holder);
+  const shift = Math.abs(Number(new URLSearchParams(q).get('look')) || 0);
+  const view = { ...room, players: room.players.map((p, i) => ({ ...p, look: { bomb: BOMB_LOOKS[(i + shift) % BOMB_LOOKS.length] } })) };
   return <BombTable view={view} actions={actions} bubbles={[]} auth={auth} />;
 }

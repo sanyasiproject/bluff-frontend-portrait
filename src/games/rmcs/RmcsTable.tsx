@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { serverNow } from '../../lib/serverClock';
 import { useBack } from '../../lib/back';
 import { cx } from '../../lib/cards';
+import { gameLookOf } from '../../lib/gameLooks';
 import { compactCoins } from '../../lib/coins';
 import { confettiAt, reducedMotion, useCountUp } from '../../lib/motion';
 import { sfx, unlockAudio } from '../../lib/sounds';
@@ -231,6 +232,7 @@ function RmcsInner({ view, actions, bubbles, auth, rm }: PluggedTableProps & { r
         big={isMe}
         onTap={isMe ? openMine : candidate ? () => guess(p.id) : undefined}
         label={candidate ? `${p.name} is the Chor` : isMe && !iOpened ? 'Open my chit' : undefined}
+        look={gameLookOf(view.players, 'rmcs', p.id).chit}
       />
     );
     return (

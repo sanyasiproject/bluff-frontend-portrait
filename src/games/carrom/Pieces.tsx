@@ -1,5 +1,6 @@
 import { memo, type Ref } from 'react';
 import { FRAME, SURFACE } from './Board';
+import { StrikerBody, StrikerDefs, strikerLook } from './strikerArt';
 
 // Coins and the striker, drawn in board cm over the board. Each piece is a <g> whose transform the table moves
 // straight from the simulation (no React render per frame)
@@ -58,9 +59,23 @@ export function PieceShape({ kind, r }: { kind: PieceKind; r: number }) {
   );
 }
 
+/** the striker in a picked design (GAME_LOOKS carrom 'striker'): classic is the piece above, kind s */
+export function StrikerShape({ look, r }: { look?: string; r: number }) {
+  const l = strikerLook(look);
+  if (l === 'classic') return <PieceShape kind="s" r={r} />;
+  return (
+    <>
+      <circle r={r} cy={r * 0.14} fill="#000" opacity={0.35} />
+      <StrikerBody look={l} r={r} />
+    </>
+  );
+}
+
 export interface PieceInfo {
   id: string;
   kind: PieceKind;
+  /** the striker: the design of the player whose shot it is */
+  look?: string;
   /** radius and centre in board units, on my screen */
   r: number;
   x: number;
@@ -72,9 +87,10 @@ export const Pieces = memo(function Pieces({ pieces, bind, svgRef }: { pieces: P
   return (
     <svg ref={svgRef} className="cr-pieces" viewBox={`${-FRAME} ${-FRAME} ${SURFACE + FRAME * 2} ${SURFACE + FRAME * 2}`} aria-hidden>
       <PieceDefs />
+      <StrikerDefs />
       {pieces.map((p) => (
         <g key={p.id} ref={(el) => bind(p.id, el)} className={`cr-piece ${p.kind}`} transform={`translate(${p.x * CM} ${p.y * CM})`}>
-          <PieceShape kind={p.kind} r={p.r * CM} />
+          {p.kind === 's' ? <StrikerShape look={p.look} r={p.r * CM} /> : <PieceShape kind={p.kind} r={p.r * CM} />}
         </g>
       ))}
     </svg>

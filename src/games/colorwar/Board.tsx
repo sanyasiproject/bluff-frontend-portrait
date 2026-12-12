@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { cx } from '../../lib/cards';
 import { COLORWAR_BURST, type ColorWarCell } from '../../types';
 import { neighbours, type BurstFrame } from './useBursts';
+import { dotLookClass } from './looks';
 
 // The Colour Wars grid: dark glass tiles, owned ones filled with the owner's colour, bright orbs for the dots (3 = about to burst: it glows and trembles),
 // orbs shooting to the neighbours with trails when a cell bursts, captured cells wiped into the new colour
@@ -20,12 +21,13 @@ const SPOTS: Record<number, [number, number][]> = {
   ],
 };
 
-function Blobs({ n }: { n: number }) {
+function Blobs({ n, look }: { n: number; look?: string }) {
   const spots = SPOTS[Math.min(3, n)] ?? [];
+  const lk = dotLookClass(look);
   return (
     <>
       {spots.map(([x, y], i) => (
-        <i key={i} className="cw-blob" style={{ left: `${x}%`, top: `${y}%` }} />
+        <i key={i} className={cx('cw-blob', lk)} style={{ left: `${x}%`, top: `${y}%` }} />
       ))}
       {n > 3 && <b className="cw-more">{n}</b>}
     </>
@@ -38,11 +40,17 @@ export function CwBoard({
   frame,
   colorOf,
   mover,
+  looks,
+  moverLook,
   valid,
   onTap,
 }: {
   size: number;
   mover: string;
+  /** each player's dot look by id (dotLooks); Classic when missing */
+  looks?: Readonly<Record<string, string>>;
+  /** the mover's dot look, for orbs in flight */
+  moverLook?: string;
   cells: ColorWarCell[];
   frame: BurstFrame | null;
   colorOf: (id: string) => string;
@@ -66,7 +74,7 @@ export function CwBoard({
           >
             <span key={`${c.owner}:${flips.has(i) ? 'f' : ''}`} className="cw-cell-in">
               {flips.has(i) && <i className="cw-wipe" />}
-              <Blobs n={c.dots} />
+              <Blobs n={c.dots} look={c.owner ? looks?.[c.owner] : undefined} />
             </span>
           </button>
         );
@@ -93,7 +101,7 @@ export function CwBoard({
               aria-hidden
             >
               <i className="cw-trail" />
-              <i className="cw-blob" />
+              <i className={cx('cw-blob', dotLookClass(moverLook))} />
             </span>
           );
         }),

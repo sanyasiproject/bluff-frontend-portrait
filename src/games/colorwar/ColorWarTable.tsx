@@ -9,6 +9,7 @@ import type { PluggedTableProps } from '../registry';
 import { PartyChips, PartyEnd, partyColor, partyOrder, PartyStrip, PartyTopbar, usePartyTable, type PartyToast } from '../dots/party';
 import { PartyPodium } from '../dots/PartyPodium';
 import { CwBoard } from './Board';
+import { dotLooks } from './looks';
 import { useBursts } from './useBursts';
 import '../../styles/ludo.css';
 import '../../styles/pgames.css';
@@ -27,6 +28,8 @@ function ColorWarInner({ view, actions, bubbles, auth, cv }: PluggedTableProps &
   const t = usePartyTable(view);
   const order = partyOrder(view);
   const colorOf = (id: string | null | undefined) => partyColor(order, id);
+  // each player's dot look, as they picked it (everyone sees it)
+  const looks = dotLooks(view.players, order);
   const turnEndsAt = useTurnEndsAt(view);
   const myTurn = t.playing && cv.turnId === view.meId;
   const frame = useBursts(cv);
@@ -153,7 +156,7 @@ function ColorWarInner({ view, actions, bubbles, auth, cv }: PluggedTableProps &
 
       <div className="pg-stage cw-stage">
         <div className={cx('ld-board-wrap cw-wrap', canTap && 'live')} style={{ '--me': colorOf(view.meId) } as CSSProperties}>
-          <CwBoard size={cv.size} cells={cells} frame={frame} colorOf={colorOf} mover={colorOf(cv.last?.playerId)} valid={valid} onTap={tap} />
+          <CwBoard size={cv.size} cells={cells} frame={frame} colorOf={colorOf} mover={colorOf(cv.last?.playerId)} looks={looks} moverLook={cv.last ? looks[cv.last.playerId] : undefined} valid={valid} onTap={tap} />
           {chain && (
             <span key={chain.key} className={cx('cw-chain', chain.n >= 6 && 'mega')} aria-hidden>
               CHAIN <b>×{chain.n}</b>

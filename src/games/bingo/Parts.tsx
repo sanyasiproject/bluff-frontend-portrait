@@ -90,7 +90,7 @@ export function CallBar({
 }
 
 /** the end: everyone's ticket side by side in a strip you can swipe, the winners' lines glowing */
-export function GridsStrip({ bv, order, name, meId }: { bv: BingoView; order: string[]; name: (id: string) => string; meId: string }) {
+export function GridsStrip({ bv, order, name, meId, marker }: { bv: BingoView; order: string[]; name: (id: string) => string; meId: string; marker?: string }) {
   const called = new Set(bv.called);
   const ids = order.filter((id) => bv.grids[id]);
   if (!ids.length) return null;
@@ -110,7 +110,7 @@ export function GridsStrip({ bv, order, name, meId }: { bv: BingoView; order: st
               {id === meId ? <b>You</b> : <b data-no-translate>{name(id)}</b>}
               <small>{bv.winner === id ? 'BINGO!' : `${Math.min(lines.length, BINGO_GOAL)} lines`}</small>
             </span>
-            <BingoGrid cells={grid} called={called} lines={lines} mini gold={won} lit={Math.min(lines.length, BINGO_GOAL)} label={`${name(id)}: ${lines.length} lines`} />
+            <BingoGrid cells={grid} called={called} lines={lines} mini gold={won} lit={Math.min(lines.length, BINGO_GOAL)} label={`${name(id)}: ${lines.length} lines`} marker={id === meId ? marker : undefined} />
           </div>
         );
       })}

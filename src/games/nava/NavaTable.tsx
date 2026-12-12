@@ -11,6 +11,7 @@ import { NavaBoard, type BoardMode } from './Board';
 import { canFly, seatOf, SEAT_COLORS, SEAT_NAMES, targetsOf } from './lib';
 import type { MedalKind } from './Medal';
 import { NavaDefs } from './NavaArt';
+import { navaLooks } from './designs';
 import { NavaChip, NavaHand, NavaResign } from './Parts';
 import { NavaPodium } from './Podium';
 import '../../styles/ludo.css';
@@ -32,6 +33,8 @@ function NavaInner({ view, actions, bubbles, auth, nv }: PluggedTableProps & { n
   const t = usePartyTable(view);
   const seatIdx = (id: string | null | undefined) => Math.max(0, seatOf(nv, id));
   const colorOf = (id: string | null | undefined) => SEAT_COLORS[seatIdx(id)];
+  // each seat's goti design, as its player picked it (everyone sees it)
+  const looks = navaLooks(view.players, nv);
   const mySeat = t.watching ? -1 : seatOf(nv, view.meId);
   const playingMe = mySeat >= 0;
   const topId = playingMe ? nv.seats[1 - mySeat] : nv.seats[1];
@@ -155,6 +158,7 @@ function NavaInner({ view, actions, bubbles, auth, nv }: PluggedTableProps & { n
     id ? (
       <NavaHand
         seat={seatIdx(id)}
+        looks={looks}
         left={nv.inHand[id] ?? 0}
         took={nv.taken[id] ?? 0}
         placing={placing}
@@ -177,14 +181,14 @@ function NavaInner({ view, actions, bubbles, auth, nv }: PluggedTableProps & { n
         colorOf={colorOf}
         turnId={over ? null : nv.turnId}
         turnEndsAt={turnEndsAt}
-        iconOf={(id) => <NavaChip seat={seatIdx(id)} />}
+        iconOf={(id) => <NavaChip seat={seatIdx(id)} look={looks[seatIdx(id)]} />}
         nameOf={(id) => SEAT_NAMES[seatIdx(id)]}
         extra={(id) => cx('nv-chipcard', canFly(nv, id) && 'nv-flying')}
         tag={(id) => {
           const n = (nv.onBoard[id] ?? 0) + (nv.inHand[id] ?? 0);
           return (
             <>
-              <NavaChip seat={seatIdx(id)} />
+              <NavaChip seat={seatIdx(id)} look={looks[seatIdx(id)]} />
               <b key={n} className="pg-num bump">
                 {n}
               </b>
@@ -220,6 +224,7 @@ function NavaInner({ view, actions, bubbles, auth, nv }: PluggedTableProps & { n
             last={last}
             goneSeat={goneSeat}
             won={won}
+            looks={looks}
             medal={medal}
             medalText={medalText}
             medalCount={taking && nv.removeLeft > 1 ? nv.removeLeft : undefined}
@@ -239,7 +244,7 @@ function NavaInner({ view, actions, bubbles, auth, nv }: PluggedTableProps & { n
         <p className={cx('nv-opts', quietNear && 'nv-quiet-near')}>{nv.phase === 'move' ? `${optsLine} · ⏳ ${nv.quiet} of ${nv.quietLimit}` : optsLine}</p>
       </div>
 
-      <PartyEnd t={t} view={view} actions={actions} auth={auth} podium={<NavaPodium view={view} nv={nv} onDone={() => t.setPodiumDone(true)} />} />
+      <PartyEnd t={t} view={view} actions={actions} auth={auth} podium={<NavaPodium view={view} nv={nv} looks={looks} onDone={() => t.setPodiumDone(true)} />} />
     </main>
   );
 }

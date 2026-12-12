@@ -1,9 +1,12 @@
-// Dev only (not wired to a URL; mount with mountGotiPreview): Goti Kood on a fake room, a tiny classic rule engine and a random bot; ?gotiPreview=rules shows the rules
+// Dev only (not wired to a URL; mount with mountGotiPreview): Goti Kood on a fake room, a tiny classic rule engine and a random bot; ?gotiPreview=rules shows the rules;
+// White (me) and Black (the bot) wear the designs in &looks=white,black (default Gem and Raja); ?gotiPreview=looks shows every design
+import '../../styles/goti.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { gotiStartCells, type GotiMoveInput, type GotiPiece, type GotiSide, type GotiView, type PluggedMove, type PublicPlayer, type RoomView } from '../../types';
+import { GAME_LOOKS, gotiStartCells, type GotiMoveInput, type GotiPiece, type GotiSide, type GotiView, type PluggedMove, type PublicPlayer, type RoomView } from '../../types';
 import type { Auth } from '../../useAuth';
 import type { Actions } from '../../useBluff';
+import { GotiCoin, GotiDefs } from './Coin';
 import { GotiTable } from './GotiTable';
 import { GotiRules } from './Rules';
 import { jumpedBetween, sideOf } from './lib';
@@ -95,15 +98,51 @@ const player = (id: string, name: string, bot: boolean): PublicPlayer =>
 function fakeRoom(v: GotiView): RoomView {
   const over = !!v.end;
   return {
-    code: 'GOTI', meId: 'me', hostId: 'me', phase: over ? 'over' : 'playing', players: [player('me', 'Ravi', false), player('b1', 'Priya', true)], watchers: [], leftPlayers: [],
+    code: 'GOTI', meId: 'me', hostId: 'me', phase: over ? 'over' : 'playing', players: [player('me', 'Ravi', false), player('b1', 'Priya', true)].map((p, i) => ({ ...p, look: { pieces: previewLooks()[i] } })), watchers: [], leftPlayers: [],
     turnId: v.turnId, turnMsLeft: 30_000, config: { game: 'goti', stake: 0, opts: { style: 'classic', force: true }, turnTimer: true, turnSec: 30, voice: false, teams: false },
     watchRequests: [], winnerIds: over && v.winner ? [v.winner] : [], loserIds: over && v.winner ? ['me', 'b1'].filter((x) => x !== v.winner) : [], teams: null, slots: null, swapAsks: [],
     coinResults: null, stopped: false, awards: [], plugged: { kind: 'goti', goti: v }, crazy7: null, rang: null, hand: [], pileCount: 0, pileTopBy: [], passedIds: [], endedEarly: false,
   } as unknown as RoomView;
 }
 
+/** the seats' designs from &looks=white,black (default Gem and Raja) */
+const previewLooks = (): string[] => {
+  const q = (new URLSearchParams(location.search).get('looks') ?? '').split(',');
+  return [q[0] || 'gem', q[1] || 'crown'];
+};
+
+/** every design: White and Black, a man and a king at board size, then at chip size */
+function GotiLooksSheet() {
+  const sides: GotiSide[] = ['w', 'b'];
+  return (
+    <div style={{ position: 'fixed', inset: 0, overflow: 'auto', padding: 16, display: 'flex', flexWrap: 'wrap', gap: 18, alignContent: 'flex-start', background: '#5d3a1e', color: '#fff', font: '14px system-ui' }}>
+      <GotiDefs />
+      {(GAME_LOOKS.goti?.[0].looks ?? []).map((l) => (
+        <div key={l.id} style={{ display: 'grid', gap: 8, justifyItems: 'center', padding: 10, borderRadius: 12, background: '#8a5a2b' }}>
+          <b>{`${l.emoji} ${l.name} · level ${l.level}`}</b>
+          <div style={{ display: 'flex', gap: 6 }}>
+            {sides.flatMap((side) => [false, true].map((king) => (
+              <span key={`${side}${king}`} style={{ width: 40, height: 40 }}>
+                <GotiCoin side={side} king={king} look={l.id} />
+              </span>
+            )))}
+          </div>
+          <div style={{ display: 'flex', gap: 6 }}>
+            {sides.flatMap((side) => [false, true].map((king) => (
+              <span key={`${side}${king}`} style={{ width: 18, height: 18 }}>
+                <GotiCoin side={side} king={king} look={l.id} />
+              </span>
+            )))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function GotiPreview() {
   const mode = new URLSearchParams(location.search).get('gotiPreview') ?? '1';
+  if (mode === 'looks') return <GotiLooksSheet />;
   if (mode === 'rules')
     return (
       <div className="page tut-page rules-sheet" style={{ overflow: 'auto' }}>

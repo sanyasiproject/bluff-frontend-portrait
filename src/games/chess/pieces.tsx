@@ -1,6 +1,6 @@
 import type { Role } from './lib';
 
-// Piece art is shared with the landscape app (pieceArt.tsx, copied byte-identical); these are chess-wide helpers
+// Piece art is shared with the landscape app (pieceArt.tsx and pieceFinish.tsx, copied byte-identical); these are chess-wide helpers
 export { PieceSvg, type PieceSet } from './pieceArt';
 
 /** material points, for the captured-material diff */

@@ -288,3 +288,71 @@
 @keyframes tp-shine {
   to { transform: translateX(100%); }
 }
+
+/* ---------- pawn looks (each player's pick, seen by everyone): Naav, Kachhua, Raja shapes in the seat colour; the seat mark stays ---------- */
+.tp-goti.tl-look {
+  inset: 7%;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+.tp-goti.tl-look svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  filter: drop-shadow(0 2.5px 2px rgba(0, 10, 20, 0.5));
+}
+
+.tl-look .tl-body,
+.tl-look .tl-deep {
+  stroke: rgba(0, 0, 0, 0.45);
+  stroke-width: 1;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+}
+
+.tl-look .tl-body { fill: var(--pc); }
+.tl-look .tl-deep { fill: color-mix(in srgb, var(--pc) 68%, #000); }
+.tl-look .tl-mark { fill: rgba(16, 20, 40, 0.55); }
+.tl-look .tl-white { stroke: rgba(255, 255, 255, 0.85); stroke-width: 0.9; stroke-linecap: round; }
+.tl-look .tl-plate { stroke: color-mix(in srgb, var(--pc) 45%, #000); stroke-width: 0.7; stroke-linejoin: round; opacity: 0.75; }
+.tl-look .tl-shine { fill: rgba(255, 255, 255, 0.75); }
+.tl-look .tl-eye { fill: #10141f; }
+.tl-look .tl-band { stroke: #ffd54f; stroke-width: 1.2; stroke-linecap: round; }
+.tl-look .tl-gold { fill: #ffd54f; stroke: #a86d00; stroke-width: 0.5; }
+
+/* no round rings on a shape: mine and the winner get an edge that follows it */
+.tp-piece.mine .tp-goti.tl-look,
+.tp-piece.champ .tp-goti.tl-look {
+  box-shadow: none;
+}
+
+/* my pawn: a white edge round the shape (the round goti's white ring) */
+.tp-piece.mine .tl-look .tl-body,
+.tp-piece.mine .tl-look .tl-deep {
+  stroke: #fff;
+  stroke-width: 2.6;
+}
+
+/* the winner: a gold edge and glow */
+.tp-piece.champ .tl-look .tl-body,
+.tp-piece.champ .tl-look .tl-deep {
+  stroke: #ffd54f;
+  stroke-width: 2.6;
+}
+
+.tp-piece.champ .tp-goti.tl-look svg {
+  filter: drop-shadow(0 0 5px rgba(255, 213, 79, 0.85)) drop-shadow(0 2.5px 2px rgba(0, 10, 20, 0.5));
+}
+
+/* on chips and tags: the shape fills the chip */
+.tp-goti.tiny.tl-look {
+  inset: auto;
+  box-shadow: none;
+}
+
+.tp-goti.tiny.tl-look svg {
+  filter: none;
+}

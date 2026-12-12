@@ -8,6 +8,7 @@ import { useTurnEndsAt } from '../../components/TurnTimer';
 import type { PluggedTableProps } from '../registry';
 import { PartyChips, PartyEnd, partyColor, PartyStrip, PartyTopbar, usePartyTable, type PartyToast } from '../dots/party';
 import { StoneBoard } from './Board';
+import { useStoneLooks } from './designs';
 import { GomokuPodium } from './Podium';
 import '../../styles/ludo.css';
 import '../../styles/pgames.css';
@@ -42,6 +43,13 @@ function GomokuInner({ view, actions, bubbles, auth, gv }: PluggedTableProps & {
   const order = gv.seats;
   const colorOf = (id: string | null | undefined) => partyColor(order, id);
   const colors = order.map((id) => colorOf(id));
+  // each player's own stone design (seen by everyone); the seat colour never changes
+  const lookOf = useStoneLooks(view.players);
+  const looks = order.map((id) => lookOf(id));
+  const chipStone = (id: string) => {
+    const look = lookOf(id);
+    return <i className={cx('gk-chip-stone', look !== 'smooth' && look)} style={{ '--pc': colorOf(id) } as CSSProperties} />;
+  };
   const mySeat = order.indexOf(view.meId);
   const turnEndsAt = useTurnEndsAt(view);
   const myTurn = t.playing && gv.turnId === view.meId && !gv.winner && !gv.draw;
@@ -135,10 +143,10 @@ function GomokuInner({ view, actions, bubbles, auth, gv }: PluggedTableProps & {
         colorOf={colorOf}
         turnId={gv.turnId}
         turnEndsAt={turnEndsAt}
-        iconOf={(id) => <i className="gk-chip-stone" style={{ '--pc': colorOf(id) } as CSSProperties} />}
+        iconOf={chipStone}
         tag={(id) => (
           <>
-            <i className="gk-chip-stone" style={{ '--pc': colorOf(id) } as CSSProperties} />
+            {chipStone(id)}
             <b key={gv.best[id] ?? 0} className={cx('pg-num bump', (gv.best[id] ?? 0) >= 4 && 'lead')}>
               {gv.best[id] ?? 0}
             </b>
@@ -153,6 +161,7 @@ function GomokuInner({ view, actions, bubbles, auth, gv }: PluggedTableProps & {
           size={gv.size}
           board={gv.cells}
           colors={colors}
+          looks={looks}
           last={gv.last?.at ?? null}
           ghost={myTurn ? shown : null}
           ghostSeat={Math.max(0, mySeat)}

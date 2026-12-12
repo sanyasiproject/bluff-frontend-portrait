@@ -488,6 +488,135 @@
   color: #7a5200;
 }
 
+/* my tile designs (GAME_LOOKS ank tiles, only on my screen; Classic is the maple above): the six number tiles only.
+   Made tiles stay chalk cards, big numbers stay the darker tiles, and the gold of a picked tile, the number I give
+   and an exact hit, the faded used tiles and the target stay as they are */
+
+/* Wooden: dark walnut with rings and carved numbers; big numbers in ebony */
+.an-board.tl-wood .an-tiles .an-tile {
+  --an-wood-edge: #2e1a0b;
+  border-radius: 14px;
+  color: #fff1d6;
+  background:
+    radial-gradient(120% 60% at 30% 0%, rgba(255, 230, 200, 0.22), transparent 60%),
+    repeating-radial-gradient(ellipse at 15% 120%, rgba(0, 0, 0, 0.16) 0 2px, transparent 2px 8px),
+    linear-gradient(170deg, #a06a3c, #6a3d1b);
+}
+.an-board.tl-wood .an-tiles .an-tile:not(.picked):not(.give) {
+  box-shadow:
+    inset 0 2px 0 rgba(255, 225, 190, 0.35),
+    inset 0 -4px 0 rgba(30, 12, 0, 0.5),
+    0 4px 0 var(--an-wood-edge),
+    0 8px 12px rgba(0, 0, 0, 0.45);
+}
+.an-board.tl-wood .an-tiles .an-tile b {
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.6), 0 1px 0 rgba(255, 220, 170, 0.3);
+}
+.an-board.tl-wood .an-tiles .an-tile.big {
+  color: #ffe2b0;
+  background:
+    radial-gradient(120% 60% at 30% 0%, rgba(255, 230, 200, 0.16), transparent 60%),
+    repeating-radial-gradient(ellipse at 85% -20%, rgba(255, 255, 255, 0.06) 0 2px, transparent 2px 8px),
+    linear-gradient(170deg, #4a2c17, #22130a);
+}
+.an-board.tl-wood .an-tiles .an-tile.big:not(.picked):not(.give) {
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 214, 160, 0.35),
+    inset 0 -4px 0 rgba(0, 0, 0, 0.5),
+    0 4px 0 #140b04,
+    0 8px 12px rgba(0, 0, 0, 0.45);
+}
+.an-board.tl-wood .an-tiles .an-tile.back {
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.08) 0 4px, transparent 4px 10px),
+    linear-gradient(170deg, #6e4421, #3e2410);
+}
+
+/* Slate: chipped grey stone with the numbers in chalk; big numbers darker with a double chalk line */
+.an-board.tl-slate .an-tiles .an-tile {
+  --an-wood-edge: #1c2329;
+  border-radius: 8px 12px 9px 13px;
+  color: var(--an-chalk);
+  background:
+    radial-gradient(120% 60% at 30% 0%, rgba(255, 255, 255, 0.16), transparent 60%),
+    radial-gradient(circle, rgba(255, 255, 255, 0.07) 0 1px, transparent 1.5px) 0 0 / 6px 6px,
+    repeating-linear-gradient(168deg, rgba(255, 255, 255, 0.045) 0 1px, transparent 1px 5px),
+    linear-gradient(170deg, #6f7e8a, #48545e);
+}
+.an-board.tl-slate .an-tiles .an-tile:not(.picked):not(.give) {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -4px 0 rgba(0, 0, 0, 0.3),
+    0 4px 0 var(--an-wood-edge),
+    0 8px 12px rgba(0, 0, 0, 0.45);
+}
+.an-board.tl-slate .an-tiles .an-tile b {
+  font-family: var(--an-chalk-font);
+  text-shadow: 0 0 3px rgba(246, 243, 232, 0.35), 0 1px 1px rgba(0, 0, 0, 0.45);
+}
+.an-board.tl-slate .an-tiles .an-tile.big {
+  background:
+    radial-gradient(120% 60% at 30% 0%, rgba(255, 255, 255, 0.12), transparent 60%),
+    radial-gradient(circle, rgba(255, 255, 255, 0.06) 0 1px, transparent 1.5px) 0 0 / 6px 6px,
+    linear-gradient(170deg, #3b444c, #232a30);
+}
+.an-board.tl-slate .an-tiles .an-tile.big:not(.picked):not(.give) {
+  box-shadow:
+    inset 0 0 0 2px rgba(246, 243, 232, 0.55),
+    inset 0 0 0 4px #2d353c,
+    inset 0 0 0 5px rgba(246, 243, 232, 0.3),
+    0 4px 0 #12171b,
+    0 8px 12px rgba(0, 0, 0, 0.45);
+}
+.an-board.tl-slate .an-tiles .an-tile.back {
+  background:
+    repeating-linear-gradient(45deg, rgba(246, 243, 232, 0.12) 0 2px, transparent 2px 9px),
+    linear-gradient(170deg, #4b5761, #2c343b);
+}
+
+/* Sona: black lacquer with a gold inlay line and gold numbers (never a gold tile: gold marks an exact hit);
+   big numbers get a double inlay */
+.an-board.tl-gold .an-tiles .an-tile {
+  --an-wood-edge: #0d0910;
+  border-radius: 12px;
+  color: #ffd986;
+  background:
+    radial-gradient(120% 60% at 30% 0%, rgba(255, 255, 255, 0.18), transparent 60%),
+    radial-gradient(80% 60% at 70% 110%, rgba(255, 200, 90, 0.12), transparent 70%),
+    linear-gradient(170deg, #3a2440, #170d1a);
+}
+.an-board.tl-gold .an-tiles .an-tile:not(.picked):not(.give) {
+  box-shadow:
+    inset 0 0 0 3px #2a1830,
+    inset 0 0 0 4.5px #e2b54c,
+    0 4px 0 var(--an-wood-edge),
+    0 8px 12px rgba(0, 0, 0, 0.5);
+}
+.an-board.tl-gold .an-tiles .an-tile b {
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.7), 0 0 8px rgba(255, 205, 90, 0.35);
+}
+.an-board.tl-gold .an-tiles .an-tile.big {
+  color: #ffd986;
+  background:
+    radial-gradient(120% 60% at 30% 0%, rgba(255, 255, 255, 0.14), transparent 60%),
+    linear-gradient(170deg, #2a1730, #0f0812);
+}
+.an-board.tl-gold .an-tiles .an-tile.big:not(.picked):not(.give) {
+  box-shadow:
+    inset 0 0 0 3px #1f1124,
+    inset 0 0 0 4.5px #e2b54c,
+    inset 0 0 0 6.5px #1f1124,
+    inset 0 0 0 8px #e2b54c,
+    0 4px 0 var(--an-wood-edge),
+    0 8px 12px rgba(0, 0, 0, 0.5);
+}
+.an-board.tl-gold .an-tiles .an-tile.back {
+  background:
+    repeating-linear-gradient(45deg, rgba(226, 181, 76, 0.22) 0 1.5px, transparent 1.5px 8px),
+    repeating-linear-gradient(-45deg, rgba(226, 181, 76, 0.22) 0 1.5px, transparent 1.5px 8px),
+    linear-gradient(170deg, #3a2440, #170d1a);
+}
+
 /* the working line: the prompt, the step in chalk boxes, or a refusal */
 .an-line {
   display: flex;

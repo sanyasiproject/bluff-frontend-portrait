@@ -460,3 +460,71 @@
 .cw-grid.big .cw-more {
   font-size: 10px;
 }
+
+/* ---------- dot looks (each player's pick, seen by everyone): the orbs stay white on the owner's colour, one clear shape per dot so counts read at a glance ---------- */
+/* Bubble: a see-through soap bubble with a bright rim and a shine */
+.cw-blob.dl-bubble {
+  background:
+    radial-gradient(circle at 34% 30%, #fff 0 12%, rgba(255, 255, 255, 0) 24%),
+    radial-gradient(closest-side, rgba(255, 255, 255, 0.15) 0 58%, rgba(255, 255, 255, 0.55) 76%, #fff 88%, rgba(255, 255, 255, 0.8) 100%);
+  box-shadow: 0 0 0 1px rgba(30, 20, 60, 0.35), 0 2px 4px rgba(0, 0, 0, 0.35);
+}
+
+/* Star and Dil: a white shape over a slightly bigger dark one, for a thin edge on every colour */
+.cw-blob.dl-star,
+.cw-blob.dl-heart {
+  border-radius: 0;
+  background: rgba(30, 20, 60, 0.5);
+  box-shadow: none;
+}
+
+.cw-blob.dl-star {
+  width: 36%;
+  height: 36%;
+  margin: -18% 0 0 -18%;
+  clip-path: polygon(50% 0, 61.8% 34.5%, 98% 35.1%, 69.1% 57%, 79.4% 91%, 50% 70.5%, 20.6% 91%, 30.9% 57%, 2% 35.1%, 38.2% 34.5%);
+}
+
+.cw-blob.dl-heart {
+  width: 34%;
+  height: 34%;
+  margin: -17% 0 0 -17%;
+  clip-path: polygon(50% 26%, 51% 23%, 54% 16%, 62% 8%, 74% 5%, 87% 8%, 96% 17%, 100% 30%, 96% 43%, 87% 55%, 74% 67%, 62% 77%, 54% 86%, 51% 93%, 50% 95%, 49% 93%, 46% 86%, 38% 77%, 26% 67%, 13% 55%, 4% 43%, 0% 30%, 4% 17%, 13% 8%, 26% 5%, 38% 8%, 46% 16%, 49% 23%);
+}
+
+.cw-blob.dl-star::before,
+.cw-blob.dl-heart::before {
+  content: '';
+  position: absolute;
+  clip-path: inherit;
+  background: radial-gradient(circle at 38% 32%, #fff 0 26%, #f4f1ff 46%, #cfc8ee 86%, #a79fd0);
+}
+
+.cw-blob.dl-star::before { inset: 11% 10% 9%; }
+.cw-blob.dl-heart::before { inset: 9% 10% 11%; }
+
+.cw-grid.big .cw-cell-in .cw-blob.dl-star {
+  width: 40%;
+  height: 40%;
+  margin: -20% 0 0 -20%;
+}
+
+.cw-grid.big .cw-cell-in .cw-blob.dl-heart {
+  width: 38%;
+  height: 38%;
+  margin: -19% 0 0 -19%;
+}
+
+.cw-grid.big .cw-cell-in .cw-blob.dl-bubble {
+  box-shadow: 0 0 0 1px rgba(30, 20, 60, 0.35), 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+/* in flight: the mover's shape, lit in their colour */
+.cw-fly .cw-blob.dl-star::before,
+.cw-fly .cw-blob.dl-heart::before {
+  background: radial-gradient(circle at 40% 35%, #fff 0 30%, var(--pc) 100%);
+}
+
+.cw-fly .cw-blob.dl-bubble {
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.7), 0 0 10px 3px var(--pc);
+}

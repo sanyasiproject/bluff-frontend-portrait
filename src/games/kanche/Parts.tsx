@@ -22,14 +22,14 @@ export function RoundPill({ round, supply }: { round: number; supply: number }) 
 }
 
 /** what the looked-at tilt does: gold LOCK +n for me, red GIFT +n for someone else */
-export function GiftChips({ gifts, own }: { gifts: [number, number][]; own: number }) {
+export function GiftChips({ gifts, own, looks }: { gifts: [number, number][]; own: number; looks?: readonly string[] }) {
   if (gifts.length === 0 && own === 0) return null;
   return (
     <div className="kc-gifts" role="status">
       {own > 0 && <span className="kc-gift good">{`🔒 LOCK +${own}`}</span>}
       {gifts.map(([c, k]) => (
         <span key={c} className="kc-gift" style={{ '--mc': kancheHex(c) } as CSSProperties}>
-          <Marble colour={c} />
+          <Marble colour={c} look={looks?.[c]} />
           {`GIFT +${k} ${kancheColourName(c)}`}
         </span>
       ))}

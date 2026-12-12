@@ -1,6 +1,7 @@
 import { PARTY_COLORS, type RoomView, type TapuView } from '../../types';
 import { PartyPodium } from '../dots/PartyPodium';
 import { TapuBoard } from './Board';
+import { tapuLooks } from './pawnArt';
 
 // Tapu game over: the last one moving first, then the rest by when they went out; the island as it ended beside the numbers
 
@@ -16,6 +17,7 @@ export function TapuPodium({ view, tv, colorOf, onDone }: { view: RoomView; tv: 
   const sunk = tv.tiles.filter((x) => !x).length;
   const firstOut = tv.out[0];
   const colors = order.map((_, i) => PARTY_COLORS[i % PARTY_COLORS.length]);
+  const looks = tapuLooks(view.players, order);
   return (
     <PartyPodium
       view={view}
@@ -26,7 +28,7 @@ export function TapuPodium({ view, tv, colorOf, onDone }: { view: RoomView; tv: 
       recap={
         <div className="tp-recap">
           <div className="tp-recap-map" aria-hidden>
-            <TapuBoard mini size={tv.size} tiles={tv.tiles} pieces={tv.pieces} colors={colors} champ={tv.winner ? order.indexOf(tv.winner) : -1} />
+            <TapuBoard mini size={tv.size} tiles={tv.tiles} pieces={tv.pieces} colors={colors} looks={looks} champ={tv.winner ? order.indexOf(tv.winner) : -1} />
           </div>
           <div className="tp-recap-side">
             <p className="label">🏝️ Game recap</p>

@@ -1,14 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
-import { RMCS_OPEN_SEC, RMCS_POINTS, RMCS_ROLES, type PluggedMove, type PublicPlayer, type RmcsRole, type RmcsRound, type RmcsView, type RoomView } from '../../types';
+import { GAME_LOOKS, RMCS_OPEN_SEC, RMCS_POINTS, RMCS_ROLES, type PluggedMove, type PublicPlayer, type RmcsRole, type RmcsRound, type RmcsView, type RoomView } from '../../types';
 import type { Auth } from '../../useAuth';
 import type { Actions } from '../../useBluff';
 import { RmcsTable } from './RmcsTable';
 
 // Dev only (?rmcsPreview=1): a local Raja Mantri game against 3 bots, no server needed.
 // ?rmcsPreview=over shows the podium; window.rmcsRole = 'mantri' forces my next chit.
+// &look=paper|notebook|parchment|lifafa: each seat's chit is the next design, starting from `look` for me (all four show).
 
 const IDS = ['me', 'b1', 'b2', 'b3'];
 const ROUNDS = 5;
+const CHITS = GAME_LOOKS.rmcs?.[0].looks.map((l) => l.id) ?? [];
+const lookFrom = Math.max(0, CHITS.indexOf(new URLSearchParams(location.search).get('look') ?? ''));
 const player = (id: string, name: string, bot: boolean): PublicPlayer =>
   ({ id, name, avatar: null, back: 'classic', table: 'classic', cardCount: 0, handValue: null, connected: true, place: null, registered: true, coins: 5000, username: null, level: 20, bot, ready: true, saza: null }) as PublicPlayer;
 
@@ -126,7 +129,7 @@ export function RmcsPreview({ auth }: { auth: Auth }) {
           }
         : async () => null,
   });
-  const players = [player('me', 'Ravi', false), player('b1', 'Asha', true), player('b2', 'Bina', true), player('b3', 'Meera', true)];
+  const players = [player('me', 'Ravi', false), player('b1', 'Asha', true), player('b2', 'Bina', true), player('b3', 'Meera', true)].map((p, i) => ({ ...p, look: { chit: CHITS[(lookFrom + i) % CHITS.length] } }));
   const top = Math.max(...Object.values(sim.rm.scores));
   const winners = sim.over ? IDS.filter((id) => sim.rm.scores[id] === top) : [];
   const view = {

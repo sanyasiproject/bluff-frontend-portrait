@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type MutableRefObject,
 import { cx } from '../../lib/cards';
 import type { ChessVariant, Color, Move, Piece, Role, Square } from './lib';
 import { PieceSvg } from './pieces';
+import { PLAIN_FINISHES, type PieceFinishes } from './pieceFinish';
 import { Arrows, type Arrow } from './Arrows';
 import { screenXY, squareAt, usePieceKeys } from './boardKeys';
 import { themeOf, type ChessLooks } from './looks';
@@ -15,6 +16,8 @@ export interface BoardProps {
   board: (Piece | null)[];
   orient: Color;
   looks: ChessLooks;
+  /** each side's piece design (its player's pick) */
+  finish?: PieceFinishes;
   last?: { from: Square; to: Square } | null;
   check?: Square | null;
   /** moves allowed now (empty: view only) */
@@ -46,6 +49,7 @@ interface Track {
 
 export function Board(p: BoardProps) {
   const { board, orient, looks } = p;
+  const finish = p.finish ?? PLAIN_FINISHES;
   const pre = !p.moves?.length && !!p.premoves?.length;
   const active = (p.moves?.length ? p.moves : p.premoves) ?? [];
   const [sel, setSel] = useState<Square | null>(null);
@@ -209,7 +213,7 @@ export function Board(p: BoardProps) {
       {board.map((pc, s) =>
         pc ? (
           <div key={keys[s] ?? `s${s}`} className={cx('cb-piece', dragFrom === s && 'cb-lifted')} style={at(s)} data-sq={s}>
-            <PieceSvg color={pc.color} role={pc.role} set={looks.pieces} />
+            <PieceSvg color={pc.color} role={pc.role} set={looks.pieces} finish={finish[pc.color]} />
           </div>
         ) : null,
       )}
@@ -224,10 +228,10 @@ export function Board(p: BoardProps) {
       <Arrows arrows={p.arrows ?? []} orient={orient} />
       {ghost && (
         <div ref={ghostRef} className="cb-ghost">
-          <PieceSvg color={ghost.color} role={ghost.role} set={looks.pieces} />
+          <PieceSvg color={ghost.color} role={ghost.role} set={looks.pieces} finish={finish[ghost.color]} />
         </div>
       )}
-      {promo && <Promotion moves={promo} orient={orient} color={board[promo[0].from]?.color ?? 'w'} set={looks.pieces} onPick={commit} onCancel={() => setPromo(null)} />}
+      {promo && <Promotion moves={promo} orient={orient} color={board[promo[0].from]?.color ?? 'w'} set={looks.pieces} finishes={finish} onPick={commit} onCancel={() => setPromo(null)} />}
     </div>
   );
 }
@@ -251,7 +255,7 @@ function Coords({ orient }: { orient: Color }) {
 }
 
 /** the promotion choices in a column on the target file, from the edge they promote on */
-function Promotion({ moves, orient, color, set, onPick, onCancel }: { moves: Move[]; orient: Color; color: Color; set: ChessLooks['pieces']; onPick: (m: Move) => void; onCancel: () => void }) {
+function Promotion({ moves, orient, color, set, finishes, onPick, onCancel }: { moves: Move[]; orient: Color; color: Color; set: ChessLooks['pieces']; finishes: PieceFinishes; onPick: (m: Move) => void; onCancel: () => void }) {
   const order: Role[] = ['q', 'n', 'r', 'b', 'k'];
   const list = order.map((r) => moves.find((m) => m.promotion === r)).filter((m): m is Move => !!m);
   const [x, y] = screenXY(list[0].to, orient);
@@ -266,7 +270,7 @@ function Promotion({ moves, orient, color, set, onPick, onCancel }: { moves: Mov
           onPointerDown={(e) => (e.stopPropagation(), onPick(m))}
           aria-label={`Promote to ${m.promotion}`}
         >
-          <PieceSvg color={color} role={m.promotion!} set={set} />
+          <PieceSvg color={color} role={m.promotion!} set={set} finish={finishes[color]} />
         </button>
       ))}
     </div>

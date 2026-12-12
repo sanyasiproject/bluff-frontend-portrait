@@ -3,9 +3,11 @@ import { FRUIT_COLLECT_MS, FRUIT_ITEM_MS, FRUIT_ITEM_POINTS, FRUIT_MAGNET_ROUNDS
 import type { Auth } from '../../useAuth';
 import type { Actions } from '../../useBluff';
 import { FruitTable } from './FruitTable';
+import { SWORD_LOOKS } from './swordArt';
 
 // Dev only (?fruitPreview=1): a local Fruit Slice Duel against bots, no server needed.
 // ?fruitPreview=2 / =3 plays with fewer seats; ?fruitPreview=over shows the podium; =magnet makes every other item a magnet.
+// Every seat holds a different sword design; &look=1..3 turns which one is mine.
 
 const NAMES = ['Ravi', 'Asha', 'Bina', 'Meera'];
 /** bots by level: reaction range (ms) and how often they strike a magnet by mistake */
@@ -126,7 +128,9 @@ export function FruitPreview({ auth }: { auth: Auth }) {
           ? async () => setSim(start(ids, arg === 'magnet'))
           : async () => null,
   });
-  const players = ids.map((id, i) => player(id, NAMES[i], i > 0));
+  // every seat holds a different sword design (seat i gets design i + &look=)
+  const shift = Math.abs(Number(new URLSearchParams(location.search).get('look')) || 0);
+  const players = ids.map((id, i) => ({ ...player(id, NAMES[i], i > 0), look: { sword: SWORD_LOOKS[(i + shift) % SWORD_LOOKS.length] } }));
   const over = sim.fr.phase === 'over';
   const top = Math.max(...ids.map((id) => sim.fr.scores[id] ?? 0));
   const winners = over ? ids.filter((id) => sim.fr.scores[id] === top) : [];

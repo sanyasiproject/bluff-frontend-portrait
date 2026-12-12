@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { cx } from '../../lib/cards';
+import { gameLookOf } from '../../lib/gameLooks';
 import { confettiAt } from '../../lib/motion';
 import { sfx, unlockAudio } from '../../lib/sounds';
 import { useOnChange } from '../../components/tableParts';
@@ -126,6 +127,9 @@ function CarromInner({ view, actions, bubbles, auth, cv }: PluggedTableProps & {
     setSent(null);
   });
 
+  // the striker wears the design of the player whose shot it is: the shot playing (by its side), else whoever's turn it is
+  const shooter = anim.playing ? Object.keys(cv.sides).find((id) => cv.sides[id] === anim.playing!.side) : myTurn ? view.meId : cv.turnId;
+  const strikerLook = gameLookOf(view.players, 'carrom', shooter).striker;
   // pieces drawn now: the shot's start while it plays, else the server's board and the striker on the turn's baseline
   const pieces: PieceInfo[] = useMemo(() => {
     const list: PieceInfo[] = coins.map((c: CarromCoin) => ({ id: c.id, kind: c.c, r: CARROM.coinR, ...toScreen(mySide, c.x, c.y) }));
@@ -137,9 +141,9 @@ function CarromInner({ view, actions, bubbles, auth, cv }: PluggedTableProps & {
         : turnSide !== undefined
           ? toScreen(mySide, ...strikerSpot(turnSide, 0.5))
           : null;
-    if (sp) list.push({ id: STRIKER, kind: 's', r: CARROM.strikerR, ...sp });
+    if (sp) list.push({ id: STRIKER, kind: 's', look: strikerLook, r: CARROM.strikerR, ...sp });
     return list;
-  }, [coins, anim.playing, myTurn, aim.x, cv.turnId, mySide]);
+  }, [coins, anim.playing, myTurn, aim.x, cv.turnId, mySide, strikerLook]);
 
   // a board won: who took it and the points
   useOnChange(cv.results.length, (n) => {

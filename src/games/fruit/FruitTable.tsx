@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import { useTimeouts } from '../../lib/useTimeouts';
 import { useBack } from '../../lib/back';
 import { cx } from '../../lib/cards';
+import { gameLookOf } from '../../lib/gameLooks';
 import { compactCoins } from '../../lib/coins';
 import { confettiAt } from '../../lib/motion';
 import { sfx, unlockAudio } from '../../lib/sounds';
@@ -209,7 +210,7 @@ function FruitInner({ view, actions, bubbles, auth, fr }: PluggedTableProps & { 
   // me at the bottom, the others clockwise in seat order
   const seated = view.players.slice(0, 4);
   const at = Math.max(0, seated.findIndex((p) => p.id === view.meId));
-  const duelPlayers: DuelPlayer[] = [...seated.slice(at), ...seated.slice(0, at)].map((p) => ({ id: p.id, name: p.name.trim().slice(0, 8), color: partyColor(view, p.id), me: p.id === view.meId, slow: fr.slow[p.id] ?? 0 }));
+  const duelPlayers: DuelPlayer[] = [...seated.slice(at), ...seated.slice(0, at)].map((p) => ({ id: p.id, name: p.name.trim().slice(0, 8), color: partyColor(view, p.id), look: gameLookOf(view.players, 'fruit', p.id).sword, me: p.id === view.meId, slow: fr.slow[p.id] ?? 0 }));
   const result: DuelResult | null = !fr.item && fr.result && showResult === fr.result.round ? fr.result : null;
   const struckNow = !!fr.item && mine?.round === fr.item.round;
   const center = fr.phase === 'play' ? (fr.round >= fr.rounds && !fr.item ? '🏁' : 'Get ready…') : '';

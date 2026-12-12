@@ -43,6 +43,8 @@ export interface RaceOpts {
   /** my controls count */
   live: boolean;
   colorOf: (id: string) => string;
+  /** each player's car look (My looks) */
+  lookOf: (id: string) => { car?: string; decal?: string };
   /** the race's seat order: cars level on the road keep it */
   order: string[];
   send: (i: SprintInput) => Promise<boolean>;
@@ -133,7 +135,7 @@ export function useRace(opts: RaceOpts): RaceHud {
         lead = Math.max(lead, p.d);
         const wob = g.car.spin > 0 && !reduced && !d.frozen ? Math.sin(now / 60) * 0.25 : 0;
         const pw = d.ghostPowers(g, now);
-        cars.push({ id, d: p.d, x: p.x, color: o.colorOf(id), me: false, ghost: o.seated, boost: g.car.speed > SPRINT_CRUISE && !d.frozen, angle: wob, hitAgo: now - g.hitAt, finish: g.car.finish, pos: 0, ...pw, turbo: d.frozen ? 0 : pw.turbo });
+        cars.push({ id, d: p.d, x: p.x, color: o.colorOf(id), me: false, ghost: o.seated, boost: g.car.speed > SPRINT_CRUISE && !d.frozen, angle: wob, hitAgo: now - g.hitAt, finish: g.car.finish, pos: 0, ...pw, turbo: d.frozen ? 0 : pw.turbo, look: o.lookOf(id) });
       }
       const c = d.car;
       const boosting = o.seated && d.boosting() && !d.frozen;
@@ -143,7 +145,7 @@ export function useRace(opts: RaceOpts): RaceHud {
         const p = d.pose(now);
         const spun = c.spin > 0 && !reduced && !d.frozen;
         const angle = !spun ? 0 : bump === 'oil' ? Math.sin(now / 70) * 0.5 * Math.min(1, c.spin / 12) : Math.sin(now / 30) * 0.16 * Math.min(1, c.spin / 6);
-        cars.push({ id: d.meId, d: p.d, x: p.x, color: o.colorOf(d.meId), me: true, ghost: false, boost: boosting || (mine.turbo > 0 && !d.frozen), angle, hitAgo: -1, finish: c.finish, pos: 0, ...mine, turbo: d.frozen ? 0 : mine.turbo });
+        cars.push({ id: d.meId, d: p.d, x: p.x, color: o.colorOf(d.meId), me: true, ghost: false, boost: boosting || (mine.turbo > 0 && !d.frozen), angle, hitAgo: -1, finish: c.finish, pos: 0, ...mine, turbo: d.frozen ? 0 : mine.turbo, look: o.lookOf(d.meId) });
         cam = p.d;
         myX = p.x;
       } else {

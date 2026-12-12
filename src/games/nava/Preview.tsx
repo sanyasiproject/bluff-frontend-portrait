@@ -1,10 +1,13 @@
-// Dev only: Navakankari on a fake room with a tiny engine and a random bot (mount it with mountNavaPreview; ?navaPreview=1|mid|fly|take|btake|over&flying=0&two=1&pause=1)
+// Dev only: Navakankari on a fake room with a tiny engine and a random bot (mount it with mountNavaPreview; ?navaPreview=1|mid|fly|take|btake|over&flying=0&two=1&pause=1&looks=shell,gem);
+// Light (me) and Dark (the bot) wear the designs in &looks (default Seep and Gem); ?navaPreview=looks shows every design
+import '../../styles/nava.css';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { NAVA_GOTIS, NAVA_POINTS, NAVA_QUIET_LIMIT, navaMillsAt, navaMoves, navaRemovable, type NavaMoveInput, type NavaView, type PluggedMove, type PublicPlayer, type RoomView } from '../../types';
+import { GAME_LOOKS, NAVA_GOTIS, NAVA_POINTS, NAVA_QUIET_LIMIT, navaMillsAt, navaMoves, navaRemovable, type NavaMoveInput, type NavaView, type PluggedMove, type PublicPlayer, type RoomView } from '../../types';
 import type { Actions } from '../../useBluff';
 import type { Auth } from '../../useAuth';
 import { TutorialPage } from '../../components/tutorial/TutorialPage';
+import { NavaCoin, NavaDefs } from './NavaArt';
 import { NavaTable } from './NavaTable';
 
 const IDS = ['me', 'b1'];
@@ -116,7 +119,45 @@ function start(mode: string, flying: boolean): NavaView {
 
 const player = (id: string, name: string, bot: boolean) => ({ id, name, avatar: null, connected: true, bot, level: 5, registered: !bot, ready: true }) as unknown as PublicPlayer;
 
+/** the seats' designs from &looks=light,dark (default Seep and Gem) */
+const previewLooks = (): string[] => {
+  const q = (new URLSearchParams(location.search).get('looks') ?? '').split(',');
+  return [q[0] || 'shell', q[1] || 'gem'];
+};
+
+/** every design: Light and Dark at board size, then at tray size */
+function NavaLooksSheet() {
+  return (
+    <div style={{ position: 'fixed', inset: 0, overflow: 'auto', padding: 16, display: 'flex', flexWrap: 'wrap', gap: 18, alignContent: 'flex-start', background: '#3b1a10', color: '#fff', font: '14px system-ui' }}>
+      <NavaDefs />
+      {(GAME_LOOKS.nava?.[0].looks ?? []).map((l) => (
+        <div key={l.id} style={{ display: 'grid', gap: 8, justifyItems: 'center', padding: 10, borderRadius: 12, background: '#7a4a24' }}>
+          <b>{`${l.emoji} ${l.name} · level ${l.level}`}</b>
+          <div style={{ display: 'flex', gap: 8 }}>
+            {[0, 1].map((seat) => (
+              <span key={seat} style={{ width: 40, height: 40 }}>
+                <NavaCoin seat={seat} look={l.id} />
+              </span>
+            ))}
+          </div>
+          <div style={{ display: 'flex', gap: 6 }}>
+            {[0, 1].map((seat) => (
+              <span key={seat} style={{ width: 16, height: 16 }}>
+                <NavaCoin seat={seat} look={l.id} />
+              </span>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function NavaPreview() {
+  return new URLSearchParams(location.search).get('navaPreview') === 'looks' ? <NavaLooksSheet /> : <NavaGame />;
+}
+
+function NavaGame() {
   const q = new URLSearchParams(location.search);
   const mode = q.get('navaPreview') ?? '1';
   const flying = q.get('flying') !== '0';
@@ -151,7 +192,7 @@ export function NavaPreview() {
   const over = !!v.end;
   const view = {
     code: 'NAVA', meId: 'me', hostId: 'me', phase: over ? 'over' : 'playing',
-    players: [player('me', 'Ravi', false), player('b1', 'Pinky', true)], watchers: [], leftPlayers: [], turnId: v.turnId, turnMsLeft: null,
+    players: [player('me', 'Ravi', false), player('b1', 'Pinky', true)].map((p, i) => ({ ...p, look: { gotis: previewLooks()[i] } })), watchers: [], leftPlayers: [], turnId: v.turnId, turnMsLeft: null,
     config: { game: 'nava', stake: 0, opts: { flying, doubleMill: two ? 2 : 1 }, turnTimer: false, voice: false, teams: false },
     watchRequests: [], winnerIds: over && v.winner ? [v.winner] : [], loserIds: over && v.winner ? IDS.filter((id) => id !== v.winner) : [],
     teams: null, slots: null, swapAsks: [], coinResults: null, stopped: false, awards: [], plugged: { kind: 'nava', nava: v },

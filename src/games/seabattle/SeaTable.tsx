@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTimeouts } from '../../lib/useTimeouts';
 import { cx } from '../../lib/cards';
+import { gameLookOf } from '../../lib/gameLooks';
 import { useNow } from '../../lib/useNow';
 import { sfx, unlockAudio } from '../../lib/sounds';
 import { useOnChange } from '../../components/tableParts';
@@ -58,6 +59,8 @@ function SeaInner({ view, actions, bubbles, auth, sv }: PluggedTableProps & { sv
   const aimAt = target && rivals.includes(target) ? target : (rivals[0] ?? null);
   // the big sea: mine to aim on my turn; otherwise the sea being shot at (at the end, the winner's if none was)
   const big = myTurn ? aimAt : (follow ?? aimAt ?? (ended ? (view.winnerIds.find((id) => sv.seas[id]) ?? order[0] ?? null) : null));
+  // each player's ships wear their picked design, on every sea that shows them
+  const shipsOf = (id: string | null) => gameLookOf(view.players, 'seabattle', id).ships;
   const held = sv.held[view.meId] ?? [];
   useOnChange(myTurn, (m) => {
     setMode('fire');
@@ -198,6 +201,7 @@ function SeaInner({ view, actions, bubbles, auth, sv }: PluggedTableProps & { sv
             secsLeft={placeLeft}
             onPlace={(ships) => void actions.gameMove({ kind: 'seabattle', move: { type: 'place', ships } })}
             onReady={() => void t.act(() => actions.gameMove({ kind: 'seabattle', move: { type: 'ready' } }))}
+            look={shipsOf(view.meId)}
           />
         </div>
       ) : (
@@ -209,6 +213,7 @@ function SeaInner({ view, actions, bubbles, auth, sv }: PluggedTableProps & { sv
             <Sea
               board={bigSea}
               ships={(bigSea?.ships ?? []).filter((s) => ended || big === view.meId || s.sunk)}
+              look={shipsOf(big)}
               reveal={ended}
               radars={big ? myRadars(big) : []}
               live={canFire && big === aimAt}
@@ -230,7 +235,7 @@ function SeaInner({ view, actions, bubbles, auth, sv }: PluggedTableProps & { sv
             <div className={cx('sb-minis', `n${order.length}`)}>
               {order.map((id) => (
                 <button key={id} className={cx('sb-mini', id === big && 'on', id === view.meId && 'mine', !ended && !alive(id) && 'out')} onClick={() => (id === view.meId || ended ? setFollow(id) : (setTarget(id), setFollow(id)))} disabled={!ended && id !== view.meId && !alive(id)}>
-                  <Sea board={sv.seas[id] ?? null} ships={(sv.seas[id]?.ships ?? []).filter((s) => ended || id === view.meId || s.sunk)} fx={fx?.sea === id ? fx.list : undefined} size="mini" reveal={ended} />
+                  <Sea board={sv.seas[id] ?? null} ships={(sv.seas[id]?.ships ?? []).filter((s) => ended || id === view.meId || s.sunk)} look={shipsOf(id)} fx={fx?.sea === id ? fx.list : undefined} size="mini" reveal={ended} />
                   <span className="sb-mini-name" data-no-translate>{id === view.meId ? 'You' : t.plainName(id)}</span>
                 </button>
               ))}

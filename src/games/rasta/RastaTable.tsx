@@ -9,6 +9,7 @@ import { PARTY_COLORS, rastaWallsOf, type RastaView, type RastaWall } from '../.
 import type { PluggedTableProps } from '../registry';
 import { PartyChips, PartyEnd, PartyStrip, PartyTopbar, usePartyTable, type PartyToast } from '../dots/party';
 import { RastaBoard, type PathHint } from './RastaBoard';
+import { rastaLooks } from './pawnArt';
 import { pathOf, wallCost, wallWhy } from './lib';
 import { RastaPodium } from './Podium';
 import { useRastaLog } from './useRastaLog';
@@ -33,6 +34,8 @@ function RastaInner({ view, actions, bubbles, auth, rv }: PluggedTableProps & { 
   const order = rv.seats;
   const seat = (id: string | null | undefined) => order.indexOf(id ?? '');
   const colors = order.map((_, i) => PARTY_COLORS[i % PARTY_COLORS.length]);
+  // each seat's pawn look, as its player picked it (everyone sees it)
+  const looks = rastaLooks(view.players, rv.seats);
   const colorOf = (id: string | null | undefined) => colors[Math.max(0, seat(id))] ?? PARTY_COLORS[0];
   const turnEndsAt = useTurnEndsAt(view);
   const playing = t.playing && !rv.winner && !rv.end;
@@ -208,6 +211,7 @@ function RastaInner({ view, actions, bubbles, auth, rv }: PluggedTableProps & { 
         <RastaBoard
           v={rv}
           colors={colors}
+          looks={looks}
           rot={rot}
           mine={mySeat}
           live={can}

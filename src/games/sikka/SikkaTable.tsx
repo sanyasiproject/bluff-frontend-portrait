@@ -9,6 +9,7 @@ import { PARTY_COLORS, sikkaDropRow, type SikkaView } from '../../types';
 import type { PluggedTableProps } from '../registry';
 import { PartyChips, PartyEnd, PartyStrip, PartyTopbar, usePartyTable, type PartyToast } from '../dots/party';
 import { fallMs, sikkaRatio, SikkaBoard } from './Board';
+import { coinLead, coinOwners, useCoinLooks } from './designs';
 import { wasBlock, winningCols } from './lib';
 import { SikkaPodium } from './Podium';
 import '../../styles/ludo.css';
@@ -33,6 +34,11 @@ function SikkaInner({ view, actions, bubbles, auth, sv }: PluggedTableProps & { 
   const partnerOf = (id: string) => sv.teams?.find((team) => team.includes(id))?.find((x) => x !== id) ?? null;
   const best = (id: string) => sv.best[id] ?? 0;
   const together = (ids: string[]) => ids.map(t.name).join(' & ');
+  // each player's own coin design (seen by everyone); the colour and its mark never change
+  const pickOf = useCoinLooks(view.players);
+  // in Jodi a team's coins all wear its first partner's design, so every phone shows the same
+  const lookOf = (id: string | null | undefined) => pickOf(coinLead(sv, id));
+  const cellLooks = coinOwners(sv).map((id) => (id ? lookOf(id) : undefined));
   const turnEndsAt = useTurnEndsAt(view);
   const playing = t.playing && sv.winners.length === 0 && !sv.draw;
   const myTurn = playing && !t.watching && sv.turnId === view.meId;
@@ -131,7 +137,10 @@ function SikkaInner({ view, actions, bubbles, auth, sv }: PluggedTableProps & { 
       : sv.turnId === myPartner
         ? `${t.name(sv.turnId)}'s turn (your team)`
         : `${t.name(sv.turnId)}'s turn`;
-  const coin = (id: string) => <i className="sk-chip-coin" style={{ '--c': colorOf(id) } as CSSProperties} />;
+  const coin = (id: string) => {
+    const look = lookOf(id);
+    return <i className={cx('sk-chip-coin', look !== 'plain' && look)} style={{ '--c': colorOf(id) } as CSSProperties} />;
+  };
   const ratio = sikkaRatio(sv.cols, sv.rows);
 
   return (
@@ -185,6 +194,8 @@ function SikkaInner({ view, actions, bubbles, auth, sv }: PluggedTableProps & { 
           rows={sv.rows}
           cells={sv.cells}
           palette={PARTY_COLORS}
+          looks={cellLooks}
+          myLook={lookOf(view.meId)}
           last={sv.last ? { seq: sv.last.seq, col: sv.last.col, row: sv.last.row } : null}
           win={sv.win}
           live={can}
@@ -200,7 +211,7 @@ function SikkaInner({ view, actions, bubbles, auth, sv }: PluggedTableProps & { 
         {t.watching ? `👀 Watching · line up ${sv.line} to win` : `🎯 Line up ${sv.line} to win · 🪙 ${sv.moves} coins`}
       </p>
 
-      <PartyEnd t={t} view={view} actions={actions} auth={auth} podium={<SikkaPodium view={view} sv={sv} colorOf={colorOf} onDone={() => t.setPodiumDone(true)} />} />
+      <PartyEnd t={t} view={view} actions={actions} auth={auth} podium={<SikkaPodium view={view} sv={sv} colorOf={colorOf} looks={cellLooks} onDone={() => t.setPodiumDone(true)} />} />
     </main>
   );
 }

@@ -1,8 +1,8 @@
-import type { CSSProperties } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { cx } from '../../lib/cards';
 import { BINGO_LINES, BINGO_SIZE, BINGO_WORD } from '../../types';
 
-// Bingo's ticket: printed B-I-N-G-O header, 5 × 5 numbers on paper, dabber ink on called ones, highlighter lines; also the mini tickets and balls
+// Bingo's ticket: printed B-I-N-G-O header, 5 × 5 numbers on paper, dabber ink (or my marker) on called ones, highlighter lines; also the mini tickets and balls
 
 /** a line's ends on the 5 × 5 drawing, pushed a little past the end cells */
 function lineEnds(idx: number): [number, number, number, number] {
@@ -19,6 +19,18 @@ function lineEnds(idx: number): [number, number, number, number] {
   return [x1 - dx, y1 - dy, x2 + dx, y2 + dy];
 }
 
+/** the marker stamps other than the ink dab, drawn on a 100 × 100 box; translucent so the number reads through */
+const MARKS: Record<string, ReactNode> = {
+  star: <path d="M50 4 L64.1 32.6 L95.7 37.2 L72.8 59.4 L78.2 90.8 L50 76 L21.8 90.8 L27.2 59.4 L4.3 37.2 L35.9 32.6 Z" />,
+  heart: <path d="M50 90 C18 68 4 48 11 29 C18 12 40 10 50 27 C60 10 82 12 89 29 C96 48 82 68 50 90 Z" />,
+  fire: (
+    <>
+      <path d="M50 96 C25 96 13 80 15 61 C17 45 29 37 31 20 C39 28 42 36 42 43 C47 31 53 17 51 3 C68 16 86 37 86 61 C86 81 73 96 50 96 Z" />
+      <path className="core" d="M50 93 C38 93 31 85 32 75 C33 65 41 61 43 51 C49 58 52 63 52 69 C56 65 58 59 58 55 C66 63 69 71 68 77 C67 87 60 93 50 93 Z" />
+    </>
+  ),
+};
+
 export function BingoGrid({
   cells,
   called,
@@ -32,6 +44,7 @@ export function BingoGrid({
   label,
   lit,
   className,
+  marker,
 }: {
   /** 25 cells, 0 empty */
   cells: readonly number[];
@@ -50,9 +63,12 @@ export function BingoGrid({
   /** letters lit in the printed header; no header when undefined */
   lit?: number;
   className?: string;
+  /** my marker design on my own card (GAME_LOOKS bingo): ink (the dab) when missing */
+  marker?: string;
 }) {
+  const mark = marker ? MARKS[marker] : undefined;
   return (
-    <div className={cx('bg-ticket', mini && 'mini', live && 'live', gold && 'gold', className)}>
+    <div className={cx('bg-ticket', mini && 'mini', live && 'live', gold && 'gold', mark && `mk-${marker}`, className)}>
       {lit !== undefined && <BingoLetters n={lit} className="bg-head-band" />}
       <div className="bg-grid" role={mini ? 'img' : 'grid'} aria-label={label}>
         {cells.map((n, i) => {
@@ -63,7 +79,15 @@ export function BingoGrid({
           const style = { '--k': (i % 5) + Math.floor(i / 5) } as CSSProperties;
           const body = (
             <>
-              {hit && <i key={isFresh ? `s${fresh!.seq}` : 's'} className="bg-stamp" aria-hidden />}
+              {hit && (
+                <i key={isFresh ? `s${fresh!.seq}` : 's'} className="bg-stamp" aria-hidden>
+                  {mark && (
+                    <svg className="bg-mark" viewBox="0 0 100 100">
+                      {mark}
+                    </svg>
+                  )}
+                </i>
+              )}
               {n > 0 && <span className="bg-num">{n}</span>}
             </>
           );

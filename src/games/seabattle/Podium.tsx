@@ -1,4 +1,5 @@
 import type { RoomView, SeaView } from '../../types';
+import { gameLookOf } from '../../lib/gameLooks';
 import { partyColor } from '../dots/party';
 import { PartyPodium } from '../dots/PartyPodium';
 import { FleetsStrip } from './Fleets';
@@ -31,7 +32,7 @@ export function SeaPodium({ view, sv, order, onDone }: { view: RoomView; sv: Sea
             )}
           </ul>
           <p className="label sb-fleets-label">🌊 All fleets</p>
-          <FleetsStrip sv={sv} ranking={ranking} nameOf={plainName} colorOf={(id) => partyColor(order, id)} meId={view.meId} winners={view.winnerIds} />
+          <FleetsStrip sv={sv} ranking={ranking} nameOf={plainName} colorOf={(id) => partyColor(order, id)} lookOf={(id) => gameLookOf(view.players, 'seabattle', id).ships} meId={view.meId} winners={view.winnerIds} />
         </>
       }
     />

@@ -5,6 +5,7 @@ import { serverNow } from '../../lib/serverClock';
 import { sfx, unlockAudio } from '../../lib/sounds';
 import { unlockSpeech } from '../../lib/speech';
 import { useOnChange } from '../../components/tableParts';
+import { gameLookOf } from '../../lib/gameLooks';
 import { SPRINT_FUEL_CAN, type SprintHeld, type SprintInput, type SprintView } from '../../types';
 import type { PluggedTableProps } from '../registry';
 import { PartyEnd, partyColor, partyOrder, PartyStrip, PartyTopbar, usePartyTable, type PartyToast } from '../dots/party';
@@ -58,6 +59,9 @@ function SprintInner({ view, actions, bubbles, auth, sv }: PluggedTableProps & {
   // the race's own seat order keeps colours steady when someone leaves
   const order = partyOrder(view, Object.keys(sv.cars));
   const colorOf = (id: string | null | undefined) => partyColor(order, id);
+  // each car's look (My looks): shape and stickers on top of the seat colour
+  const looks = Object.fromEntries(order.map((id) => [id, gameLookOf(view.players, 'sprint', id)]));
+  const lookOf = (id: string) => looks[id] ?? {};
   const [drive] = useState(() => {
     const d = new Driver(view.meId);
     d.onView(sv, serverNow());
@@ -141,7 +145,7 @@ function SprintInner({ view, actions, bubbles, auth, sv }: PluggedTableProps & {
     }
   };
   const pathRef = useRef<HTMLCanvasElement>(null);
-  const hud = useRace({ drive, canvas: canvasRef, path: pathRef, meAt, seated, live, colorOf, order, send, onEvent });
+  const hud = useRace({ drive, canvas: canvasRef, path: pathRef, meAt, seated, live, colorOf, lookOf, order, send, onEvent });
   // live places: one set of numbers for the cars and the standings
   const posOf = (id: string) => hud.pos[id] ?? order.indexOf(id) + 1;
   const ranked = hud.rank.length ? hud.rank : order.filter((id) => sv.cars[id]);

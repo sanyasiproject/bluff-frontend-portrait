@@ -17,7 +17,7 @@ const END_LINE: Record<NavaEnd, string> = {
   left: '🚪 The other player left',
 };
 
-export function NavaPodium({ view, nv, onDone }: { view: RoomView; nv: NavaView; onDone: () => void }) {
+export function NavaPodium({ view, nv, looks, onDone }: { view: RoomView; nv: NavaView; looks: readonly string[]; onDone: () => void }) {
   const all = [...view.players, ...view.leftPlayers];
   const name = (id: string) => (id === view.meId ? 'You' : (all.find((p) => p.id === id)?.name ?? 'Someone'));
   const seat = (id: string) => Math.max(0, nv.seats.indexOf(id));
@@ -32,13 +32,13 @@ export function NavaPodium({ view, nv, onDone }: { view: RoomView; nv: NavaView;
       onDone={onDone}
       recap={
         <div className="nv-recap">
-          <MiniBoard gotis={nv.cells} className="nv-recap-board" />
+          <MiniBoard gotis={nv.cells} looks={looks} className="nv-recap-board" />
           <div className="nv-recap-side">
             <p className="label">⭕ Game recap</p>
             <ul>
               {nv.seats.map((id, s) => (
                 <li key={id} className={nv.winner === id ? 'won' : undefined}>
-                  <NavaChip seat={s} />
+                  <NavaChip seat={s} look={looks[s]} />
                   <b data-no-translate={id !== view.meId || undefined}>{name(id)}</b>
                   <span>{`${SEAT_NAMES[s]} · ${left(id)} left · took ${nv.taken[id] ?? 0}`}</span>
                 </li>

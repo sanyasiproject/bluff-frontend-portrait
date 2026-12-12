@@ -15,13 +15,13 @@ export interface SeaFx {
 const pct = (n: number) => `${(n / SEA_SIZE) * 100}%`;
 
 /** a ship placed on the grid (drawn lying right, turned for a ship that runs down); afloat: a survivor shown at game over */
-export function ShipOnGrid({ ship, sunk, sinking, bad, afloat, style }: { ship: SeaShip; sunk?: boolean; sinking?: boolean; bad?: boolean; afloat?: boolean; style?: CSSProperties }) {
+export function ShipOnGrid({ ship, sunk, sinking, bad, afloat, style, look }: { ship: SeaShip; sunk?: boolean; sinking?: boolean; bad?: boolean; afloat?: boolean; style?: CSSProperties; look?: string }) {
   const box: CSSProperties = ship.v
     ? { left: pct(ship.x + 1), top: pct(ship.y), width: pct(ship.len), height: pct(1), transform: 'rotate(90deg)', transformOrigin: '0 0' }
     : { left: pct(ship.x), top: pct(ship.y), width: pct(ship.len), height: pct(1) };
   return (
     <span className={cx('sb-ship', ship.v && 'v', sinking && 'sinking', bad && 'bad', afloat && 'afloat')} style={{ ...box, ...style }}>
-      <ShipArt len={ship.len} sunk={sunk} />
+      <ShipArt len={ship.len} sunk={sunk} look={look} />
     </span>
   );
 }
@@ -40,12 +40,15 @@ export const Sea = memo(function Sea({
   children,
   label,
   reveal,
+  look,
 }: {
   board: SeaBoardView | null;
   /** the ships to draw (mine, or the sunk ones I may see) */
   ships: (SeaShip & { sunk?: boolean })[];
   /** game over: every ship shows, survivors marked afloat, hits drawn over them */
   reveal?: boolean;
+  /** the sea's owner's ship design (GAME_LOOKS seabattle 'ships') */
+  look?: string;
   radars?: { x: number; y: number; count: number }[];
   live?: boolean;
   /** cells to highlight (aim, salvo picks, a torpedo row) */
@@ -78,7 +81,7 @@ export const Sea = memo(function Sea({
       )}
       <div className="sb-grid" onPointerDown={onPointerDown}>
         {ships.map((s) => (
-          <ShipOnGrid key={`${s.x},${s.y},${s.len},${s.v}`} ship={s} sunk={s.sunk} sinking={sinking?.has(`${s.x},${s.y},${s.len},${s.v}`)} afloat={reveal && !s.sunk} />
+          <ShipOnGrid key={`${s.x},${s.y},${s.len},${s.v}`} ship={s} sunk={s.sunk} sinking={sinking?.has(`${s.x},${s.y},${s.len},${s.v}`)} afloat={reveal && !s.sunk} look={look} />
         ))}
         {Array.from({ length: SEA_SIZE * SEA_SIZE }, (_, i) => {
           const x = i % SEA_SIZE;

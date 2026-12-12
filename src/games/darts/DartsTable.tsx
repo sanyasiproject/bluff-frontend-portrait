@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTimeouts } from '../../lib/useTimeouts';
 import { cx } from '../../lib/cards';
+import { gameLookOf } from '../../lib/gameLooks';
 import { confettiAt, reducedMotion } from '../../lib/motion';
 import { sfx, unlockAudio } from '../../lib/sounds';
 import { DARTS_PER_TURN, type DartThrow, type DartsView } from '../../types';
@@ -258,7 +259,7 @@ function DartsInner({ view, actions, bubbles, auth, dv }: PluggedTableProps & { 
           <div ref={wrap} className={cx('ld-board-wrap dt-wall', canThrow && 'live', (step === 'x' || step === 'lock') && 'holding')} {...handlers}>
             <DartBoard />
             {stuck.map((d) => (
-              <Dart key={d.seq} x={d.x} y={d.y} color={colorOf(d.playerId)} fresh={d.seq === freshSeq} out={pulling} />
+              <Dart key={d.seq} x={d.x} y={d.y} color={colorOf(d.playerId)} look={gameLookOf(view.players, 'darts', d.playerId).flights} fresh={d.seq === freshSeq} out={pulling} />
             ))}
             {pop && (
               <span

@@ -5,13 +5,15 @@ import type { FruitItemKind } from '../../types';
 import { FruitArt, MagnetArt, Sword } from './Art';
 import { SlashArc, Split, Sparks } from './Slash';
 
-// The duel stage: a plate in the middle where one item pops up, everyone's talwar resting at their seat edge, pointing at it.
+// The duel stage: a plate in the middle where one item pops up, everyone's sword (their picked design) resting at their seat edge, pointing at it.
 // One tap = one slash: wind-up, a fast run across the gap and through the item, a hit-stop, the follow-through, back to rest
 
 export interface DuelPlayer {
   id: string;
   name: string;
   color: string;
+  /** their picked sword design (GAME_LOOKS fruit 'sword') */
+  look: string;
   me: boolean;
   /** a magnet holds this sword for this many more items */
   slow: number;
@@ -119,15 +121,15 @@ export function Duel({
             <span className="fr-rest" aria-hidden />
             <div key={k} className={cx('fr-sword', p.slow > 0 && 'slowed', mode && `tw-${mode}`, phase)}>
               <span className="fr-ghost g1" aria-hidden>
-                <Sword color={p.color} />
+                <Sword color={p.color} look={p.look} />
               </span>
               <span className="fr-ghost g2" aria-hidden>
-                <Sword color={p.color} />
+                <Sword color={p.color} look={p.look} />
               </span>
-              <Sword color={p.color} />
+              <Sword color={p.color} look={p.look} />
               {p.slow > 0 && <span className="fr-sword-mag">🧲</span>}
             </div>
-            {(mode === 'cut' || mode === 'win' || mode === 'late') && <SlashArc key={`a${k}`} color={p.color} faint={mode === 'late'} />}
+            {(mode === 'cut' || mode === 'win' || mode === 'late') && <SlashArc key={`a${k}`} color={p.color} look={p.look} faint={mode === 'late'} />}
             {mode === 'yank' && <Sparks key={`y${k}`} />}
             <span className="fr-seat-name" style={{ transform: `rotate(${-(angles[i] ?? 0)}deg)` }} data-no-translate={p.me ? undefined : true}>
               {p.me ? 'You' : p.name}

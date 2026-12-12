@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { SPRINT_LENGTHS, type PluggedMove, type SprintLength, type SprintMode, type SprintView } from '../../types';
 import type { Auth } from '../../useAuth';
 import type { Actions } from '../../useBluff';
+import { useGameLook } from '../../lib/gameLooks';
 import { PREVIEW_IDS, previewView } from '../previewKit';
 import { SprintTable } from './SprintTable';
 import { finishedRace, startRace, takeInput, tickRace, viewOf, type FakeRace } from './fakeRace';
@@ -11,6 +12,12 @@ import { finishedRace, startRace, takeInput, tickRace, viewOf, type FakeRace } f
 
 /** the server's views go out this often */
 const PUSH_MS = 200;
+/** the bots' car looks, all different, so every shape and sticker shows */
+const BOT_LOOKS = [
+  { car: 'sedan', decal: 'stripes' },
+  { car: 'jeep', decal: 'flames' },
+  { car: 'sports', decal: 'stars' },
+];
 
 export function SprintPreview({ auth, query }: { auth: Auth; query: string }) {
   const p = new URLSearchParams(query);
@@ -69,6 +76,9 @@ export function SprintPreview({ auth, query }: { auth: Auth; query: string }) {
     [],
   );
 
-  const view = previewView('sprint', sv, ids, { mode: raceMode, length: lengthId, traffic: heavy ? 'heavy' : 'normal' }, sv.phase === 'over' ? { places: sv.places } : null, null);
+  // my car wears this phone's picks (every design open here), the bots one look each
+  const myLook = useGameLook('sprint', 99);
+  const base = previewView('sprint', sv, ids, { mode: raceMode, length: lengthId, traffic: heavy ? 'heavy' : 'normal' }, sv.phase === 'over' ? { places: sv.places } : null, null);
+  const view = { ...base, players: base.players.map((p, i) => ({ ...p, look: p.id === 'me' ? myLook : BOT_LOOKS[(i - 1 + BOT_LOOKS.length) % BOT_LOOKS.length] })) };
   return <SprintTable view={view} actions={actions} bubbles={[]} auth={auth} />;
 }

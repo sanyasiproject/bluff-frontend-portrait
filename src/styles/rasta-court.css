@@ -460,3 +460,45 @@
     transition: none;
   }
 }
+
+/* ---------- pawn looks (each player's pick, seen by everyone): a scooter, truck or jeep side-on in the seat colour ---------- */
+.rr-veh {
+  fill: var(--pc);
+  stroke: color-mix(in srgb, var(--pc) 40%, #000);
+  stroke-width: 0.03;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+}
+
+/* my pawn: a white edge (the round goti's white ring) */
+.rr-pawn.mine .rr-veh {
+  stroke: #fff;
+  stroke-width: 0.08;
+}
+
+.rr-wheel {
+  fill: #1c1c22;
+  stroke: rgba(0, 0, 0, 0.5);
+  stroke-width: 0.02;
+}
+
+.rr-hub { fill: #d5d8de; }
+.rr-glass { fill: rgba(235, 248, 255, 0.92); }
+.rr-dark { fill: #2a2a33; }
+.rr-lamp { fill: #ffd54f; }
+
+.rr-bar,
+.rr-stripe {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.rr-bar {
+  stroke: #2a2a33;
+  stroke-width: 0.05;
+}
+
+.rr-stripe {
+  stroke: rgba(255, 255, 255, 0.85);
+  stroke-width: 0.035;
+}

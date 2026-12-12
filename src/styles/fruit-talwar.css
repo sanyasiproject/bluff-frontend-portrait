@@ -126,7 +126,14 @@
   background: radial-gradient(closest-side, rgba(40, 20, 0, 0.5), transparent);
 }
 
+/* picked sword designs: Sona's tip twinkles, Bijli's sparks crackle (opacity only; the blurred ghosts stay still) */
+.fr-sword > .fr-sword-art .fd-twinkle { animation: fr-twinkle 1.6s ease-in-out infinite alternate; }
+.fr-sword > .fr-sword-art .fd-zip { animation: fr-zip 0.5s steps(2) infinite; }
+@keyframes fr-twinkle { from { opacity: 0.15; } to { opacity: 1; } }
+@keyframes fr-zip { from { opacity: 1; } to { opacity: 0.2; } }
+
 @media (prefers-reduced-motion: reduce) {
   .fr-sword.tw-cut, .fr-sword.tw-cut-slow, .fr-sword.tw-win, .fr-sword.tw-late, .fr-sword.tw-drag, .fr-sword.tw-yank, .fr-ghost { animation: none !important; }
   .fr-ghost { opacity: 0; }
+  .fr-sword-art .fd-twinkle, .fr-sword-art .fd-zip { animation: none; }
 }

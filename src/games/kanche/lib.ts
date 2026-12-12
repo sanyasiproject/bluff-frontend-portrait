@@ -1,6 +1,7 @@
 // Kanche Jhatka helpers for the table and rules: colours, symbols, the tilt preview and the worked example (all from the shared simulator in types.ts)
-import { kancheFreeEdges, kancheKhatra, kancheLocks, kanchePillarsOf, kancheTilt, KANCHE_EMPTY, KANCHE_GREY, KANCHE_PILLAR, PARTY_COLORS, type KancheDir, type KancheGrow } from '../../types';
+import { kancheFreeEdges, kancheKhatra, kancheLocks, kanchePillarsOf, kancheTilt, KANCHE_EMPTY, KANCHE_GREY, KANCHE_PILLAR, PARTY_COLORS, type KancheDir, type KancheGrow, type PublicPlayer } from '../../types';
 import { colorName } from '../../components/PlayerColor';
+import { gameLookOf } from '../../lib/gameLooks';
 
 /** colour-blind marks by colour index: dot, ring, stripe, star */
 export const KANCHE_SYMBOLS = ['dot', 'ring', 'stripe', 'star'] as const;
@@ -9,6 +10,12 @@ export const KANCHE_SYMBOLS = ['dot', 'ring', 'stripe', 'star'] as const;
 export const kancheHex = (c: number): string => (c === KANCHE_GREY ? '#9e9e9e' : (PARTY_COLORS[c] ?? '#9e9e9e'));
 /** a seat colour's name ("Red") */
 export const kancheColourName = (c: number): string => (c === KANCHE_GREY ? 'Grey' : colorName(PARTY_COLORS[c] ?? ''));
+
+/** each colour's marble look (by seat: the player's pick, Glass by default); grey marbles have none */
+export const marbleLooks = (players: readonly PublicPlayer[], seats: readonly string[]): string[] => seats.map((id) => gameLookOf(players, 'kanche', id).marbles);
+
+/** the class a marble look adds (none for plain Glass, so it stays as it always was) */
+export const marbleLookClass = (look: string | undefined): string | false => !!look && look !== 'glass' && `kl-${look}`;
 
 /** arrows for the pad and the chips */
 export const DIR_ARROW: Record<KancheDir, string> = { up: '⬆', down: '⬇', left: '⬅', right: '➡' };

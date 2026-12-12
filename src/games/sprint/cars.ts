@@ -1,6 +1,7 @@
 import type { SprintItem } from '../../types';
 import { POWER, withAlpha } from './cans';
-import { layoutOf, paintItems, paintRoad, rr, xOf, yOf, type Layout } from './road';
+import { paintBody } from './carBody';
+import { layoutOf, paintItems, paintRoad, xOf, yOf, type Layout } from './road';
 
 // Sadak Sprint canvas, part 2: the cars (mine solid, the rest as see-through ghosts), each with its live place on the roof; powers and nitro streaks
 
@@ -25,6 +26,8 @@ export interface SceneCar {
   shield: number;
   air: number;
   turbo: number;
+  /** the player's car look (My looks): body shape and stickers */
+  look: { car?: string; decal?: string };
 }
 
 export interface Scene {
@@ -133,51 +136,8 @@ function paintCar(ctx: CanvasRenderingContext2D, L: Layout, s: Scene, c: SceneCa
     ctx.fill();
   }
   if (c.turbo) paintTrails(ctx, w, h, s);
-  ctx.fillStyle = '#121212';
-  for (const [sx, sy] of [[-1, -0.36], [1, -0.36], [-1, 0.18], [1, 0.18]]) {
-    rr(ctx, sx < 0 ? -w / 2 - 1 : w / 2 - w * 0.2 + 1, sy * h, w * 0.2, h * 0.2, 3);
-    ctx.fill();
-  }
-  rr(ctx, -w * 0.43, -h / 2, w * 0.86, h, w * 0.32);
-  ctx.fillStyle = c.color;
-  ctx.fill();
-  ctx.strokeStyle = dark;
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-  ctx.fillStyle = 'rgba(255,255,255,0.85)';
-  ctx.fillRect(-w * 0.12, -h / 2 + 3, w * 0.08, h * 0.28);
-  ctx.fillRect(w * 0.04, -h / 2 + 3, w * 0.08, h * 0.28);
-  ctx.fillStyle = '#1c2733';
-  ctx.beginPath();
-  ctx.moveTo(-w * 0.27, -h * 0.19);
-  ctx.lineTo(w * 0.27, -h * 0.19);
-  ctx.lineTo(w * 0.34, -h * 0.03);
-  ctx.lineTo(-w * 0.34, -h * 0.03);
-  ctx.closePath();
-  ctx.fill();
-  rr(ctx, -w * 0.31, -h * 0.03, w * 0.62, h * 0.27, 5);
-  ctx.fillStyle = light;
-  ctx.fill();
-  ctx.fillStyle = '#1c2733';
-  ctx.beginPath();
-  ctx.moveTo(-w * 0.32, h * 0.24);
-  ctx.lineTo(w * 0.32, h * 0.24);
-  ctx.lineTo(w * 0.26, h * 0.33);
-  ctx.lineTo(-w * 0.26, h * 0.33);
-  ctx.closePath();
-  ctx.fill();
-  ctx.fillStyle = '#fff8c4';
-  for (const sx of [-1, 1]) {
-    ctx.beginPath();
-    ctx.ellipse(sx * w * 0.26, -h / 2 + 4, w * 0.08, 3, 0, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.fillStyle = '#ff1744';
-  ctx.fillRect(-w * 0.36, h / 2 - 5, w * 0.14, 3);
-  ctx.fillRect(w * 0.22, h / 2 - 5, w * 0.14, 3);
-  ctx.fillStyle = '#212121';
-  rr(ctx, -w * 0.46, h / 2 - 9, w * 0.92, 4, 2);
-  ctx.fill();
+  // the body in the seat colour, its shape and stickers from the player's look
+  paintBody(ctx, c.look, w, h, c.color, dark, light);
   // the place badge on the roof, kept upright
   ctx.translate(0, h * 0.1);
   ctx.rotate(-turn);

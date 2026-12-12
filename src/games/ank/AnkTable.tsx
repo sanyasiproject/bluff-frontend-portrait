@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { cx } from '../../lib/cards';
+import { gameLookOf } from '../../lib/gameLooks';
 import { useNow } from '../../lib/useNow';
 import { sfx } from '../../lib/sounds';
 import { useOnChange } from '../../components/tableParts';
@@ -56,6 +57,8 @@ function AnkInner({ view, actions, bubbles, auth, av }: PluggedTableProps & { av
   const secs = Math.ceil(left / 1000);
   const total = av.phase === 'countdown' ? COUNT_MS : av.endsAt - av.startsAt;
   const live = inPlay && !t.watching && !av.mine && !sent && left > 0;
+  // my tile design (only I see it)
+  const tiles = gameLookOf(view.players, 'ank', view.meId).tiles;
 
   useOnChange(`${av.round}|${av.phase}`, () => setSent(false));
   useOnChange(av.phase, (p) => {
@@ -137,7 +140,7 @@ function AnkInner({ view, actions, bubbles, auth, av }: PluggedTableProps & { av
             onNext={finalReveal ? () => setFinalSeen(true) : undefined}
           />
         ) : av.phase === 'countdown' ? (
-          <div className="an-board an-count-board">
+          <div className={cx('an-board an-count-board', tiles !== 'classic' && `tl-${tiles}`)}>
             <div className="an-count">
               <AnkPips round={av.round} rounds={av.rounds} />
               <p className="an-count-round">{`Round ${av.round} of ${av.rounds}`}</p>
@@ -163,6 +166,7 @@ function AnkInner({ view, actions, bubbles, auth, av }: PluggedTableProps & { av
             watching={t.watching}
             onLock={lock}
             onSay={say}
+            look={tiles}
             head={
               <>
                 <div className="an-head">

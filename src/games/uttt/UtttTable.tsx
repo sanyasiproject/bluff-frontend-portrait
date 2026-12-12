@@ -8,6 +8,7 @@ import { useTurnEndsAt } from '../../components/TurnTimer';
 import type { PluggedTableProps } from '../registry';
 import { PartyChips, PartyEnd, partyColor, PartyStrip, PartyTopbar, usePartyTable, type PartyToast } from '../dots/party';
 import { UtttBoard } from './Board';
+import { markArt, useMarkLooks } from './designs';
 import { UtttPodium } from './Podium';
 import '../../styles/ludo.css';
 import '../../styles/pgames.css';
@@ -19,8 +20,16 @@ export function UtttTable(props: PluggedTableProps) {
   return <UtttInner {...props} uv={uv} />;
 }
 
-/** X or O, drawn small for chips and lines */
-export function MarkIcon({ mark, color }: { mark: UtttMark | null | undefined; color: string }) {
+/** X or O, drawn small for chips and lines, in the player's design (Clean: the plain glyph) */
+export function MarkIcon({ mark, color, look }: { mark: UtttMark | null | undefined; color: string; look?: string }) {
+  const art = mark ? markArt(mark, look, 15) : null;
+  if (art) {
+    return (
+      <svg className="ut-icon ut-icon-art" viewBox="0 0 100 100" style={{ color } as CSSProperties} aria-label={mark ?? ''}>
+        {art}
+      </svg>
+    );
+  }
   return (
     <b className="ut-icon" style={{ color } as CSSProperties} aria-label={mark ?? ''}>
       {mark === 'O' ? '◯' : '✕'}
@@ -36,6 +45,8 @@ function UtttInner({ view, actions, bubbles, auth, uv }: PluggedTableProps & { u
   const colorOf = (id: string | null | undefined) => partyColor(order, id);
   const markOf = (id: string): UtttMark => (id === uv.x ? 'X' : 'O');
   const colors: Record<UtttMark, string> = { X: colorOf(uv.x), O: colorOf(uv.o) };
+  // each side's mark design, seen by everyone
+  const looks = useMarkLooks(view.players, uv.x, uv.o);
   const myMark: UtttMark | null = view.meId === uv.x ? 'X' : view.meId === uv.o ? 'O' : null;
   const turnEndsAt = useTurnEndsAt(view);
   const over = !!uv.winner || uv.draw;
@@ -106,13 +117,13 @@ function UtttInner({ view, actions, bubbles, auth, uv }: PluggedTableProps & { u
         colorOf={colorOf}
         turnId={uv.turnId}
         turnEndsAt={turnEndsAt}
-        iconOf={(id) => <MarkIcon mark={markOf(id)} color={colorOf(id)} />}
+        iconOf={(id) => <MarkIcon mark={markOf(id)} color={colorOf(id)} look={looks[markOf(id)]} />}
         nameOf={(id) => markOf(id)}
         tag={(id) => {
           const n = won(markOf(id));
           return (
             <>
-              <MarkIcon mark={markOf(id)} color={colorOf(id)} />
+              <MarkIcon mark={markOf(id)} color={colorOf(id)} look={looks[markOf(id)]} />
               <b key={n} className={cx('pg-num bump', n > 0 && n >= won(markOf(id) === 'X' ? 'O' : 'X') && 'lead')}>
                 {n}
               </b>
@@ -124,7 +135,7 @@ function UtttInner({ view, actions, bubbles, auth, uv }: PluggedTableProps & { u
       <PartyStrip toast={toast} status={status} mine={myTurn} live={can} />
 
       <div className="pg-stage ut-stage">
-        <UtttBoard uv={uv} colors={colors} myMark={myMark} can={can} onPlace={place} />
+        <UtttBoard uv={uv} colors={colors} looks={looks} myMark={myMark} can={can} onPlace={place} />
       </div>
 
       <div className="pg-foot ut-foot">

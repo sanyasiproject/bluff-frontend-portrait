@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, ty
 import { cx } from '../../lib/cards';
 import { sikkaDropRow } from '../../types';
 import { Coin, HOLE, holePath, SikkaDefs } from './Art';
+import type { CoinLook } from './designs';
 
 interface Props {
   cols: number;
@@ -12,6 +13,10 @@ interface Props {
   cells: number[];
   /** the colours by index (PARTY_COLORS) */
   palette: readonly string[];
+  /** each cell's coin design: the design of whoever dropped it (Plain when missing) */
+  looks?: readonly (CoinLook | undefined)[];
+  /** my coin design, for the held coin */
+  myLook?: CoinLook;
   last: { seq: number; col: number; row: number } | null;
   win: number[] | null;
   /** my turn: taps drop coins */
@@ -40,7 +45,7 @@ export const fallMs = (row: number) => Math.round(300 + 150 * Math.sqrt(row + 1)
 
 const ID = 'sk';
 
-export function SikkaBoard({ cols, rows, cells, palette, last, win, live, myColor, threats = [], onDrop, onFull, onPick }: Props) {
+export function SikkaBoard({ cols, rows, cells, palette, looks, myLook, last, win, live, myColor, threats = [], onDrop, onFull, onPick }: Props) {
   const svg = useRef<SVGSVGElement>(null);
   const [hover, setHover] = useState<number | null>(null);
   const press = useRef<number | null>(null);
@@ -118,7 +123,7 @@ export function SikkaBoard({ cols, rows, cells, palette, last, win, live, myColo
     return (
       <g key={fresh ? `${i}-${last!.seq}` : i} transform={`translate(${c + 0.5} ${r + 0.5})`}>
         <g className={cx('sk-coin', fresh && 'fresh', winSet.has(i) && 'won')} style={style}>
-          <Coin id={ID} color={v} />
+          <Coin id={ID} color={v} look={looks?.[i]} />
         </g>
       </g>
     );
@@ -220,7 +225,7 @@ export function SikkaBoard({ cols, rows, cells, palette, last, win, live, myColo
       {ghostCol !== null && (
         <g transform={`translate(${ghostCol + 0.5} ${HELD_Y})`}>
           <g className="sk-ghost">
-            <Coin id={ID} color={myColor} />
+            <Coin id={ID} color={myColor} look={myLook} />
           </g>
         </g>
       )}

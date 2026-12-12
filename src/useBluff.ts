@@ -27,6 +27,7 @@ import {
   type SazaBadge,
   type ThrowEvent,
   type GameKind,
+  type GameLooks,
   type LudoLookChoice,
   type ServerRestarting,
   SERVER_RESTART_TEXT,
@@ -562,6 +563,8 @@ export function useBluff() {
         ),
       /** my Ludo looks for the room (gotis and dice everyone sees, the board when I host); quiet on older servers */
       ludoLook: (look: LudoLookChoice) => void request('ludo:look', look).catch(() => undefined),
+      /** my picks for every game's looks (My looks); quiet on older servers */
+      gameLooks: (looks: GameLooks) => void request('game:looks', looks).catch(() => undefined),
       /** Crazy 7: pick a card, or take the 7 penalty when one waits */
       c7Pick: () => run(() => request('c7:pick')),
       c7Pass: () => run(() => request('c7:pass')),

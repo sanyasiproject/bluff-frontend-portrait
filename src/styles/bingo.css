@@ -471,6 +471,44 @@ button.bg-cell:disabled {
   animation: bg-ripple 0.7s ease-out 0.55s;
 }
 
+/* my marker (GAME_LOOKS bingo marker, only on my own card; Ink is the dab above): a translucent rubber stamp the number
+   reads through, in its own colour, never the gold of finished lines and lit letters */
+.bg-ticket.mk-star { --bg-dab: 44, 92, 214; }
+.bg-ticket.mk-heart { --bg-dab: 214, 38, 64; }
+.bg-ticket.mk-fire { --bg-dab: 226, 74, 28; }
+
+.mk-star .bg-stamp,
+.mk-heart .bg-stamp,
+.mk-fire .bg-stamp {
+  inset: 3%;
+  border-radius: 0;
+  background: none;
+}
+
+.bg-mark {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.bg-mark path {
+  fill: rgba(var(--bg-dab), 0.32);
+  stroke: rgba(var(--bg-dab), 0.75);
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+
+.bg-mark .core {
+  fill: rgba(255, 138, 50, 0.42);
+  stroke: none;
+}
+
+/* the flame stands up straight in the tilted stamp */
+.mk-fire .bg-mark {
+  rotate: 12deg;
+}
+
 /* highlighter through finished lines */
 .bg-lines {
   position: absolute;

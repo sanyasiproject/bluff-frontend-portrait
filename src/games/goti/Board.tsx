@@ -4,6 +4,7 @@ import { cx } from '../../lib/cards';
 import { gotiDark, type GotiPiece, type GotiSide } from '../../types';
 import { GotiArrows } from './Arrows';
 import { GotiCoin } from './Coin';
+import type { GotiLooks } from './designs';
 import type { Hops } from './useHops';
 import { isKing, nextSquares, pathsFrom, rc, shownAt, sideOf, takenBy } from './lib';
 
@@ -23,6 +24,8 @@ interface Props {
   crown: { seq: number; at: number } | null;
   /** the game is over: the winning side cheers, the other dims */
   won?: GotiSide | 'draw' | null;
+  /** each side's design */
+  looks: GotiLooks;
   onPiece: (at: number) => void;
   onLand: (at: number) => void;
   onClear: () => void;
@@ -34,7 +37,7 @@ const spot = (i: number, size: number, flip: boolean): CSSProperties => {
   return { transform: `translate(${c * 100}%, ${r * 100}%)` };
 };
 
-export function GotiBoard({ size, cells, flip, legal, sel, must, last, hops, crown, won, onPiece, onLand, onClear }: Props) {
+export function GotiBoard({ size, cells, flip, legal, sel, must, last, hops, crown, won, looks, onPiece, onLand, onClear }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [drag, setDrag] = useState<{ from: number; x0: number; y0: number; dx: number; dy: number; moved: boolean } | null>(null);
   const live = legal.length > 0 && !hops;
@@ -155,18 +158,18 @@ export function GotiBoard({ size, cells, flip, legal, sel, must, last, hops, cro
               )}
               style={{ ...style, ['--k' as string]: cheer } as CSSProperties}
             >
-              <GotiCoin side={side} king={isKing(p)} key={crown?.at === i ? `c${crown.seq}` : 'p'} />
+              <GotiCoin side={side} king={isKing(p)} look={looks[side]} key={crown?.at === i ? `c${crown.seq}` : 'p'} />
             </span>
           );
         })}
         {mid !== null && cells[sel[0]] && (
           <span className="gt-piece ghost" style={spot(mid, size, flip)}>
-            <GotiCoin side={sideOf(cells[sel[0]])!} king={isKing(cells[sel[0]])} />
+            <GotiCoin side={sideOf(cells[sel[0]])!} king={isKing(cells[sel[0]])} look={looks[sideOf(cells[sel[0]])!]} />
           </span>
         )}
         {hops && (
           <span className="gt-piece moving" style={spot(hops.path[hops.step], size, flip)}>
-            <GotiCoin side={sideOf(hops.piece)!} king={isKing(hops.piece)} key={hops.step} className="hop" />
+            <GotiCoin side={sideOf(hops.piece)!} king={isKing(hops.piece)} look={looks[sideOf(hops.piece)!]} key={hops.step} className="hop" />
           </span>
         )}
       </div>

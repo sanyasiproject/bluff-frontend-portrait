@@ -1,9 +1,10 @@
-import { useEffect, useRef, type RefObject } from 'react';
+import { useEffect, useId, useRef, type RefObject } from 'react';
 import type { FruitItemKind } from '../../types';
 import { faceSprite } from './faces';
 import { SIZE, sprite } from './sprites';
+import { SwordBody, swordLook } from './swordArt';
 
-// The item on the plate (our glossy fruit sprite, or the red-silver magnet), the cut face inside a half, and the talwar
+// The item on the plate (our glossy fruit sprite, or the red-silver magnet), the cut face inside a half, and the swords (each player's picked design)
 
 type Fruit = Exclude<FruitItemKind, 'magnet'>;
 
@@ -72,8 +73,23 @@ export function MagnetArt({ px }: { px: number }) {
   );
 }
 
+/** a player's sword in their picked design (GAME_LOOKS fruit 'sword'), pointing up: katana is the talwar below, the others are
+ *  swordArt's 240 × 64 drawings stood up (tip at the top, the grip on the sword's axis); the grip is always in their colour */
+export function Sword({ color, look }: { color: string; look?: string }) {
+  const id = useId().replace(/:/g, '');
+  const l = swordLook(look);
+  if (l === 'katana') return <Talwar color={color} />;
+  return (
+    <svg className="fr-sword-art" viewBox="0 0 40 160" aria-hidden>
+      <g transform="matrix(0 -0.665 -0.6 0 41.1 160)">
+        <SwordBody look={l} id={id} color={color} />
+      </g>
+    </svg>
+  );
+}
+
 /** a curved Indian talwar pointing up: polished steel with a fuller and a shine, brass guard, knuckle bow, disc pommel */
-export function Sword({ color }: { color: string }) {
+function Talwar({ color }: { color: string }) {
   return (
     <svg className="fr-sword-art" viewBox="0 0 40 160" aria-hidden>
       <defs>

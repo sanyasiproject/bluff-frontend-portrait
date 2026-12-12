@@ -33,6 +33,8 @@ export interface Token {
   danger: number | null;
   /** seat order, for the hat shape */
   seat?: number;
+  /** the player's figure look (figureLooks); Classic when missing */
+  look?: string;
   /** running speed, 0..1 of full speed */
   speed?: number;
   /** standing where a warned wall reaches: hands up */
@@ -151,7 +153,7 @@ export function Arena({
           >
             <span className="sp-shadow" aria-hidden />
             <span className="sp-fig">
-              <Banda seat={t.seat ?? 0} mood={moodOf(t)} color={t.color} />
+              <Banda seat={t.seat ?? 0} look={t.look} mood={moodOf(t)} color={t.color} />
             </span>
             {t.danger !== null && (
               <span key={t.danger} className="sp-danger" aria-hidden>

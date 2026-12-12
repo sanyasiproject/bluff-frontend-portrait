@@ -4,6 +4,7 @@ import { cx } from '../../lib/cards';
 import { RASTA_SIZE, type RastaView, type RastaWall } from '../../types';
 import { CourtArt, CourtDefs, GAP, PAD } from './CourtArt';
 import { cellAt, cellXY, grooveAt, sameSpot, sameWall, wallRect } from './lib';
+import { PawnBody } from './pawnArt';
 
 const N = RASTA_SIZE;
 
@@ -18,6 +19,8 @@ interface Props {
   v: RastaView;
   /** colour per seat */
   colors: string[];
+  /** pawn look per seat (rastaLooks); Classic when missing */
+  looks?: readonly string[];
   /** quarter turns so my start edge is at the bottom */
   rot: number;
   /** my seat, -1 when watching */
@@ -37,7 +40,7 @@ interface Props {
   onGhost: (w: RastaWall) => void;
 }
 
-export function RastaBoard({ v, colors, rot, mine, live, mode, ghost, ghostOk, costs, paths, route, onStep, onGhost }: Props) {
+export function RastaBoard({ v, colors, looks, rot, mine, live, mode, ghost, ghostOk, costs, paths, route, onStep, onGhost }: Props) {
   const plane = useRef<SVGGElement>(null);
   const press = useRef<{ cell: number; turn: boolean; moved: boolean } | null>(null);
   const ghostRef = useRef(ghost);
@@ -180,11 +183,7 @@ export function RastaBoard({ v, colors, rot, mine, live, mode, ghost, ghostOk, c
                 {i === won && <circle className="rr-burst" r={0.45} />}
                 <circle className="rr-pawn-halo" r={0.44} />
                 <g key={hop ? last!.seq : 'still'} className={cx('rr-pawn-in', hop && 'hop')}>
-                  <ellipse className="rr-pawn-shadow" cx={0.05} cy={0.1} rx={0.35} ry={0.3} />
-                  <circle className="rr-pawn-base" r={0.35} />
-                  <circle r={0.3} fill={`url(#rr-c-${i})`} />
-                  <circle className="rr-pawn-rim" r={0.18} />
-                  <ellipse rx={0.12} ry={0.065} cx={-0.1} cy={-0.15} fill="#fff" opacity={0.6} />
+                  <PawnBody seat={i} look={looks?.[i]} />
                 </g>
               </g>
             </g>

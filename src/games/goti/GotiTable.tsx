@@ -9,6 +9,7 @@ import type { PluggedTableProps } from '../registry';
 import { PartyChips, PartyEnd, PartyStrip, PartyTopbar, usePartyTable, type PartyToast } from '../dots/party';
 import { GotiBoard } from './Board';
 import { GotiChip, GotiDefs, GotiTray } from './Coin';
+import { gotiLooks } from './designs';
 import { countOf, finished, isCapture, SIDE_COLORS, SIDE_NAMES, STYLE_NAMES } from './lib';
 import { GotiPodium } from './Podium';
 import { DrawAsk, GotiTools } from './Tools';
@@ -30,6 +31,8 @@ function GotiInner({ view, actions, bubbles, auth, gv }: PluggedTableProps & { g
   const colorOf = (id: string | null | undefined) => SIDE_COLORS[sideOfId(id)];
   const mySide: GotiSide | null = !t.watching && (view.meId === gv.white || view.meId === gv.black) ? sideOfId(view.meId) : null;
   const turnEndsAt = useTurnEndsAt(view);
+  // each side's goti design, as its player picked it (everyone sees it)
+  const looks = gotiLooks(view.players, gv);
   const over = !!gv.end;
   const myTurn = t.playing && !!mySide && !over && gv.turnId === view.meId;
   const [sel, setSel] = useState<number[]>([]);
@@ -137,7 +140,7 @@ function GotiInner({ view, actions, bubbles, auth, gv }: PluggedTableProps & { g
         colorOf={colorOf}
         turnId={over ? null : gv.turnId}
         turnEndsAt={turnEndsAt}
-        iconOf={(id) => <GotiChip side={sideOfId(id)} />}
+        iconOf={(id) => <GotiChip side={sideOfId(id)} look={looks[sideOfId(id)]} />}
         nameOf={(id) => SIDE_NAMES[sideOfId(id)]}
         extra={(id) => gv.drawOffer === id && !over && 'gt-offering'}
         tag={(id) => {
@@ -146,12 +149,12 @@ function GotiInner({ view, actions, bubbles, auth, gv }: PluggedTableProps & { g
           return (
             <span className="gt-tag">
               <span className="gt-left">
-                <GotiChip side={side} />
+                <GotiChip side={side} look={looks[side]} />
                 <b key={n} className="pg-num bump">
                   {n}
                 </b>
               </span>
-              <GotiTray side={side === 'w' ? 'b' : 'w'} n={gv.taken[side]} max={3} />
+              <GotiTray side={side === 'w' ? 'b' : 'w'} n={gv.taken[side]} max={3} look={looks[side === 'w' ? 'b' : 'w']} />
             </span>
           );
         }}
@@ -171,6 +174,7 @@ function GotiInner({ view, actions, bubbles, auth, gv }: PluggedTableProps & { g
           hops={hops}
           crown={crown}
           won={over && !hops ? (gv.winner ? sideOfId(gv.winner) : 'draw') : null}
+          looks={looks}
           onPiece={(at) => setSel([at])}
           onLand={land}
           onClear={() => setSel([])}
@@ -186,7 +190,7 @@ function GotiInner({ view, actions, bubbles, auth, gv }: PluggedTableProps & { g
       </div>
       <p className="ld-sixes pg-rules-line">{`${STYLE_NAMES[gv.style]} · ${gv.mustCapture ? 'Must capture: Yes' : 'Must capture: No'} · ⏳ ${gv.quiet} of ${gv.quietLimit}`}</p>
 
-      <PartyEnd t={t} view={view} actions={actions} auth={auth} anim={!!hops} podium={<GotiPodium view={view} gv={gv} onDone={() => t.setPodiumDone(true)} />} />
+      <PartyEnd t={t} view={view} actions={actions} auth={auth} anim={!!hops} podium={<GotiPodium view={view} gv={gv} looks={looks} onDone={() => t.setPodiumDone(true)} />} />
     </main>
   );
 }
