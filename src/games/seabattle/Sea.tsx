@@ -3,7 +3,7 @@ import { cx } from '../../lib/cards';
 import { SEA_COLS, SEA_SIZE, type SeaBoardView, type SeaShip } from '../../types';
 import { Fire, ShipArt, Splash } from './ShipArt';
 
-// One 10 × 10 sea: the animated ocean, A–J / 1–10, ships (mine, or sunk ones), shot marks, radar boxes and effects
+// One 10 × 10 sea: the animated ocean, A–J / 1–10, ships (mine, sunk ones, or every one at game over), shot marks, radar boxes and effects
 
 export interface SeaFx {
   key: string;
@@ -14,13 +14,13 @@ export interface SeaFx {
 
 const pct = (n: number) => `${(n / SEA_SIZE) * 100}%`;
 
-/** a ship placed on the grid (drawn lying right, turned for a ship that runs down) */
-export function ShipOnGrid({ ship, sunk, sinking, bad, style }: { ship: SeaShip; sunk?: boolean; sinking?: boolean; bad?: boolean; style?: CSSProperties }) {
+/** a ship placed on the grid (drawn lying right, turned for a ship that runs down); afloat: a survivor shown at game over */
+export function ShipOnGrid({ ship, sunk, sinking, bad, afloat, style }: { ship: SeaShip; sunk?: boolean; sinking?: boolean; bad?: boolean; afloat?: boolean; style?: CSSProperties }) {
   const box: CSSProperties = ship.v
     ? { left: pct(ship.x + 1), top: pct(ship.y), width: pct(ship.len), height: pct(1), transform: 'rotate(90deg)', transformOrigin: '0 0' }
     : { left: pct(ship.x), top: pct(ship.y), width: pct(ship.len), height: pct(1) };
   return (
-    <span className={cx('sb-ship', ship.v && 'v', sinking && 'sinking', bad && 'bad')} style={{ ...box, ...style }}>
+    <span className={cx('sb-ship', ship.v && 'v', sinking && 'sinking', bad && 'bad', afloat && 'afloat')} style={{ ...box, ...style }}>
       <ShipArt len={ship.len} sunk={sunk} />
     </span>
   );
@@ -39,10 +39,13 @@ export const Sea = memo(function Sea({
   onPointerDown,
   children,
   label,
+  reveal,
 }: {
   board: SeaBoardView | null;
   /** the ships to draw (mine, or the sunk ones I may see) */
   ships: (SeaShip & { sunk?: boolean })[];
+  /** game over: every ship shows, survivors marked afloat, hits drawn over them */
+  reveal?: boolean;
   radars?: { x: number; y: number; count: number }[];
   live?: boolean;
   /** cells to highlight (aim, salvo picks, a torpedo row) */
@@ -58,7 +61,7 @@ export const Sea = memo(function Sea({
 }) {
   const shots = board?.shots ?? [];
   return (
-    <div className={cx('sb-sea', size, live && 'live')} aria-label={label}>
+    <div className={cx('sb-sea', size, live && 'live', reveal && 'reveal')} aria-label={label}>
       {size === 'big' && (
         <>
           <div className="sb-coords top" aria-hidden>
@@ -75,7 +78,7 @@ export const Sea = memo(function Sea({
       )}
       <div className="sb-grid" onPointerDown={onPointerDown}>
         {ships.map((s) => (
-          <ShipOnGrid key={`${s.x},${s.y},${s.len},${s.v}`} ship={s} sunk={s.sunk} sinking={sinking?.has(`${s.x},${s.y},${s.len},${s.v}`)} />
+          <ShipOnGrid key={`${s.x},${s.y},${s.len},${s.v}`} ship={s} sunk={s.sunk} sinking={sinking?.has(`${s.x},${s.y},${s.len},${s.v}`)} afloat={reveal && !s.sunk} />
         ))}
         {Array.from({ length: SEA_SIZE * SEA_SIZE }, (_, i) => {
           const x = i % SEA_SIZE;

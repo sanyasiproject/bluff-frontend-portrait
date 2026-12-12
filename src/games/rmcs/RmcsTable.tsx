@@ -18,6 +18,7 @@ import { Chit, type Spot } from './Chit';
 import { RmcsPodium } from './Podium';
 import '../../styles/rmcs.css';
 import { BUBBLE_MS } from '../../lib/common';
+import { useOverHold } from '../../lib/overHold';
 
 /** seats clockwise from me at the bottom */
 const SPOTS: Spot[] = ['bottom', 'left', 'top', 'right'];
@@ -128,6 +129,8 @@ function RmcsInner({ view, actions, bubbles, auth, rm }: PluggedTableProps & { r
     (view.loserIds.includes(view.meId) ? sfx.lose : sfx.win)();
     view.winnerIds.forEach((w) => confettiAt(seatEls.current.get(w), w === view.meId ? { count: 60, spread: 1.3 } : { count: 30, spread: 0.8 }));
   });
+  // the last round's chits stay a moment before the podium
+  const results = useOverHold(view);
   const myLevel = view.coinResults?.find((r) => r.playerId === view.meId)?.level ?? null;
   useEffect(() => {
     if (!over || !podiumDone || myLevel === null || startLevel.current === null || myLevel <= startLevel.current) return;
@@ -313,7 +316,7 @@ function RmcsInner({ view, actions, bubbles, auth, rm }: PluggedTableProps & { r
           ))}
       </ol>
 
-      {over && !podiumDone && !view.stopped && <RmcsPodium view={view} rm={rm} onDone={() => setPodiumDone(true)} />}
+      {results && !podiumDone && !view.stopped && <RmcsPodium view={view} rm={rm} onDone={() => setPodiumDone(true)} />}
       {over && (podiumDone || view.stopped) && (
         <GameOver view={view} onLobby={actions.toLobby} onRematch={isHost ? actions.rematch : undefined} startLevel={startLevel.current} />
       )}

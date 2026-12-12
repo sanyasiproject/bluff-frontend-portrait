@@ -8,6 +8,7 @@ import { useOnChange } from '../../components/tableParts';
 import { BINGO_GOAL, bingoDoneLines, type BingoMoveInput, type BingoView } from '../../types';
 import type { PluggedTableProps } from '../registry';
 import { PartyEnd, PartyStrip, PartyTopbar, usePartyTable, type PartyToast } from '../dots/party';
+import { useOverHold } from '../../lib/overHold';
 import { BingoGrid, CALL_BOARD } from './Grid';
 import { BingoBurst, CallFlash } from './Fx';
 import { BingoChips, CallBar, CallRing, GridsStrip } from './Parts';
@@ -64,6 +65,9 @@ function BingoInner({ view, actions, bubbles, auth, bv }: PluggedTableProps & { 
     const id = window.setTimeout(() => setPodiumAt(true), bv.winner ? 2700 : 300);
     return () => window.clearTimeout(id);
   }, [bv.phase]);
+  // the last call and the BINGO stamp stay a moment before everyone's cards and the podium
+  const endAnim = bv.winner ? 1400 : 0;
+  const results = useOverHold(view, endAnim);
   useEffect(() => {
     if (!toast) return;
     const id = window.setTimeout(() => setToast(null), 1900);
@@ -160,7 +164,7 @@ function BingoInner({ view, actions, bubbles, auth, bv }: PluggedTableProps & { 
 
   const recent = bv.called.slice(0, -1).slice(-5).reverse();
   const lastInfo = bv.last ? { num: bv.last.num, seq: bv.last.seq, who: t.plainName(bv.last.playerId), auto: bv.last.auto, mine: bv.last.playerId === view.meId } : null;
-  const showStrip = bv.phase === 'over' && podiumAt && Object.keys(bv.grids).length > 0;
+  const showStrip = bv.phase === 'over' && podiumAt && results && Object.keys(bv.grids).length > 0;
 
   return (
     <main className={cx('table ld-table pg-table bg-table', myTurn && 'bg-my-turn', setup && 'bg-setup-phase')}>
@@ -221,7 +225,7 @@ function BingoInner({ view, actions, bubbles, auth, bv }: PluggedTableProps & { 
         {t.watching ? '👀 Watching · 5 lines is BINGO' : setup ? '🔒 Nobody else can see your grid' : `🎯 5 lines is BINGO · ⏰ ${bv.callSec}s a call`}
       </p>
 
-      <PartyEnd t={t} view={view} actions={actions} auth={auth} podium={podiumAt && <BingoPodium view={view} bv={bv} onDone={() => t.setPodiumDone(true)} />} />
+      <PartyEnd t={t} view={view} actions={actions} auth={auth} anim={endAnim} podium={podiumAt && <BingoPodium view={view} bv={bv} onDone={() => t.setPodiumDone(true)} />} />
     </main>
   );
 }

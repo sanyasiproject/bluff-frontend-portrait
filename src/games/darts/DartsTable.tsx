@@ -127,7 +127,8 @@ function DartsInner({ view, actions, bubbles, auth, dv }: PluggedTableProps & { 
   // a turn over: the darts come out after a moment
   useOnChange(dv.turnId, () => {
     window.clearTimeout(pullTimer.current);
-    pullTimer.current = window.setTimeout(() => setPulling(true), PULL_MS);
+    // once the game is over the last darts stay in the board
+    if (!t.over) pullTimer.current = window.setTimeout(() => setPulling(true), PULL_MS);
   });
   useEffect(() => () => window.clearTimeout(pullTimer.current), []);
   useEffect(() => {

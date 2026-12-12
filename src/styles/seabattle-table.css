@@ -109,9 +109,83 @@
 .sb-place-btns { display: flex; gap: 10px; justify-content: center; }
 .sb-place-btns .btn { flex: 1; max-width: 170px; }
 
+/* game over: every fleet in a strip you can swipe, in finishing order */
+.sb-fleets-label { color: #8fd3ff; }
+.sb-fleets {
+  display: flex;
+  gap: 10px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  margin-top: 6px;
+  padding: 4px 4px 8px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.sb-fleets::-webkit-scrollbar { display: none; }
+/* a mouse can't swipe: show a thin bar to scroll by */
+@media (hover: hover) and (pointer: fine) {
+  .sb-fleets { scrollbar-width: thin; }
+}
+/* the podium's recap keeps the strip inside the box instead of scrolling the whole box sideways */
+.pg-podium .ld-recap:has(.sb-fleets) {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+.sb-fleet {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 4px;
+  width: 132px;
+  padding: 6px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.28);
+  box-shadow: inset 0 3px 0 var(--pc);
+  scroll-snap-align: start;
+  animation: sb-fleet-in 0.45s cubic-bezier(0.3, 1.3, 0.5, 1) backwards;
+  animation-delay: calc(0.3s + var(--i) * 0.12s);
+}
+.sb-fleet.won {
+  background: linear-gradient(180deg, rgba(255, 200, 61, 0.22), rgba(0, 0, 0, 0.2));
+  box-shadow:
+    inset 0 3px 0 var(--pc),
+    inset 0 0 0 2px var(--nt-gold-hi, #ffc83d);
+}
+@keyframes sb-fleet-in {
+  from { transform: translateY(18px) scale(0.9); opacity: 0; }
+}
+.sb-fleet-name { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 12px; }
+.sb-fleet-name b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
+.sb-fleet.mine .sb-fleet-name b { color: var(--nt-gold-hi, #ffc83d); }
+.sb-fleet-name em { font-style: normal; font-size: 13px; }
+.sb-fleet-badge {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--pc);
+  color: #fff;
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 900;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.4);
+}
+/* the strip scrolls sideways under a finger, so its seas let the swipe through */
+.sb-fleet .sb-sea { touch-action: pan-x pan-y; }
+.sb-fleet-left { font-size: 12px; font-weight: 800; text-align: center; color: rgba(255, 255, 255, 0.75); }
+.sb-fleet-left.afloat { color: #69f0ae; }
+/* small seas get a thinner survivor ring */
+.sb-sea.mini .sb-ship.afloat::after { box-shadow: 0 0 0 1px rgba(105, 240, 174, 0.95), 0 0 5px 1px rgba(105, 240, 174, 0.45); }
+
 @media (prefers-reduced-motion: reduce) {
   .sb-hit-mark,
-  .sb-arrow path {
+  .sb-arrow path,
+  .sb-fleet {
     animation: none !important;
   }
 }

@@ -231,7 +231,7 @@ function CarromInner({ view, actions, bubbles, auth, cv }: PluggedTableProps & {
         {` · Board ${cv.board}${cv.length === 'full' ? ` of ${cv.boards}` : ''}`}
       </p>
 
-      <PartyEnd t={t} view={view} actions={actions} auth={auth} podium={<CarromPodium view={view} cv={cv} order={order} onDone={() => t.setPodiumDone(true)} />} />
+      <PartyEnd t={t} view={view} actions={actions} auth={auth} anim={!!anim.playing} podium={<CarromPodium view={view} cv={cv} order={order} onDone={() => t.setPodiumDone(true)} />} />
     </main>
   );
 }

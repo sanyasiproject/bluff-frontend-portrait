@@ -186,6 +186,7 @@ function ColorWarInner({ view, actions, bubbles, auth, cv }: PluggedTableProps &
         view={view}
         actions={actions}
         auth={auth}
+        anim={!!frame}
         podium={
           <PartyPodium
             view={view}

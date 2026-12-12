@@ -312,7 +312,7 @@ function KancheInner({ view, actions, bubbles, auth, kv }: PluggedTableProps & {
         {t.watching ? `👀 Watching · ${kv.lockSize} touching lock` : `🔒 ${kv.lockSize} touching lock · ${kv.grow === 'pair' ? 'Pair' : 'Touch'} grow`}
       </p>
 
-      <PartyEnd t={t} view={view} actions={actions} auth={auth} podium={<KanchePodium view={view} kv={kv} colorOf={colorOf} onDone={() => t.setPodiumDone(true)} />} />
+      <PartyEnd t={t} view={view} actions={actions} auth={auth} anim={kv.last ? ROLL_MS + (kv.last.locked.length ? 1900 : 0) : 0} podium={<KanchePodium view={view} kv={kv} colorOf={colorOf} onDone={() => t.setPodiumDone(true)} />} />
     </main>
   );
 }

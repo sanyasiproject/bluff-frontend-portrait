@@ -29,6 +29,7 @@ import { Avatar } from './Avatar';
 import { SecretChip } from './SecretMissions';
 import { BUBBLE_MS } from '../lib/common';
 import { watchNoteFor } from '../lib/watchNote';
+import { useOverHold } from '../lib/overHold';
 
 /** "7♠", "10♥" */
 const short = (c: Card) => `${c.rank}${SUIT_SYMBOL[c.suit]}`;
@@ -321,6 +322,8 @@ export function Crazy7Table({ view, actions, bubbles, auth }: { view: RoomView; 
     const winner = view.winnerIds[0];
     if (winner) confettiAt(spotOf(winner), winner === view.meId ? { count: 60, spread: 1.3 } : { count: 30, spread: 0.8 });
   });
+  // the finished table stays a moment before the results
+  const results = useOverHold(view);
 
   const act = async (fn: () => Promise<unknown>) => {
     if (busy) return;
@@ -598,10 +601,10 @@ export function Crazy7Table({ view, actions, bubbles, auth }: { view: RoomView; 
         )}
       </footer>
 
-      {view.phase === 'over' && (
+      {results && (
         <GameOver view={view} onLobby={actions.toLobby} onRematch={isHost ? actions.rematch : undefined} startLevel={startLevel.current} />
       )}
-      {levelUp !== null && <LevelUp level={levelUp} from={startLevel.current} onClose={() => setLevelUp(null)} />}
+      {levelUp !== null && results && <LevelUp level={levelUp} from={startLevel.current} onClose={() => setLevelUp(null)} />}
       {jackId && myTurn && c7.playable.includes(jackId) && (
         <Backdrop onClose={() => setJackId(null)}>
           <h3>Name a suit for your J</h3>

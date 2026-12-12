@@ -16,6 +16,7 @@ import type { PluggedTableProps } from '../registry';
 import { LudoMenus, type Panel } from '../ludo/Menus';
 import { ArcadePodium, partyColor, SeatStrip } from '../fruit/arcade';
 import { useServerClock } from '../fruit/clock';
+import { useOverHold } from '../../lib/overHold';
 import { Arena, type StrikeFx, type Token } from './Arena';
 import { Banda } from './Banda';
 import { Joystick, useJoystick } from './Joystick';
@@ -158,6 +159,8 @@ function SpikesInner({ view, actions, bubbles, auth, sp }: PluggedTableProps & {
     (view.loserIds.includes(view.meId) ? sfx.lose : sfx.win)();
     view.winnerIds.forEach((w) => confettiAt(seatEls.current.get(w), w === view.meId ? { count: 60, spread: 1.3 } : { count: 30, spread: 0.8 }));
   });
+  // the last strike stays a moment before the podium
+  const results = useOverHold(view);
   const myLevel = view.coinResults?.find((r) => r.playerId === view.meId)?.level ?? null;
   useEffect(() => {
     if (!over || !podiumDone || myLevel === null || startLevel.current === null || myLevel <= startLevel.current) return;
@@ -295,7 +298,7 @@ function SpikesInner({ view, actions, bubbles, auth, sp }: PluggedTableProps & {
         <Joystick touch={joy.touch} color={myColor} />
       </div>
 
-      {over && !podiumDone && !view.stopped && (
+      {results && !podiumDone && !view.stopped && (
         <ArcadePodium
           view={view}
           title="🔺 Last one standing"

@@ -6,6 +6,7 @@ import { useOnChange } from '../../components/tableParts';
 import type { AnkStep, AnkView } from '../../types';
 import type { PluggedTableProps } from '../registry';
 import { PartyEnd, PartyStrip, PartyTopbar, usePartyTable, type PartyToast } from '../dots/party';
+import { useOverHold } from '../../lib/overHold';
 import { AnkChips, AnkPips, AnkSecs, AnkTimeBar } from './Parts';
 import { AnkBuilder } from './Builder';
 import { AnkRevealPanel } from './Reveal';
@@ -40,7 +41,9 @@ function AnkInner({ view, actions, bubbles, auth, av }: PluggedTableProps & { av
   }, [toast]);
   // the last round's answers show before the podium
   const [finalSeen, setFinalSeen] = useState(false);
-  const finalReveal = av.phase === 'over' && !!av.reveal && !finalSeen && !view.stopped;
+  // it stays at least through the end hold, even when skipped early
+  const results = useOverHold(view);
+  const finalReveal = av.phase === 'over' && !!av.reveal && (!finalSeen || !results) && !view.stopped;
   useEffect(() => {
     if (!finalReveal) return;
     const id = window.setTimeout(() => setFinalSeen(true), 12_000);

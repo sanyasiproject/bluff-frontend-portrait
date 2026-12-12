@@ -106,12 +106,31 @@
 .sb-ship-svg { width: 100%; height: 100%; display: block; }
 .sb-ship.v .sb-ship-svg { transform-origin: 0 0; }
 .sb-ship-svg.sunk { filter: grayscale(0.6) brightness(0.55); }
-.sb-ship.sinking { animation: sb-sink 1.6s ease-in both; }
+/* the tilt goes on the drawing, so an upright ship keeps its own turn */
+.sb-ship.sinking .sb-ship-svg { animation: sb-sink 1.6s ease-in both; transform-origin: 50% 50%; }
 @keyframes sb-sink {
   0% { transform: rotate(0) translateY(0); opacity: 1; }
   25% { transform: rotate(-3deg) translateY(1px); }
   100% { transform: rotate(4deg) translateY(4px) scale(0.96); opacity: 0.75; }
 }
+/* game over: a ship still afloat keeps its colour and gets a soft green ring that breathes */
+.sb-ship.afloat .sb-ship-svg { filter: drop-shadow(0 0 1.5px rgba(105, 240, 174, 0.9)); }
+.sb-ship.afloat::after {
+  content: '';
+  position: absolute;
+  inset: 8% 0;
+  border-radius: 999px;
+  box-shadow:
+    0 0 0 1.5px rgba(105, 240, 174, 0.95),
+    0 0 8px 2px rgba(105, 240, 174, 0.45);
+  animation: sb-afloat 1.4s ease-in-out infinite alternate;
+}
+@keyframes sb-afloat {
+  from { opacity: 0.5; }
+  to { opacity: 1; }
+}
+/* game over: hits on ships still afloat show over the ship */
+.sb-sea.reveal .sb-hit-mark { z-index: 3; }
 
 /* effects sit in a cell */
 .sb-fx {
@@ -207,7 +226,8 @@
 @media (prefers-reduced-motion: reduce) {
   .sb-sea::before,
   .sb-sea::after,
-  .sb-sea * {
+  .sb-sea *,
+  .sb-ship.afloat::after {
     animation: none !important;
   }
 }

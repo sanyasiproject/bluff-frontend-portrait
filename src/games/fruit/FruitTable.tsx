@@ -16,6 +16,7 @@ import type { PluggedTableProps } from '../registry';
 import { LudoMenus, type Panel } from '../ludo/Menus';
 import { ArcadePodium, partyColor, placesByScore, SeatStrip } from './arcade';
 import { useServerClock } from './clock';
+import { useOverHold } from '../../lib/overHold';
 import { CONTACT_MS, Duel, type DuelPlayer, type DuelResult } from './Duel';
 import { FruitRecap, useDuelLog } from './log';
 import '../../styles/fruit.css';
@@ -183,6 +184,8 @@ function FruitInner({ view, actions, bubbles, auth, fr }: PluggedTableProps & { 
     (view.loserIds.includes(view.meId) ? sfx.lose : sfx.win)();
     view.winnerIds.forEach((w) => confettiAt(seatEls.current.get(w), w === view.meId ? { count: 60, spread: 1.3 } : { count: 30, spread: 0.8 }));
   });
+  // the last item and its times stay a moment before the podium
+  const results = useOverHold(view);
   const myLevel = view.coinResults?.find((r) => r.playerId === view.meId)?.level ?? null;
   useEffect(() => {
     if (!over || !podiumDone || myLevel === null || startLevel.current === null || myLevel <= startLevel.current) return;
@@ -230,7 +233,7 @@ function FruitInner({ view, actions, bubbles, auth, fr }: PluggedTableProps & { 
           .filter((e): e is [string, number] => e[1] != null)
           .sort((a, b) => a[1] - b[1])
       : [];
-  const shown = fr.phase === 'over' ? null : timesOf?.r;
+  const shown = fr.phase === 'over' && results ? null : timesOf?.r;
   const times = timesIn(shown);
   const lastTimes = fr.phase === 'play' ? timesIn(lastRound) : [];
   const mark = (r: Result, id: string) => (id === r.winner ? ' ⚡' : r.slowed.includes(id) ? ' 🧲' : '');
@@ -329,7 +332,7 @@ function FruitInner({ view, actions, bubbles, auth, fr }: PluggedTableProps & { 
         </div>
       )}
 
-      {over && !podiumDone && !view.stopped && (
+      {results && !podiumDone && !view.stopped && (
         <ArcadePodium
           view={view}
           title="🍉 Fruit Slice Duel"

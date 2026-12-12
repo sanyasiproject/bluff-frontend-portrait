@@ -16,6 +16,7 @@ import { Seat, SeatSheet, useOnChange } from '../../components/tableParts';
 import { LudoMenus, type Panel } from '../ludo/Menus';
 import { ColorDot, ColorTag, colorName, YouAreBanner } from '../../components/PlayerColor';
 import { BUBBLE_MS } from '../../lib/common';
+import { useOverHold } from '../../lib/overHold';
 
 // Shared by the Darts, Dots and Boxes and Colour Wars tables: seat order and colours, corner chips, top bar, game-over flow
 
@@ -193,12 +194,28 @@ export function PartyTopbar({ t, view, actions, chip }: { t: PartyTable; view: R
   );
 }
 
-/** the end of the table: podium, then game over, level up, the emoji sheet and the menus */
-export function PartyEnd({ t, view, actions, auth, podium }: { t: PartyTable; view: RoomView; actions: Actions; auth: Auth; podium: ReactNode }) {
+/** the end of the table: the finished board held a moment, podium, then game over, level up, the emoji sheet and the menus */
+export function PartyEnd({
+  t,
+  view,
+  actions,
+  auth,
+  podium,
+  anim,
+}: {
+  t: PartyTable;
+  view: RoomView;
+  actions: Actions;
+  auth: Auth;
+  podium: ReactNode;
+  /** the last move still animating (true), or how many ms it animates from the end */
+  anim?: boolean | number;
+}) {
   const target = t.target ? view.players.find((p) => p.id === t.target) : undefined;
+  const results = useOverHold(view, anim);
   return (
     <>
-      {t.over && !t.podiumDone && !view.stopped && podium}
+      {t.over && results && !t.podiumDone && !view.stopped && podium}
       {t.over && (t.podiumDone || view.stopped) && <GameOver view={view} onLobby={actions.toLobby} onRematch={t.isHost ? actions.rematch : undefined} startLevel={t.startLevel.current} />}
       {t.levelUp !== null && <LevelUp level={t.levelUp} from={t.startLevel.current} onClose={() => t.setLevelUp(null)} />}
       {target && <SeatSheet player={target} auth={auth} onThrow={(i) => void actions.throwAt(target.id, i)} onClose={() => t.setTarget(null)} />}

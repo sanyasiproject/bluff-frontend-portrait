@@ -34,6 +34,8 @@ function SeaInner({ view, actions, bubbles, auth, sv }: PluggedTableProps & { sv
   const turnEndsAt = sv.deadline ? sv.deadline + skew : null;
   const myTurn = t.playing && sv.phase === 'battle' && sv.turnId === view.meId;
   const alive = (id: string) => !sv.places[id] && (sv.seas[id]?.afloat.length ?? 0) > 0;
+  // game over: every fleet is sent, so every sea shows all its ships
+  const ended = sv.phase === 'over';
   const rivals = order.filter((id) => id !== view.meId && alive(id));
   const [target, setTarget] = useState<string | null>(null);
   const [follow, setFollow] = useState<string | null>(null);
@@ -54,8 +56,8 @@ function SeaInner({ view, actions, bubbles, auth, sv }: PluggedTableProps & { sv
 
   // my aim: the picked rival while alive, else the first one afloat
   const aimAt = target && rivals.includes(target) ? target : (rivals[0] ?? null);
-  // the big sea: mine to aim on my turn; otherwise the sea being shot at
-  const big = myTurn ? aimAt : (follow ?? aimAt);
+  // the big sea: mine to aim on my turn; otherwise the sea being shot at (at the end, the winner's if none was)
+  const big = myTurn ? aimAt : (follow ?? aimAt ?? (ended ? (view.winnerIds.find((id) => sv.seas[id]) ?? order[0] ?? null) : null));
   const held = sv.held[view.meId] ?? [];
   useOnChange(myTurn, (m) => {
     setMode('fire');
@@ -206,7 +208,8 @@ function SeaInner({ view, actions, bubbles, auth, sv }: PluggedTableProps & { sv
             </p>
             <Sea
               board={bigSea}
-              ships={(bigSea?.ships ?? []).filter((s) => big === view.meId || s.sunk)}
+              ships={(bigSea?.ships ?? []).filter((s) => ended || big === view.meId || s.sunk)}
+              reveal={ended}
               radars={big ? myRadars(big) : []}
               live={canFire && big === aimAt}
               aim={aimSet}
@@ -226,8 +229,8 @@ function SeaInner({ view, actions, bubbles, auth, sv }: PluggedTableProps & { sv
             {sv.powers && !t.watching && <PowersBar held={held} mode={mode} can={canFire} onPick={(p) => (setMode(p), setPicks([]))} />}
             <div className={cx('sb-minis', `n${order.length}`)}>
               {order.map((id) => (
-                <button key={id} className={cx('sb-mini', id === big && 'on', id === view.meId && 'mine', !alive(id) && 'out')} onClick={() => (id === view.meId ? setFollow(id) : (setTarget(id), setFollow(id)))} disabled={id !== view.meId && !alive(id)}>
-                  <Sea board={sv.seas[id] ?? null} ships={(sv.seas[id]?.ships ?? []).filter((s) => id === view.meId || s.sunk)} fx={fx?.sea === id ? fx.list : undefined} size="mini" />
+                <button key={id} className={cx('sb-mini', id === big && 'on', id === view.meId && 'mine', !ended && !alive(id) && 'out')} onClick={() => (id === view.meId || ended ? setFollow(id) : (setTarget(id), setFollow(id)))} disabled={!ended && id !== view.meId && !alive(id)}>
+                  <Sea board={sv.seas[id] ?? null} ships={(sv.seas[id]?.ships ?? []).filter((s) => ended || id === view.meId || s.sunk)} fx={fx?.sea === id ? fx.list : undefined} size="mini" reveal={ended} />
                   <span className="sb-mini-name" data-no-translate>{id === view.meId ? 'You' : t.plainName(id)}</span>
                 </button>
               ))}

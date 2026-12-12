@@ -5,7 +5,7 @@ import { PREVIEW_IDS, previewActions, previewView } from '../previewKit';
 import { SeaTable } from './SeaTable';
 
 // Dev only (?seabattlePreview=1): a local Sea Battle against 3 bots with powers (=2 two players, =battle skips
-// placement, =over the podium). Bots fire at random open cells
+// placement, =over the podium with every fleet revealed: Raju wins with ships afloat). Bots fire at random open cells
 
 /** the preview's setting, from the address the page opened with */
 let query = '';
@@ -26,12 +26,55 @@ function boardOf(fleet: SeaShip[], shots: number[], mine: boolean) {
   return { shots, ships: ships.filter((s) => mine || s.sunk), afloat: ships.filter((s) => !s.sunk).map((s) => s.len) };
 }
 
+/** the over preview's sea: every ship of a loser sunk, the winner's 4 and one 3 sunk and the 5 hit twice; misses round them */
+function overShots(fleet: SeaShip[], won: boolean): number[] {
+  const shots: number[] = Array(SEA_SIZE * SEA_SIZE).fill(0);
+  fleet.forEach((sh, i) => {
+    const cells = seaShipCells(sh);
+    const down = !won || i === 1 || i === 2;
+    cells.forEach(([x, y], k) => {
+      if (down) shots[y * SEA_SIZE + x] = 3;
+      else if (i === 0 && k < 2) shots[y * SEA_SIZE + x] = 2;
+    });
+  });
+  const ship = new Set(fleet.flatMap(seaShipCells).map(([x, y]) => y * SEA_SIZE + x));
+  for (let n = 0; n < 22; n++) {
+    const i = Math.floor(Math.random() * SEA_SIZE * SEA_SIZE);
+    if (!ship.has(i)) shots[i] = 1;
+  }
+  return shots;
+}
+const OVER_WINNER = 'b2';
+const OVER_PLACES: Record<string, number> = { b2: 1, me: 2, b1: 3, b3: 4 };
+
 function start(): Sim {
   const n = arg() === '2' ? 2 : 4;
   const ids = PREVIEW_IDS.slice(0, n);
   const fleets = Object.fromEntries(ids.map((id) => [id, seaRandomFleet()]));
   const battle = arg() === 'battle' || arg() === 'over';
   const now = Date.now();
+  // game over: the server sends every fleet in full
+  if (arg() === 'over') {
+    const seas = Object.fromEntries(ids.map((id) => [id, boardOf(fleets[id], overShots(fleets[id], id === OVER_WINNER), true)]));
+    const end = fleets.b3.flatMap(seaShipCells)[0];
+    return {
+      fleets,
+      sv: {
+        phase: 'over',
+        powers: true,
+        placeEndsAt: now,
+        ready: Object.fromEntries(ids.map((id) => [id, true])),
+        seas,
+        turnId: null,
+        deadline: null,
+        held: Object.fromEntries(ids.map((id) => [id, id === OVER_WINNER ? (['torpedo'] as SeaPower[]) : []])),
+        radars: [],
+        last: { seq: 40, by: OVER_WINNER, target: 'b3', kind: 'fire', cells: [{ x: end[0], y: end[1], hit: true, sunk: true }], earned: null, again: true, out: true, auto: false },
+        places: OVER_PLACES,
+        now,
+      },
+    };
+  }
   return {
     fleets,
     sv: {
@@ -141,7 +184,7 @@ export function SeaPreview({ auth, query: q }: { auth: Auth; query: string }) {
   }, [sim]);
 
   const actions = previewActions(({ move }) => setSim(myMove(ref.current, move as Parameters<typeof myMove>[1])));
-  const sv: SeaView = arg() === 'over' ? { ...sim.sv, phase: 'over', turnId: null, places: { me: 1, b2: 2, b1: 3, b3: 4 } } : sim.sv;
+  const sv: SeaView = arg() === 'over' ? { ...sim.sv, phase: 'over', turnId: null, places: OVER_PLACES } : sim.sv;
   const ended = sv.phase === 'over';
   const view = previewView('seabattle', sv, Object.keys(sv.seas), { powers: 'on' }, ended ? { places: sv.places } : null, sv.turnId);
   return <SeaTable view={view} actions={actions} bubbles={[]} auth={auth} />;

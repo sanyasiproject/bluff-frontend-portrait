@@ -28,6 +28,7 @@ import { TokenLayer } from './Tokens';
 import '../../styles/ludo.css';
 import '../../styles/snakes.css';
 import { BUBBLE_MS } from '../../lib/common';
+import { useOverHold } from '../../lib/overHold';
 
 /** seat corners clockwise from mine at the bottom left (0 TL, 1 TR, 2 BR, 3 BL) */
 const CORNERS: Record<number, number[]> = { 1: [3], 2: [3, 1], 3: [3, 0, 1], 4: [3, 0, 1, 2] };
@@ -184,6 +185,8 @@ function SnakesInner({ view, actions, bubbles, auth, sv }: PluggedTableProps & {
     (view.loserIds.includes(view.meId) ? sfx.lose : sfx.win)();
     view.winnerIds.forEach((w) => confettiAt(seatEls.current.get(w), w === view.meId ? { count: 60, spread: 1.3 } : { count: 30, spread: 0.8 }));
   });
+  // the finished board stays a moment, past the last roll's walk, snake or ladder, before the podium
+  const results = useOverHold(view, moving);
   const myLevel = view.coinResults?.find((r) => r.playerId === view.meId)?.level ?? null;
   useEffect(() => {
     if (view.phase !== 'over' || !podiumDone || myLevel === null || startLevel.current === null || myLevel <= startLevel.current) return;
@@ -330,7 +333,7 @@ function SnakesInner({ view, actions, bubbles, auth, sv }: PluggedTableProps & {
         {playing && sv.rules.bonus && sv.sixes > 0 && sv.sixes < 3 && sv.turnId ? `🎲 ${'6 '.repeat(sv.sixes).trim()} · three 6s lose the turn` : rulesLine}
       </p>
 
-      {view.phase === 'over' && !podiumDone && !view.stopped && <SnakesPodium view={view} sv={sv} styleOf={gotiOf} onDone={() => setPodiumDone(true)} />}
+      {results && !podiumDone && !view.stopped && <SnakesPodium view={view} sv={sv} styleOf={gotiOf} onDone={() => setPodiumDone(true)} />}
       {view.phase === 'over' && (podiumDone || view.stopped) && (
         <GameOver view={view} onLobby={actions.toLobby} onRematch={isHost ? actions.rematch : undefined} startLevel={startLevel.current} />
       )}

@@ -6,6 +6,7 @@ import { useOnChange } from '../../components/tableParts';
 import { WORDHUNT_COUNTDOWN_MS, WORDHUNT_REVEAL_MS, type WordHuntVerdict, type WordHuntView } from '../../types';
 import type { PluggedTableProps } from '../registry';
 import { PartyChips, PartyEnd, partyColor, partyOrder, PartyTopbar, usePartyTable } from '../dots/party';
+import { useOverHold } from '../../lib/overHold';
 import { LetterGrid, pathWord, type GridFlash } from './Grid';
 import { WordReveal } from './Reveal';
 import { WordHuntPodium } from './Podium';
@@ -57,7 +58,9 @@ function WordHuntInner({ view, actions, bubbles, auth, wv }: PluggedTableProps &
   const pending = useRef(new Set<string>());
   // the last round's words show before the podium
   const [finalSeen, setFinalSeen] = useState(false);
-  const finalReveal = wv.phase === 'over' && !!wv.reveal && !finalSeen && !view.stopped;
+  // it stays at least through the end hold, even when skipped early
+  const results = useOverHold(view);
+  const finalReveal = wv.phase === 'over' && !!wv.reveal && (!finalSeen || !results) && !view.stopped;
   useEffect(() => {
     if (!finalReveal) return;
     const id = window.setTimeout(() => setFinalSeen(true), 10_000);

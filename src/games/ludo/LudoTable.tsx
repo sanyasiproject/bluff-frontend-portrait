@@ -29,6 +29,7 @@ import { Podium } from './Podium';
 import { lookOf, useLudoLook } from './looks';
 import '../../styles/ludo.css';
 import { BUBBLE_MS } from '../../lib/common';
+import { useOverHold } from '../../lib/overHold';
 
 const MODE_NAME = { classic: 'Classic', quick: 'Quick', timed: 'Timed', master: 'Master' } as const;
 
@@ -174,6 +175,8 @@ function LudoInner({ view, actions, bubbles, auth, ld }: PluggedTableProps & { l
     (view.loserIds.includes(view.meId) ? sfx.lose : sfx.win)();
     view.winnerIds.forEach((w) => confettiAt(seatEls.current.get(w), w === view.meId ? { count: 60, spread: 1.3 } : { count: 30, spread: 0.8 }));
   });
+  // the finished board stays a moment, past the last goti's hops, before the podium
+  const results = useOverHold(view, ld.last ? moveMs(ld.last) : 0);
   const myLevel = view.coinResults?.find((r) => r.playerId === view.meId)?.level ?? null;
   useEffect(() => {
     if (view.phase !== 'over' || !podiumDone || myLevel === null || startLevel.current === null || myLevel <= startLevel.current) return;
@@ -328,7 +331,7 @@ function LudoInner({ view, actions, bubbles, auth, ld }: PluggedTableProps & { l
       {mySeat && <YouAreBanner color={`var(--ld-${mySeat.color})`} name={colorName(mySeat.color)} icon={<Goti color={mySeat.color} style={gotiOf(mySeat.color)} id="you-are" />} playing={playing} />}
       {playing && ld.sixes > 0 && ld.turnId && <p className="ld-sixes">{`🎲 ${'6 '.repeat(ld.sixes).trim()} · three 6s lose the turn`}</p>}
 
-      {view.phase === 'over' && !podiumDone && !view.stopped && <Podium view={view} ld={ld} styleOf={gotiOf} onDone={() => setPodiumDone(true)} />}
+      {results && !podiumDone && !view.stopped && <Podium view={view} ld={ld} styleOf={gotiOf} onDone={() => setPodiumDone(true)} />}
       {view.phase === 'over' && (podiumDone || view.stopped) && (
         <GameOver view={view} onLobby={actions.toLobby} onRematch={isHost ? actions.rematch : undefined} startLevel={startLevel.current} />
       )}

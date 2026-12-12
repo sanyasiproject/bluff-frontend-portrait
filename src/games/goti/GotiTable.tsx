@@ -186,7 +186,7 @@ function GotiInner({ view, actions, bubbles, auth, gv }: PluggedTableProps & { g
       </div>
       <p className="ld-sixes pg-rules-line">{`${STYLE_NAMES[gv.style]} · ${gv.mustCapture ? 'Must capture: Yes' : 'Must capture: No'} · ⏳ ${gv.quiet} of ${gv.quietLimit}`}</p>
 
-      <PartyEnd t={t} view={view} actions={actions} auth={auth} podium={<GotiPodium view={view} gv={gv} onDone={() => t.setPodiumDone(true)} />} />
+      <PartyEnd t={t} view={view} actions={actions} auth={auth} anim={!!hops} podium={<GotiPodium view={view} gv={gv} onDone={() => t.setPodiumDone(true)} />} />
     </main>
   );
 }

@@ -33,6 +33,8 @@ export const D: Dict = {
   '⚓ Game recap': '⚓ खेल का सार',
   '🏆 Last fleet afloat:': '🏆 आख़िरी तैरता बेड़ा:',
   '🌊 sunk': '🌊 डूब गया',
+  '🌊 All fleets': '🌊 सारे बेड़े',
+  '🌊 All sunk': '🌊 सब डूब गए',
   You: 'आप',
   '2–4 players. Each has a 10 × 10 sea and 5 ships (5, 4, 3, 3 and 2 cells long).': '2–4 खिलाड़ी। हर किसी के पास 10 × 10 समुद्र और 5 जहाज़ (5, 4, 3, 3 और 2 खाने लंबे)।',
   "⚓ Place your ships in 60 seconds: drag them, tap to turn, or Shuffle. Ships can't touch, not even corner to corner. Tap Ready when done; anything left is placed for you.":
@@ -61,6 +63,7 @@ export const P: Pattern[] = [
   [/^💀 (.+) (?:is|are) sunk!$/, (m) => `💀 ${who(m[1])} डूब गए!`],
   [/^💥 (.+) sank a ship!(?: (\S+) (Radar|Salvo|Torpedo) earned)?$/, (m) => `💥 ${who(m[1])} ने जहाज़ डुबाया!${m[2] ? ` ${m[2]} ${POWER[m[3]]} मिला` : ''}`],
   [/^🚢 (\d) afloat$/, '🚢 $1 तैर रहे'],
+  [/^🚢 (\d) ships? left$/, (m) => `🚢 ${m[1]} जहाज़ ${m[1] === '1' ? 'बचा' : 'बचे'}`],
   [/^(\d) fleets · powers (on|off)$/, (m) => `${m[1]} बेड़े · पावर ${m[2] === 'on' ? 'चालू' : 'बंद'}`],
   [/^Ships 5 · 4 · 3 · 3 · 2 · hit = fire again( · sink = power)? · A–J$/, (m) => `जहाज़ 5 · 4 · 3 · 3 · 2 · निशाना = फिर फ़ायर${m[1] ? ' · डुबाओ = पावर' : ''} · A–J`],
 ];

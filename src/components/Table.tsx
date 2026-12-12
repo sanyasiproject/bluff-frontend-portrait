@@ -30,6 +30,7 @@ import { SecretChip } from './SecretMissions';
 import { BUBBLE_MS } from '../lib/common';
 import { GameMenu, Seat, SeatSheet, useOnChange } from './tableParts';
 import { watchNoteFor } from '../lib/watchNote';
+import { useOverHold } from '../lib/overHold';
 
 /** watchers see what was really put down, outlined green (backs the claim, Kismat cards too) or red */
 function TruthRow({ cards, claim, kismat }: { cards: Card[]; claim: Rank; kismat: Rank | null }) {
@@ -337,6 +338,8 @@ export function Table({ view, actions, bubbles, auth }: { view: RoomView; action
   useOnChange(view.phase, (phase) => {
     if (phase === 'over' && !view.stopped) (view.loserIds.includes(view.meId) ? sfx.lose : sfx.win)();
   });
+  // the finished table stays a moment (and past the call reveal) before the results
+  const results = useOverHold(view, showReveal && !!view.reveal);
 
   // functional update so quick taps never read a stale selection; tap order is the order others see
   const toggle = (id: string) =>
@@ -737,7 +740,7 @@ export function Table({ view, actions, bubbles, auth }: { view: RoomView; action
       {showReveal && view.reveal && (
         <RevealOverlay reveal={view.reveal} name={name} back={back(view.reveal.playerId)} aura={aura(view.reveal.playerId)} onClose={() => setShowReveal(false)} kismat={kismat} />
       )}
-      {view.phase === 'over' && !(showReveal && view.reveal) && (
+      {results && !(showReveal && view.reveal) && (
         <GameOver
           view={view}
           onLobby={actions.toLobby}
@@ -747,7 +750,7 @@ export function Table({ view, actions, bubbles, auth }: { view: RoomView; action
           onShowPlays={actions.playsOf}
         />
       )}
-      {levelUp !== null && !(showReveal && view.reveal) && (
+      {levelUp !== null && results && !(showReveal && view.reveal) && (
         <LevelUp level={levelUp} from={startLevel.current} onClose={() => setLevelUp(null)} />
       )}
       {targetPlayer && (
