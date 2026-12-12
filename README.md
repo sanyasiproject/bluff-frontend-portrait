@@ -148,6 +148,10 @@ Open it in several browser tabs (or a normal + private window) to play as differ
 - Table in `src/games/rmcs/`: flying chits, crown burst, Mantri spotlight, "Pakda gaya!" siren or "Chor bach gaya!" run-off, floating points, podium with a round-by-round table.
 - Dev previews without a server: `?snakesPreview=1` / `=over`, `?rmcsPreview=1` / `=over`.
 
+## 🏎️ Sadak Sprint
+
+- A ghost race for 2–4 (bots too): everyone drives the same seeded road at once, three lanes, cones, oil, potholes and nitro cans; tap a side (or swipe, ←/→) to change lane, hold 💨 Nitro (or Space). Each phone drives its own car on the shared simulation and the server replays every car from its inputs; the others show as see-through ghosts. Host options: Short / Normal / Long, Normal / Busy road. Code in `src/games/sprint/`; dev preview `?sprintPreview=1` / `=over`.
+
 ## Install as an app
 
 Game Baithak is a Progressive Web App: friends install it from the website, free, with no app store.

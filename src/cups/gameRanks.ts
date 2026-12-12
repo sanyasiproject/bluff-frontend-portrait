@@ -138,6 +138,11 @@ export const GAME_RANKS: Record<GameKind, GameRank> = {
     first: 'Last player who can still move',
     rest: 'The later you get stuck, the higher you finish',
   },
+  sprint: {
+    first: 'First car across the line',
+    rest: 'Then in the order they finish. Those still driving when the race ends by how far they got',
+    tie: 'Crossing on the same step, or the same distance: same place',
+  },
 };
 
 /** the same for every game */

@@ -141,6 +141,9 @@ export const D: Dict = {
   'By points, then more exact answers, then the faster total time': 'पॉइंट से, फिर ज़्यादा सही जवाब, फिर कम कुल समय',
   'Last player who can still move': 'आख़िर तक चल सकने वाला खिलाड़ी',
   'The later you get stuck, the higher you finish': 'जितनी देर से फँसें, उतनी ऊँची जगह',
+  'First car across the line': 'लाइन पार करने वाली पहली गाड़ी',
+  'Then in the order they finish. Those still driving when the race ends by how far they got': 'फिर जिस क्रम में लाइन पार करें। रेस ख़त्म होने पर जो अभी चला रहे हैं, वो कितनी दूर पहुँचे उससे',
+  'Crossing on the same step, or the same distance: same place': 'एक ही पल में लाइन पार, या बराबर दूरी: बराबर जगह',
 };
 
 export const P: Pattern[] = [

@@ -141,6 +141,12 @@ const RULE_PICS: Partial<Record<GameKind, [string, string][]>> = {
     ['🚫', "Can't move on your turn? You're out"],
     ['🏆', 'Last one who can move wins'],
   ],
+  sprint: [
+    ['👆', 'Tap left or right to switch lanes'],
+    ['💨', 'Hold Nitro to go faster'],
+    ['🚧', 'Cones, potholes and oil slow you down'],
+    ['🏁', 'First over the line wins'],
+  ],
   uttt: [
     ['#️⃣', 'Nine small boards in one big one'],
     ['➡️', 'Your cell sends them to that board'],

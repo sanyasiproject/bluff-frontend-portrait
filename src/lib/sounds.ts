@@ -357,6 +357,25 @@ export const sfx = {
     slap(c, 0, 0.8);
     tone(c, 300, 0.02, 0.35, { type: 'sawtooth', gain: 0.1, to: 90 });
   },
+  /** Sadak Sprint: a lane change, a short swish */
+  sprintLane() {
+    const c = audio();
+    if (c) tone(c, 900, 0, 0.08, { type: 'triangle', gain: 0.04, to: 1300 });
+  },
+  /** Sadak Sprint: nitro kicks in, a rising roar */
+  sprintNitro() {
+    const c = audio();
+    if (!c) return;
+    tone(c, 140, 0, 0.45, { type: 'sawtooth', gain: 0.06, to: 420 });
+    tone(c, 2200, 0.02, 0.3, { type: 'sine', gain: 0.025, to: 900 });
+  },
+  /** Sadak Sprint: sliding on oil, a tyre squeal */
+  sprintSkid() {
+    const c = audio();
+    if (!c) return;
+    tone(c, 1500, 0, 0.5, { type: 'sawtooth', gain: 0.04, to: 1100 });
+    tone(c, 1650, 0.05, 0.45, { type: 'square', gain: 0.02, to: 1200 });
+  },
   /** Darts: the throw, a quick whoosh */
   dartWhoosh() {
     const c = audio();

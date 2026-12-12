@@ -1,0 +1,504 @@
+/* Sadak Sprint: the race map and standings, the road stage (canvas), start lights, banners, the speed dial and Nitro button. Motion: transform/opacity only */
+
+.pg-table.sr-table {
+  gap: 4px;
+  padding-bottom: 0;
+}
+.pg-table.sr-table > .pg-strip {
+  margin: 0;
+  min-height: 38px;
+}
+
+/* the road fills the height left between the strip and the pedals */
+.sr-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 220px;
+  margin: 0 8px;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #3b873b;
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.35),
+    inset 0 0 0 2px rgba(255, 255, 255, 0.08);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+/* watchers have no pedals: keep the road off the phone's bottom edge */
+.sr-stage.watch {
+  margin-bottom: max(8px, env(safe-area-inset-bottom));
+}
+.sr-road {
+  position: absolute;
+  inset: 0;
+}
+.sr-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* a red flash on a hit */
+.sr-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 75%, rgba(255, 23, 68, 0) 30%, rgba(255, 23, 68, 0.55) 100%);
+  animation: sr-flash 0.45s ease-out both;
+}
+@keyframes sr-flash {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* faint arrows on each half: tap here */
+.sr-taps {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 16%;
+  pointer-events: none;
+}
+.sr-taps span {
+  font-size: 44px;
+  font-weight: 900;
+  line-height: 1;
+  color: #fff;
+  opacity: 0.4;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+  animation: sr-nudge 1s ease-in-out infinite;
+}
+.sr-taps span:first-child {
+  --dx: -6px;
+}
+.sr-taps span:last-child {
+  --dx: 6px;
+}
+@keyframes sr-nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translateX(var(--dx));
+    opacity: 0.55;
+  }
+}
+
+/* 3-2-1 GO: three lamps and a big number */
+.sr-count {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  pointer-events: none;
+  background: rgba(0, 0, 0, 0.18);
+}
+.sr-lights {
+  display: flex;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 16px;
+  background: #1a1d22;
+  box-shadow:
+    0 6px 16px rgba(0, 0, 0, 0.45),
+    inset 0 0 0 2px #2c3138;
+}
+.sr-lights i {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #3a2222;
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.6);
+}
+.sr-lights i.r {
+  background: radial-gradient(circle at 40% 35%, #ff8a80, #ff1744 60%, #b71c1c);
+  box-shadow: 0 0 16px rgba(255, 23, 68, 0.8);
+}
+.sr-lights i.g {
+  background: radial-gradient(circle at 40% 35%, #b9f6ca, #00e676 60%, #00a152);
+  box-shadow: 0 0 18px rgba(0, 230, 118, 0.85);
+}
+.sr-count-num {
+  font-size: 84px;
+  font-weight: 900;
+  line-height: 1;
+  color: #fff;
+  text-shadow:
+    0 4px 0 rgba(0, 0, 0, 0.35),
+    0 0 24px rgba(0, 0, 0, 0.4);
+  animation: sr-pop 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+}
+.sr-count-num.go {
+  color: #69f0ae;
+}
+@keyframes sr-pop {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* finished / race ends in: a pill at the top of the road */
+.sr-banner {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: calc(100% - 64px);
+  padding: 7px 16px;
+  border-radius: 16px;
+  text-align: center;
+  pointer-events: none;
+  color: #fff;
+  background: rgba(10, 12, 16, 0.72);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+  transform: translateX(-50%);
+}
+.sr-banner b {
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1.15;
+  animation: sr-pop 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+}
+.sr-banner small {
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.85;
+}
+.sr-banner.gold {
+  color: var(--nt-gold-ink, #3a2600);
+  background: linear-gradient(180deg, var(--nt-gold-hi, #ffd54f), var(--nt-gold-lo, #ffa000));
+}
+.sr-banner.warn {
+  background: linear-gradient(180deg, #ff5252, #c62828);
+}
+
+/* the pedals: the speed dial and a big Nitro button at thumb height */
+.sr-pedals {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  padding: 6px 10px calc(8px + env(safe-area-inset-bottom));
+}
+.sr-dial {
+  position: relative;
+  flex: 0 0 86px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 4px 4px 3px;
+  border-radius: 16px;
+  background: rgba(0, 0, 0, 0.32);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+.sr-dial svg {
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  width: 72px;
+  height: 45px;
+  transform: translateX(-50%);
+}
+.sr-dial-arc,
+.sr-dial-red {
+  fill: none;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.sr-dial-arc {
+  stroke: rgba(255, 255, 255, 0.25);
+}
+.sr-dial-red {
+  stroke: #ff5252;
+}
+.sr-needle {
+  transform-box: view-box;
+  transform-origin: 40px 44px;
+  transition: transform 0.12s linear;
+}
+.sr-needle line {
+  stroke: #ffd740;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.sr-dial-hub {
+  fill: #fff;
+}
+.sr-dial b {
+  position: relative;
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1;
+  color: #fff;
+}
+.sr-dial small {
+  position: relative;
+  font-size: 10px;
+  font-weight: 700;
+  opacity: 0.7;
+}
+.sr-dial.hot b {
+  color: #80deea;
+}
+
+.sr-nitro {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 66px;
+  padding: 6px 12px 12px;
+  border: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  color: #fff;
+  font: inherit;
+  background: linear-gradient(180deg, #00b8d4, #2962ff);
+  box-shadow:
+    0 5px 0 #1a3a9e,
+    0 8px 18px rgba(0, 0, 0, 0.35);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.08s ease-out;
+}
+.sr-nitro b {
+  font-size: 21px;
+  font-weight: 900;
+  letter-spacing: 0.3px;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+}
+.sr-nitro small {
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.9;
+}
+.sr-nitro.held {
+  transform: translateY(4px) scale(0.98);
+  box-shadow:
+    0 1px 0 #1a3a9e,
+    0 4px 10px rgba(0, 0, 0, 0.3);
+}
+.sr-nitro.on {
+  background: linear-gradient(180deg, #18ffff, #00b0ff 55%, #651fff);
+}
+.sr-nitro.on b {
+  animation: sr-roar 0.25s ease-in-out infinite alternate;
+}
+@keyframes sr-roar {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+.sr-nitro.empty {
+  background: linear-gradient(180deg, #546e7a, #37474f);
+  box-shadow:
+    0 5px 0 #263238,
+    0 8px 18px rgba(0, 0, 0, 0.35);
+}
+.sr-nitro:disabled {
+  opacity: 0.5;
+}
+.sr-fuel {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 6px;
+  height: 5px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.3);
+}
+.sr-fuel i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #ffeb3b, #fff);
+  transform-origin: left center;
+  transition: transform 0.12s linear;
+}
+
+/* a live place: a round badge in the player's colour; mine has a gold ring */
+.sr-pos {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1;
+  color: #10131a;
+  background: var(--pc);
+  box-shadow:
+    0 0 0 1.5px #fff,
+    0 0 0 2.5px rgba(0, 0, 0, 0.5);
+}
+.sr-pos.me {
+  box-shadow:
+    0 0 0 1.5px #10131a,
+    0 0 0 4px #ffd54f,
+    0 0 0 5px rgba(0, 0, 0, 0.5);
+}
+/* chips: the same badge, bigger, and a flag once home */
+.pg-chip .sr-pos {
+  width: 26px;
+  height: 26px;
+  font-size: 17px;
+}
+.sr-home {
+  font-size: 15px;
+  line-height: 1;
+}
+
+/* the race map and the standings: where everyone is, in one place, above the road (never over it) */
+.sr-race {
+  flex: none;
+  margin: 0 8px;
+  padding: 1px 8px 3px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.32);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  pointer-events: none;
+}
+.sr-map {
+  display: block;
+  width: 100%;
+  height: 34px;
+}
+.sr-standings {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+  white-space: nowrap;
+}
+.sr-standings li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 18px;
+  color: var(--pc);
+}
+.sr-name {
+  min-width: 2.2em;
+  max-width: 7.5em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sr-standings li.me .sr-name {
+  font-weight: 900;
+}
+.sr-standings small {
+  flex: none;
+  font-size: 11px;
+  font-weight: 800;
+  color: #fff;
+  opacity: 0.85;
+}
+
+.sr-table .pg-chip.sr-first {
+  box-shadow: 0 0 14px rgba(255, 213, 79, 0.55);
+}
+
+/* podium recap: name, time, hits and cans */
+.sr-recap {
+  display: grid;
+  gap: 4px;
+  margin: 4px 0;
+  padding: 0;
+  list-style: none;
+}
+.sr-recap li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 8px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.07);
+}
+.sr-recap li b {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sr-recap li span {
+  font-weight: 800;
+}
+.sr-recap li small {
+  grid-column: 1 / -1;
+  opacity: 0.75;
+}
+
+/* shorter phones: smaller chip faces leave the road its height */
+@media (max-height: 760px) {
+  .pg-table.sr-table .seat.pg-chip .avatar {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+/* short phones: a smaller dial and button */
+@media (max-height: 700px) {
+  .sr-nitro {
+    min-height: 56px;
+  }
+  .sr-nitro b {
+    font-size: 18px;
+  }
+  .sr-stage {
+    min-height: 180px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sr-table *,
+  .sr-table *::before,
+  .sr-table *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .sr-flash {
+    display: none;
+  }
+}

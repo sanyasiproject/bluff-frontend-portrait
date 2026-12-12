@@ -63,15 +63,16 @@ const ChessPreview = import.meta.env.DEV ? lazy(() => import('./games/chess/Prev
 const chessPreview = import.meta.env.DEV && new URLSearchParams(location.search).has('chessPreview');
 // the preview's settings, read now: the app may tidy the address bar before the preview chunk loads
 const chessPreviewQuery = import.meta.env.DEV ? location.search : '';
-// dev only: ?carromPreview=1 / ?bombPreview=1 / ?seabattlePreview=1 (or =over) play those tables locally with bots
+// dev only: ?carromPreview=1 / ?bombPreview=1 / ?seabattlePreview=1 / ?sprintPreview=1 (or =over) play those tables locally with bots
 const N3_PREVIEWS = import.meta.env.DEV
   ? {
       carrom: lazy(() => import('./games/carrom/Preview').then((m) => ({ default: m.CarromPreview }))),
       bomb: lazy(() => import('./games/bomb/Preview').then((m) => ({ default: m.BombPreview }))),
       seabattle: lazy(() => import('./games/seabattle/Preview').then((m) => ({ default: m.SeaPreview }))),
+      sprint: lazy(() => import('./games/sprint/Preview').then((m) => ({ default: m.SprintPreview }))),
     }
   : null;
-const n3Preview = import.meta.env.DEV ? (['carrom', 'bomb', 'seabattle'] as const).find((k) => new URLSearchParams(location.search).has(`${k}Preview`)) : undefined;
+const n3Preview = import.meta.env.DEV ? (['carrom', 'bomb', 'seabattle', 'sprint'] as const).find((k) => new URLSearchParams(location.search).has(`${k}Preview`)) : undefined;
 // read now: the app may tidy the address bar before the preview chunk loads
 const n3Query = import.meta.env.DEV ? location.search : '';
 // dev only: ?gomokuPreview=1 / ?ultimatePreview=1 / ?wordhuntPreview=1 (or =over) play those tables locally with bots

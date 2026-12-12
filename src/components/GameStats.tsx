@@ -88,6 +88,8 @@ export function GameStats({ stats }: { stats: LifetimeStats }) {
                                     ? [['🎯', 'exact', n.tally?.exacts ?? 0], ['⭐', 'best', n.tally?.bestScore ?? 0]]
                                   : g.kind === 'tapu'
                                     ? [['🌊', 'sunk', n.tally?.tiles ?? 0], ['🪤', 'trapped', n.tally?.trapped ?? 0]]
+                                  : g.kind === 'sprint'
+                                    ? [['💥', 'hits', n.tally?.hits ?? 0], ['💨', 'cans', n.tally?.cans ?? 0]]
                                   : g.kind === 'gomoku'
                                     ? [['⚫', 'fives', n.tally?.fives ?? 0], ['🛡️', 'blocks', n.tally?.blocks ?? 0]]
                                     : g.kind === 'uttt'

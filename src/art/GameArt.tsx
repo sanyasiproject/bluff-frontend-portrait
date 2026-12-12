@@ -25,6 +25,7 @@ import { SeaBattleScene } from './scenes/SeaBattleScene';
 import { SikkaScene } from './scenes/SikkaScene';
 import { SnakesScene } from './scenes/SnakesScene';
 import { SpikesScene } from './scenes/SpikesScene';
+import { SprintScene } from './scenes/SprintScene';
 import { TapuScene } from './scenes/TapuScene';
 import { UtttScene } from './scenes/UtttScene';
 import { WordHuntScene } from './scenes/WordHuntScene';
@@ -46,7 +47,7 @@ export interface GameArtProps {
 const DRAWN = { ludo: LudoScene, bluff: BluffScene, crazy7: Crazy7Scene, rang: RangScene, snakes: SnakesScene, rmcs: RmcsScene,
   darts: DartsScene, dots: DotsScene, colorwar: ColorWarScene, fruit: FruitScene, spikes: SpikesScene, chess: ChessScene,
   carrom: CarromScene, bomb: BombScene, seabattle: SeaBattleScene, gomoku: GomokuScene, uttt: UtttScene, wordhunt: WordHuntScene,
-  sikka: SikkaScene, goti: GotiScene, kanche: KancheScene, bingo: BingoScene, nava: NavaScene, rasta: RastaScene, ank: AnkScene, tapu: TapuScene } as const;
+  sikka: SikkaScene, goti: GotiScene, kanche: KancheScene, bingo: BingoScene, nava: NavaScene, rasta: RastaScene, ank: AnkScene, tapu: TapuScene, sprint: SprintScene } as const;
 
 export function GameArt({ kind, className, colors, emoji, fit = 'slice', title }: GameArtProps) {
   const id = useArtIds();

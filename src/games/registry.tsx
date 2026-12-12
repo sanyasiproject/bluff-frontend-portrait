@@ -37,6 +37,7 @@ export const TABLE_LOAD = {
   rasta: () => import('./rasta/RastaTable').then((m) => ({ default: m.RastaTable })),
   ank: () => import('./ank/AnkTable').then((m) => ({ default: m.AnkTable })),
   tapu: () => import('./tapu/TapuTable').then((m) => ({ default: m.TapuTable })),
+  sprint: () => import('./sprint/SprintTable').then((m) => ({ default: m.SprintTable })),
 } satisfies Record<PluggedKind, () => Promise<{ default: ComponentType<PluggedTableProps> }>>;
 
 /** tables whose chunk already arrived (prefetched in the lobby or at home) */
@@ -150,5 +151,9 @@ export const GAME_UI: Record<PluggedKind, GameUi> = {
   tapu: {
     Table: tableFor('tapu'),
     Rules: lazyRetry(() => import('./tapu/Rules').then((m) => ({ default: m.TapuRules }))),
+  },
+  sprint: {
+    Table: tableFor('sprint'),
+    Rules: lazyRetry(() => import('./sprint/Rules').then((m) => ({ default: m.SprintRules }))),
   },
 };

@@ -604,7 +604,7 @@ export function useBluff() {
 export type Actions = ReturnType<typeof useBluff>['actions'];
 
 /** real-time games' everyday move rejections, never toasted */
-const QUIET_MOVE_ERRORS = ['Wait for the countdown', 'Too late', 'That swipe is ahead', "Time's up", 'Already sliced', 'Nothing to slice', 'Too quick', "Can't go that way", "You're out", 'Too fast, slow down', 'Wait for the item', 'You already struck', 'The game is over'];
+const QUIET_MOVE_ERRORS = ['Wait for the countdown', 'Too late', 'That swipe is ahead', "Time's up", 'Already sliced', 'Nothing to slice', 'Too quick', "Can't go that way", "You're out", 'Too fast, slow down', 'Wait for the item', 'You already struck', 'The game is over', 'The race is over', "You've already finished"];
 
 /** friend:invite's answer */
 export interface InviteAck {
