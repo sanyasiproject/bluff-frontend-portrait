@@ -258,7 +258,7 @@ function TapuInner({ view, actions, bubbles, auth, tv }: PluggedTableProps & { t
           mode={can ? tv.step : null}
           onTap={can ? onTap : undefined}
         />
-        {pop && <TurnPop key={pop.key} text={pop.text} />}
+        {pop && t.playing && <TurnPop key={pop.key} text={pop.text} />}
       </div>
 
       <p className="ld-sixes pg-rules-line">

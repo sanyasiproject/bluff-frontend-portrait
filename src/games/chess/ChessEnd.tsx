@@ -30,10 +30,10 @@ export function ChessEnd({ cv, me, nameOf, onAnalyse, onRematch, onDone, cupLeft
       <div className={cx('confirm-box ch-end', me && winner === me && 'won')}>
         <h3>{title}</h3>
         <p className="ch-end-reason">
-          {cupLeft ? (leftIsMe ? 'In the cup it counts as your loss' : `In the cup it counts as ${nameOf(cupLeft)}'s loss`) : <>{score && <b>{score}</b>} {r ? (END_REASON[r.reason] ?? r.reason) : ''}</>}
+          {cupLeft ? (leftIsMe ? 'In the cup it counts as your loss' : `In the cup it counts as ${nameOf(cupLeft)}'s loss`) : aborted ? 'Nobody wins, nothing counts' : <>{score && <b>{score}</b>} {r ? (END_REASON[r.reason] ?? r.reason) : ''}</>}
         </p>
         <p className="muted small">{`${nameOf('w')} vs ${nameOf('b')} · ${perf.icon} ${perf.name}${cv.rated ? ' · Rated' : ' · Casual'}`}</p>
-        {cv.rated && before !== undefined && (
+        {cv.rated && !aborted && before !== undefined && (
           <div className="ch-end-rating" aria-label="Rating change">
             {diff === undefined ? (
               <span className="muted">Updating rating…</span>

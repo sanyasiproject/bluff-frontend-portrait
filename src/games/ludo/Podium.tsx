@@ -5,7 +5,7 @@ import { confetti } from '../../lib/motion';
 import type { LudoColor, LudoView, RoomView } from '../../types';
 import { Backdrop } from '../../components/Overlays';
 import { Goti } from './Goti';
-import { MEDAL } from '../../lib/common';
+import { byPlace, MEDAL } from '../../lib/common';
 
 // Game over, first the Ludo moment: the finish-order podium with fireworks and the kill recap, then the usual results
 
@@ -31,7 +31,9 @@ export function Podium({ view, ld, styleOf, onDone }: { view: RoomView; ld: Ludo
   const pairs = new Map<string, number>();
   for (const k of ld.kills) pairs.set(`${k.by}|${k.victim}`, (pairs.get(`${k.by}|${k.victim}`) ?? 0) + 1);
   const recap = [...pairs.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6);
-  const top = order.slice(0, 3);
+  // real places from the server (ties share a medal), else the spot in order
+  const rows = byPlace(order, (s) => view.players.find((p) => p.id === s.playerId)?.place);
+  const top = rows.slice(0, 3);
   // podium order on screen: 2nd, 1st, 3rd
   const stand = [top[1], top[0], top[2]].filter(Boolean);
 
@@ -40,10 +42,10 @@ export function Podium({ view, ld, styleOf, onDone }: { view: RoomView; ld: Ludo
       <div className="reveal ld-podium" ref={box}>
         <h3 className="reveal-title">{ld.mode === 'timed' && ld.endsAt && serverNow() >= ld.endsAt ? "⏱ Time's up" : '🏁 Game over'}</h3>
         <div className="ld-stands">
-          {stand.map((s) => {
-            const i = order.indexOf(s);
+          {stand.map(({ item: s, place }) => {
+            const i = Math.min(3, place - 1);
             return (
-              <div key={s.playerId} className={cx('ld-stand', `p${i + 1}`, winners.has(s.playerId) && 'won')} style={{ animationDelay: `${(2 - i) * 160}ms` }}>
+              <div key={s.playerId} className={cx('ld-stand', `p${Math.min(3, place)}`, winners.has(s.playerId) && 'won')} style={{ animationDelay: `${(2 - rows.findIndex((r) => r.item === s)) * 160}ms` }}>
                 <span className={`ld-stand-goti goti-${styleOf(s.color)}`}>
                   <Goti color={s.color} style={styleOf(s.color)} id={`pod-${s.color}`} />
                 </span>
@@ -54,9 +56,9 @@ export function Podium({ view, ld, styleOf, onDone }: { view: RoomView; ld: Ludo
             );
           })}
         </div>
-        {order.length > 3 && (
+        {rows.length > 3 && (
           <p className="muted small">
-            4th · <span data-no-translate>{name(order[3].playerId)}</span>
+            {MEDAL[Math.min(3, rows[3].place - 1)]} · <span data-no-translate>{name(rows[3].item.playerId)}</span>
           </p>
         )}
         <div className="ld-recap">

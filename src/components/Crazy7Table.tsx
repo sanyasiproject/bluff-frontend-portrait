@@ -27,7 +27,7 @@ import { GameMenu, Seat, SeatSheet, useOnChange } from './tableParts';
 import { StreakMark, TurnCountdown, useTurnEndsAt } from './TurnTimer';
 import { Avatar } from './Avatar';
 import { SecretChip } from './SecretMissions';
-import { BUBBLE_MS } from '../lib/common';
+import { BUBBLE_MS, plural } from '../lib/common';
 import { watchNoteFor } from '../lib/watchNote';
 import { useOverHold } from '../lib/overHold';
 
@@ -517,7 +517,7 @@ export function Crazy7Table({ view, actions, bubbles, auth }: { view: RoomView; 
       {watching && (
         <section className="hand-area watch-hand">
           <div className="hand-head">
-            <span>{followed ? `👁 ${followed.name} · ${followed.cardCount} cards` : '👀 Watching'}</span>
+            <span>{followed ? `👁 ${followed.name} · ${plural(followed.cardCount, 'card')}` : '👀 Watching'}</span>
             {pinnedId ? (
               <button className="link-btn" onClick={() => setPinned(null)}>
                 Follow turn
@@ -551,7 +551,7 @@ export function Crazy7Table({ view, actions, bubbles, auth }: { view: RoomView; 
           {myTurn && <span className="turn-hint">{status}</span>}
           {newIds.length > 0 && <span className="new-chip">+{newIds.length} new</span>}
           {!myTurn && c7.called.includes(view.meId) && view.hand.length === 1 && <span className="c7-tag call">📢 Said it</span>}
-          {c7.missed.includes(view.meId) && <span className="c7-tag miss">🙊 Missed · you pick 1 and skip your next turn</span>}
+          {playing && c7.missed.includes(view.meId) && <span className="c7-tag miss">🙊 Missed · you pick 1 and skip your next turn</span>}
         </div>
         <Hand
           cards={view.hand}

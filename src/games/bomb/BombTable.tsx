@@ -216,7 +216,7 @@ function BombInner({ view, actions, bubbles, auth, bv }: PluggedTableProps & { b
       </div>
 
       <div className="pg-foot bm-foot">
-        <TaskCard task={bv.phase === 'play' ? bv.task : null} mine={holding} shaking={shaking} locked={answered !== null} onAnswer={answer} who={t.name(bv.holder)} />
+        <TaskCard task={bv.phase === 'play' ? bv.task : null} mine={holding} shaking={shaking} locked={answered !== null} onAnswer={answer} who={t.name(bv.holder)} over={t.over || bv.phase === 'over'} />
       </div>
 
       <PartyEnd t={t} view={view} actions={actions} auth={auth} podium={podiumLate ? <BombPodium view={view} bv={bv} order={order} onDone={() => t.setPodiumDone(true)} /> : null} />

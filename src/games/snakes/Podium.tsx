@@ -4,7 +4,7 @@ import { confetti } from '../../lib/motion';
 import type { RoomView, SnakesView } from '../../types';
 import { Backdrop } from '../../components/Overlays';
 import { Goti } from '../ludo/Goti';
-import { MEDAL } from '../../lib/common';
+import { byPlace, MEDAL } from '../../lib/common';
 
 // Game over, first the Saanp Seedhi moment: the finish-order podium with fireworks and each player's ladders, snakes and bites
 
@@ -25,7 +25,9 @@ export function SnakesPodium({ view, sv, styleOf, onDone }: { view: RoomView; sv
     return () => timers.forEach((t) => window.clearTimeout(t));
   }, []);
 
-  const top = order.slice(0, 3);
+  // real places from the server (ties share a medal), else the spot in order
+  const rows = byPlace(order, (s) => view.players.find((p) => p.id === s.playerId)?.place);
+  const top = rows.slice(0, 3);
   const stand = [top[1], top[0], top[2]].filter(Boolean);
   const most = (key: 'ladders' | 'snakes' | 'bites') => [...sv.seats].sort((a, b) => b[key] - a[key])[0];
   const climber = most('ladders');
@@ -37,10 +39,10 @@ export function SnakesPodium({ view, sv, styleOf, onDone }: { view: RoomView; sv
       <div className="reveal ld-podium sn-podium" ref={box}>
         <h3 className="reveal-title">🏁 Game over</h3>
         <div className="ld-stands">
-          {stand.map((s) => {
-            const i = order.indexOf(s);
+          {stand.map(({ item: s, place }) => {
+            const i = Math.min(3, place - 1);
             return (
-              <div key={s.playerId} className={cx('ld-stand', `p${i + 1}`, winners.has(s.playerId) && 'won')} style={{ animationDelay: `${(2 - i) * 160}ms` }}>
+              <div key={s.playerId} className={cx('ld-stand', `p${Math.min(3, place)}`, winners.has(s.playerId) && 'won')} style={{ animationDelay: `${(2 - rows.findIndex((r) => r.item === s)) * 160}ms` }}>
                 <span className={`ld-stand-goti goti-${styleOf(s.playerId)}`}>
                   <Goti color={s.color} style={styleOf(s.playerId)} id={`snpod-${s.playerId}`} />
                 </span>
@@ -51,9 +53,9 @@ export function SnakesPodium({ view, sv, styleOf, onDone }: { view: RoomView; sv
             );
           })}
         </div>
-        {order.length > 3 && (
+        {rows.length > 3 && (
           <p className="muted small">
-            4th · <span data-no-translate>{name(order[3].playerId)}</span>
+            {MEDAL[Math.min(3, rows[3].place - 1)]} · <span data-no-translate>{name(rows[3].item.playerId)}</span>
           </p>
         )}
         <div className="ld-recap">

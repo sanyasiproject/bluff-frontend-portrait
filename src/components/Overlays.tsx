@@ -282,7 +282,7 @@ export function RevealOverlay({ reveal, name, back, aura, onClose, kismat = null
           ))}
         </div>
         <p className="reveal-result">
-          <b>{name(reveal.loserId)}</b> {name(reveal.loserId) === 'You' ? 'pick' : 'picks'} up {reveal.pileCount} cards
+          <b>{name(reveal.loserId)}</b> {name(reveal.loserId) === 'You' ? 'pick' : 'picks'} up {reveal.pileCount} {reveal.pileCount === 1 ? 'card' : 'cards'}
         </p>
         {reveal.bet > 0 && (
           <p className="reveal-bet">

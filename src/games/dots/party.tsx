@@ -202,6 +202,7 @@ export function PartyEnd({
   auth,
   podium,
   anim,
+  stoppedPodium,
 }: {
   t: PartyTable;
   view: RoomView;
@@ -210,13 +211,16 @@ export function PartyEnd({
   podium: ReactNode;
   /** the last move still animating (true), or how many ms it animates from the end */
   anim?: boolean | number;
+  /** the podium shows for a stopped game too (a chess abort has its own end card) */
+  stoppedPodium?: boolean;
 }) {
   const target = t.target ? view.players.find((p) => p.id === t.target) : undefined;
   const results = useOverHold(view, anim);
+  const stopped = view.stopped && !stoppedPodium;
   return (
     <>
-      {t.over && results && !t.podiumDone && !view.stopped && podium}
-      {t.over && (t.podiumDone || view.stopped) && <GameOver view={view} onLobby={actions.toLobby} onRematch={t.isHost ? actions.rematch : undefined} startLevel={t.startLevel.current} />}
+      {t.over && results && !t.podiumDone && !stopped && podium}
+      {t.over && (t.podiumDone || stopped) && <GameOver view={view} onLobby={actions.toLobby} onRematch={t.isHost ? actions.rematch : undefined} startLevel={t.startLevel.current} />}
       {t.levelUp !== null && <LevelUp level={t.levelUp} from={t.startLevel.current} onClose={() => t.setLevelUp(null)} />}
       {target && <SeatSheet player={target} auth={auth} onThrow={(i) => void actions.throwAt(target.id, i)} onClose={() => t.setTarget(null)} />}
       <LudoMenus view={view} actions={actions} panel={t.panel} setPanel={t.setPanel} sound={t.sound} onToggleSound={t.toggleSound} />

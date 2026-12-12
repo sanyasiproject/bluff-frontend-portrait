@@ -19,7 +19,7 @@ export function BingoPodium({ view, bv, onDone }: { view: RoomView; bv: BingoVie
     <PartyPodium
       view={view}
       ranking={ranking}
-      colorOf={(id) => STAND[ranking.indexOf(id)] ?? '#9b7bff'}
+      colorOf={(id) => STAND[(bv.places[id] ?? ranking.indexOf(id) + 1) - 1] ?? '#9b7bff'}
       sub={sub}
       onDone={onDone}
       recap={

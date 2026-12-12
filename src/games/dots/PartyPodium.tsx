@@ -4,7 +4,7 @@ import { confetti } from '../../lib/motion';
 import type { RoomView } from '../../types';
 import { Backdrop } from '../../components/Overlays';
 import { initialOf } from './party';
-import { MEDAL } from '../../lib/common';
+import { byPlace, MEDAL } from '../../lib/common';
 
 // Game over for Darts, Dots and Boxes and Colour Wars: a podium of colour badges with fireworks, then the game's recap
 
@@ -22,22 +22,24 @@ export function PartyPodium({ view, ranking, colorOf, sub, recap, onDone }: { vi
     return () => timers.forEach((t) => window.clearTimeout(t));
   }, []);
 
-  const top = ranking.slice(0, 3);
+  // real places from the server (ties share a medal), else the spot in the ranking
+  const rows = byPlace(ranking, (id) => view.players.find((p) => p.id === id)?.place);
+  const top = rows.slice(0, 3);
   const stand = [top[1], top[0], top[2]].filter(Boolean);
   return (
     <Backdrop center>
       <div className="reveal ld-podium pg-podium" ref={box}>
         <h3 className="reveal-title">🏁 Game over</h3>
         <div className="ld-stands">
-          {stand.map((id) => {
-            const i = ranking.indexOf(id);
+          {stand.map(({ item: id, place }) => {
+            const i = Math.min(3, place - 1);
             return (
               <div
                 key={id}
-                className={cx('ld-stand', `p${i + 1}`, winners.has(id) && 'won')}
+                className={cx('ld-stand', `p${Math.min(3, place)}`, winners.has(id) && 'won')}
                 style={
                   {
-                    animationDelay: `${(2 - i) * 160}ms`,
+                    animationDelay: `${(2 - rows.findIndex((r) => r.item === id)) * 160}ms`,
                     '--pc': colorOf(id),
                   } as CSSProperties
                 }
@@ -52,9 +54,9 @@ export function PartyPodium({ view, ranking, colorOf, sub, recap, onDone }: { vi
             );
           })}
         </div>
-        {ranking.length > 3 && (
+        {rows.length > 3 && (
           <p className="muted small">
-            4th · <span data-no-translate>{name(ranking[3])}</span> · {sub(ranking[3])}
+            {MEDAL[Math.min(3, rows[3].place - 1)]} · <span data-no-translate>{name(rows[3].item)}</span> · {sub(rows[3].item)}
           </p>
         )}
         <div className="ld-recap">{recap}</div>

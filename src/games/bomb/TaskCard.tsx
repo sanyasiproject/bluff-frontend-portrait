@@ -14,12 +14,12 @@ const TITLE: Record<BombTask['kind'], string> = {
   arrow: 'Swipe or tap the arrow',
 };
 
-export function TaskCard({ task, mine, shaking, locked, onAnswer, who }: { task: BombTask | null; mine: boolean; shaking: boolean; locked: boolean; onAnswer: (i: number) => void; who: string }) {
+export function TaskCard({ task, mine, shaking, locked, onAnswer, who, over }: { task: BombTask | null; mine: boolean; shaking: boolean; locked: boolean; onAnswer: (i: number) => void; who: string; over?: boolean }) {
   const swipe = useRef<{ x: number; y: number } | null>(null);
   if (!task)
     return (
       <div className="bm-card idle">
-        <p className="bm-card-wait">💣 Get ready…</p>
+        <p className="bm-card-wait">{over ? '🏁 Game over' : '💣 Get ready…'}</p>
       </div>
     );
   const can = mine && !locked && !shaking;

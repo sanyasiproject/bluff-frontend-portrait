@@ -51,7 +51,7 @@ export function OfferBanner({ cv, me, nameOf, s }: { cv: ChessView; me: Color | 
 }
 
 export function ConfirmMoveBar({ s }: { s: ChessTableState }) {
-  if (!s.pending || !s.pos) return null;
+  if (!s.pending || !s.pos || !s.playing) return null;
   return (
     <div className="ch-offer confirm" role="alert">
       <span data-no-translate>{`Play ${s.pos.san(s.pending)}?`}</span>

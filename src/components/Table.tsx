@@ -27,7 +27,7 @@ import { SazaTag } from './Saza';
 import { StreakMark, TurnCountdown, useTurnEndsAt } from './TurnTimer';
 import { LiveVoiceButtons, LiveVoiceNotice } from './LiveVoice';
 import { SecretChip } from './SecretMissions';
-import { BUBBLE_MS } from '../lib/common';
+import { BUBBLE_MS, plural } from '../lib/common';
 import { GameMenu, Seat, SeatSheet, useOnChange } from './tableParts';
 import { watchNoteFor } from '../lib/watchNote';
 import { useOverHold } from '../lib/overHold';
@@ -573,7 +573,7 @@ export function Table({ view, actions, bubbles, auth }: { view: RoomView; action
       {watching && (
         <section className="hand-area watch-hand">
           <div className="hand-head">
-            <span>{followed ? `👁 ${followed.name} · ${followed.cardCount} cards` : '👀 Watching'}</span>
+            <span>{followed ? `👁 ${followed.name} · ${plural(followed.cardCount, 'card')}` : '👀 Watching'}</span>
             {pinnedId ? (
               <button className="link-btn" onClick={() => setPinned(null)}>
                 Follow turn
@@ -676,7 +676,7 @@ export function Table({ view, actions, bubbles, auth }: { view: RoomView; action
               ? view.watchers.find((w) => w.id === view.meId)?.byChoice
                 ? '👀 Watching · switch to Playing in the lobby'
                 : watchNoteFor(view, "👀 Watching · you'll play next game")
-              : selected.length > 0
+              : selected.length > 0 && playing
                 ? `${selected.length} selected · play on your turn`
                 : ''}
           </p>

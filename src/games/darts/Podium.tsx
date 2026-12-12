@@ -8,7 +8,9 @@ export function DartsPodium({ view, dv, order, onDone }: { view: RoomView; dv: D
   const all = [...view.players, ...view.leftPlayers];
   const name = (id: string) => (id === view.meId ? 'You' : (all.find((p) => p.id === id)?.name ?? 'Someone'));
   const ranking = [...order].sort((a, b) => (dv.places[a] ?? 99) - (dv.places[b] ?? 99) || (dv.left[a] ?? dv.start) - (dv.left[b] ?? dv.start));
-  const sub = (id: string) => (dv.places[id] ? '🎯 Checked out' : `${dv.left[id] ?? dv.start} left`);
+  // the last one in gets a place too, but only 0 left is a checkout
+  const out = (id: string) => dv.left[id] === 0;
+  const sub = (id: string) => (out(id) ? '🎯 Checked out' : `${dv.left[id] ?? dv.start} left`);
   const best = [...ranking].sort((a, b) => (dv.left[a] ?? dv.start) - (dv.left[b] ?? dv.start));
   return (
     <PartyPodium
@@ -28,7 +30,7 @@ export function DartsPodium({ view, dv, order, onDone }: { view: RoomView; dv: D
               </li>
             )}
           </ul>
-          <p className="muted small">{best.map((id) => `${name(id)} ${dv.places[id] ? '✅' : (dv.left[id] ?? dv.start)}`).join(' · ')}</p>
+          <p className="muted small">{best.map((id) => `${name(id)} ${out(id) ? '✅' : (dv.left[id] ?? dv.start)}`).join(' · ')}</p>
         </>
       }
     />

@@ -14,6 +14,7 @@ export const D: Dict = {
   '👀 Watching': '👀 देख रहे हैं',
   '🎲 Six! Bonus roll': '🎲 छक्का! एक और बारी',
   '🏠 Home! Bonus roll': '🏠 घर पहुँची! एक और बारी',
+  '🏠 Home!': '🏠 घर पहुँची!',
   'three 6s lose the turn': 'तीन छक्के पर बारी गई',
   '🏁 Game over': '🏁 गेम ख़त्म',
   '💥 Kill recap': '💥 किसने किसे काटा',

@@ -47,6 +47,7 @@ export const D: Dict = {
   'You lost': 'आप हारे',
   '½–½ Draw': '½–½ ड्रॉ',
   'Game aborted': 'गेम रद्द',
+  'Nobody wins, nothing counts': 'कोई नहीं जीता, कुछ नहीं गिना जाएगा',
   'White wins': 'सफ़ेद जीता',
   'Black wins': 'काला जीता',
   Checkmate: 'शह और मात',

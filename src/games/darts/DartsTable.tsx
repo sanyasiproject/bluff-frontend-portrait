@@ -170,8 +170,9 @@ function DartsInner({ view, actions, bubbles, auth, dv }: PluggedTableProps & { 
     <div className={cx('dt-chalk', bust && 'bust')} style={{ '--pc': colorOf(showId) } as CSSProperties}>
       <ul className="dt-chalk-scores">
         {order.map((id) => {
-          const place = dv.places[id];
           const left = dv.left[id] ?? dv.start;
+          // the last one in gets a place too, but only 0 left is a checkout
+          const place = left === 0 ? dv.places[id] : undefined;
           return (
             <li key={id} className={cx(id === dv.turnId && t.playing && 'now')} style={{ '--pc': colorOf(id) } as CSSProperties}>
               <span data-no-translate>{t.name(id)}</span>
@@ -233,7 +234,7 @@ function DartsInner({ view, actions, bubbles, auth, dv }: PluggedTableProps & { 
         extra={() => 'dt-seat'}
         tag={(id) => {
           const left = dv.left[id] ?? dv.start;
-          const place = dv.places[id];
+          const place = left === 0 ? dv.places[id] : undefined;
           return (
             <>
               <span className="pg-swatch" />

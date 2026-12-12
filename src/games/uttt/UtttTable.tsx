@@ -132,7 +132,7 @@ function UtttInner({ view, actions, bubbles, auth, uv }: PluggedTableProps & { u
           <span className="ut-hint-cell" aria-hidden>
             <i />
           </span>
-          {myMark ? 'Hold a cell to see where it sends them · lift to play' : 'Each cell sends the next player to the matching board'}
+          {myMark && t.playing ? 'Hold a cell to see where it sends them · lift to play' : 'Each cell sends the next player to the matching board'}
         </p>
       </div>
       <p className="ld-sixes pg-rules-line">Win 3 small boards in a line · sent to a closed board = free move</p>

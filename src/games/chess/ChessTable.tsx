@@ -153,6 +153,7 @@ function ChessInner({ view, actions, bubbles, auth, cv }: PluggedTableProps & { 
         view={view}
         actions={actions}
         auth={auth}
+        stoppedPodium={cv.result?.reason === 'abort'}
         podium={endReady && <ChessEnd cv={cv} me={s.me} nameOf={nameOf} onAnalyse={() => setAnalyse(true)} onRematch={t.isHost && !view.cupMatch ? () => void actions.rematch() : undefined} onDone={() => t.setPodiumDone(true)} cupLeft={cupLeft} />}
       />
       )}

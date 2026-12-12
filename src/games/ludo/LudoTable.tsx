@@ -156,8 +156,9 @@ function LudoInner({ view, actions, bubbles, auth, ld }: PluggedTableProps & { l
       navigator.vibrate?.(80);
     } else if (last.home) {
       sfx.ludoHome();
-      say('🏠 Home! Bonus roll', 'home');
-    } else if (last.bonus) {
+      // a bonus roll only if the mover still has the turn (not on the winning or finishing move)
+      say(playing && ld.turnId === last.playerId ? '🏠 Home! Bonus roll' : '🏠 Home!', 'home');
+    } else if (last.bonus && playing && ld.turnId === last.playerId) {
       sfx.ludoBonus();
       say('🎲 Six! Bonus roll', 'bonus');
     }

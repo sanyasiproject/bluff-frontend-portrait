@@ -226,7 +226,7 @@ function SeaInner({ view, actions, bubbles, auth, sv }: PluggedTableProps & { sv
             </Sea>
           </div>
           <div className="pg-foot sb-foot">
-            {sv.powers && !t.watching && <PowersBar held={held} mode={mode} can={canFire} onPick={(p) => (setMode(p), setPicks([]))} />}
+            {sv.powers && !t.watching && !ended && <PowersBar held={held} mode={mode} can={canFire} onPick={(p) => (setMode(p), setPicks([]))} />}
             <div className={cx('sb-minis', `n${order.length}`)}>
               {order.map((id) => (
                 <button key={id} className={cx('sb-mini', id === big && 'on', id === view.meId && 'mine', !ended && !alive(id) && 'out')} onClick={() => (id === view.meId || ended ? setFollow(id) : (setTarget(id), setFollow(id)))} disabled={!ended && id !== view.meId && !alive(id)}>

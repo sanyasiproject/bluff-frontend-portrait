@@ -166,3 +166,15 @@ html {
 .modal:focus {
   outline: none;
 }
+/* in a game: toasts sit on the table's status strip (top set by Toasts), under the seat chips and above the board */
+.toasts.on-table {
+  left: 50%;
+  right: auto;
+  width: min(calc(100vw - 16px), 420px);
+  align-items: center;
+  transform: translate(-50%, -50%);
+}
+.toasts.on-table .toast {
+  max-width: 100%;
+  text-align: center;
+}

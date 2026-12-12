@@ -115,7 +115,8 @@ function CarromInner({ view, actions, bubbles, auth, cv }: PluggedTableProps & {
     else if (last.queen === 'covered') say('👑 Queen covered!', 'gold');
     else if (last.queen === 'returned') say('👑 The queen goes back to the centre', 'bad');
     else if (last.points > 0 && cv.mode === 'freestyle') say(`+${last.points}`, 'good');
-    else if (last.again) say(`${t.name(last.playerId)} ${last.playerId === view.meId ? 'shoot' : 'shoots'} again!`, 'good');
+    // only while the shooter still has the turn (not on the shot that ends a board or the game)
+    else if (last.again && t.playing && cv.turnId === last.playerId) say(`${t.name(last.playerId)} ${last.playerId === view.meId ? 'shoot' : 'shoots'} again!`, 'good');
   };
   useOnChange(cv.last?.seq ?? null, () => {
     const last = cv.last;
