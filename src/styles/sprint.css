@@ -1,20 +1,49 @@
-/* Sadak Sprint: the race map and standings, the road stage (canvas), start lights, banners, the speed dial and Nitro button. Motion: transform/opacity only */
+/* Sadak Sprint: the race path, the road stage (canvas) with the standings and speed in its corners, start lights, banners, pops, the bottom bar (Power, Nitro, Gas). Motion: transform/opacity only */
 
 .pg-table.sr-table {
   gap: 4px;
   padding-bottom: 0;
 }
+/* a slim strip: the road gets the height */
 .pg-table.sr-table > .pg-strip {
   margin: 0;
-  min-height: 38px;
+  min-height: 30px;
+}
+.sr-table .pg-strip .pg-hint {
+  padding: 4px 12px;
+  font-size: 13px;
+}
+.sr-table .pg-strip .pg-hint.mine {
+  font-size: 14px;
+  box-shadow: 0 2px 0 #b86f00;
+}
+.sr-table .pg-strip .pg-toast {
+  padding: 4px 14px;
+  font-size: 15px;
 }
 
-/* the road fills the height left between the strip and the pedals */
+/* the race path: one slim line above the road (never over it), a numbered dot per car */
+.sr-path {
+  flex: none;
+  height: 22px;
+  margin: 0 6px;
+  border-radius: 11px;
+  background: rgba(0, 0, 0, 0.3);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+.sr-path canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* the road fills the height left between the path and the pedals */
 .sr-stage {
   position: relative;
   flex: 1 1 auto;
   min-height: 220px;
-  margin: 0 8px;
+  margin: 0 6px;
   border-radius: 18px;
   overflow: hidden;
   background: #3b873b;
@@ -28,8 +57,8 @@
   -webkit-tap-highlight-color: transparent;
   cursor: pointer;
 }
-/* watchers have no pedals: keep the road off the phone's bottom edge */
-.sr-stage.watch {
+/* no pedals (watchers): keep the road off the phone's bottom edge */
+.sr-stage.bare {
   margin-bottom: max(8px, env(safe-area-inset-bottom));
 }
 .sr-road {
@@ -59,19 +88,19 @@
   }
 }
 
-/* faint arrows on each half: tap here */
+/* faint arrows on the grass beside my car: tap this half */
 .sr-taps {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 8px;
+  top: 70%;
   display: flex;
   justify-content: space-between;
-  padding: 0 16%;
+  padding: 0 2%;
   pointer-events: none;
 }
 .sr-taps span {
-  font-size: 44px;
+  font-size: 40px;
   font-weight: 900;
   line-height: 1;
   color: #fff;
@@ -196,93 +225,94 @@
   background: linear-gradient(180deg, #ff5252, #c62828);
 }
 
-/* the pedals: the speed dial and a big Nitro button at thumb height */
+/* a can taken: its name pops up over my car in the can's colour */
+.sr-pop {
+  position: absolute;
+  z-index: 3;
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow:
+    0 2px 0 rgba(0, 0, 0, 0.6),
+    0 0 10px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+  transform: translate(-50%, -150%);
+  animation: sr-pop-up 0.9s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+@keyframes sr-pop-up {
+  0% {
+    transform: translate(-50%, -60%) scale(0.4);
+    opacity: 0;
+  }
+  18% {
+    transform: translate(-50%, -110%) scale(1.15);
+    opacity: 1;
+  }
+  70% {
+    transform: translate(-50%, -150%) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -190%) scale(1);
+    opacity: 0;
+  }
+}
+
+/* Normal races: a small speed readout in the road's bottom-right corner */
+.sr-speed {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  z-index: 2;
+  display: flex;
+  align-items: baseline;
+  gap: 3px;
+  padding: 3px 9px;
+  border-radius: 10px;
+  color: #fff;
+  background: rgba(10, 12, 16, 0.42);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  pointer-events: none;
+}
+.sr-speed b {
+  font-size: 16px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.sr-speed small {
+  font-size: 10px;
+  font-weight: 700;
+  opacity: 0.75;
+}
+/* faster than cruising: amber on Gas, cyan on Nitro or Turbo */
+.sr-speed.gas b {
+  color: #ffd54f;
+}
+.sr-speed.boost b {
+  color: #18ffff;
+}
+
+/* the bottom bar at the thumbs: Power and Nitro (Super powers), Gas (every race) */
 .sr-pedals {
   display: flex;
   align-items: stretch;
-  gap: 10px;
-  padding: 6px 10px calc(8px + env(safe-area-inset-bottom));
+  gap: 8px;
+  padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
 }
-.sr-dial {
+.sr-pedal {
   position: relative;
-  flex: 0 0 86px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  padding: 4px 4px 3px;
-  border-radius: 16px;
-  background: rgba(0, 0, 0, 0.32);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
-}
-.sr-dial svg {
-  position: absolute;
-  top: 3px;
-  left: 50%;
-  width: 72px;
-  height: 45px;
-  transform: translateX(-50%);
-}
-.sr-dial-arc,
-.sr-dial-red {
-  fill: none;
-  stroke-width: 5;
-  stroke-linecap: round;
-}
-.sr-dial-arc {
-  stroke: rgba(255, 255, 255, 0.25);
-}
-.sr-dial-red {
-  stroke: #ff5252;
-}
-.sr-needle {
-  transform-box: view-box;
-  transform-origin: 40px 44px;
-  transition: transform 0.12s linear;
-}
-.sr-needle line {
-  stroke: #ffd740;
-  stroke-width: 3;
-  stroke-linecap: round;
-}
-.sr-dial-hub {
-  fill: #fff;
-}
-.sr-dial b {
-  position: relative;
-  font-size: 18px;
-  font-weight: 900;
-  line-height: 1;
-  color: #fff;
-}
-.sr-dial small {
-  position: relative;
-  font-size: 10px;
-  font-weight: 700;
-  opacity: 0.7;
-}
-.sr-dial.hot b {
-  color: #80deea;
-}
-
-.sr-nitro {
-  position: relative;
-  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 66px;
-  padding: 6px 12px 12px;
+  min-height: 58px;
+  padding: 5px 8px 11px;
   border: 0;
-  border-radius: 20px;
+  border-radius: 18px;
   overflow: hidden;
   color: #fff;
   font: inherit;
-  background: linear-gradient(180deg, #00b8d4, #2962ff);
-  box-shadow:
-    0 5px 0 #1a3a9e,
-    0 8px 18px rgba(0, 0, 0, 0.35);
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -290,16 +320,117 @@
   -webkit-tap-highlight-color: transparent;
   transition: transform 0.08s ease-out;
 }
-.sr-nitro b {
-  font-size: 21px;
+.sr-pedal b {
+  font-size: 19px;
   font-weight: 900;
+  line-height: 1.1;
   letter-spacing: 0.3px;
+  white-space: nowrap;
   text-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
 }
-.sr-nitro small {
-  font-size: 12px;
+.sr-pedal small {
+  font-size: 11px;
   font-weight: 700;
+  white-space: nowrap;
   opacity: 0.9;
+}
+.sr-pedal:disabled {
+  opacity: 0.5;
+}
+/* Gas: the big amber pedal on the right */
+.sr-gas {
+  flex: 1.3 1 0;
+  background: linear-gradient(180deg, #ffca28, #ef6c00);
+  color: #2b1600;
+  box-shadow:
+    0 5px 0 #a64b00,
+    0 8px 18px rgba(0, 0, 0, 0.35);
+}
+.sr-gas b {
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.sr-gas.held {
+  transform: translateY(4px) scale(0.98);
+  background: linear-gradient(180deg, #ffe082, #ff9100);
+  box-shadow:
+    0 1px 0 #a64b00,
+    0 4px 10px rgba(0, 0, 0, 0.3);
+}
+/* Power: the kept power's icon, tap to use; dim when empty; a bar runs down while a power works */
+.sr-power {
+  --pw: #9e9e9e;
+  flex: 0 0 72px;
+  padding-bottom: 9px;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.14);
+}
+.sr-power.ready {
+  /* older browsers without color-mix keep the first background and shadow */
+  background: rgba(36, 30, 60, 0.92);
+  box-shadow:
+    inset 0 0 0 2px var(--pw),
+    0 5px 0 rgba(0, 0, 0, 0.45);
+  background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--pw) 55%, transparent), rgba(20, 22, 30, 0.9) 75%);
+  box-shadow:
+    inset 0 0 0 2px var(--pw),
+    0 0 16px color-mix(in srgb, var(--pw) 60%, transparent),
+    0 5px 0 rgba(0, 0, 0, 0.45);
+}
+.sr-power.empty:disabled {
+  opacity: 0.6;
+}
+.sr-power.empty .sr-power-icon {
+  opacity: 0.35;
+  filter: grayscale(1);
+}
+.sr-power.running:disabled {
+  opacity: 1;
+}
+.sr-power-icon {
+  font-size: 26px;
+  line-height: 1.05;
+}
+.sr-power.ready .sr-power-icon {
+  animation: sr-fill 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.5) both;
+}
+@keyframes sr-fill {
+  from {
+    transform: scale(0.2) rotate(-25deg);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1) rotate(0);
+    opacity: 1;
+  }
+}
+.sr-power:not(:disabled):active {
+  transform: translateY(3px) scale(0.96);
+}
+.sr-power-time {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 4px;
+  height: 4px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.35);
+}
+.sr-power-time i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  transition: transform 0.1s linear;
+}
+
+/* Nitro: hold to burn fuel (Super powers) */
+.sr-nitro {
+  flex: 1 1 0;
+  background: linear-gradient(180deg, #00b8d4, #2962ff);
+  box-shadow:
+    0 5px 0 #1a3a9e,
+    0 8px 18px rgba(0, 0, 0, 0.35);
 }
 .sr-nitro.held {
   transform: translateY(4px) scale(0.98);
@@ -326,9 +457,6 @@
   box-shadow:
     0 5px 0 #263238,
     0 8px 18px rgba(0, 0, 0, 0.35);
-}
-.sr-nitro:disabled {
-  opacity: 0.5;
 }
 .sr-fuel {
   position: absolute;
@@ -373,71 +501,132 @@
     0 0 0 4px #ffd54f,
     0 0 0 5px rgba(0, 0, 0, 0.5);
 }
-/* chips: the same badge, bigger, and a flag once home */
-.pg-chip .sr-pos {
-  width: 26px;
-  height: 26px;
-  font-size: 17px;
-}
-.sr-home {
-  font-size: 15px;
-  line-height: 1;
-}
 
-/* the race map and the standings: where everyone is, in one place, above the road (never over it) */
-.sr-race {
-  flex: none;
-  margin: 0 8px;
-  padding: 1px 8px 3px;
-  border-radius: 14px;
-  background: rgba(0, 0, 0, 0.32);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+/* the standings: one small see-through list in the road's bottom-left corner, under my car (never over the road ahead) */
+.sr-standings {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: min(46%, 170px);
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  border-radius: 12px;
+  background: rgba(10, 12, 16, 0.42);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
   pointer-events: none;
 }
-.sr-map {
-  display: block;
-  width: 100%;
-  height: 34px;
-}
-.sr-standings {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  list-style: none;
-  white-space: nowrap;
+/* while I'm not steering, a row can be tapped to throw an emoji */
+.sr-standings.tap {
+  pointer-events: auto;
 }
 .sr-standings li {
+  position: relative;
+  min-width: 0;
+}
+.sr-standings li.off {
+  opacity: 0.55;
+}
+.sr-standings button {
   display: flex;
   align-items: center;
   gap: 5px;
+  width: 100%;
   min-width: 0;
-  font-size: 13px;
+  padding: 1px 5px 1px 1px;
+  border: 0;
+  border-radius: 9px;
+  font: inherit;
+  font-size: 12px;
   font-weight: 800;
-  line-height: 18px;
-  color: var(--pc);
+  line-height: 17px;
+  text-align: left;
+  color: #fff;
+  background: none;
+  cursor: pointer;
+}
+.sr-standings button:disabled {
+  color: #fff;
+  opacity: 1;
+  cursor: inherit;
+}
+.sr-standings li.me button {
+  color: var(--nt-gold-hi, #ffd54f);
+  background: rgba(255, 213, 79, 0.16);
+}
+.sr-standings .sr-pos {
+  width: 16px;
+  height: 16px;
+  font-size: 11px;
+}
+.sr-standings .sr-pos.me {
+  box-shadow:
+    0 0 0 1.5px #10131a,
+    0 0 0 3px #ffd54f;
 }
 .sr-name {
-  min-width: 2.2em;
-  max-width: 7.5em;
+  min-width: 0;
+  max-width: 6.5em;
   overflow: hidden;
+  white-space: nowrap;
   text-overflow: ellipsis;
-}
-.sr-standings li.me .sr-name {
-  font-weight: 900;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
 }
 .sr-standings small {
   flex: none;
-  font-size: 11px;
+  margin-left: auto;
+  font-size: 10.5px;
   font-weight: 800;
-  color: #fff;
   opacity: 0.85;
 }
-
-.sr-table .pg-chip.sr-first {
-  box-shadow: 0 0 14px rgba(255, 213, 79, 0.55);
+/* a chat line from that player, beside their row */
+.sr-bubble {
+  position: absolute;
+  left: calc(100% + 10px);
+  top: 50%;
+  z-index: 3;
+  width: max-content;
+  max-width: 150px;
+  padding: 4px 9px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--suit-black, #111);
+  background: var(--card-face, #fff);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  transform: translate(0, -50%);
+  animation: sr-bubble 4s ease forwards;
+}
+.sr-bubble::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  background: inherit;
+  transform: translateY(-50%) rotate(45deg);
+}
+@keyframes sr-bubble {
+  0% {
+    opacity: 0;
+    transform: translate(-6px, -50%) scale(0.9);
+  }
+  8%,
+  85% {
+    opacity: 1;
+    transform: translate(0, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(0, -50%) scale(1);
+  }
 }
 
 /* podium recap: name, time, hits and cans */
@@ -470,21 +659,16 @@
   opacity: 0.75;
 }
 
-/* shorter phones: smaller chip faces leave the road its height */
-@media (max-height: 760px) {
-  .pg-table.sr-table .seat.pg-chip .avatar {
-    width: 36px;
-    height: 36px;
-  }
-}
-
-/* short phones: a smaller dial and button */
+/* short phones: smaller pedals */
 @media (max-height: 700px) {
-  .sr-nitro {
-    min-height: 56px;
+  .sr-pedal {
+    min-height: 50px;
   }
-  .sr-nitro b {
-    font-size: 18px;
+  .sr-pedal b {
+    font-size: 17px;
+  }
+  .sr-power-icon {
+    font-size: 22px;
   }
   .sr-stage {
     min-height: 180px;
@@ -500,5 +684,8 @@
   }
   .sr-flash {
     display: none;
+  }
+  .sr-pedal {
+    transition: none;
   }
 }

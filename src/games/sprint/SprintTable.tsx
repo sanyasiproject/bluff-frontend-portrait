@@ -1,28 +1,51 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { cx } from '../../lib/cards';
 import { confettiAt, reducedMotion } from '../../lib/motion';
 import { serverNow } from '../../lib/serverClock';
 import { sfx, unlockAudio } from '../../lib/sounds';
 import { unlockSpeech } from '../../lib/speech';
 import { useOnChange } from '../../components/tableParts';
-import { SPRINT_FUEL_CAN, type SprintInput, type SprintView } from '../../types';
+import { SPRINT_FUEL_CAN, type SprintHeld, type SprintInput, type SprintView } from '../../types';
 import type { PluggedTableProps } from '../registry';
-import { PartyChips, PartyEnd, partyColor, partyOrder, PartyStrip, PartyTopbar, usePartyTable, type PartyToast } from '../dots/party';
+import { PartyEnd, partyColor, partyOrder, PartyStrip, PartyTopbar, usePartyTable, type PartyToast } from '../dots/party';
+import { POWER } from './cans';
 import { Driver, type DriveEvent } from './drive';
 import { useRace } from './race';
 import { useSprintControls } from './controls';
-import { ordinal, secs, SprintBanner, SprintLights, SprintPedals } from './Parts';
+import { ordinal, secs, SprintBanner, SprintLights, SprintPedals, SprintSpeed } from './Parts';
 import { SprintPodium } from './Podium';
+import { SprintStandings } from './Standings';
 import '../../styles/ludo.css';
 import '../../styles/pgames.css';
 import '../../styles/sprint.css';
 
-// Sadak Sprint table: chips with each car's live place, the race map and standings, the bending road on a canvas (mine solid, the rest as ghosts), Nitro at the thumb
+// Sadak Sprint table: the race path above the straight road (mine solid, the rest as ghosts), a small standings list in its corner, Gas (and Power, Nitro) at the thumbs
 
 /** the road shakes after a hit */
 const SHAKE: Keyframe[] = [{ transform: 'translate(0, 0)' }, { transform: 'translate(-6px, 2px)' }, { transform: 'translate(5px, -2px)' }, { transform: 'translate(-3px, 1px)' }, { transform: 'translate(0, 0)' }];
 /** the tap hints show for the first seconds of the race */
 const HINT_MS = 5000;
+/** a kept power: the pop over my car when taken and when used */
+const KEPT: Record<SprintHeld, { ready: string; used: string }> = {
+  shield: { ready: '🛡️ Shield ready', used: '🛡️ Shield on!' },
+  jump: { ready: '🦘 Jump ready', used: '🦘 Jump!' },
+  turbo: { ready: '🚀 Turbo ready', used: '🚀 Turbo!' },
+};
+/** the status line while a power waits on the Power button */
+const READY: Record<SprintHeld, string> = {
+  shield: '🛡️ Shield ready: tap Power to use it',
+  jump: '🦘 Jump ready: tap Power to use it',
+  turbo: '🚀 Turbo ready: tap Power to use it',
+};
+const POP_MS = 900;
+
+interface Pop {
+  key: number;
+  text: string;
+  color: string;
+  x: number;
+  y: number;
+}
 
 export function SprintTable(props: PluggedTableProps) {
   const sv = props.view.plugged?.kind === 'sprint' ? props.view.plugged.sprint : null;
@@ -41,10 +64,12 @@ function SprintInner({ view, actions, bubbles, auth, sv }: PluggedTableProps & {
     return d;
   });
   useEffect(() => drive.onView(sv, serverNow()), [sv]);
+  const powers = sv.mode === 'powers';
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const mapRef = useRef<HTMLCanvasElement>(null);
+  const meAt = useRef<{ x: number; y: number } | null>(null);
   const roadRef = useRef<HTMLDivElement>(null);
-  const [held, setHeld] = useState(false);
+  const [nitro, setNitro] = useState(false);
+  const [gasOn, setGasOn] = useState(false);
   const [flash, setFlash] = useState(0);
   const [toast, setToast] = useState<PartyToast | null>(null);
   const seq = useRef(0);
@@ -54,11 +79,23 @@ function SprintInner({ view, actions, bubbles, auth, sv }: PluggedTableProps & {
     const id = window.setTimeout(() => setToast(null), 1600);
     return () => window.clearTimeout(id);
   }, [toast]);
+  const [pop, setPop] = useState<Pop | null>(null);
+  const popUp = (text: string, color: string) => {
+    const at = meAt.current;
+    if (at) setPop({ key: ++seq.current, text, color, x: at.x, y: at.y });
+  };
+  useEffect(() => {
+    if (!pop) return;
+    const id = window.setTimeout(() => setPop(null), POP_MS);
+    return () => window.clearTimeout(id);
+  }, [pop]);
+  // a Nitro can is explained in the strip once a race
+  const told = useRef(0);
 
   const seated = !t.watching && !!sv.cars[view.meId];
   const racing = t.playing && sv.phase !== 'over';
   const live = seated && racing && drive.car.finish === null;
-  const send = (i: SprintInput) => actions.gameMoveQuiet({ kind: 'sprint', move: { type: 'input', tick: i.tick, lane: i.lane, boost: i.boost } });
+  const send = (i: SprintInput) => actions.gameMoveQuiet({ kind: 'sprint', move: { type: 'input', tick: i.tick, lane: i.lane, boost: i.boost, gas: i.gas, use: i.use } });
 
   const hit = () => {
     setFlash((n) => n + 1);
@@ -78,26 +115,56 @@ function SprintInner({ view, actions, bubbles, auth, sv }: PluggedTableProps & {
       sfx.sprintSkid();
       hit();
       say("🛢️ Oil! Can't steer", 'bad');
+    } else if (e.kind === 'block') {
+      sfx.sprintBlock();
+      navigator.vibrate?.(20);
+      popUp('🛡️ Blocked!', POWER.shield.color);
+    } else if (e.kind === 'use') {
+      if (!e.power) return;
+      sfx.sprintPower(e.power);
+      navigator.vibrate?.(30);
+      popUp(KEPT[e.power].used, POWER[e.power].color);
     } else if (e.kind === 'nitro') {
       sfx.ludoBonus();
-      say(`💨 Nitro can! +${SPRINT_FUEL_CAN}`, 'good');
+      popUp('⛽ Nitro!', POWER.nitro.color);
+      if (told.current !== sv.startsAt) say(`⛽ Nitro tank +${SPRINT_FUEL_CAN}`, 'good');
+      told.current = sv.startsAt;
+    } else if (e.kind === 'shield' || e.kind === 'jump' || e.kind === 'turbo') {
+      // kept for the Power button, which fills with it
+      sfx.ludoBonus();
+      navigator.vibrate?.(20);
+      popUp(KEPT[e.kind].ready, POWER[e.kind].color);
     } else {
       sfx.ludoHome();
       navigator.vibrate?.([60, 40, 120]);
       confettiAt(t.seatEls.current.get(view.meId), { count: 40, spread: 1 });
     }
   };
-  const hud = useRace({ drive, canvas: canvasRef, map: mapRef, seated, live, colorOf, order, send, onEvent });
-  // live places: one set of numbers for the cars, the race map, the standings and the chips
+  const pathRef = useRef<HTMLCanvasElement>(null);
+  const hud = useRace({ drive, canvas: canvasRef, path: pathRef, meAt, seated, live, colorOf, order, send, onEvent });
+  // live places: one set of numbers for the cars and the standings
   const posOf = (id: string) => hud.pos[id] ?? order.indexOf(id) + 1;
   const ranked = hud.rank.length ? hud.rank : order.filter((id) => sv.cars[id]);
 
   const started = hud.now >= sv.startsAt;
   const boost = (on: boolean) => {
-    const next = on && live;
-    setHeld(on && live);
+    // Normal races have no Nitro
+    const next = on && live && powers;
+    setNitro(next);
     if (drive.boost === next) return;
     drive.boost = next;
+    drive.flushNow(serverNow(), send);
+  };
+  const gas = (on: boolean) => {
+    const next = on && live;
+    setGasOn(next);
+    if (drive.gas === next) return;
+    drive.gas = next;
+    drive.flushNow(serverNow(), send);
+  };
+  // the Power button: the kept power goes with an input on the step now
+  const use = () => {
+    if (!live || !powers || serverNow() < sv.startsAt || !drive.usePower()) return;
     drive.flushNow(serverNow(), send);
   };
   const steered = (ok: boolean) => {
@@ -110,9 +177,13 @@ function SprintInner({ view, actions, bubbles, auth, sv }: PluggedTableProps & {
     laneFrom: (base, dir) => live && serverNow() >= sv.startsAt && steered(drive.setLane(base + dir)),
     lane: () => drive.lane,
     boost,
+    gas,
+    use,
   });
   useEffect(() => {
-    if (!live) boost(false);
+    if (live) return;
+    boost(false);
+    gas(false);
   }, [live]);
   useOnChange(hud.boosting, (b) => b && sfx.sprintNitro());
 
@@ -146,9 +217,15 @@ function SprintInner({ view, actions, bubbles, auth, sv }: PluggedTableProps & {
           ? 'Waiting for the others'
           : hud.spin > 0
             ? '🌀 Spinning: no steering'
-            : 'Tap left or right to switch lanes · hold 💨 Nitro';
+            : hud.shield
+              ? '🛡️ Shield on: your next hit is blocked'
+              : hud.held
+                ? READY[hud.held]
+                : 'Tap left or right to switch lanes · hold ⏩ Gas';
   const hints = live && started && toStart > -HINT_MS;
   const km = (sv.length / 100_000).toFixed(1);
+  const pedals = seated;
+  const inRoom = (id: string) => view.players.some((p) => p.id === id);
 
   return (
     <main
@@ -158,62 +235,67 @@ function SprintInner({ view, actions, bubbles, auth, sv }: PluggedTableProps & {
         unlockSpeech();
       }}
     >
-      <PartyTopbar t={t} view={view} actions={actions} chip={<>🏎️<span>{` Sadak Sprint · ${km} km${sv.traffic === 'heavy' ? ' · Busy' : ''}`}</span></>} />
-
-      <PartyChips
-        t={t}
-        view={view}
-        bubbles={bubbles}
-        order={order}
-        colorOf={colorOf}
-        turnId={null}
-        extra={(id) => sv.places[id] === 1 && 'sr-first'}
-        tag={(id) => (
-          <>
-            <b className={cx('sr-pos', id === view.meId && 'me')} style={{ '--pc': colorOf(id) } as CSSProperties}>
-              {posOf(id)}
-            </b>
-            {finishOf(id) !== null && <span className="sr-home">🏁</span>}
-          </>
-        )}
-      />
+      <PartyTopbar t={t} view={view} actions={actions} chip={<>🏎️{powers && '⚡'}<span>{` Sadak Sprint · ${km} km${sv.traffic === 'heavy' ? ' · Busy' : ''}${powers ? ' · ⚡ Powers' : ''}`}</span></>} />
 
       <PartyStrip toast={toast} status={status} mine={live} live={live && graceLeft !== null} />
 
-      <div className="sr-race" role="group" aria-label="Race map">
-        <canvas ref={mapRef} className="sr-map" aria-hidden />
-        <ol className="sr-standings">
-          {ranked.map((id) => {
-            const f = finishOf(id);
-            return (
-              <li key={id} className={cx(id === view.meId && 'me')} style={{ '--pc': colorOf(id) } as CSSProperties}>
-                <b className={cx('sr-pos', id === view.meId && 'me')}>{posOf(id)}</b>
-                <span className="sr-name" data-no-translate={id === view.meId ? undefined : true}>
-                  {t.name(id)}
-                </span>
-                {f !== null && <small data-no-translate>{`🏁${secs(f)}`}</small>}
-              </li>
-            );
-          })}
-        </ol>
+      <div className="sr-path" role="img" aria-label="Race path">
+        <canvas ref={pathRef} aria-hidden />
       </div>
 
-      <div className={cx('sr-stage', live && 'live', !seated && 'watch')} {...zone}>
+      <div className={cx('sr-stage', live && 'live', !pedals && 'bare')} {...zone}>
         <div className="sr-road" ref={roadRef}>
           <canvas ref={canvasRef} className="sr-canvas" role="img" aria-label="The road" />
         </div>
         {flash > 0 && <span key={flash} className="sr-flash" aria-hidden />}
+        {pop && (
+          <span key={pop.key} className="sr-pop" style={{ left: pop.x, top: pop.y, color: pop.color }} aria-hidden>
+            {pop.text}
+          </span>
+        )}
         {hints && (
           <div className="sr-taps" aria-hidden>
             <span>‹</span>
             <span>›</span>
           </div>
         )}
+        <SprintStandings
+          ids={ranked}
+          meId={view.meId}
+          posOf={posOf}
+          colorOf={colorOf}
+          nameOf={t.name}
+          finishOf={finishOf}
+          bubbleOf={(id) => [...t.fresh(bubbles)].reverse().find((b) => b.from === id) ?? null}
+          seated={inRoom}
+          connected={(id) => view.players.find((p) => p.id === id)?.connected !== false}
+          tappable={!(live && started)}
+          onTap={t.setTarget}
+          rowRef={(id, el) => {
+            if (el) t.seatEls.current.set(id, el);
+            else t.seatEls.current.delete(id);
+          }}
+        />
+        {seated && <SprintSpeed speed={hud.speed} />}
         {count !== null && <SprintLights count={count} />}
         {banner && count === null && <SprintBanner {...banner} />}
       </div>
 
-      {seated && <SprintPedals speed={hud.speed} fuel={hud.fuel} boosting={hud.boosting} held={held} live={live} onBoost={boost} />}
+      {pedals && (
+        <SprintPedals
+          powers={powers}
+          live={live}
+          gas={gasOn}
+          nitro={nitro}
+          fuel={hud.fuel}
+          boosting={hud.boosting}
+          held={hud.held}
+          active={hud.active}
+          onGas={gas}
+          onBoost={boost}
+          onUse={use}
+        />
+      )}
 
       <PartyEnd t={t} view={view} actions={actions} auth={auth} podium={<SprintPodium view={view} sv={sv} order={order} colorOf={colorOf} onDone={() => t.setPodiumDone(true)} />} />
     </main>

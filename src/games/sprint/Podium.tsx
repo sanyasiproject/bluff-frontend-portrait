@@ -2,7 +2,7 @@ import type { RoomView, SprintView } from '../../types';
 import { PartyPodium } from '../dots/PartyPodium';
 import { secs } from './Parts';
 
-// Sadak Sprint game over: the server's places (ties share), each driver's time or how far they got, and the race in short
+// Sadak Sprint game over: the server's places (ties share), each driver's time or how far they got, and the race in short (cans only in Super powers races)
 
 export function SprintPodium({ view, sv, order, colorOf, onDone }: { view: RoomView; sv: SprintView; order: string[]; colorOf: (id: string) => string; onDone: () => void }) {
   const all = [...view.players, ...view.leftPlayers];
@@ -16,6 +16,8 @@ export function SprintPodium({ view, sv, order, colorOf, onDone }: { view: RoomV
     return f != null ? `🏁 ${secs(f)} s` : `Didn't finish (${pct(id)}%)`;
   };
   const hits = (id: string) => car(id)?.hits ?? 0;
+  const cans = (id: string) => car(id)?.cans ?? 0;
+  const hitLine = (id: string) => `💥 ${hits(id)} hit${hits(id) === 1 ? '' : 's'}`;
   const cleanest = ids.length > 1 ? [...ids].sort((a, b) => hits(a) - hits(b))[0] : null;
   return (
     <PartyPodium
@@ -32,7 +34,7 @@ export function SprintPodium({ view, sv, order, colorOf, onDone }: { view: RoomV
               <li key={id}>
                 <b data-no-translate>{name(id)}</b>
                 <span>{time(id)}</span>
-                <small>{`💥 ${hits(id)} hit${hits(id) === 1 ? '' : 's'} · 💨 ${car(id)?.cans ?? 0} can${(car(id)?.cans ?? 0) === 1 ? '' : 's'}`}</small>
+                <small>{sv.mode === 'powers' ? `${hitLine(id)} · ⚡ ${cans(id)} can${cans(id) === 1 ? '' : 's'}` : hitLine(id)}</small>
               </li>
             ))}
           </ul>

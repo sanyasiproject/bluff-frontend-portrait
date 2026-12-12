@@ -1,6 +1,6 @@
 import { useEffect, useRef, type PointerEvent } from 'react';
 
-// Sadak Sprint controls: tap the left or right half of the road (or swipe) for one lane over, keys on a computer
+// Sadak Sprint controls: tap the left or right half of the road (or swipe) for one lane over; keys on a computer (←/→ A/D lanes, ↑/W Gas, Space Nitro, E/Enter Power)
 
 export interface SprintKeys {
   /** one lane over: -1 left, 1 right */
@@ -10,10 +10,15 @@ export interface SprintKeys {
   /** the lane wanted now */
   lane: () => number;
   boost: (on: boolean) => void;
+  gas: (on: boolean) => void;
+  /** the Power button */
+  use: () => void;
 }
 
 const SWIPE_PX = 24;
-const BOOST_KEYS = ['Space', 'ArrowUp', 'KeyW'];
+const GAS_KEYS = ['ArrowUp', 'KeyW'];
+const BOOST_KEYS = ['Space'];
+const USE_KEYS = ['KeyE', 'Enter'];
 
 const typing = (e: KeyboardEvent) => {
   const el = e.target as HTMLElement | null;
@@ -29,9 +34,15 @@ export function useSprintControls(keys: SprintKeys) {
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
       if (typing(e)) return;
-      if (BOOST_KEYS.includes(e.code)) {
+      if (BOOST_KEYS.includes(e.code) || GAS_KEYS.includes(e.code)) {
         e.preventDefault();
-        if (!e.repeat) ref.current.boost(true);
+        if (!e.repeat) (BOOST_KEYS.includes(e.code) ? ref.current.boost : ref.current.gas)(true);
+        return;
+      }
+      // Enter on a focused button stays that button's
+      if (USE_KEYS.includes(e.code) && !(e.code === 'Enter' && (e.target as HTMLElement | null)?.closest?.('button, a'))) {
+        e.preventDefault();
+        if (!e.repeat) ref.current.use();
         return;
       }
       const dir = e.code === 'ArrowLeft' || e.code === 'KeyA' ? -1 : e.code === 'ArrowRight' || e.code === 'KeyD' ? 1 : 0;
@@ -40,11 +51,15 @@ export function useSprintControls(keys: SprintKeys) {
       if (!e.repeat) ref.current.nudge(dir);
     };
     const up = (e: KeyboardEvent) => {
-      if (!BOOST_KEYS.includes(e.code)) return;
+      const boost = BOOST_KEYS.includes(e.code);
+      if (!boost && !GAS_KEYS.includes(e.code)) return;
       if (!typing(e)) e.preventDefault();
-      ref.current.boost(false);
+      (boost ? ref.current.boost : ref.current.gas)(false);
     };
-    const off = () => ref.current.boost(false);
+    const off = () => {
+      ref.current.boost(false);
+      ref.current.gas(false);
+    };
     const hidden = () => document.hidden && off();
     window.addEventListener('keydown', down);
     window.addEventListener('keyup', up);

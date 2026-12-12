@@ -1,6 +1,6 @@
 import type { Dict, Pattern } from './types';
 
-// Sadak Sprint: catalog, lobby options, table, pedals, podium, rules, How to play pictures, profile counters (Upright)
+// Sadak Sprint: catalog, lobby options (Normal / Super powers), table, power cans, pedals, podium, rules, How to play pictures, profile counters (Upright)
 
 /** "2nd" as a place: दूसरा, and "on 2nd": दूसरे */
 const ORD: Record<string, string> = { '1': 'पहला', '2': 'दूसरा', '3': 'तीसरा', '4': 'चौथा' };
@@ -11,7 +11,11 @@ const ordOn = (n: string) => ORD_ON[n] ?? `${n}वें`;
 export const D: Dict = {
   'Sadak Sprint': 'सड़क स्प्रिंट',
   'Dodge, boost and race to the line': 'बचो, नाइट्रो लगाओ और लाइन तक दौड़ो',
+  'Three lanes, one finish line. Dodge and race': 'तीन लेन, एक फ़िनिश लाइन। बचो और दौड़ो',
   // lobby options
+  'Super powers': 'सुपर पावर',
+  'Just dodge: no cans, no Nitro': 'बस बचते चलो: न कैन, न नाइट्रो',
+  'Cans give Shield, Jump, Turbo or Nitro': 'कैन से मिलते हैं शील्ड, जंप, टर्बो या नाइट्रो',
   Short: 'छोटी',
   Long: 'लंबी',
   'About 45 seconds': 'लगभग 45 सेकंड',
@@ -23,7 +27,11 @@ export const D: Dict = {
   // table
   'Clearing the road…': 'सड़क साफ़ हो रही है…',
   'The road': 'सड़क',
-  'Race map': 'रेस का नक्शा',
+  Standings: 'रेस की स्थिति',
+  Powers: 'पावर',
+  'Race path': 'रेस का रास्ता',
+  'Tap left or right to switch lanes · hold ⏩ Gas': 'लेन बदलने के लिए बाएँ या दाएँ दबाओ · ⏩ गैस दबाए रखो',
+  'hold ⏩ Gas': '⏩ गैस दबाए रखो',
   '🚧 Cone! Slowed down': '🚧 कोन! रफ़्तार घटी',
   '🕳️ Pothole! Slowed down': '🕳️ गड्ढा! रफ़्तार घटी',
   "🛢️ Oil! Can't steer": '🛢️ तेल! स्टीयरिंग नहीं चलेगा',
@@ -33,20 +41,43 @@ export const D: Dict = {
   'Get ready: tap left or right to switch lanes': 'तैयार हो जाओ: लेन बदलने के लिए बाएँ या दाएँ दबाओ',
   'Waiting for the others': 'बाकियों का इंतज़ार',
   '🌀 Spinning: no steering': '🌀 गाड़ी घूम रही है: स्टीयरिंग बंद',
-  'Tap left or right to switch lanes · hold 💨 Nitro': 'लेन बदलने के लिए बाएँ या दाएँ दबाओ · 💨 नाइट्रो दबाए रखो',
   'Tap left or right to switch lanes': 'लेन बदलने के लिए बाएँ या दाएँ दबाओ',
-  'hold 💨 Nitro': '💨 नाइट्रो दबाए रखो',
+  '🛡️ Shield on: your next hit is blocked': '🛡️ शील्ड चालू: अगली टक्कर का असर नहीं होगा',
+  // power cans: the pops over my car (taken, used) and the line while one waits on the Power button
+  '⛽ Nitro!': '⛽ नाइट्रो!',
+  '🛡️ Shield ready': '🛡️ शील्ड तैयार',
+  '🦘 Jump ready': '🦘 जंप तैयार',
+  '🚀 Turbo ready': '🚀 टर्बो तैयार',
+  '🛡️ Shield on!': '🛡️ शील्ड चालू!',
+  '🦘 Jump!': '🦘 जंप!',
+  '🚀 Turbo!': '🚀 टर्बो!',
+  '🛡️ Blocked!': '🛡️ बच गए!',
+  '🛡️ Shield ready: tap Power to use it': '🛡️ शील्ड तैयार: इस्तेमाल के लिए पावर बटन दबाओ',
+  '🦘 Jump ready: tap Power to use it': '🦘 जंप तैयार: इस्तेमाल के लिए पावर बटन दबाओ',
+  '🚀 Turbo ready: tap Power to use it': '🚀 टर्बो तैयार: इस्तेमाल के लिए पावर बटन दबाओ',
+  // the bottom bar: Power (its kept power's name, or none), Nitro, Gas
+  Shield: 'शील्ड',
+  Jump: 'जंप',
+  Turbo: 'टर्बो',
+  'No power': 'पावर नहीं',
+  'No power yet': 'अभी कोई पावर नहीं',
+  'Use Shield': 'शील्ड इस्तेमाल करो',
+  'Use Jump': 'जंप इस्तेमाल करो',
+  'Use Turbo': 'टर्बो इस्तेमाल करो',
+  '⏩ Gas': '⏩ गैस',
+  'Hold to speed up': 'तेज़ी के लिए दबाए रखो',
+  'Hold for gas': 'गैस के लिए दबाए रखो',
   // pedals
   'km/h': 'कि.मी./घं.',
   '💨 Nitro': '💨 नाइट्रो',
   'Hold for nitro': 'नाइट्रो के लिए दबाए रखो',
-  'Empty: grab a can': 'ख़ाली: कोई कैन उठाओ',
   // podium
   '🏎️ Race recap': '🏎️ रेस का सार',
   '😇 Cleanest drive:': '😇 सबसे साफ़ ड्राइव:',
   'Cleanest drive': 'सबसे साफ़ ड्राइव',
   // How to play pictures
-  'Hold Nitro to go faster': 'तेज़ी के लिए नाइट्रो दबाए रखो',
+  'Hold Gas to go faster': 'तेज़ी के लिए गैस दबाए रखो',
+  'Super powers: take a can, tap Power': 'सुपर पावर: कैन लो, पावर बटन दबाओ',
   'Cones, potholes and oil slow you down': 'कोन, गड्ढे और तेल रफ़्तार घटाते हैं',
   'First over the line wins': 'जो पहले लाइन पार करे, वो जीते',
   // profile counters
@@ -59,18 +90,24 @@ export const D: Dict = {
   "You've already finished": 'आप पहले ही पहुँच चुके हो',
   "You're not in this race": 'आप इस रेस में नहीं हो',
   // rules sheet
-  '🏎️ 2 to 4 players race the same road at the same time. The host picks a Short, Normal or Long race and a Normal or Busy road.':
-    '🏎️ 2 से 4 खिलाड़ी एक ही सड़क पर एक साथ रेस करते हैं। होस्ट छोटी, सामान्य या लंबी रेस और सामान्य या भीड़ वाली सड़क चुनता है।',
-  '👻 Cars never crash into each other: the others show as see-through ghosts. The number on each car is its place right now, the same as on the race map.':
-    '👻 गाड़ियाँ आपस में कभी नहीं टकरातीं: बाकी गाड़ियाँ पारदर्शी परछाईं जैसी दिखती हैं। हर गाड़ी पर लिखा नंबर उसकी अभी की जगह है, रेस के नक्शे पर भी वही नंबर।',
-  '🛣️ The road bends left and right, but the car follows it by itself: you only pick a lane.':
-    '🛣️ सड़क बाएँ-दाएँ मुड़ती है, पर गाड़ी मोड़ पर ख़ुद मुड़ जाती है: आपको बस लेन चुननी है।',
-  '👆 Tap the left or right side of the road, or swipe, to move one lane. Arrow keys or A and D on a computer.':
-    '👆 एक लेन खिसकने के लिए सड़क के बाएँ या दाएँ हिस्से को दबाओ, या उँगली सरकाओ। कंप्यूटर पर तीर वाले बटन या A और D।',
-  '💨 Hold Nitro (or Space) to go faster. It burns fuel: a glowing can gives 40 more.':
-    '💨 तेज़ी के लिए नाइट्रो (या Space) दबाए रखो। इसमें ईंधन जलता है: चमकता कैन 40 और देता है।',
-  '🚧 Cones and 🕳️ potholes slow you down hard. 🛢️ Oil slows you and spins you: no steering for a second.':
-    '🚧 कोन और 🕳️ गड्ढे रफ़्तार बहुत घटाते हैं। 🛢️ तेल रफ़्तार घटाता है और गाड़ी घुमा देता है: एक सेकंड तक स्टीयरिंग बंद।',
+  '🏎️ 2 to 4 players race the same straight road at the same time. The host picks the race (Normal or Super powers), its length and a Normal or Busy road.':
+    '🏎️ 2 से 4 खिलाड़ी एक ही सीधी सड़क पर एक साथ रेस करते हैं। होस्ट रेस (सामान्य या सुपर पावर), उसकी लंबाई और सामान्य या भीड़ वाली सड़क चुनता है।',
+  '👻 Cars never crash into each other: the others show as see-through ghosts. The number on each car is its place right now, the same as on the race path above the road and in the small list in the corner.':
+    '👻 गाड़ियाँ आपस में कभी नहीं टकरातीं: बाकी गाड़ियाँ पारदर्शी परछाईं जैसी दिखती हैं। हर गाड़ी पर लिखा नंबर उसकी अभी की जगह है, सड़क के ऊपर रेस के रास्ते पर और कोने की छोटी सूची में भी वही नंबर।',
+  '👆 Tap the left or right side of the road, or swipe, to move one lane. Arrow keys ← → or A and D on a computer.':
+    '👆 एक लेन खिसकने के लिए सड़क के बाएँ या दाएँ हिस्से को दबाओ, या उँगली सरकाओ। कंप्यूटर पर ← → तीर वाले बटन या A और D।',
+  '⏩ Your car drives at 115 km/h by itself. Hold Gas (or ↑ / W) for 144 km/h.':
+    '⏩ गाड़ी अपने आप 115 कि.मी./घं. पर चलती है। गैस (या ↑ / W) दबाए रखो तो 144 कि.मी./घं.।',
+  '🚧 Cones and 🕳️ potholes slow you down hard. 🛢️ Oil slows you and spins you: no steering, Gas or Nitro for a second.':
+    '🚧 कोन और 🕳️ गड्ढे रफ़्तार बहुत घटाते हैं। 🛢️ तेल रफ़्तार घटाता है और गाड़ी घुमा देता है: एक सेकंड तक न स्टीयरिंग, न गैस, न नाइट्रो।',
+  '🛣️ Normal race: just dodge and use your Gas. No cans and no Nitro.': '🛣️ सामान्य रेस: बस बचते चलो और गैस लगाओ। न कैन, न नाइट्रो।',
+  '⚡ Super powers race: drive over a can to take it.': '⚡ सुपर पावर रेस: कैन लेने के लिए उसके ऊपर से गाड़ी निकालो।',
+  '⛽ A Nitro can fills your tank by 40 at once. Hold 💨 Nitro (or Space) for 173 km/h while the fuel lasts.':
+    '⛽ नाइट्रो कैन टैंक में तुरंत 40 भरता है। जब तक ईंधन है, 💨 नाइट्रो (या Space) दबाए रखो तो 173 कि.मी./घं.।',
+  '🛡️ 🦘 🚀 Shield, Jump and Turbo wait on the Power button: tap it (or E) when you need it. You keep one at a time; a new can replaces it.':
+    '🛡️ 🦘 🚀 शील्ड, जंप और टर्बो पावर बटन पर रुके रहते हैं: ज़रूरत हो तब उसे (या E) दबाओ। एक बार में एक ही रहता है; नया कैन पुराने की जगह ले लेता है।',
+  '🛡️ Shield: for 4 seconds your next cone, pothole or oil does nothing. 🦘 Jump: 1 second in the air, over everything. 🚀 Turbo: 173 km/h for 2 seconds, no fuel needed.':
+    '🛡️ शील्ड: 4 सेकंड तक अगला कोन, गड्ढा या तेल कुछ नहीं बिगाड़ेगा। 🦘 जंप: 1 सेकंड हवा में, सबके ऊपर से। 🚀 टर्बो: 2 सेकंड तक 173 कि.मी./घं., ईंधन की ज़रूरत नहीं।',
   '🏁 First over the line wins. Once someone finishes, the rest have 15 seconds; then whoever got furthest places higher.':
     '🏁 जो पहले लाइन पार करे, वो जीते। किसी के पहुँचते ही बाकियों के पास 15 सेकंड होते हैं; फिर जो जितना आगे पहुँचा, उतना ऊपर।',
 };
@@ -88,14 +125,13 @@ export const P: Pattern[] = [
   [/^🏁 ([\d.]+) s$/, '🏁 $1 सेकंड'],
   [/^([\d.]+) s$/, '$1 सेकंड'],
   [/^Race ends in (\d+)$/, 'रेस ख़त्म होने में $1'],
-  [/^💨 Nitro can! \+(\d+)$/, '💨 नाइट्रो कैन! +$1'],
-  [/^Sadak Sprint · ([\d.]+) km · Busy$/, 'सड़क स्प्रिंट · $1 कि.मी. · भीड़ वाली'],
-  [/^Sadak Sprint · ([\d.]+) km$/, 'सड़क स्प्रिंट · $1 कि.मी.'],
+  [/^⛽ Nitro tank \+(\d+)$/, '⛽ नाइट्रो टैंक +$1'],
+  [/^Sadak Sprint · ([\d.]+) km( · Busy)?( · ⚡ Powers)?$/, (m) => `सड़क स्प्रिंट · ${m[1]} कि.मी.${m[2] ? ' · भीड़ वाली' : ''}${m[3] ? ' · ⚡ पावर' : ''}`],
   [/^([\d.]+) km$/, '$1 कि.मी.'],
   [/^(\d+) km\/h$/, '$1 कि.मी./घं.'],
   [/^Didn't finish \((\d+)%\)$/, 'पूरी नहीं की ($1%)'],
   [/^Didn't finish \((\d+)%\) · 💥 (\d+)$/, 'पूरी नहीं की ($1%) · 💥 $2'],
-  [/^💥 (\d+) hits? · 💨 (\d+) cans?$/, '💥 $1 टक्कर · 💨 $2 कैन'],
+  [/^💥 (\d+) hits? · ⚡ (\d+) cans?$/, '💥 $1 टक्कर · ⚡ $2 कैन'],
   [/^💥 (\d+) hits?$/, '💥 $1 टक्कर'],
   [/^💨 (\d+) cans?$/, '💨 $1 कैन'],
 ];

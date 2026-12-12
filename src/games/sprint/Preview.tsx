@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { SPRINT_LENGTHS, type PluggedMove, type SprintLength, type SprintView } from '../../types';
+import { SPRINT_LENGTHS, type PluggedMove, type SprintLength, type SprintMode, type SprintView } from '../../types';
 import type { Auth } from '../../useAuth';
 import type { Actions } from '../../useBluff';
 import { PREVIEW_IDS, previewView } from '../previewKit';
@@ -7,7 +7,7 @@ import { SprintTable } from './SprintTable';
 import { finishedRace, startRace, takeInput, tickRace, viewOf, type FakeRace } from './fakeRace';
 
 // Dev only (?sprintPreview=1): a local race against 3 bots, no server. =2 for two cars, =over for the podium;
-// &length=short|long, &traffic=heavy, &seed=N, &lag=ms (each way, default 80) to watch the corrections work
+// Super powers by default (bots take cans and press Power), &mode=normal for a Normal race; &length=short|long, &traffic=heavy, &seed=N, &lag=ms (each way, default 80)
 
 /** the server's views go out this often */
 const PUSH_MS = 200;
@@ -19,11 +19,12 @@ export function SprintPreview({ auth, query }: { auth: Auth; query: string }) {
   const lengthId = (['short', 'normal', 'long'] as SprintLength[]).find((l) => l === p.get('length')) ?? 'normal';
   const length = SPRINT_LENGTHS[lengthId];
   const heavy = p.get('traffic') === 'heavy';
+  const raceMode: SprintMode = p.get('mode') === 'normal' ? 'normal' : 'powers';
   const lag = Math.max(0, Number(p.get('lag') ?? 80) || 0);
   const seedOf = () => Number(p.get('seed')) || Math.floor(Math.random() * 1e9);
-  const fresh = () => startRace(ids, length, heavy, seedOf(), ids.slice(1));
+  const fresh = () => startRace(ids, length, heavy, seedOf(), ids.slice(1), Date.now(), raceMode);
 
-  const [race, setRace] = useState<FakeRace>(() => (mode === 'over' ? finishedRace(ids, length, heavy, seedOf()) : fresh()));
+  const [race, setRace] = useState<FakeRace>(() => (mode === 'over' ? finishedRace(ids, length, heavy, seedOf(), raceMode) : fresh()));
   const raceRef = useRef(race);
   raceRef.current = race;
   const [sv, setSv] = useState<SprintView>(() => viewOf(race, Date.now()));
@@ -68,6 +69,6 @@ export function SprintPreview({ auth, query }: { auth: Auth; query: string }) {
     [],
   );
 
-  const view = previewView('sprint', sv, ids, { length: lengthId, traffic: heavy ? 'heavy' : 'normal' }, sv.phase === 'over' ? { places: sv.places } : null, null);
+  const view = previewView('sprint', sv, ids, { mode: raceMode, length: lengthId, traffic: heavy ? 'heavy' : 'normal' }, sv.phase === 'over' ? { places: sv.places } : null, null);
   return <SprintTable view={view} actions={actions} bubbles={[]} auth={auth} />;
 }

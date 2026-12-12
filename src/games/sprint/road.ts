@@ -1,19 +1,18 @@
-import type { SprintItem } from '../../types';
+import { isSprintPower, type SprintItem } from '../../types';
+import { paintPower } from './cans';
 import { itemsBefore } from './drive';
 
-// Sadak Sprint canvas, part 1: where things go on screen, the bending road (grass, kerbs, lanes, start and finish) and what lies on it
+// Sadak Sprint canvas, part 1: where things go on screen, the straight road (grass, kerbs, lanes, start and finish) and what lies on it
 
 /** road length shown ahead of my car's front (cm) */
 const AHEAD = 5000;
-/** the road's edges are worked out this often down the screen (px) */
-const ROW = 6;
-/** a car turns at most this much to follow a bend (rad) */
-const MAX_TURN = 1;
+/** room kept under my car (px) for the standings in the corner */
+const FOOT = 100;
 
 export interface Layout {
   w: number;
   h: number;
-  /** the road's left edge where it runs straight under the camera */
+  /** the road's left edge */
   roadL: number;
   roadW: number;
   laneW: number;
@@ -23,26 +22,22 @@ export interface Layout {
   carY: number;
   /** px per cm along the road */
   kY: number;
-  /** px the road sits sideways at a distance: its bend less the camera's */
-  off: (d: number) => number;
 }
 
-/** bend: the road's sideways bend in lane widths; camB: the bend the camera is centred on */
-export function layoutOf(w: number, h: number, bend: (d: number) => number, camB: number): Layout {
-  const roadW = Math.min(w * 0.74, 340);
+/** the road as wide as the stage allows; my car low down, with room under it for the standings */
+export function layoutOf(w: number, h: number): Layout {
+  const roadW = Math.min(w * 0.8, 360);
   const laneW = roadW / 3;
   const carW = Math.min(laneW * 0.52, 50);
   const carH = carW * 1.8;
-  const carY = Math.max(h * 0.5, Math.min(h * 0.7, h - carH - 12));
-  return { w, h, roadL: (w - roadW) / 2, roadW, laneW, carW, carH, carY, kY: carY / AHEAD, off: (d) => (bend(d) - camB) * laneW };
+  const carY = Math.max(h * 0.5, Math.min(h * 0.7, h - carH - FOOT));
+  return { w, h, roadL: (w - roadW) / 2, roadW, laneW, carW, carH, carY, kY: carY / AHEAD };
 }
 
 /** screen y of a distance along the road, with my car's front at `cam` */
 export const yOf = (L: Layout, cam: number, dist: number) => L.carY - (dist - cam) * L.kY;
-/** screen x of a sideways place (lane × 100) at a distance along the road */
-export const xOf = (L: Layout, xu: number, dist: number) => L.roadL + L.laneW * (xu / 100 + 0.5) + L.off(dist);
-/** the road's heading at a distance (rad, clockwise from straight up), for turning cars with it */
-export const turnOf = (L: Layout, dist: number) => Math.max(-MAX_TURN, Math.min(MAX_TURN, Math.atan((L.off(dist + 80) - L.off(dist - 80)) / (160 * L.kY))));
+/** screen x of a sideways place (lane × 100) */
+export const xOf = (L: Layout, xu: number) => L.roadL + L.laneW * (xu / 100 + 0.5);
 
 /** a steady 0..1 from a whole number, for scenery */
 const hash = (n: number) => {
@@ -65,11 +60,7 @@ export function rr(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.closePath();
 }
 
-// the road's left edge down the screen, refilled each frame
-let rowY = new Float32Array(0);
-let rowX = new Float32Array(0);
-
-/** the road from the bottom of the screen to the top, bending left and right */
+/** the straight road from the bottom of the screen to the top */
 export function paintRoad(ctx: CanvasRenderingContext2D, L: Layout, cam: number, length: number): void {
   const top = cam + L.carY / L.kY;
   const bottom = cam - (L.h - L.carY) / L.kY;
@@ -81,79 +72,29 @@ export function paintRoad(ctx: CanvasRenderingContext2D, L: Layout, cam: number,
   ctx.fillStyle = '#45964a';
   band(1400, (k, y0, y1) => odd(k) && ctx.fillRect(0, y0, L.w, y1 - y0));
   paintTrees(ctx, L, cam, bottom, top);
-
-  const n = Math.ceil((L.h + 2 * ROW) / ROW) + 1;
-  if (rowY.length < n) {
-    rowY = new Float32Array(n + 16);
-    rowX = new Float32Array(n + 16);
-  }
-  for (let i = 0; i < n; i++) {
-    const y = -ROW + i * ROW;
-    rowY[i] = y;
-    rowX[i] = L.roadL + L.off(cam + (L.carY - y) / L.kY);
-  }
-  const edge = (dx: number) => {
-    ctx.moveTo(rowX[0] + dx, rowY[0]);
-    for (let i = 1; i < n; i++) ctx.lineTo(rowX[i] + dx, rowY[i]);
-  };
-
+  const R = L.roadL + L.roadW;
   // red and white kerb blocks along both edges (half under the tarmac)
-  for (const white of [true, false]) {
-    ctx.beginPath();
-    for (let k = Math.floor(bottom / 500); k * 500 < top; k++) {
-      if (odd(k) !== white) continue;
-      for (const side of [0, L.roadW]) {
-        for (let j = 0; j <= 2; j++) {
-          const d = (k + j / 2) * 500;
-          const x = L.roadL + side + L.off(d);
-          if (j) ctx.lineTo(x, yOf(L, cam, d));
-          else ctx.moveTo(x, yOf(L, cam, d));
-        }
-      }
-    }
-    ctx.strokeStyle = white ? '#f4f4f4' : '#e53935';
-    ctx.lineWidth = 14;
-    ctx.stroke();
-  }
-
-  // the tarmac, darker at the sides
-  ctx.beginPath();
-  edge(0);
-  for (let i = n - 1; i >= 0; i--) ctx.lineTo(rowX[i] + L.roadW, rowY[i]);
-  ctx.closePath();
+  band(500, (k, y0, y1) => {
+    ctx.fillStyle = odd(k) ? '#f4f4f4' : '#e53935';
+    ctx.fillRect(L.roadL - 7, y0, 14, y1 - y0);
+    ctx.fillRect(R - 7, y0, 14, y1 - y0);
+  });
+  // the tarmac, darker at the sides, white edge lines
   ctx.fillStyle = '#3a4048';
-  ctx.fill();
-  ctx.save();
-  ctx.clip();
-  ctx.beginPath();
-  edge(0);
-  edge(L.roadW);
-  ctx.strokeStyle = 'rgba(0,0,0,0.2)';
-  ctx.lineWidth = L.laneW * 0.55;
-  ctx.stroke();
-  ctx.restore();
-  ctx.beginPath();
-  edge(4.5);
-  edge(L.roadW - 4.5);
-  ctx.strokeStyle = 'rgba(255,255,255,0.85)';
-  ctx.lineWidth = 3;
-  ctx.stroke();
-
+  ctx.fillRect(L.roadL, 0, L.roadW, L.h);
+  const side = L.laneW * 0.27;
+  ctx.fillStyle = 'rgba(0,0,0,0.2)';
+  ctx.fillRect(L.roadL, 0, side, L.h);
+  ctx.fillRect(R - side, 0, side, L.h);
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.fillRect(L.roadL + 3, 0, 3, L.h);
+  ctx.fillRect(R - 6, 0, 3, L.h);
   // lane dashes
-  ctx.beginPath();
-  for (let k = Math.floor(bottom / 800); k * 800 < top; k++) {
-    const d0 = k * 800;
-    const d1 = d0 + 336;
-    const x0 = L.roadL + L.off(d0);
-    const x1 = L.roadL + L.off(d1);
-    for (let i = 1; i < 3; i++) {
-      ctx.moveTo(x0 + L.laneW * i, yOf(L, cam, d0));
-      ctx.lineTo(x1 + L.laneW * i, yOf(L, cam, d1));
-    }
-  }
-  ctx.strokeStyle = 'rgba(255,255,255,0.72)';
-  ctx.lineWidth = 3;
-  ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.72)';
+  band(800, (k, _y0, y1) => {
+    const y0 = yOf(L, cam, k * 800 + 336);
+    for (let i = 1; i < 3; i++) ctx.fillRect(L.roadL + L.laneW * i - 1.5, y0, 3, y1 - y0);
+  });
   chequer(ctx, L, cam, 0, 1);
   chequer(ctx, L, cam, length, 2);
 }
@@ -163,7 +104,7 @@ function chequer(ctx: CanvasRenderingContext2D, L: Layout, cam: number, dist: nu
   const q = L.roadW / 12;
   const y = yOf(L, cam, dist);
   if (y < -q * rows - 30 || y > L.h + 4) return;
-  const left = L.roadL + L.off(dist);
+  const left = L.roadL;
   for (let r = 0; r < rows; r++)
     for (let c = 0; c < 12; c++) {
       ctx.fillStyle = (r + c) % 2 ? '#111' : '#fafafa';
@@ -179,12 +120,10 @@ function chequer(ctx: CanvasRenderingContext2D, L: Layout, cam: number, dist: nu
   }
 }
 
-/** trees on both verges, the same ones on every phone; they follow the road's bends */
+/** trees on both verges, the same ones on every phone */
 function paintTrees(ctx: CanvasRenderingContext2D, L: Layout, cam: number, bottom: number, top: number): void {
   const verge = L.roadL - 7;
   const STEP = 1100;
-  // the bends open up grass on one side: spread the trees over more than the straight verge
-  const reach = Math.max(verge, L.laneW * 1.8);
   for (let k = Math.floor(bottom / STEP) - 1; k * STEP < top + STEP; k++) {
     for (let side = 0; side < 2; side++) {
       const h = hash(k * 2 + side);
@@ -193,12 +132,10 @@ function paintTrees(ctx: CanvasRenderingContext2D, L: Layout, cam: number, botto
       const d = k * STEP + hash(k * 3 + side) * STEP * 0.6;
       const y = yOf(L, cam, d);
       if (y < -r * 2 || y > L.h + r * 2) continue;
-      // keep clear of the kerb even where the road runs at a slant
-      const slant = Math.abs(Math.tan(turnOf(L, d)));
-      const near = 7 + 4 + r * (1 + slant);
-      const span = Math.max(0, reach - near - r);
-      const left = L.roadL + L.off(d);
-      const x = side ? left + L.roadW + near + hash(k * 7 + 3) * span : left - near - hash(k * 5 + 1) * span;
+      // clear of the kerb, somewhere out on the grass
+      const near = 7 + 4 + r;
+      const span = Math.max(0, verge - near - r);
+      const x = side ? L.roadL + L.roadW + near + hash(k * 7 + 3) * span : L.roadL - near - hash(k * 5 + 1) * span;
       if (x < -r || x > L.w + r) continue;
       ctx.fillStyle = 'rgba(0,0,0,0.22)';
       ctx.beginPath();
@@ -216,20 +153,20 @@ function paintTrees(ctx: CanvasRenderingContext2D, L: Layout, cam: number, botto
   }
 }
 
-/** cones, oil, potholes and nitro cans in view; the ones my car met fly off or vanish */
+/** cones, oil, potholes and power cans in view; the ones my car met fly off or vanish */
 export function paintItems(ctx: CanvasRenderingContext2D, L: Layout, cam: number, items: readonly SprintItem[], met: Map<number, number>, now: number, reduced: boolean): void {
   const bottom = cam - (L.h - L.carY) / L.kY - 600;
   const top = cam + L.carY / L.kY + 300;
   for (let i = itemsBefore(items, bottom); i < items.length && items[i].at <= top; i++) {
     const it = items[i];
-    const cx = xOf(L, it.lane * 100, it.at);
+    const cx = xOf(L, it.lane * 100);
     const by = yOf(L, cam, it.at);
     const metAt = met.get(i);
     const age = metAt === undefined ? -1 : now - metAt;
     if (it.kind === 'cone') paintCone(ctx, L, cx, by, age, i, reduced);
     else if (it.kind === 'oil') paintOil(ctx, L, cx, by);
     else if (it.kind === 'pit') paintPit(ctx, L, cx, by);
-    else paintCan(ctx, L, cx, by, age, now, reduced);
+    else if (isSprintPower(it.kind)) paintPower(ctx, L, cx, by, it.kind, age, now, reduced);
   }
 }
 
@@ -303,45 +240,4 @@ function paintPit(ctx: CanvasRenderingContext2D, L: Layout, cx: number, by: numb
   ctx.moveTo(cx + w * 0.1, cy - h * 0.5);
   ctx.lineTo(cx + w * 0.2, cy - h * 0.75);
   ctx.stroke();
-}
-
-function paintCan(ctx: CanvasRenderingContext2D, L: Layout, cx: number, by: number, age: number, now: number, reduced: boolean): void {
-  const w = L.laneW * 0.24;
-  const h = L.laneW * 0.36;
-  const cy = by - h / 2;
-  if (age >= 0) {
-    const p = age / 380;
-    if (p >= 1 || reduced) return;
-    ctx.strokeStyle = `rgba(128,255,255,${1 - p})`;
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(cx, cy, w + p * 26, 0, Math.PI * 2);
-    ctx.stroke();
-    return;
-  }
-  const pulse = reduced ? 0.4 : 0.32 + 0.18 * Math.sin(now / 180);
-  const glow = ctx.createRadialGradient(cx, cy, 2, cx, cy, L.laneW * 0.38);
-  glow.addColorStop(0, `rgba(0,229,255,${pulse + 0.2})`);
-  glow.addColorStop(1, 'rgba(0,229,255,0)');
-  ctx.fillStyle = glow;
-  ctx.fillRect(cx - L.laneW * 0.4, cy - L.laneW * 0.4, L.laneW * 0.8, L.laneW * 0.8);
-  const body = ctx.createLinearGradient(cx - w / 2, 0, cx + w / 2, 0);
-  body.addColorStop(0, '#00b8d4');
-  body.addColorStop(0.45, '#80deea');
-  body.addColorStop(1, '#2962ff');
-  ctx.fillStyle = body;
-  rr(ctx, cx - w / 2, cy - h / 2, w, h, w * 0.25);
-  ctx.fill();
-  ctx.fillStyle = '#263238';
-  ctx.fillRect(cx - w * 0.22, cy - h / 2 - 3, w * 0.44, 4);
-  ctx.fillStyle = '#ffeb3b';
-  ctx.beginPath();
-  ctx.moveTo(cx + w * 0.1, cy - h * 0.32);
-  ctx.lineTo(cx - w * 0.22, cy + h * 0.04);
-  ctx.lineTo(cx, cy + h * 0.04);
-  ctx.lineTo(cx - w * 0.1, cy + h * 0.32);
-  ctx.lineTo(cx + w * 0.22, cy - h * 0.06);
-  ctx.lineTo(cx, cy - h * 0.06);
-  ctx.closePath();
-  ctx.fill();
 }

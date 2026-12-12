@@ -143,9 +143,9 @@ const RULE_PICS: Partial<Record<GameKind, [string, string][]>> = {
   ],
   sprint: [
     ['👆', 'Tap left or right to switch lanes'],
-    ['💨', 'Hold Nitro to go faster'],
+    ['⏩', 'Hold Gas to go faster'],
+    ['⚡', 'Super powers: take a can, tap Power'],
     ['🚧', 'Cones, potholes and oil slow you down'],
-    ['🏁', 'First over the line wins'],
   ],
   uttt: [
     ['#️⃣', 'Nine small boards in one big one'],

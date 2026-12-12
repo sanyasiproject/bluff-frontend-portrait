@@ -376,6 +376,24 @@ export const sfx = {
     tone(c, 1500, 0, 0.5, { type: 'sawtooth', gain: 0.04, to: 1100 });
     tone(c, 1650, 0.05, 0.45, { type: 'square', gain: 0.02, to: 1200 });
   },
+  /** Sadak Sprint: a kept power used with the Power button (shield shimmer, jump boing, turbo whoosh) */
+  sprintPower(kind: 'shield' | 'jump' | 'turbo') {
+    const c = audio();
+    if (!c) return;
+    if (kind === 'shield') notes(c, [880, 1175, 1568], 0.06, 0.25, { type: 'triangle', gain: 0.08 });
+    else if (kind === 'jump') tone(c, 220, 0, 0.32, { type: 'sine', gain: 0.16, to: 880 });
+    else {
+      tone(c, 180, 0, 0.5, { type: 'sawtooth', gain: 0.06, to: 620 });
+      notes(c, [1047, 1568], 0.07, 0.18, { gain: 0.07 });
+    }
+  },
+  /** Sadak Sprint: my shield takes a knock, a glassy ping */
+  sprintBlock() {
+    const c = audio();
+    if (!c) return;
+    tone(c, 2400, 0, 0.3, { type: 'sine', gain: 0.07, to: 1800 });
+    tone(c, 600, 0, 0.12, { type: 'triangle', gain: 0.06, to: 300 });
+  },
   /** Darts: the throw, a quick whoosh */
   dartWhoosh() {
     const c = audio();
