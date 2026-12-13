@@ -262,10 +262,7 @@ html:root[data-ui='lobby'] .lobby-actions {
   color: var(--nt-dim);
   box-shadow: inset 0 0 0 1px var(--nt-border);
 }
-/* lobby header: room code keeps one line; the level shows on my player row */
-:root[data-ui='lobby'] .lobby-head .lv-mini {
-  display: none;
-}
+/* lobby header: room code keeps one line */
 :root[data-ui='lobby'] .lobby-head .room-code {
   font-size: 36px;
   white-space: nowrap;

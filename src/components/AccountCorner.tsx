@@ -1,6 +1,5 @@
 import { Suspense, useEffect, useState } from 'react';
 import { compactCoins } from '../lib/coins';
-import { levelOf } from '../types';
 import type { Auth } from '../useAuth';
 import type { InviteAck } from '../useBluff';
 import { useOnlineFriends } from '../lib/onlineFriends';
@@ -10,6 +9,7 @@ import { FriendsSheet } from './FriendsSheet';
 import { LazyProfilePage } from '../lazyScreens';
 import { Avatar } from './Avatar';
 import { Icon } from '../art/icons';
+import { BUSY_COUNTS, HOME_BUSY } from './homeBusy';
 
 type Sheet = 'login' | 'register' | 'profile' | 'friends';
 
@@ -21,13 +21,13 @@ interface Props {
   roomCode?: string;
   onInvite?: (userId: string) => Promise<InviteAck | null>;
   onJoin?: (userId: string, watch: boolean) => Promise<boolean>;
-  /** the green online-friends count; off where the screen has its own Friends button (lobby) */
+  /** friends online in the Friends pill; off where the screen has its own Friends button (lobby: the pill shows only unread messages) */
   showOnline?: boolean;
   /** shows a line after Forgot password logs in */
   onToast?: (text: string) => void;
 }
 
-/** top-right corner: coins + avatar that opens the profile page, or a Log in button for guests */
+/** top-right corner: one Friends pill (friends online, unread messages), then coins + avatar that opens the profile page; guests see only Log in */
 export function AccountCorner({ auth, onOpenAdmin, roomCode, onInvite, onJoin, showOnline = true, onToast }: Props) {
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [loginHint, setLoginHint] = useState(false);
@@ -38,26 +38,36 @@ export function AccountCorner({ auth, onOpenAdmin, roomCode, onInvite, onJoin, s
   }, [loginHint]);
   const friends = useOnlineFriends(auth.user && showOnline ? auth.token : null);
   // friends' and support chats' unread messages together
-  const unreadCount = unreadTotal(useDmUnread(auth.user ? auth.token : null));
+  const unread = unreadTotal(useDmUnread(auth.user ? auth.token : null));
+  const unreadCount = HOME_BUSY ? BUSY_COUNTS.unread : unread;
   const close = () => setSheet(null);
   // a cached account shows while the saved login is still being checked
   if (!auth.accountsOn || (auth.checking && !auth.user)) return null;
 
   const user = auth.user;
-  const onlineCount = friends ? friends.filter((f) => f.online).length : 0;
+  const onlineCount = HOME_BUSY ? BUSY_COUNTS.online : friends ? friends.filter((f) => f.online).length : 0;
+  const showFriends = showOnline && onlineCount > 0;
+  // what the Friends pill says, for screen readers: friends online, then unread messages
+  const pillLabel = [showFriends && `${onlineCount} friends online`, unreadCount > 0 && `${unreadCount} unread messages`].filter(Boolean).join(' · ');
   return (
     <>
-      {/* how many friends are online; one tap opens Friends */}
-      {user && showOnline && onlineCount > 0 && (
-        <button className="online-pill" aria-label={`${onlineCount} friends online`} onClick={() => setSheet('friends')}>
-          <i className="live-dot on" aria-hidden />
-          {onlineCount}
-        </button>
-      )}
-      {/* unread private messages; one tap opens Friends, where each friend's 💬 shows theirs */}
-      {user && unreadCount > 0 && (
-        <button className="online-pill dm-pill" aria-label={`${unreadCount} unread messages`} onClick={() => setSheet('friends')}>
-          💬 {unreadCount}
+      {/* one Friends pill: friends online with the live dot, and a red 💬 badge for unread messages (friends' and support chats');
+          it opens Friends, and hides when there's nothing to show */}
+      {user && (showFriends || unreadCount > 0) && (
+        <button className={`online-pill friends-pill${showFriends ? '' : ' only-unread'}`} aria-label={pillLabel} onClick={() => setSheet('friends')}>
+          {showFriends ? (
+            <>
+              <i className="live-dot on" aria-hidden />
+              <span aria-hidden>👥 {onlineCount}</span>
+              {unreadCount > 0 && (
+                <span className="fp-unread" aria-hidden>
+                  💬 {unreadCount}
+                </span>
+              )}
+            </>
+          ) : (
+            <span aria-hidden>💬 {unreadCount}</span>
+          )}
         </button>
       )}
       {user ? (
@@ -65,10 +75,6 @@ export function AccountCorner({ auth, onOpenAdmin, roomCode, onInvite, onJoin, s
           <span className="coin-mini">
             <Icon name="coins" size={18} />
             {compactCoins(user.coins)}
-          </span>
-          <span className="lv-mini" aria-label={`Level ${levelOf(user.stats)}`}>
-            <Icon name="xp" size={16} />
-            {levelOf(user.stats)}
           </span>
           <Avatar name={user.displayName} avatar={user.avatar} size="sm" />
           {auth.friendRequests > 0 && (

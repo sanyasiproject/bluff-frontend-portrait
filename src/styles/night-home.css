@@ -92,9 +92,49 @@
   align-items: center;
   gap: 6px;
   flex: none;
+  flex-wrap: nowrap;
+}
+/* the right side never gives way: the brand takes what's left, drops its Upright tag when tight, then shrinks its name */
+.nt-brand {
+  container-type: inline-size;
+}
+.nt-brand-text {
+  flex: 1 1 auto;
+}
+@container (max-width: 190px) {
+  .nt-edition {
+    display: none;
+  }
+}
+.nt-top-right .account-btn,
+.nt-top-right .online-pill {
+  flex: none;
+  white-space: nowrap;
+}
+/* one Friends pill: friends online, and a red 💬 badge on its corner for unread messages */
+.friends-pill {
+  position: relative;
+  gap: 5px;
+  margin-right: 0;
+  white-space: nowrap;
+}
+.fp-unread {
+  position: absolute;
+  top: -9px;
+  right: -7px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1.4;
+  white-space: nowrap;
+  color: #fff;
+  background: #e53935;
+  box-shadow: 0 0 0 2px rgba(10, 6, 30, 0.8);
+  pointer-events: none;
 }
 
-/* account corner: coins, level and avatar as one glass pill */
+/* account corner: coins and avatar as one glass pill */
 :root[data-ui] .account-btn {
   gap: 6px;
   padding: 3px 3px 3px 10px;
@@ -103,8 +143,7 @@
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 4px 14px rgba(5, 2, 20, 0.35);
   color: var(--nt-text);
 }
-.coin-mini,
-.lv-mini {
+.coin-mini {
   display: inline-flex;
   align-items: center;
   gap: 3px;
@@ -114,13 +153,6 @@
 }
 :root[data-ui] .coin-mini {
   color: var(--nt-gold-hi);
-}
-.lv-mini {
-  padding: 2px 7px 2px 4px;
-  border-radius: 999px;
-  background: rgba(62, 230, 255, 0.14);
-  color: var(--nt-cyan);
-  font-size: 13px;
 }
 :root[data-ui] .online-pill {
   border-color: var(--nt-border);

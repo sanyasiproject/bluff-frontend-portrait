@@ -26,6 +26,7 @@ import { useBluff } from './useBluff';
 import { useSendLudoLook } from './games/ludo/looks';
 import { useSendGameLooks } from './lib/gameLooks';
 import { LookUnlocks } from './components/LookUnlocks';
+import { busyAuth, HOME_BUSY } from './components/homeBusy';
 import { LazyAdminPanel, LazyCrazy7Table, LazyCupsScreen, LazyLobby, LazyRangTable, LazyTable, prefetchScreens } from './lazyScreens';
 import { syncStatusBar } from './lib/statusBar';
 import { RoomVoteContext, VoteBanner } from './components/RemoveVote';
@@ -307,7 +308,7 @@ export default function App() {
         status={status}
         connectionId={connectionId}
         actions={actions}
-        auth={auth}
+        auth={HOME_BUSY ? busyAuth(auth) : auth}
         onOpenAdmin={() => setAdminOpen(true)}
         pendingWatch={pendingWatch}
         onOffline={(resume) => setOffline({ resume })}
