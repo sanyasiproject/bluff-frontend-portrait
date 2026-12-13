@@ -2,6 +2,13 @@ import type { Dict, Pattern } from './types';
 
 // Lobby: settings help, how to play, start and host tools
 export const D: Dict = {
+  // the game list for everyone but the host, and Suggest
+  'Only the host picks. Tap a game to suggest it.': 'खेल होस्ट चुनता है। सुझाने के लिए किसी खेल पर टैप करो।',
+  'Only the host picks the game.': 'खेल सिर्फ़ होस्ट चुनता है।',
+  '💬 Suggest': '💬 सुझाओ',
+  'Sent to the room': 'रूम में भेज दिया',
+  'Wait a few seconds before suggesting again': 'फिर से सुझाने से पहले कुछ सेकंड रुको',
+  New: 'नया',
   'When someone calls bluff': 'जब कोई Bluff बोले',
   'Every card of that play is turned over': 'उस चाल का हर पत्ता पलटा जाता है',
   'Pick one': 'एक चुनें',
@@ -96,6 +103,8 @@ export const D: Dict = {
 };
 
 export const P: Pattern[] = [
+  // a suggestion in the room chat (shown in Hindi where the chat isn't kept as typed)
+  [/^🎮 Let's play (.+)!$/, (m, tr) => `🎮 चलो ${tr(m[1])} खेलते हैं!`],
   // Rang's "last card" rule with the host's pick count
   [/^With 2 cards on your turn, tap 📢 Last card, then play\. Forget it and someone moves first: you pick (\d+) and miss a turn\.$/, 'अपनी बारी पर 2 पत्ते हों तो 📢 Last card दबाएँ, फिर चलें। भूले और कोई और पहले चला: आप $1 उठाएँगे और बारी छूटेगी।'],
   [/^You: (.+) · win to climb$/, 'आप: $1 · ऊपर जाने के लिए जीतें'],

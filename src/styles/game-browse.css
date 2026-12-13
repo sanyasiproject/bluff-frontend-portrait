@@ -1,0 +1,54 @@
+/* The lobby's read-only game list for non-hosts: a picked tile gets a ring and a 💬 Suggest button under it. Motion: transform/opacity only */
+
+.game-browse .gb-hint {
+  margin: 6px 0 0;
+}
+.gb-tile {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.gb-tile > .option {
+  width: 100%;
+}
+/* the game I tapped to suggest: a cyan ring, not the gold of the room's game */
+.gb-tile.picked > .option {
+  border-color: var(--nt-cyan, #40c4ff);
+}
+.gb-tile.picked .game-art-thumb {
+  opacity: 1;
+}
+.gb-suggest {
+  width: 100%;
+  animation: gb-in 0.25s ease-out both;
+}
+.game-art-thumb .gb-new {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  font-size: 0.62rem;
+}
+.gb-note {
+  margin: 8px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--nt-gold, var(--gold));
+  animation: gb-in 0.25s ease-out both;
+}
+@keyframes gb-in {
+  from {
+    transform: translateY(-4px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gb-suggest,
+  .gb-note {
+    animation: none;
+  }
+}

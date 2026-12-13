@@ -57,6 +57,9 @@ const DartsPreview = import.meta.env.DEV ? lazy(() => import('./games/darts/Prev
 const DotsPreview = import.meta.env.DEV ? lazy(() => import('./games/dots/Preview').then((m) => ({ default: m.DotsPreview }))) : null;
 const ColorWarPreview = import.meta.env.DEV ? lazy(() => import('./games/colorwar/Preview').then((m) => ({ default: m.ColorWarPreview }))) : null;
 const partyPreview = import.meta.env.DEV ? (['darts', 'dots', 'colorwar'] as const).find((k) => new URLSearchParams(location.search).has(`${k}Preview`)) : undefined;
+// dev only: ?lobbyPreview=player|watch shows the lobby as a non-host, no server (components/LobbyPreview.tsx)
+const LobbyPreview = import.meta.env.DEV ? lazy(() => import('./components/LobbyPreview').then((m) => ({ default: m.LobbyPreview }))) : null;
+const lobbyPreview = import.meta.env.DEV ? new URLSearchParams(location.search).get('lobbyPreview') : null;
 // dev only: ?art=1 shows the night-theme art gallery
 const ArtGallery = import.meta.env.DEV ? lazy(() => import('./art/ArtGallery').then((m) => ({ default: m.ArtGallery }))) : null;
 const artGallery = import.meta.env.DEV && new URLSearchParams(location.search).has('art');
@@ -168,7 +171,7 @@ export default function App() {
 
   // night lobby look on the hub screens; the lobby keeps the player's felt with night chrome; tables keep theirs
   const offlineUi = offline && !view ? (offlinePlaying ? 'table' : 'night') : null;
-  const ui = offlineUi === 'table' ? null : offlineUi ? 'night' : (ludoPreview || snakesPreview || rmcsPreview || fruitPreview || spikesPreview || partyPreview || chessPreview || n3Preview || g7Preview || b2Preview || cupsPreview === 'busy') && !artGallery ? null : !view || replaced ? 'night' : view.phase === 'lobby' ? 'lobby' : null;
+  const ui = lobbyPreview ? 'lobby' : offlineUi === 'table' ? null : offlineUi ? 'night' : (ludoPreview || snakesPreview || rmcsPreview || fruitPreview || spikesPreview || partyPreview || chessPreview || n3Preview || g7Preview || b2Preview || cupsPreview === 'busy') && !artGallery ? null : !view || replaced ? 'night' : view.phase === 'lobby' ? 'lobby' : null;
   useEffect(() => {
     const root = document.documentElement;
     if (ui) root.dataset.ui = ui;
@@ -177,7 +180,13 @@ export default function App() {
   }, [ui]);
 
   let screen;
-  if (artGallery && ArtGallery) {
+  if (lobbyPreview && LobbyPreview) {
+    screen = (
+      <Suspense fallback={null}>
+        <LobbyPreview auth={auth} mode={lobbyPreview} />
+      </Suspense>
+    );
+  } else if (artGallery && ArtGallery) {
     screen = (
       <Suspense fallback={null}>
         <ArtGallery />

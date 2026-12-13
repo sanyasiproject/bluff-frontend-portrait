@@ -104,6 +104,7 @@ import { chatOn, gameDefaults, gameListed, gameOpen, useAppSettings } from '../l
 import { SeasonStrip } from './SeasonStrip';
 import { GAME_UI } from '../games/registry';
 import { LobbyLookButton } from './GameLookTiles';
+import { GameBrowse, GAME_DESC } from './GameBrowse';
 
 /** per-phone voice choice; Cute is the default */
 function VoicePicker({ sample }: { sample: string }) {
@@ -304,13 +305,6 @@ function SwapPopup({ view, actions }: { view: RoomView; actions: Actions }) {
     </Backdrop>
   );
 }
-
-/** the lobby's own words for the hand-wired games; registry games use their catalog tagline */
-const GAME_DESC: Partial<Record<GameKind, string>> = {
-  bluff: 'Lie about your cards, catch the liars',
-  crazy7: 'Match suit or number; a 7 makes the next player pick 2',
-  rang: 'Match colour or number; Skip, Reverse, +2 and wilds',
-};
 
 type OptValue = string | number | boolean;
 
@@ -816,6 +810,9 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
           </ul>
         </section>
       )}
+
+      {/* everyone else sees the game list too (read only) and can suggest a game in the room chat */}
+      {!isHost && <GameBrowse view={view} />}
 
       {!isHost && (
         <section className="panel settings-summary">
