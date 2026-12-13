@@ -4,7 +4,7 @@ import { levelOf } from '../types';
 import type { Auth } from '../useAuth';
 import type { InviteAck } from '../useBluff';
 import { useOnlineFriends } from '../lib/onlineFriends';
-import { useDmUnread } from '../lib/dm';
+import { unreadTotal, useDmUnread } from '../lib/dm';
 import { AccountSheet } from './AccountSheet';
 import { FriendsSheet } from './FriendsSheet';
 import { LazyProfilePage } from '../lazyScreens';
@@ -37,7 +37,8 @@ export function AccountCorner({ auth, onOpenAdmin, roomCode, onInvite, onJoin, s
     return () => window.clearTimeout(t);
   }, [loginHint]);
   const friends = useOnlineFriends(auth.user && showOnline ? auth.token : null);
-  const unread = useDmUnread(auth.user ? auth.token : null);
+  // friends' and support chats' unread messages together
+  const unreadCount = unreadTotal(useDmUnread(auth.user ? auth.token : null));
   const close = () => setSheet(null);
   // a cached account shows while the saved login is still being checked
   if (!auth.accountsOn || (auth.checking && !auth.user)) return null;
@@ -54,9 +55,9 @@ export function AccountCorner({ auth, onOpenAdmin, roomCode, onInvite, onJoin, s
         </button>
       )}
       {/* unread private messages; one tap opens Friends, where each friend's 💬 shows theirs */}
-      {user && unread.total > 0 && (
-        <button className="online-pill dm-pill" aria-label={`${unread.total} unread messages`} onClick={() => setSheet('friends')}>
-          💬 {unread.total}
+      {user && unreadCount > 0 && (
+        <button className="online-pill dm-pill" aria-label={`${unreadCount} unread messages`} onClick={() => setSheet('friends')}>
+          💬 {unreadCount}
         </button>
       )}
       {user ? (

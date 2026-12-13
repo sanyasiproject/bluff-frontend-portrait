@@ -1,0 +1,55 @@
+import { PASSWORD_REQUEST_TEXT, type PublicUser, type SupportChat } from '../types';
+import type { Auth } from '../useAuth';
+import { Backdrop } from './Overlays';
+import { PasswordRequestCard } from './PasswordAsk';
+import { ResetPasswordForm } from './ResetPasswordForm';
+import { SupportChats } from './SupportChats';
+
+// Dev only (?homePreview=1&supportPreview=card | asked | forgot | player | admin): the password ask and support chats
+// on made-up data, no server (sending answers "No connection" or similar)
+
+const ago = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
+const msg = (from: string, to: string, text: string, h: number) => ({ id: `${from}${h}`, from, to, text, at: ago(h), read: false });
+
+/** what a player sees: two admins, one wrote back */
+const PLAYER_CHATS: SupportChat[] = [
+  { id: 'a1', username: 'neha_admin', displayName: 'Neha', avatar: null, admin: true, last: msg('a1', 'me', 'Hi! Your code is on, check Settings', 1), unread: 1, passwordRequestAt: null, open: true },
+  { id: 'a2', username: 'arjun', displayName: 'Arjun', avatar: null, admin: true, last: msg('me', 'a2', PASSWORD_REQUEST_TEXT, 2), unread: 0, passwordRequestAt: null, open: true },
+];
+/** what an admin sees: two players asked */
+const ADMIN_CHATS: SupportChat[] = [
+  { id: 'p1', username: 'ravi_07', displayName: 'Ravi', avatar: null, admin: false, last: msg('p1', 'me', PASSWORD_REQUEST_TEXT, 0.2), unread: 1, passwordRequestAt: ago(0.2), open: true },
+  { id: 'p2', username: 'meera', displayName: 'Meera Sharma', avatar: null, admin: false, last: msg('me', 'p2', 'Done, your code is 482913', 30), unread: 0, passwordRequestAt: null, open: true },
+];
+
+export function SupportPreview({ auth, mode }: { auth: Auth; mode: string }) {
+  const user = {
+    ...(auth.user ?? {}),
+    id: 'me',
+    username: 'ravi_07',
+    displayName: 'Ravi',
+    role: mode === 'admin' ? 'admin' : 'player',
+    resetCodeOn: false,
+    passwordRequestAt: mode === 'asked' ? ago(2) : null,
+  } as PublicUser;
+  const fake = { ...auth, user } as Auth;
+  const back = () => history.back();
+  if (mode === 'forgot')
+    return (
+      <Backdrop onClose={back}>
+        <ResetPasswordForm auth={fake} onDone={back} onBack={back} />
+      </Backdrop>
+    );
+  if (mode === 'player' || mode === 'admin')
+    return (
+      <Backdrop onClose={back}>
+        <h3>Friends</h3>
+        <SupportChats auth={fake} demo={mode === 'admin' ? ADMIN_CHATS : PLAYER_CHATS} />
+      </Backdrop>
+    );
+  return (
+    <main className="screen" style={{ padding: 16 }}>
+      <PasswordRequestCard auth={fake} />
+    </main>
+  );
+}

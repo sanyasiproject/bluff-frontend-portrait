@@ -30,3 +30,47 @@
   outline: 2px solid var(--gold);
   outline-offset: 2px;
 }
+
+/* support chats (an admin and a player who aren't friends): tags on the row, the last line, a closed chat's note */
+.support-tag {
+  display: inline-block;
+  margin-right: 5px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  vertical-align: 1px;
+  white-space: nowrap;
+  color: #3a2600;
+  background: #ffd54f;
+}
+.support-tag.admin {
+  color: #e3f2fd;
+  background: rgba(64, 196, 255, 0.3);
+}
+.support-last {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* the name on its own line: never squeezed by the buttons */
+.support-row .friend-name b {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.support-row .row-actions {
+  flex: none;
+}
+.support-admin {
+  min-width: 36px;
+  padding-inline: 8px;
+}
+.dm-closed {
+  text-align: center;
+}
+/* the forgot-password ask, under the reset form */
+.pw-ask-out {
+  margin-top: 4px;
+}

@@ -5,6 +5,12 @@ import { socket } from './socket';
 
 const EMPTY: DmUnreadResponse = { total: 0, byFriend: {} };
 
+/** every unread message, friends' and support chats' (an older server's total may leave support out) */
+export function unreadTotal(u: DmUnreadResponse): number {
+  const sum = (r?: Record<string, number>) => Object.values(r ?? {}).reduce((a, b) => a + b, 0);
+  return Math.max(u.total, sum(u.byFriend) + sum(u.bySupport));
+}
+
 /** one shared unread count for every screen that shows it */
 let current: DmUnreadResponse = EMPTY;
 let token: string | null = null;

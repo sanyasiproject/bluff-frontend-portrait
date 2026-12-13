@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react';
 import { errorText } from '../lib/api';
 import { RESET_CODE, type AuthResponse } from '../types';
 import type { Auth } from '../useAuth';
+import { AskAdminsLink } from './PasswordAsk';
 
 export const RESET_DONE = "Password changed. You're logged in";
 
@@ -77,6 +78,8 @@ export function ResetPasswordForm({ auth, onDone, onBack }: { auth: Auth; onDone
       <button className="btn primary block" disabled={busy || !ready}>
         {busy ? 'Please wait…' : 'Set new password'}
       </button>
+      {/* no code yet: ask every admin by username */}
+      <AskAdminsLink username={username} />
       <button type="button" className="link-btn" onClick={onBack}>
         ‹ Back to Log in
       </button>

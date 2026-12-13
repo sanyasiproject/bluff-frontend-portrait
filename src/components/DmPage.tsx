@@ -14,7 +14,11 @@ interface Props {
   auth: Auth;
   friend: { id: string; displayName: string };
   onClose: () => void;
+  /** a support chat (an admin and a player who aren't friends); a player can write back only while it's open */
+  support?: { open: boolean };
 }
+
+export const SUPPORT_CLOSED_TEXT = 'This chat closed. Request again from Settings if you still need help';
 
 const timeOf = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 const dayOf = (iso: string) => new Date(iso).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' });
@@ -26,8 +30,8 @@ const merge = (list: DirectMessage[], more: DirectMessage[]) => {
   return [...byId.values()].sort((a, b) => a.at.localeCompare(b.at));
 };
 
-/** a private 1:1 chat with a friend: bubbles, live updates, load older */
-export function DmPage({ auth, friend, onClose }: Props) {
+/** a private 1:1 chat with a friend or a support chat: bubbles, live updates, load older */
+export function DmPage({ auth, friend, onClose, support }: Props) {
   const me = auth.user?.id ?? '';
   const [messages, setMessages] = useState<DirectMessage[]>([]);
   const [more, setMore] = useState(false);
@@ -37,6 +41,8 @@ export function DmPage({ auth, friend, onClose }: Props) {
   const [error, setError] = useState('');
   // an admin switched private messages off: reading and deleting still work
   const dmOff = !chatOn('dm', useAppSettings());
+  // a closed support chat: the player reads it but can't write (admins always can)
+  const closed = !!support && !support.open && auth.user?.role !== 'admin';
   /** my message whose delete button shows */
   const [picked, setPicked] = useState<string | null>(null);
   /** my message waiting for the delete confirm */
@@ -198,7 +204,7 @@ export function DmPage({ auth, friend, onClose }: Props) {
   const left = DM_MAX_LENGTH - [...text.trim()].length;
 
   return (
-    <FullPage title={`💬 ${friend.displayName}`} onBack={onClose}>
+    <FullPage title={`${support ? '🛟' : '💬'} ${friend.displayName}`} onBack={onClose}>
       <div className="dm-thread">
         {more && (
           <button className="link-btn dm-older" onClick={() => void loadOlder()}>
@@ -244,39 +250,43 @@ export function DmPage({ auth, friend, onClose }: Props) {
         })}
         <div ref={endRef} />
       </div>
-      <form
-        className="dm-compose"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void send();
-        }}
-      >
-        {error && <p className="form-error">{error}</p>}
-        {dmOff && <p className="muted small dm-off">Private messages are turned off for now</p>}
-        <div className="dm-compose-row">
-          <textarea
-            className="input dm-input"
-            rows={1}
-            disabled={dmOff}
-            placeholder="Message"
-            aria-label={`Message ${friend.displayName}`}
-            maxLength={DM_MAX_LENGTH + 20}
-            value={text}
-            onChange={(e) => setText(e.target.value)}
-            onKeyDown={(e) => {
-              // Enter sends on a computer; Shift+Enter is a new line
-              if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
-                e.preventDefault();
-                void send();
-              }
-            }}
-          />
-          <button className="btn primary" type="submit" disabled={sending || !text.trim() || left < 0 || dmOff}>
-            Send
-          </button>
-        </div>
-        {left < 40 && <p className={cx('muted small dm-left', left < 0 && 'over')}>{left} left</p>}
-      </form>
+      {closed ? (
+        <p className="muted small dm-compose dm-closed">{SUPPORT_CLOSED_TEXT}</p>
+      ) : (
+        <form
+          className="dm-compose"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void send();
+          }}
+        >
+          {error && <p className="form-error">{error}</p>}
+          {dmOff && <p className="muted small dm-off">Private messages are turned off for now</p>}
+          <div className="dm-compose-row">
+            <textarea
+              className="input dm-input"
+              rows={1}
+              disabled={dmOff}
+              placeholder="Message"
+              aria-label={`Message ${friend.displayName}`}
+              maxLength={DM_MAX_LENGTH + 20}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              onKeyDown={(e) => {
+                // Enter sends on a computer; Shift+Enter is a new line
+                if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+                  e.preventDefault();
+                  void send();
+                }
+              }}
+            />
+            <button className="btn primary" type="submit" disabled={sending || !text.trim() || left < 0 || dmOff}>
+              Send
+            </button>
+          </div>
+          {left < 40 && <p className={cx('muted small dm-left', left < 0 && 'over')}>{left} left</p>}
+        </form>
+      )}
       {deleting && (
         <ConfirmBox
           title="Delete this message for everyone?"

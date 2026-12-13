@@ -13,6 +13,7 @@ import { LevelBadge } from './LevelBadge';
 import { Backdrop } from './Overlays';
 import { PlayerSheet } from './PlayerSheet';
 import { Avatar } from './Avatar';
+import { SupportChats } from './SupportChats';
 
 interface Props {
   auth: Auth;
@@ -335,6 +336,9 @@ export function FriendsSheet({ auth, roomCode, onInvite, onJoin, onClose }: Prop
           </ul>
         </>
       )}
+
+      {/* chats with the admins (players) or with players who asked for help (admins) */}
+      <SupportChats auth={auth} />
 
       <p className="label">
         Your friends {data ? `(${data.friends.length})` : ''}

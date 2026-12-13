@@ -21,6 +21,7 @@ import { RivalsList } from './Rivals';
 import { NameCard } from './NameCard';
 import { NotifyRow } from './NotifyRow';
 import { PasswordCard } from './PasswordCard';
+import { PasswordRequestCard } from './PasswordAsk';
 import { LangRow } from './LangRow';
 import { VoiceSettings } from './VoiceSettings';
 import { OnlineFriends } from './OnlineFriends';
@@ -320,6 +321,8 @@ export function ProfilePage({ auth, onClose, onOpenAdmin, roomCode, onInvite, on
         <div className="profile-pane" role="tabpanel">
           <NameCard auth={auth} />
           <PasswordCard auth={auth} />
+          {/* no reset code on: ask the admins for one */}
+          <PasswordRequestCard auth={auth} />
           <NotifyRow auth={auth} />
           <FriendAlertsRow auth={auth} />
           <LangRow />
