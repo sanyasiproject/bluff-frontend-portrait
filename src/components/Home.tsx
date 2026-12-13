@@ -248,8 +248,8 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
           <span className="missions-entry-emoji" aria-hidden>
             📴
           </span>
-          <span className="grow">Play offline (one phone)</span>
-          <span className="missions-pill">{offlineSaved ? 'Resume' : 'No internet'}</span>
+          <span className="grow">Play offline</span>
+          <span className="missions-pill">{offlineSaved ? 'Resume' : 'One phone'}</span>
           <span className="missions-chevron" aria-hidden>
             ›
           </span>

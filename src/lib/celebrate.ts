@@ -144,11 +144,24 @@ const memberSpot = (id: string): Element | null => {
   return host?.querySelector('.avatar') ?? host;
 };
 
-/** game over: the trophy and fireworks, a crown for each winner, 🙈 over the losers */
+/** a seat under a popup card (the game-over results): an effect there would land on the card's names */
+function underCard(el: Element | null): boolean {
+  const r = el?.getBoundingClientRect();
+  if (!r || r.width === 0) return false;
+  const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+  return !!top?.closest('.modal, .sheet');
+}
+
+/** game over: the trophy and fireworks, a crown for each winner, 🙈 over the losers (only on seats the card leaves in view) */
 export function winnerMoment(winnerIds: string[], loserIds: string[]): void {
   if (reducedMotion() || winnerIds.length === 0) return;
   trophy();
   fireworks();
-  winnerIds.forEach((id, i) => crownOn(memberSpot(id), 500 + i * 200));
-  loserIds.forEach((id, i) => monkeyRain(memberSpot(id), 700 + i * 150));
+  const seat = (id: string) => {
+    const el = memberSpot(id);
+    return underCard(el) ? null : el;
+  };
+  // looked up when each starts, once the card has finished popping in
+  winnerIds.forEach((id, i) => window.setTimeout(() => crownOn(seat(id)), 500 + i * 200));
+  loserIds.forEach((id, i) => window.setTimeout(() => monkeyRain(seat(id)), 700 + i * 150));
 }

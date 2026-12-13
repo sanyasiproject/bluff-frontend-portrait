@@ -556,11 +556,16 @@
   line-height: 1.15;
 }
 .home-dock.home-dock-top :is(.missions-pill, .league-pill, .shop-entry-pill) {
+  /* a long pill ("Rules · practice", Hindi) takes a second line rather than being cut */
+  display: -webkit-box;
   max-width: 100%;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  border-radius: 9px;
   font-size: 10px;
+  line-height: 1.2;
+  white-space: normal;
 }
 .home-dock.home-dock-top :is(.missions-chevron, .league-chevron, .shop-entry-chevron) {
   display: none;

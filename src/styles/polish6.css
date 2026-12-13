@@ -178,3 +178,52 @@ html {
   max-width: 100%;
   text-align: center;
 }
+
+/* lobby: the host's Room options (PIN, presets, watchers can talk) come after the game's settings, under their own heading */
+.screen.lobby > .lobby-group-title {
+  margin: 6px 4px -6px;
+  font-size: 15px;
+  opacity: 0.85;
+}
+/* lobby bar with a note over its buttons (why Start waits, a nudge): solid from just above the note, so content never reads through */
+.lobby-actions.has-note {
+  padding-top: 10px;
+  background: rgba(5, 38, 26, 0.97);
+  box-shadow: 0 -12px 18px rgba(5, 38, 26, 0.85);
+}
+html:root[data-ui='lobby'] .lobby-actions.has-note {
+  background: rgba(18, 11, 46, 0.97);
+  box-shadow: 0 -12px 18px rgba(18, 11, 46, 0.85);
+}
+/* a table's status line while an app toast sits on it: hidden outright (its own pop-in animation holds opacity, so
+   opacity can't hide it), never peeking out round the toast */
+.toast-over {
+  visibility: hidden;
+}
+/* game over: a loser's 🙈 medal peeks beside the name (the seat's 🙈 rain stays off the card) */
+.results li.loser .medal {
+  display: inline-block;
+  animation:
+    medal-in 0.7s var(--spring) calc(0.5s + var(--i, 0) * 0.1s) backwards,
+    monkey-peek 2.6s ease-in-out 1.8s 2;
+}
+@keyframes monkey-peek {
+  0%,
+  100% {
+    transform: none;
+  }
+  20% {
+    transform: rotate(-12deg) scale(1.15);
+  }
+  40% {
+    transform: rotate(10deg) scale(1.15);
+  }
+  60% {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .results li.loser .medal {
+    animation: none;
+  }
+}

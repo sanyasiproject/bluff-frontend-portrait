@@ -5,6 +5,8 @@ import type { Dict, Pattern } from './types';
 export const D: Dict = {
   '📴 Play offline': '📴 ऑफ़लाइन खेलो',
   'Play offline (one phone)': 'ऑफ़लाइन खेलो (एक फ़ोन)',
+  'Play offline': 'ऑफ़लाइन खेलो',
+  'One phone': 'एक फ़ोन',
   'No internet': 'बिना इंटरनेट',
   Resume: 'फिर शुरू',
   'No internet? Play offline': 'इंटरनेट नहीं? ऑफ़लाइन खेलो',

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react';
 import { Flyers } from './components/Flyers';
 import { FriendOnline } from './components/FriendOnline';
 import { Home } from './components/Home';
@@ -340,6 +340,10 @@ export default function App() {
 
   // a new screen or room clears a shown error
   const screenKey = !view ? (offline ? 'offline' : adminOpen ? 'admin' : cupsOpen ? 'cups' : 'home') : `${view.code}:${view.phase === 'lobby' ? 'lobby' : view.config.game}`;
+  // every screen change (Home ↔ lobby ↔ game) starts at the top: the old screen's scroll must not carry over
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [screenKey]);
   const invite = invites[invites.length - 1];
   const seatedInGame = view?.phase === 'playing' && view.players.some((p) => p.id === view.meId);
 

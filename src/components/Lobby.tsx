@@ -680,31 +680,6 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
         />
       )}
 
-      {/* host: lock with a PIN, presets */}
-      {isHost && <RoomPrivacy view={view} actions={actions} auth={auth} />}
-      {isHost && view.watchTalk !== undefined && (
-        <section className="panel">
-          <WatchTalkToggle view={view} actions={actions} />
-        </section>
-      )}
-
-      <section className="mode-row">
-        <span className="grow">{meWatching ? "You're watching" : "You're playing"}</span>
-        <div className="mini-seg" role="group" aria-label="Play or watch">
-          <button
-            className={cx(!meWatching && 'on')}
-            aria-pressed={!meWatching}
-            disabled={!!meWatching && seatsFull}
-            onClick={() => meWatching && void actions.setWatching(false)}
-          >
-            🎮 Play
-          </button>
-          <button className={cx(meWatching && 'on')} aria-pressed={!!meWatching} onClick={() => !meWatching && void actions.setWatching(true)}>
-            👀 Watch
-          </button>
-        </div>
-      </section>
-
       <section className="panel">
         <h2 className="section-title">
           Players{' '}
@@ -772,6 +747,24 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
         {isHost && view.players.length + view.watchers.length > 1 && (
           <p className="muted small tap-hint">Tap a player to see their profile or make them the host</p>
         )}
+      </section>
+
+      {/* right under the players: am I playing or watching */}
+      <section className="mode-row">
+        <span className="grow">{meWatching ? "You're watching" : "You're playing"}</span>
+        <div className="mini-seg" role="group" aria-label="Play or watch">
+          <button
+            className={cx(!meWatching && 'on')}
+            aria-pressed={!meWatching}
+            disabled={!!meWatching && seatsFull}
+            onClick={() => meWatching && void actions.setWatching(false)}
+          >
+            🎮 Play
+          </button>
+          <button className={cx(meWatching && 'on')} aria-pressed={!!meWatching} onClick={() => !meWatching && void actions.setWatching(true)}>
+            👀 Watch
+          </button>
+        </div>
       </section>
 
       {teamGame && <TeamSlots view={view} actions={actions} isHost={isHost} />}
@@ -1166,6 +1159,15 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
         </section>
       )}
 
+      {/* host: the room's own options come after the game's: lock with a PIN, presets, watchers can talk */}
+      {isHost && <h2 className="section-title lobby-group-title">Room options</h2>}
+      {isHost && <RoomPrivacy view={view} actions={actions} auth={auth} />}
+      {isHost && view.watchTalk !== undefined && (
+        <section className="panel">
+          <WatchTalkToggle view={view} actions={actions} />
+        </section>
+      )}
+
       {!rang && (
         <button className="link-btn tut-link" onClick={() => setLesson(view.config.game)}>
           📘 How to play: 1-minute practice game
@@ -1236,7 +1238,8 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
 
       <VoicePicker sample={plugged ? 'Please mera goti mat kaato' : rang ? `${me?.name ?? 'Ravi'} played a red seven. Priya is skipped` : crazy7 ? `${me?.name ?? 'Ravi'} played seven of spades. Priya picks 2` : `${me?.name ?? 'Ravi'} played four Queens`} />
 
-      <div className="lobby-actions">
+      {/* a note over the buttons (why Start waits, a nudge) gets a solid bar behind it, so nothing reads through */}
+      <div className={cx('lobby-actions', ((isHost && startBlock) || (!isHost && buzzed)) && 'has-note')}>
         {isHost ? (
           <>
             {startBlock && <p className="start-block">{startBlock}</p>}
