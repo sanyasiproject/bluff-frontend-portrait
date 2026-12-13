@@ -1,15 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
-import { DARTS_PER_TURN, dartScore, type DartsView, type PluggedMove, type PublicPlayer, type RoomView } from '../../types';
+import { type DartsView, type PluggedMove, type PublicPlayer, type RoomView } from '../../types';
 import type { Auth } from '../../useAuth';
 import type { Actions } from '../../useBluff';
 import { DartsTable } from './DartsTable';
 import { FLIGHT_LOOKS } from './flights';
+import { bullOffDone, bullOffView, IDS, settleBullOff, startView, throwDart } from './fakeDarts';
 
-// Dev only (?dartsPreview=1): a local Darts game against 3 bots, no server. ?dartsPreview=over shows the podium.
+// Dev only (?dartsPreview=1): a local Darts game against 3 bots, no server, with rounds, waiting and bull-offs (fakeDarts.ts);
+// &darts=1|2|3 darts a turn (default 1). ?dartsPreview=bulloff: a bull-off in progress, my dart decides it. ?dartsPreview=over: the podium.
 // window.dartsLeft = 40 sets my points left, to try checkouts and busts. Every seat throws a different flight design
 // (&look=1..3 turns which one is mine)
 
-const IDS = ['me', 'b1', 'b2', 'b3'];
+/** a finished bull-off picture stays this long before it settles (the server's hold) */
+const SETTLE_MS = 1600;
 const player = (id: string, name: string, bot: boolean): PublicPlayer =>
   ({
     id,
@@ -32,74 +35,13 @@ const player = (id: string, name: string, bot: boolean): PublicPlayer =>
 
 const gauss = () => Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(2 * Math.PI * Math.random());
 
-function startView(): DartsView {
-  const left = { me: 301, b1: 301, b2: 301, b3: 301 };
-  return {
-    start: 301,
-    left,
-    turnId: 'me',
-    thrown: [],
-    turnStart: 301,
-    last: null,
-    places: {},
-  };
-}
-
-function nextTurn(dv: DartsView, from: string): string | null {
-  const i = IDS.indexOf(from);
-  for (let k = 1; k <= 4; k++) {
-    const id = IDS[(i + k) % 4];
-    if (!dv.places[id]) return id;
-  }
-  return null;
-}
-
-function throwDart(dv: DartsView, ax: number, ay: number): DartsView {
-  const pid = dv.turnId!;
+/** my next dart starts from window.dartsLeft when set */
+function withTestLeft(dv: DartsView): DartsView {
   const w = window as unknown as { dartsLeft?: number };
-  if (w.dartsLeft !== undefined && pid === 'me')
-    dv = {
-      ...dv,
-      left: { ...dv.left, me: w.dartsLeft },
-      turnStart: w.dartsLeft,
-    };
+  if (w.dartsLeft === undefined || dv.turnId !== 'me' || dv.bullOff) return dv;
+  const left = w.dartsLeft;
   delete w.dartsLeft;
-  // no hand shake, like the server: the dart lands where the sweep locked (bots aim with their own noise)
-  const x = ax;
-  const y = ay;
-  const s = dartScore(x, y);
-  const was = dv.left[pid];
-  const after = was - s.score;
-  const bust = after < 0;
-  const dart = dv.thrown.length + 1;
-  const last = {
-    seq: (dv.last?.seq ?? 0) + 1,
-    playerId: pid,
-    x,
-    y,
-    ...s,
-    dart,
-    bust,
-  };
-  const left = { ...dv.left, [pid]: bust ? dv.turnStart : after };
-  const places = { ...dv.places };
-  if (after === 0) places[pid] = Object.keys(places).length + 1;
-  const next = { ...dv, left, places, last, thrown: [...dv.thrown, last] };
-  if (bust || after === 0 || dart === DARTS_PER_TURN) {
-    const live = IDS.filter((id) => !places[id]);
-    if (live.length <= 1) {
-      if (live[0]) places[live[0]] = Object.keys(places).length + 1;
-      return { ...next, turnId: null, thrown: [] };
-    }
-    const turnId = nextTurn(next, pid);
-    return {
-      ...next,
-      turnId,
-      thrown: [],
-      turnStart: turnId ? left[turnId] : 0,
-    };
-  }
-  return next;
+  return { ...dv, left: { ...dv.left, me: left }, turnStart: left };
 }
 
 /** a bot aims at treble 20, or at what finishes it */
@@ -111,16 +53,26 @@ function botAim(left: number): [number, number] {
 }
 
 export function DartsPreview({ auth }: { auth: Auth }) {
-  const [dv, setDv] = useState(startView);
+  const q = new URLSearchParams(location.search);
+  const mode = q.get('dartsPreview');
+  const perTurn = Math.max(1, Math.min(3, Number(q.get('darts')) || 1));
+  const [dv, setDv] = useState(() => (mode === 'bulloff' ? bullOffView() : startView(perTurn)));
   const ref = useRef(dv);
   ref.current = dv;
-  const over = new URLSearchParams(location.search).get('dartsPreview') === 'over';
+  const over = mode === 'over';
 
   useEffect(() => {
-    if (over || !dv.turnId || dv.turnId === 'me') return;
+    if (over || !dv.turnId) return;
+    // a finished bull-off settles after the server's hold
+    if (bullOffDone(dv)) {
+      const t = window.setTimeout(() => setDv((v) => settleBullOff(v)), SETTLE_MS);
+      return () => window.clearTimeout(t);
+    }
+    if (dv.turnId === 'me') return;
     const t = window.setTimeout(() => {
-      const [x, y] = botAim(ref.current.left[ref.current.turnId!]);
-      setDv((v) => throwDart(v, x + gauss() * 0.14, y + gauss() * 0.14));
+      const v = ref.current;
+      const [x, y] = v.bullOff ? [0, 0] : botAim(v.left[v.turnId!]);
+      setDv(throwDart(v, x + gauss() * 0.14, y + gauss() * 0.14));
     }, 1100);
     return () => window.clearTimeout(t);
   }, [dv]);
@@ -129,7 +81,7 @@ export function DartsPreview({ auth }: { auth: Auth }) {
     get: (_, key) =>
       key === 'gameMove'
         ? async (m: PluggedMove) => {
-            if (ref.current.turnId === 'me' && m.kind === 'darts') setDv(throwDart(ref.current, m.move.x, m.move.y));
+            if (ref.current.turnId === 'me' && m.kind === 'darts' && !bullOffDone(ref.current)) setDv(throwDart(withTestLeft(ref.current), m.move.x, m.move.y));
             return true;
           }
         : async () => null,
@@ -161,7 +113,7 @@ export function DartsPreview({ auth }: { auth: Auth }) {
     config: {
       game: 'darts',
       stake: 500,
-      opts: { start: 301 },
+      opts: { start: 301, darts: shown.perTurn },
       turnTimer: false,
       voice: false,
       teams: false,
