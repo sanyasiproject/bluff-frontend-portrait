@@ -105,6 +105,12 @@ export const D: Dict = {
   'This browser can’t use the mic': 'यह ब्राउज़र माइक इस्तेमाल नहीं कर सकता',
   'Allow the microphone to talk': 'बात करने के लिए माइक की इजाज़त दें',
   'Could not turn the mic on': 'माइक चालू नहीं हो पाया',
+  'Your mic stopped. Tap 🎙️ to turn it on again': 'आपका माइक बंद हो गया। फिर से चालू करने के लिए 🎙️ दबाएँ',
+  'Open the game in Chrome or Safari to use the mic': 'माइक इस्तेमाल करने के लिए गेम को Chrome या Safari में खोलें',
+  'The phone blocks the mic for this browser. Allow it in phone settings, then try again': 'फ़ोन ने इस ब्राउज़र के लिए माइक रोक रखा है। फ़ोन की सेटिंग में इजाज़त दें, फिर कोशिश करें',
+  'The mic is blocked. Allow it in your browser’s site settings, then try again': 'माइक रुका हुआ है। ब्राउज़र की साइट सेटिंग में इजाज़त दें, फिर कोशिश करें',
+  'Another app is using the mic (a call?). Close it, then try again': 'कोई और ऐप माइक इस्तेमाल कर रहा है (कॉल?)। उसे बंद करें, फिर कोशिश करें',
+  'No mic found on this device': 'इस डिवाइस पर माइक नहीं मिला',
   'Use at least one letter or number': 'कम से कम एक अक्षर या अंक लिखें',
   'A blocked word can’t be one letter repeated': 'रोका गया शब्द एक ही अक्षर दोहराकर नहीं बन सकता',
 };

@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import type { LiveVoiceJoin, RoomView, RtcSignal } from '../types';
 import { request, socket } from './socket';
+import { MIC_STOPPED_TEXT, micErrorText, micUnsupportedText } from './micError';
 import { mutedMember, onMuteChange } from './mute';
 import { chatOn, getAppSettings } from './appSettings';
 
@@ -280,6 +281,19 @@ function watchForNotice(): void {
   }, NOTICE_MS);
 }
 
+/** the phone took the mic back (a call, another app, the page put away): mic off everywhere, and the quiet line says so */
+function micEnded(stream: MediaStream): void {
+  if (micStream !== stream || !mic) return;
+  mic = false;
+  stopMic();
+  window.clearTimeout(noticeTimer);
+  if (hear) void request('voice:live', { on: true, mic: false }).catch(() => undefined);
+  for (const p of peers.values()) if (p.pc) void sendMic(p.pc);
+  if (!isOn()) turnOff(true);
+  notice = MIC_STOPPED_TEXT;
+  emit();
+}
+
 // 🔊 can come on by itself before any tap, and a phone may hold the sound back until one: the first tap starts it
 if (typeof document !== 'undefined') {
   const unlock = () => {
@@ -328,16 +342,20 @@ export async function setMic(on: boolean): Promise<string | null> {
     if (on) {
       busy = true;
       emit();
-      if (!navigator.mediaDevices?.getUserMedia) return 'This browser can’t use the mic';
+      if (!navigator.mediaDevices?.getUserMedia) return micUnsupportedText();
       try {
         micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
-      } catch {
-        return 'Allow the microphone to talk';
+      } catch (err) {
+        return micErrorText(err);
       }
+      const stream = micStream;
+      for (const t of stream.getAudioTracks()) t.addEventListener('ended', () => micEnded(stream), { once: true });
       // in voice already: just tell everyone the mic is on; otherwise join with it on
       if (!isOn()) await join(true);
       else await request('voice:live', { on: true, mic: true });
       mic = true;
+      // the "mic stopped" line goes once it's back on
+      if (notice === MIC_STOPPED_TEXT) notice = null;
       watchForNotice();
     } else {
       mic = false;
@@ -380,6 +398,8 @@ export function syncLiveVoice(view: RoomView | null): void {
     if (isOn()) turnOff(!!view);
     roomCode = view?.code ?? null;
     noticeUsed = false;
+    // the quiet line belongs to the old room
+    notice = null;
     hearOffHere = false;
     autoHeard = false;
   }

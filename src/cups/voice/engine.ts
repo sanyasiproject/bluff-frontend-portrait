@@ -2,6 +2,7 @@
 // Phones talk directly (WebRTC); only pairs where someone's mic is on connect, so big cups of listeners stay light.
 import { useSyncExternalStore } from 'react';
 import type { CupRtcSignal, CupVoiceJoin, CupVoiceState } from '../../types';
+import { MIC_STOPPED_TEXT, micErrorText, micUnsupportedText } from '../../lib/micError';
 import { cupRequest, cupUserMuted, cupVoiceOnNow, onCupEvent, onCupMuteChange, onCupReconnect } from '../kit';
 
 /** a peer still not connected after this long shows ⚠️ */
@@ -261,6 +262,20 @@ function watchForNotice(): void {
   }, NOTICE_MS);
 }
 
+/** the phone took the mic back (a call, another app, the page put away): mic off for the cup, and the quiet line says so */
+function micEnded(stream: MediaStream): void {
+  if (micStream !== stream || !mic) return;
+  mic = false;
+  stopMic();
+  window.clearTimeout(noticeTimer);
+  for (const p of peers.values()) void sendMic(p.pc);
+  // still listening: everyone sees the mic is off; otherwise cup voice goes off
+  if (hear) void join(false).then(connect).catch(() => undefined);
+  else turnOff(true);
+  notice = MIC_STOPPED_TEXT;
+  emit();
+}
+
 function turnOff(tellServer: boolean, id = cupId): void {
   hear = false;
   mic = false;
@@ -337,6 +352,8 @@ export function followCupVoice(next: string | null, me: string | null): void {
   meId = me;
   autoDone = false;
   noticeUsed = false;
+  // the quiet line belongs to the old cup
+  notice = null;
   state = null;
   emit();
   if (cupId && !autoDone) {
@@ -377,12 +394,14 @@ export async function setCupMic(on: boolean): Promise<string | null> {
     if (on) {
       busy = true;
       emit();
-      if (!navigator.mediaDevices?.getUserMedia) return 'This browser can’t use the mic';
+      if (!navigator.mediaDevices?.getUserMedia) return micUnsupportedText();
       try {
         micStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
-      } catch {
-        return 'Allow the microphone to talk';
+      } catch (err) {
+        return micErrorText(err);
       }
+      const stream = micStream;
+      for (const t of stream.getAudioTracks()) t.addEventListener('ended', () => micEnded(stream), { once: true });
       try {
         await join(true);
       } catch (err) {
@@ -390,6 +409,8 @@ export async function setCupMic(on: boolean): Promise<string | null> {
         throw err;
       }
       mic = true;
+      // the "mic stopped" line goes once it's back on
+      if (notice === MIC_STOPPED_TEXT) notice = null;
       watchForNotice();
     } else {
       mic = false;
