@@ -3,10 +3,11 @@ import { cx } from '../lib/cards';
 import type { RoomView } from '../types';
 import type { Actions } from '../useBluff';
 import { RoomVoteContext } from './RemoveVote';
+import { selfIdOf } from '../lib/seats';
 
 /** host only: "🗣️ Watchers can talk" On / Off, in the lobby and the table menu (hidden on older servers) */
 export function WatchTalkToggle({ view, actions }: { view: RoomView; actions: Actions }) {
-  if (view.meId !== view.hostId || view.watchTalk === undefined) return null;
+  if (selfIdOf(view) !== view.hostId || view.watchTalk === undefined) return null;
   const on = view.watchTalk;
   return (
     <div className="setting-row watch-talk-row">

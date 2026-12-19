@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Flyers } from './components/Flyers';
 import { FriendOnline } from './components/FriendOnline';
 import { Home } from './components/Home';
@@ -21,6 +21,7 @@ import { noteLastPlayed } from './lib/gamePick';
 import { GAME_UI } from './games/registry';
 import { prefetchGame, useIdlePrefetch } from './games/prefetch';
 import { isPlugged } from './types';
+import { pairTagOf, rememberNames, seatedIn, selfLevelOf, tableViewOf } from './lib/seats';
 import { useAuth } from './useAuth';
 import { useBluff } from './useBluff';
 import { useSendLudoLook } from './games/ludo/looks';
@@ -104,14 +105,21 @@ const cupsPreview = import.meta.env.DEV ? new URLSearchParams(location.search).g
 
 export default function App() {
   const { status, connectionId, view, notes, reactions, bubbles, flyers, invites, replaced, pendingWatch, nudged, rejoining, lost, pinAsk, actions } = useBluff();
+  // shared seats: tables play for my side's seat (meId = view.seatId) and keep me as selfId; the lobby and room chrome get the room's view
+  const tableView = useMemo(() => {
+    if (!view) return null;
+    // own names from the lobby, so a game can say "You & Asha"
+    rememberNames(view);
+    return tableViewOf(view);
+  }, [view]);
   const auth = useAuth();
   // the table theme and card back this player picked
   useLook(auth);
   // my Ludo gotis, dice and board go to the room so everyone sees them
   useSendLudoLook(view, connectionId, actions.ludoLook);
   // my looks for every other game go to the room the same way, while I'm seated
-  const seatedHere = !!view?.players.some((p) => p.id === view.meId);
-  const myRoomLevel = view?.players.find((p) => p.id === view.meId)?.level ?? 1;
+  const seatedHere = !!view && seatedIn(view);
+  const myRoomLevel = (view && selfLevelOf(view)) ?? 1;
   useSendGameLooks(view && seatedHere ? `${view.code}:${connectionId ?? ''}` : null, myRoomLevel, actions.gameLooks);
   const [adminOpen, setAdminOpen] = useState(false);
   // the offline screen; it opens again if the app was closed on it
@@ -159,6 +167,16 @@ export default function App() {
   useEffect(() => {
     if (playingGame) noteLastPlayed(playingGame);
   }, [playingGame]);
+
+  // shared seats: once per game, who plays my side with me
+  const pairTag = view?.phase === 'playing' ? pairTagOf(view) : null;
+  const pairShown = useRef<string | null>(null);
+  const pairKey = pairTag && view ? `${view.code}:${view.config.game}` : null;
+  useEffect(() => {
+    if (!pairKey || !pairTag || pairShown.current === pairKey) return;
+    pairShown.current = pairKey;
+    actions.toast(`${pairTag} · either of you can move`);
+  }, [pairKey, pairTag]);
 
   // the room's game (and each host change) starts downloading its table at once; home fetches likely ones when idle
   const roomGame = view?.config.game ?? null;
@@ -327,15 +345,15 @@ export default function App() {
     const { Table: GameTable } = GAME_UI[view.config.game];
     screen = (
       <Suspense fallback={<main className="screen center-screen">Setting up the board…</main>}>
-        <GameTable view={view} actions={actions} bubbles={bubbles} auth={auth} />
+        <GameTable view={tableView ?? view} actions={actions} bubbles={bubbles} auth={auth} />
       </Suspense>
     );
   } else if (view.config.game === 'rang') {
-    screen = <LazyRangTable view={view} actions={actions} bubbles={bubbles} auth={auth} />;
+    screen = <LazyRangTable view={tableView ?? view} actions={actions} bubbles={bubbles} auth={auth} />;
   } else if (view.config.game === 'crazy7') {
-    screen = <LazyCrazy7Table view={view} actions={actions} bubbles={bubbles} auth={auth} />;
+    screen = <LazyCrazy7Table view={tableView ?? view} actions={actions} bubbles={bubbles} auth={auth} />;
   } else {
-    screen = <LazyTable view={view} actions={actions} bubbles={bubbles} auth={auth} />;
+    screen = <LazyTable view={tableView ?? view} actions={actions} bubbles={bubbles} auth={auth} />;
   }
 
   // a new screen or room clears a shown error
@@ -345,7 +363,7 @@ export default function App() {
     window.scrollTo(0, 0);
   }, [screenKey]);
   const invite = invites[invites.length - 1];
-  const seatedInGame = view?.phase === 'playing' && view.players.some((p) => p.id === view.meId);
+  const seatedInGame = view?.phase === 'playing' && seatedIn(view);
 
   return (
     <RoomVoteContext.Provider value={view && !replaced ? { view, actions } : null}>
@@ -355,9 +373,9 @@ export default function App() {
         {import.meta.env.DEV && <CrashProbe tick={view} />}
       </ErrorBoundary>
       {/* shop win bursts and entry flashes, for both games and the lobby */}
-      <ShopFx view={replaced ? null : view} />
-      {view && !replaced && (status !== 'online' || rejoining) && <ConnOverlay view={view} />}
-      {view && !replaced && status === 'online' && <SeatHeld view={view} />}
+      <ShopFx view={replaced ? null : tableView} />
+      {tableView && !replaced && (status !== 'online' || rejoining) && <ConnOverlay view={tableView} />}
+      {tableView && !replaced && status === 'online' && <SeatHeld view={tableView} />}
       {/* a remove vote running in my room */}
       {view && !replaced && <VoteBanner view={view} actions={actions} />}
       <Toasts notes={notes} />

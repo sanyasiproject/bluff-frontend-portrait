@@ -31,6 +31,7 @@ import { SecretsReveal } from './SecretMissions';
 import { RankedLine } from './Ranked';
 import { useOffline } from '../offline/context';
 import { CupGameOverBar } from '../cups/CupGameOverBar';
+import { ownNameOf, payersOf, selfIdOf, sharesSeat } from '../lib/seats';
 
 /** open popups, newest last: Escape closes only the top one */
 const openPopups: object[] = [];
@@ -346,7 +347,7 @@ export function GameOver({ view, onLobby, onRematch, startLevel, onPickSaza, onS
   const winningTeam = view.teams && view.winnerIds.length > 0 ? (view.teams[0].includes(view.winnerIds[0]) ? '🔵' : '🟠') : null;
   // players who used Leave game are still part of this game's result
   const nameOf = (id: string) =>
-    id === view.meId ? 'You' : ([...view.players, ...view.leftPlayers].find((p) => p.id === id)?.name ?? 'Someone');
+    id === view.meId || id === selfIdOf(view) ? 'You' : ([...view.players, ...view.leftPlayers].find((p) => p.id === id)?.name ?? 'Someone');
   return (
     <Backdrop center>
       <div className="reveal gameover" ref={box}>
@@ -539,8 +540,11 @@ function CoinSummary({ view, nameOf, startLevel }: { view: RoomView; nameOf: (id
   }
   if (!view.coinResults) return <p className="muted small">Adding up coins…</p>;
 
-  const rows = view.coinResults.filter((r) => everyone.some((p) => p.id === r.playerId && p.registered));
-  const mine = view.coinResults.find((r) => r.playerId === view.meId && r.gamesToday !== null);
+  // shared seats: every partner has a row of their own, and mine is mine (not my seat's)
+  const rows = view.coinResults.filter((r) => everyone.some((p) => p.id === r.playerId && p.registered) || sharesSeat(view, r.playerId));
+  const mine = view.coinResults.find((r) => r.playerId === selfIdOf(view) && r.gamesToday !== null);
+  const shared = view.players.some((p) => p.partners?.length);
+  const rowName = (id: string) => (shared && id !== selfIdOf(view) ? (ownNameOf(view, id) ?? nameOf(id)) : nameOf(id));
   const showRows = stake > 0 || rows.some((r) => r.bonus > 0 || r.bets !== 0);
   if (!showRows && !mine) return null;
   return (
@@ -548,14 +552,14 @@ function CoinSummary({ view, nameOf, startLevel }: { view: RoomView; nameOf: (id
       <p className="label">Rewards</p>
       {stake > 0 && (
         <p className="muted small">
-          Pot 🪙 {formatCoins(stake * everyone.length)} {view.teams ? 'split by the winning team' : 'goes to the winner'}
+          Pot 🪙 {formatCoins(stake * payersOf(view))} {view.teams ? 'split by the winning team' : 'goes to the winner'}
           {view.players.some((p) => p.bot) && ' · bots win nothing, coins lost to them are gone'}
         </p>
       )}
       {showRows &&
         rows.map((r) => (
           <div key={r.playerId} className="coin-row">
-            <span className="grow">{nameOf(r.playerId)}</span>
+            <span className="grow">{rowName(r.playerId)}</span>
             {stake > 0 && (
               <span className={cx('coin-change', r.change >= 0 ? 'up' : 'down')}>
                 🪙 <Rolling value={r.change} format={signedCoins} />
@@ -590,8 +594,10 @@ export function PlayersSheet({
 }) {
   const people = [
     ...view.players.map((p) => ({ id: p.id, name: p.name, avatar: p.avatar, level: p.level, watching: false, bot: p.bot, live: p.live, mic: p.mic })),
-    ...view.watchers.map((w) => ({ id: w.id, name: w.name, avatar: w.avatar, level: w.level, watching: true, bot: false, live: w.live, mic: w.mic })),
-  ].filter((p) => p.id !== view.meId);
+    // shared seats: the people playing a seat with its owner
+    ...(view.mates ?? []).map((w) => ({ id: w.id, name: w.name, avatar: w.avatar, level: w.level, watching: false, bot: false, live: w.live, mic: w.mic })),
+    ...view.watchers.map((w) => ({ id: w.id, name: w.name, avatar: w.avatar, level: w.level, watching: !sharesSeat(view, w.id), bot: false, live: w.live, mic: w.mic })),
+  ].filter((p) => p.id !== selfIdOf(view));
   return (
     <Backdrop onClose={onClose}>
       <h3>People in this room</h3>

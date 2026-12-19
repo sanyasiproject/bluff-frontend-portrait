@@ -8,6 +8,7 @@ import { LevelBadge } from '../../components/LevelBadge';
 import { Backdrop, PlayersSheet } from '../../components/Overlays';
 import { GameMenu } from '../../components/tableParts';
 import { VoiceSettings } from '../../components/VoiceSettings';
+import { selfIdOf } from '../../lib/seats';
 
 export type Panel = 'menu' | 'people' | 'requests' | 'looks' | null;
 
@@ -25,7 +26,7 @@ export function LudoMenus({ view, actions, panel, setPanel, sound, onToggleSound
   const [confirm, setConfirm] = useState<'stop' | 'leave' | null>(null);
   const [kick, setKick] = useState<{ id: string; name: string } | null>(null);
   const me = view.players.find((p) => p.id === view.meId);
-  const isHost = view.hostId === view.meId;
+  const isHost = view.hostId === selfIdOf(view);
   const hostOffline = ![...view.players, ...view.watchers].find((p) => p.id === view.hostId)?.connected;
   const playing = view.phase === 'playing';
 

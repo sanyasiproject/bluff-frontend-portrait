@@ -30,6 +30,7 @@ import { SecretChip } from './SecretMissions';
 import { BUBBLE_MS, plural } from '../lib/common';
 import { watchNoteFor } from '../lib/watchNote';
 import { useOverHold } from '../lib/overHold';
+import { payersOf, selfIdOf, selfLevelOf, selfResultOf } from '../lib/seats';
 
 /** "7♠", "10♥" */
 const short = (c: Card) => `${c.rank}${SUIT_SYMBOL[c.suit]}`;
@@ -164,7 +165,7 @@ export function Crazy7Table({ view, actions, bubbles, auth }: { view: RoomView; 
   const playing = view.phase === 'playing';
   const myTurn = playing && !!c7 && view.turnId === view.meId;
   const turnEndsAt = useTurnEndsAt(view);
-  const isHost = view.hostId === view.meId;
+  const isHost = view.hostId === selfIdOf(view);
   // the server lets anyone stop a game whose host is offline, so it can't hang forever
   const hostOffline = ![...view.players, ...view.watchers].find((p) => p.id === view.hostId)?.connected;
   // seats start from the player after me, so the order round the table reads left to right
@@ -176,7 +177,8 @@ export function Crazy7Table({ view, actions, bubbles, auth }: { view: RoomView; 
   // players who left mid-game still count for names and the pot
   const name = (id: string | null) =>
     id === view.meId ? 'You' : ([...view.players, ...view.leftPlayers].find((p) => p.id === id)?.name ?? 'Someone');
-  const pot = view.config.stake * (view.players.length + view.leftPlayers.length);
+  // shared seats: every partner pays in too
+  const pot = view.config.stake * payersOf(view);
   const pinnedId = pinned && view.players.some((p) => p.id === pinned) ? pinned : null;
   const followId = watching ? (pinnedId ?? view.turnId ?? view.players[0]?.id ?? null) : null;
   const followed = view.players.find((p) => p.id === followId);
@@ -202,7 +204,7 @@ export function Crazy7Table({ view, actions, bubbles, auth }: { view: RoomView; 
     prevCounts.current = null;
     prevMarks.current = null;
     setActs({});
-    startLevel.current = me?.level ?? null;
+    startLevel.current = selfLevelOf(view);
     levelShown.current = false;
     // a reload or rejoin mid-game shows the table as it is
     const freshDeal = !!c7 && c7.pileCount === 1 && view.players.every((p) => p.cardCount <= view.config.handSize + 1);
@@ -289,7 +291,7 @@ export function Crazy7Table({ view, actions, bubbles, auth }: { view: RoomView; 
   useOneCardAlert(oneCard);
   /** my new level once a game lifted it; the level-up screen shows over the results */
   const [levelUp, setLevelUp] = useState<number | null>(null);
-  const myLevel = view.coinResults?.find((r) => r.playerId === view.meId)?.level ?? null;
+  const myLevel = selfResultOf(view)?.level ?? null;
   useEffect(() => {
     if (view.phase !== 'over' || levelShown.current || myLevel === null || startLevel.current === null || myLevel <= startLevel.current) return;
     levelShown.current = true;

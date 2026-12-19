@@ -30,6 +30,7 @@ import { lookOf, useLudoLook } from './looks';
 import '../../styles/ludo.css';
 import { BUBBLE_MS } from '../../lib/common';
 import { useOverHold } from '../../lib/overHold';
+import { payersOf, selfIdOf, selfLevelOf, selfResultOf } from '../../lib/seats';
 
 const MODE_NAME = { classic: 'Classic', quick: 'Quick', timed: 'Timed', master: 'Master' } as const;
 
@@ -88,7 +89,7 @@ function LudoInner({ view, actions, bubbles, auth, ld }: PluggedTableProps & { l
   const me = view.players.find((p) => p.id === view.meId);
   const watching = !me;
   const playing = view.phase === 'playing';
-  const isHost = view.hostId === view.meId;
+  const isHost = view.hostId === selfIdOf(view);
   const look = useLudoLook(me?.level ?? 1);
   // each player's own look as the room shows it; mine from this phone until the server has it
   const lookFor = (id: string | null | undefined) => (id === view.meId && !me?.ludoLook ? look : lookOf(view, id));
@@ -97,7 +98,8 @@ function LudoInner({ view, actions, bubbles, auth, ld }: PluggedTableProps & { l
   const myTurn = playing && ld.turnId === view.meId;
   const turnEndsAt = useTurnEndsAt(view);
   const name = (id: string | null | undefined) => (id === view.meId ? 'You' : ([...view.players, ...view.leftPlayers].find((p) => p.id === id)?.name ?? 'Someone'));
-  const pot = view.config.stake * (view.players.length + view.leftPlayers.length);
+  // shared seats: every partner pays in too
+  const pot = view.config.stake * payersOf(view);
   const fresh = bubbles.filter((b) => Date.now() - b.at < BUBBLE_MS);
   const bubbleOf = (id: string) => [...fresh].reverse().find((b) => b.from === id) ?? null;
   const moveFor = ld.movesFor ?? ld.turnId;
@@ -122,7 +124,7 @@ function LudoInner({ view, actions, bubbles, auth, ld }: PluggedTableProps & { l
   // a new game
   useEffect(() => {
     if (!playing) return;
-    startLevel.current = me?.level ?? null;
+    startLevel.current = selfLevelOf(view);
     setPodiumDone(false);
   }, [view.phase]);
 
@@ -178,7 +180,7 @@ function LudoInner({ view, actions, bubbles, auth, ld }: PluggedTableProps & { l
   });
   // the finished board stays a moment, past the last goti's hops, before the podium
   const results = useOverHold(view, ld.last ? moveMs(ld.last) : 0);
-  const myLevel = view.coinResults?.find((r) => r.playerId === view.meId)?.level ?? null;
+  const myLevel = selfResultOf(view)?.level ?? null;
   useEffect(() => {
     if (view.phase !== 'over' || !podiumDone || myLevel === null || startLevel.current === null || myLevel <= startLevel.current) return;
     setLevelUp(myLevel);

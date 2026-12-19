@@ -17,6 +17,8 @@ import { SeatRank } from './Ranked';
 import { RoomVoteContext, VoteRemoveButton } from './RemoveVote';
 import { WatchTalkMenuRow } from './WatchTalk';
 import { watcherMuted } from '../lib/watchTalk';
+import { pairTagOf, watchersOnly } from '../lib/seats';
+import '../styles/pairs.css';
 import { SazaTag } from './Saza';
 import { StreakMark, TurnCountdown } from './TurnTimer';
 import { CupRoomChip } from '../cups/CupRoomChip';
@@ -191,6 +193,9 @@ export function GameMenu({
 }) {
   const winner = view.players.find((p) => p.place === 1);
   const c = view.config;
+  // shared seats: watchers without seat partners, and who plays my side with me
+  const watching = watchersOnly(view).length;
+  const pairTag = pairTagOf(view);
   return (
     <Backdrop onClose={onClose}>
       <h3>Room {view.code}</h3>
@@ -211,8 +216,10 @@ export function GameMenu({
           : `${c.bluffRule === 'one' ? 'Pick one card' : 'Show all cards'}${view.kismat ? ` · 🍀 ${rankPlural(view.kismat)} wild` : c.kismat ? ' · 🍀 Kismat card' : ''}${c.seedhi ? ' · 🪜 Seedhi' : ''}`}{' '}
         ·{' '}
         {c.stake > 0 ? `🪙 ${formatCoins(c.stake)} each` : 'Free game'}
-        {view.watchers.length > 0 && ` · 👀 ${view.watchers.length} watching`}
+        {!!view.sides?.length && ' · 👥 2 per side'}
+        {watching > 0 && ` · 👀 ${watching} watching`}
       </p>
+      {pairTag && <p className="game-rules-line pair-tag-line">{pairTag}</p>}
       {children}
       <WatchTalkMenuRow />
       <div className="menu-buttons">

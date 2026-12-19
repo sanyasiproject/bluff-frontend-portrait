@@ -281,3 +281,212 @@
 .dmn-cell:disabled {
   cursor: default;
 }
+
+/* ---------- + L corners: the L piece (an SVG in its 2 x 2 box), its ghost and ring, the piece switch by the board, the rules' 4 turns ---------- */
+
+.dmn-dom.l {
+  padding: 0;
+}
+
+.dmn-dom.l::before,
+.dmn-dom.l::after {
+  content: none;
+}
+
+.dmn-l {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.5));
+}
+
+.dmn-l-body {
+  fill: var(--dc);
+}
+
+.dmn-l-rim {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.35);
+  stroke-width: 3;
+}
+
+.dmn-l-groove line {
+  stroke-linecap: round;
+}
+
+.dmn-l-groove line:first-child {
+  stroke: rgba(255, 255, 255, 0.35);
+  stroke-width: 2.5;
+}
+
+.dmn-l-groove line:last-child {
+  stroke: rgba(0, 0, 0, 0.3);
+  stroke-width: 4.5;
+}
+
+/* the ghost L: see-through in my colour with a glow */
+.dmn-l.ghost {
+  filter: drop-shadow(0 0 7px var(--dc));
+  animation: dmn-ghost 0.9s ease-in-out infinite alternate;
+}
+
+.dmn-l.ghost .dmn-l-body {
+  fill-opacity: 0.35;
+  stroke: var(--dc);
+  stroke-width: 5;
+}
+
+/* the newest L: a white ring round its outline */
+.dmn-l-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  opacity: 0.85;
+  animation: dmn-ring 1.2s ease-out 0.35s backwards;
+}
+
+.dmn-l-ring path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 4;
+}
+
+/* the end: the winner's L corners shine too */
+.dmn-dom.l.champ .dmn-l {
+  filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 6px var(--dc));
+}
+
+/* corners on: the piece switch beside the board (wide stages) or under it (tall ones) */
+.dmn-wrap.kit-col .dmn-mid,
+.dmn-wrap.kit-col .dmn-bar {
+  right: 96px;
+}
+
+.dmn-wrap.kit-row .dmn-mid {
+  bottom: 110px;
+}
+
+.dmn-kit {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.dmn-wrap.kit-col .dmn-kit {
+  top: 0;
+  right: 0;
+  bottom: 60px;
+  width: 88px;
+  flex-direction: column;
+}
+
+.dmn-wrap.kit-row .dmn-kit {
+  left: 0;
+  right: 0;
+  bottom: 60px;
+  height: 50px;
+}
+
+.dmn-pick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.45);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.18);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.15;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.12s ease;
+}
+
+.dmn-wrap.kit-col .dmn-pick {
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  min-height: 54px;
+  padding: 6px 4px;
+}
+
+.dmn-pick.on {
+  background: color-mix(in srgb, var(--dc) 30%, rgba(0, 0, 0, 0.5));
+  box-shadow: inset 0 0 0 2px var(--dc), 0 0 12px color-mix(in srgb, var(--dc) 45%, transparent);
+}
+
+.dmn-pick:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.dmn-pick:not(:disabled):active {
+  transform: scale(0.95);
+}
+
+.dmn-pick .dmn-mini {
+  font-size: 15px;
+}
+
+.dmn-l.icon {
+  position: relative;
+  inset: auto;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  filter: none;
+}
+
+/* rules: the L's 4 turns, each on a little 2 x 2 slate */
+.dmn-turns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin: 4px 0 8px;
+}
+
+.dmn-turn {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 2px;
+  width: 52px;
+  height: 52px;
+  padding: 2px;
+  border-radius: 7px;
+  background: #1c2429;
+}
+
+.dmn-turn > i {
+  border-radius: 3px;
+  background: linear-gradient(150deg, #4c5b63 0%, #37444b 60%, #2c373d 100%);
+}
+
+.dmn-turn > .dmn-l {
+  inset: 2px;
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dmn-l.ghost,
+  .dmn-l-ring,
+  .dmn-pick {
+    animation: none;
+    transition: none;
+  }
+}

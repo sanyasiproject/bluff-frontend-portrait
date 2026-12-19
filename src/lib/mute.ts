@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import type { RoomView } from '../types';
+import { selfIdOf } from './seats';
 
 // players I muted, just for me: their chat, emojis, throws and live voice don't reach me
 const KEY = 'bluff.muted';
@@ -43,8 +44,8 @@ export function setMuted(p: { id: string; username: string | null }, on: boolean
 
 /** a member of this room I muted (seated or watching) */
 export function mutedMember(view: RoomView | null | undefined, memberId: string): boolean {
-  if (!view || memberId === view.meId) return false;
-  const p = [...view.players, ...view.watchers].find((x) => x.id === memberId);
+  if (!view || memberId === selfIdOf(view)) return false;
+  const p = [...view.players, ...(view.mates ?? []), ...view.watchers].find((x) => x.id === memberId);
   return !!p && isMuted(p);
 }
 

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { chatOn, useAppSettings } from '../lib/appSettings';
 import { cx } from '../lib/cards';
 import { isMuted, useMuteVersion } from '../lib/mute';
+import { selfIdOf } from '../lib/seats';
 import { markSeen, sayInRoom, unreadOf, useRoomChatSync, useRoomMessages } from '../lib/roomChat';
 import { ROOM_CHAT_LENGTH, WATCH_TALK_TEXT, type RoomMessage, type RoomView } from '../types';
 
@@ -12,12 +13,14 @@ export function useRoomChat(view: RoomView | undefined, open: boolean): { list: 
   useRoomChatSync(view?.code ?? null);
   useMuteVersion();
   const all = useRoomMessages();
-  const list = view ? all.filter((m) => m.from === view.meId || !isMuted({ id: m.from, username: m.username })) : [];
+  // shared seats: me as a person (a table's meId is my seat)
+  const me = view ? selfIdOf(view) : '';
+  const list = view ? all.filter((m) => m.from === me || !isMuted({ id: m.from, username: m.username })) : [];
   // reading the tray counts as seen, also for lines that come in while it's open
   useEffect(() => {
     if (open) markSeen();
   }, [open, list.length]);
-  return { list, unread: view ? unreadOf(list, view.meId) : 0 };
+  return { list, unread: view ? unreadOf(list, me) : 0 };
 }
 
 /** everything said in this room, oldest first; stays scrolled to the newest line */

@@ -5,8 +5,10 @@ import { Lobby } from './Lobby';
 
 // Dev only (?lobbyPreview=player | watch, add &homePreview=1 to skip the intro): the lobby as a non-host, no server.
 // Priya hosts a Ludo room; I sit in it, or watch. Suggest needs the server, so it answers "No connection" here
+// ?lobbyPreview=pairs (or =pairs-guest): 👥 Pair up on, 5 people in 3 sides, me hosting (or Priya)
 
 export function LobbyPreview({ auth, mode }: { auth: Auth; mode: string }) {
+  if (mode.startsWith('pairs')) return <PairsPreview auth={auth} host={mode === 'pairs'} />;
   const base = previewView('ludo', null, ['me', 'b1', 'b2'], {}, null, null);
   const players = base.players.map((p) => ({ ...p, bot: false }));
   const me = players[0];
@@ -18,6 +20,25 @@ export function LobbyPreview({ auth, mode }: { auth: Auth; mode: string }) {
     plugged: null,
     players: watching ? players.slice(1) : players,
     watchers: watching ? [{ id: me.id, name: me.name, avatar: null, connected: true, username: null, level: me.level, byChoice: true }] : [],
+    watchTalk: true,
+  } as unknown as RoomView;
+  return <Lobby view={view} actions={previewActions(() => undefined)} auth={auth} />;
+}
+
+function PairsPreview({ auth, host }: { auth: Auth; host: boolean }) {
+  const ids = ['me', 'b1', 'b2', 'b3', 'b4'];
+  const base = previewView('ludo', null, ids, {}, null, null);
+  const names = ['Ravi', 'Priya', 'Raju', 'Meera', 'Asha'];
+  const players = base.players.map((p, i) => ({ ...p, name: names[i], bot: false, ready: true }));
+  const view = {
+    ...base,
+    phase: 'lobby',
+    hostId: host ? 'me' : 'b1',
+    plugged: null,
+    config: { ...base.config, pairs: true },
+    players,
+    sides: [['me', 'b1'], ['b2', 'b3'], ['b4']],
+    seatId: 'me',
     watchTalk: true,
   } as unknown as RoomView;
   return <Lobby view={view} actions={previewActions(() => undefined)} auth={auth} />;

@@ -5,6 +5,7 @@ import { useCupVoice } from '../cups/voice/engine';
 import { useAppSettings } from '../lib/appSettings';
 import { cx } from '../lib/cards';
 import { setHear, setMic, syncLiveVoice, useLiveVoice, voiceAllowed } from '../lib/liveVoice';
+import { selfIdOf } from '../lib/seats';
 import type { PublicPlayer, RoomView } from '../types';
 
 /** keeps live voice in step with the room; mounted once in App */
@@ -32,7 +33,8 @@ function RoomVoiceButtons({ view, onToast, wide }: { view: RoomView; onToast: (t
   const v = useLiveVoice();
   // re-render when the admin's voice switch changes
   useAppSettings();
-  if (!voiceAllowed(view, view.meId)) return null;
+  // shared seats: the voice is mine, not my seat's
+  if (!voiceAllowed(view, selfIdOf(view))) return null;
   const say = (err: string | null) => err && onToast(`🎙️ ${err}`);
   return (
     <div className={cx('live-voice', wide && 'wide')} role="group" aria-label="Live voice">

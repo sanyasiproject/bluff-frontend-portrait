@@ -29,6 +29,7 @@ import { isRangWild, RangSwapContext, RANG_COLOR_NAME, RANG_HEX, RangCard, RangC
 import { BUBBLE_MS, plural } from '../lib/common';
 import { watchNoteFor } from '../lib/watchNote';
 import { useOverHold } from '../lib/overHold';
+import { payersOf, selfIdOf, selfLevelOf, selfResultOf } from '../lib/seats';
 
 const MIN_SLICE = 28;
 const RATIO = 1.4;
@@ -364,7 +365,7 @@ function RangTableInner({ view, actions, bubbles, auth }: TableProps) {
   const playing = view.phase === 'playing';
   const myTurn = playing && !!rg && view.turnId === view.meId;
   const turnEndsAt = useTurnEndsAt(view);
-  const isHost = view.hostId === view.meId;
+  const isHost = view.hostId === selfIdOf(view);
   const hostOffline = ![...view.players, ...view.watchers].find((p) => p.id === view.hostId)?.connected;
   const myIndex = view.players.findIndex((p) => p.id === view.meId);
   const opponents = myIndex < 0 ? view.players : [...view.players.slice(myIndex + 1), ...view.players.slice(0, myIndex)];
@@ -372,7 +373,8 @@ function RangTableInner({ view, actions, bubbles, auth }: TableProps) {
   const nextId = myIndex < 0 ? null : ((rg?.dir === -1 ? [...opponents].reverse() : opponents).find((p) => p.cardCount > 0 && !p.place)?.id ?? null);
   const name = (id: string | null | undefined) =>
     id === view.meId ? 'You' : ([...view.players, ...view.leftPlayers].find((p) => p.id === id)?.name ?? 'Someone');
-  const pot = view.config.stake * (view.players.length + view.leftPlayers.length);
+  // shared seats: every partner pays in too
+  const pot = view.config.stake * payersOf(view);
   const pinnedId = pinned && view.players.some((p) => p.id === pinned) ? pinned : null;
   const followId = watching ? (pinnedId ?? view.turnId ?? view.players[0]?.id ?? null) : null;
   const followed = view.players.find((p) => p.id === followId);
@@ -411,7 +413,7 @@ function RangTableInner({ view, actions, bubbles, auth }: TableProps) {
     prevMarks.current = null;
     setActs({});
     setChoice(null);
-    startLevel.current = me?.level ?? null;
+    startLevel.current = selfLevelOf(view);
     levelShown.current = false;
     const freshDeal = !!rg && rg.pileCount === 1 && view.players.every((p) => p.cardCount <= handSize + 1);
     if (!freshDeal) return;
@@ -534,7 +536,7 @@ function RangTableInner({ view, actions, bubbles, auth }: TableProps) {
   const oneCard = playing ? view.players.filter((p) => p.cardCount === 1).map((p) => p.id) : [];
   useOneCardAlert(oneCard);
   const [levelUp, setLevelUp] = useState<number | null>(null);
-  const myLevel = view.coinResults?.find((r) => r.playerId === view.meId)?.level ?? null;
+  const myLevel = selfResultOf(view)?.level ?? null;
   useEffect(() => {
     if (view.phase !== 'over' || levelShown.current || myLevel === null || startLevel.current === null || myLevel <= startLevel.current) return;
     levelShown.current = true;

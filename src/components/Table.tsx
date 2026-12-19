@@ -10,7 +10,7 @@ import { useNewCards } from '../lib/newCards';
 import { useOneCardAlert } from '../lib/spotlight';
 import { sfx } from '../lib/sounds';
 import { isSoundOn, setSoundOn, unlockSpeech } from '../lib/speech';
-import { backsClaim, claimsAllowed, DEFAULT_CARD_BACK, SHIELD_MAX_CARDS, type Card, type Rank, type RoomView } from '../types';
+import { backsClaim, claimsAllowed, DEFAULT_CARD_BACK, SHIELD_MAX_CARDS, type Card, type Rank, type RoomView, type SeatPeekEvent } from '../types';
 import type { Auth } from '../useAuth';
 import type { Actions, ChatBubble } from '../useBluff';
 import { ConfirmBox } from './ConfirmBox';
@@ -31,6 +31,8 @@ import { BUBBLE_MS, plural } from '../lib/common';
 import { GameMenu, Seat, SeatSheet, useOnChange } from './tableParts';
 import { watchNoteFor } from '../lib/watchNote';
 import { useOverHold } from '../lib/overHold';
+import { payersOf, selfIdOf, selfLevelOf, selfResultOf } from '../lib/seats';
+import { socket } from '../lib/socket';
 
 /** watchers see what was really put down, outlined green (backs the claim, Kismat cards too) or red */
 function TruthRow({ cards, claim, kismat }: { cards: Card[]; claim: Rank; kismat: Rank | null }) {
@@ -152,7 +154,8 @@ export function Table({ view, actions, bubbles, auth }: { view: RoomView; action
     lastPileBacks.current = pileBacks;
     lastPileAuras.current = pileAuras;
   }
-  const pot = view.config.stake * (view.players.length + view.leftPlayers.length);
+  // shared seats: every partner pays in too
+  const pot = view.config.stake * payersOf(view);
   const playing = view.phase === 'playing';
   // anyone still holding a single card gets a spotlight (and a heartbeat when it starts)
   const oneCard = playing ? view.players.filter((p) => p.cardCount === 1 && !p.place).map((p) => p.id) : [];
@@ -160,7 +163,7 @@ export function Table({ view, actions, bubbles, auth }: { view: RoomView; action
   /** my new level once a game lifted it; the level-up screen shows over the results */
   const [levelUp, setLevelUp] = useState<number | null>(null);
   const levelShown = useRef(false);
-  const myLevel = view.coinResults?.find((r) => r.playerId === view.meId)?.level ?? null;
+  const myLevel = selfResultOf(view)?.level ?? null;
   useEffect(() => {
     if (view.phase !== 'over' || levelShown.current || myLevel === null || startLevel.current === null || myLevel <= startLevel.current) return;
     levelShown.current = true;
@@ -193,7 +196,7 @@ export function Table({ view, actions, bubbles, auth }: { view: RoomView; action
   const betNow = bet <= view.betLimit ? bet : 0;
   const peekedNow = lp ? peeked.filter((p) => p.playId === lp.id) : [];
   const bluffLocked = view.bluffCallsLeft === 0;
-  const isHost = view.hostId === view.meId;
+  const isHost = view.hostId === selfIdOf(view);
   // the server lets anyone stop a game whose host is offline, so it can't hang forever
   const hostOffline = ![...view.players, ...view.watchers].find((p) => p.id === view.hostId)?.connected;
   // once someone has finished 1st the host may end the game; everyone else then loses
@@ -312,7 +315,7 @@ export function Table({ view, actions, bubbles, auth }: { view: RoomView; action
 
   useEffect(() => {
     if (playing) {
-      startLevel.current = me?.level ?? null;
+      startLevel.current = selfLevelOf(view);
       levelShown.current = false;
     }
   }, [playing]);
@@ -392,6 +395,14 @@ export function Table({ view, actions, bubbles, auth }: { view: RoomView; action
     if ((await actions.bluff(lp.id, undefined, betNow)) !== null) setBet(0);
     setBusy(false);
   };
+
+  // shared seats: a partner's peek for our seat shows here too
+  useEffect(() => {
+    const onPeeked = (e: SeatPeekEvent) =>
+      setPeeked((prev) => (prev.some((p) => p.playId === e.playId && p.index === e.cardIndex) ? prev : [...prev, { playId: e.playId, index: e.cardIndex, card: e.card }]));
+    socket.on('game:peeked', onPeeked);
+    return () => void socket.off('game:peeked', onPeeked);
+  }, []);
 
   const peekAt = async (index: number) => {
     if (!lp) return;

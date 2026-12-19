@@ -73,10 +73,11 @@ import * as gifts from './hi.gifts';
 import * as history from './hi.history';
 import * as uprightFix from './hi.uprightFix';
 import * as account from './hi.account';
+import * as pairs from './hi.pairs';
 import type { Dict, Pattern } from './types';
 
 // later files win on the same exact line
-const dicts: Dict[] = [looks.D, history.D, gifts.D, common.D, cards.D, titles.D, home.D, lobby1.D, lobby2.D, table.D, over.D, crazy7.D, rang.D, profile.D, social.D, missions.D, shop.D, league.D, hub.D, gamesinfo.D, ludo.D, snakes.D, rmcs.D, darts.D, dots.D, colorwar.D, fruit.D, spikes.D, chess.D, chessrules.D, carrom.D, bomb.D, seabattle.D, gomoku.D, sikka.D, uttt.D, wordhunt.D, goti.D, kanche.D, bingo.D, nava.D, rasta.D, ank.D, tapu.D, sprint.D, extra.D, errors.D, fairplay.D, adminstats.D, adminops.D, adminrooms.D, offline.D, priv.D, uprightFix.D, account.D, support.D, cups.D, cupsCreate.D, cupsHub.D, cupsBracket.D, cupsCase.D, cupsSample.D, cupsVoice.D, nimHi.D, wythoffHi.D, fibnimHi.D, grundyHi.D, staircaseHi.D, coinrowHi.D, stonerowHi.D, chompHi.D, domineeringHi.D, aainaHi.D, khazanaHi.D];
+const dicts: Dict[] = [looks.D, history.D, gifts.D, common.D, cards.D, titles.D, home.D, lobby1.D, lobby2.D, table.D, over.D, crazy7.D, rang.D, profile.D, social.D, missions.D, shop.D, league.D, hub.D, gamesinfo.D, ludo.D, snakes.D, rmcs.D, darts.D, dots.D, colorwar.D, fruit.D, spikes.D, chess.D, chessrules.D, carrom.D, bomb.D, seabattle.D, gomoku.D, sikka.D, uttt.D, wordhunt.D, goti.D, kanche.D, bingo.D, nava.D, rasta.D, ank.D, tapu.D, sprint.D, extra.D, errors.D, fairplay.D, adminstats.D, adminops.D, adminrooms.D, offline.D, priv.D, uprightFix.D, account.D, support.D, cups.D, cupsCreate.D, cupsHub.D, cupsBracket.D, cupsCase.D, cupsSample.D, cupsVoice.D, nimHi.D, wythoffHi.D, fibnimHi.D, grundyHi.D, staircaseHi.D, coinrowHi.D, stonerowHi.D, chompHi.D, domineeringHi.D, aainaHi.D, khazanaHi.D, pairs.D];
 
 export const HI_DICT = new Map<string, string>(dicts.flatMap((d) => Object.entries(d)));
 
@@ -86,6 +87,8 @@ export const HI_PATTERNS: Pattern[] = [
   ...fairplay.P,
   // My looks lines, before the profile's broad "Level n · …"
   ...looks.P,
+  // shared seats: "Side 2", "You & Asha"
+  ...pairs.P,
   // offline screens, before the broad lines
   ...offline.P,
   ...priv.P,

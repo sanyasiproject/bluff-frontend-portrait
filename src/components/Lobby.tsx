@@ -25,6 +25,7 @@ import {
   gameOpt,
   isPlugged,
   levelOf,
+  pairsAllowed,
   RANG_MAX_PICKS,
   RANK_DIVISIONS,
   rankName,
@@ -104,6 +105,7 @@ import { chatOn, gameDefaults, gameListed, gameOpen, useAppSettings } from '../l
 import { SeasonStrip } from './SeasonStrip';
 import { GAME_UI } from '../games/registry';
 import { mindPlayers, mindSeatsBlock } from '../games/mindPlayers';
+import { PairsRow, pairsOn, SideCards } from './LobbyPairs';
 import { LobbyLookButton } from './GameLookTiles';
 import { GameBrowse, GAME_DESC } from './GameBrowse';
 
@@ -434,7 +436,9 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
   // people in live voice, players and watchers
   const liveCount = [...view.players, ...view.watchers].filter((p) => p.live).length;
   // seats: 5, or fewer when the game allows fewer (Ludo 4)
-  const maxSeats = Math.min(5, gameInfo(view.config.game).maxPlayers);
+  // 👥 Pair up: two people to a seat, and the game counts sides
+  const pairsLive = pairsOn(view);
+  const maxSeats = Math.min(5, gameInfo(view.config.game).maxPlayers) * (pairsLive ? 2 : 1);
   const seatsFull = view.players.length >= maxSeats;
   // back from the lobby leaves the room, like the Leave button
   useBack(() => void actions.leave());
@@ -474,7 +478,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
   const settings = useAppSettings();
   const switchTo = (kind: GameKind): Partial<GameConfig> => {
     const opts = gameDefaults(kind, settings);
-    return { game: kind, ...(opts && { opts }) };
+    return { game: kind, ...(opts && { opts }), ...(view.config.pairs && !pairsAllowed(gameInfo(kind)) ? { pairs: false } : {}) };
   };
   // a game picked on a Home tile: the host's new room switches to it once
   const pickTried = useRef(false);
@@ -515,13 +519,16 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
   const needsText =
     info.minPlayers === info.maxPlayers ? `${info.name} needs exactly ${info.minPlayers} players: add 🤖 bots` : `${info.name} needs at least ${info.minPlayers} players: add 🤖 bots`;
   // Domineering: 2 players, or 4 in 2 vs 2
-  const seatsBlock = mindSeatsBlock(view.config.game, view.players.length, !!teamGame);
+  const seatsNow = pairsLive && view.sides ? view.sides.filter((s) => s.length > 0).length : view.players.length;
+  const seatsBlock = mindSeatsBlock(view.config.game, seatsNow, !!teamGame);
   const startBlock =
     view.players.length < 2
       ? 'Need at least 2 players'
-      : view.players.length < info.minPlayers
+      : seatsNow < info.minPlayers
         ? needsText
-      : view.players.length > info.maxPlayers
+      : pairsLive && view.players.length > info.maxPlayers * 2
+        ? 'Too many players for 2 per side'
+      : !pairsLive && view.players.length > info.maxPlayers
         ? `${info.name} is for up to ${info.maxPlayers} players`
       : bots.length === view.players.length
         ? 'Someone has to play with the bots'
@@ -638,6 +645,49 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
       </button>
     ) : null;
 
+  // one person's row in the Players panel (flat, or inside a side card with 👥 Pair up)
+  const playerRow = (p: PublicPlayer) =>
+    p.bot ? (
+      <li key={p.id} className="player-row bot-row">
+        <span className="row-open">
+          <Avatar name={p.name} bot size="sm" member={p.id} />
+          <span className="grow">
+            <span data-no-translate>{p.name}</span> <SazaTag badge={p.saza} />
+          </span>
+        </span>
+        <span className="tag dim">Bot</span>
+        {removeButton(p.id, p.name)}
+      </li>
+    ) : (
+      <li key={p.id} className={cx('player-row', !p.connected && 'offline')}>
+        <button type="button" className="row-open" aria-label={`${p.name}'s profile`} onClick={() => openPlayer(p.id)}>
+          <Avatar name={p.name} avatar={p.avatar} size="sm" member={p.id}>
+            <LiveMark player={p} />
+          </Avatar>
+          <span className="grow">
+            <span data-no-translate>{p.name}</span>
+            {p.id === view.meId && <span className="muted"> (you)</span>} <LevelBadge level={p.level} /> <SazaTag badge={p.saza} /> <StreakMark player={p} /> <MuteMark player={p} />
+            {ranked && p.rank && <RankMini rank={p.rank} />}
+            {coinsOn && (
+              <span className={cx('player-coins', ((!p.registered && mustLogIn) || (stake > 0 && (p.coins ?? 0) < stake)) && 'warn')}>
+                {p.registered ? `🪙 ${compactCoins(p.coins ?? 0)}` : 'guest'}
+                {mustLogIn && !p.registered && ' · must log in'}
+                {stake > 0 && p.registered && (p.coins ?? 0) < stake && ' · not enough'}
+              </span>
+            )}
+            {/* everyone but the host says when they're ready to start */}
+            {p.id !== view.hostId && (
+              <span className={cx('player-ready', p.ready ? 'yes' : 'no')}>{p.ready ? '✅ Ready' : '⏳ Not ready'}</span>
+            )}
+          </span>
+        </button>
+        {p.id === view.hostId && <span className="tag">Host</span>}
+        {!p.connected && <span className="tag dim">offline</span>}
+        {friendButton(p.id, p.username)}
+        {removeButton(p.id, p.name)}
+      </li>
+    );
+
   return (
     <main className="screen lobby">
       <SuitDrift />
@@ -692,50 +742,11 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
             {view.players.length}/{maxSeats}
           </span>
         </h2>
-        <ul className="player-list">
-          {view.players.map((p) =>
-            p.bot ? (
-              <li key={p.id} className="player-row bot-row">
-                <span className="row-open">
-                  <Avatar name={p.name} bot size="sm" member={p.id} />
-                  <span className="grow">
-                    <span data-no-translate>{p.name}</span> <SazaTag badge={p.saza} />
-                  </span>
-                </span>
-                <span className="tag dim">Bot</span>
-                {removeButton(p.id, p.name)}
-              </li>
-            ) : (
-            <li key={p.id} className={cx('player-row', !p.connected && 'offline')}>
-              <button type="button" className="row-open" aria-label={`${p.name}'s profile`} onClick={() => openPlayer(p.id)}>
-                <Avatar name={p.name} avatar={p.avatar} size="sm" member={p.id}>
-                  <LiveMark player={p} />
-                </Avatar>
-                <span className="grow">
-                  <span data-no-translate>{p.name}</span>
-                  {p.id === view.meId && <span className="muted"> (you)</span>} <LevelBadge level={p.level} /> <SazaTag badge={p.saza} /> <StreakMark player={p} /> <MuteMark player={p} />
-                  {ranked && p.rank && <RankMini rank={p.rank} />}
-                  {coinsOn && (
-                    <span className={cx('player-coins', ((!p.registered && mustLogIn) || (stake > 0 && (p.coins ?? 0) < stake)) && 'warn')}>
-                      {p.registered ? `🪙 ${compactCoins(p.coins ?? 0)}` : 'guest'}
-                      {mustLogIn && !p.registered && ' · must log in'}
-                      {stake > 0 && p.registered && (p.coins ?? 0) < stake && ' · not enough'}
-                    </span>
-                  )}
-                  {/* everyone but the host says when they're ready to start */}
-                  {p.id !== view.hostId && (
-                    <span className={cx('player-ready', p.ready ? 'yes' : 'no')}>{p.ready ? '✅ Ready' : '⏳ Not ready'}</span>
-                  )}
-                </span>
-              </button>
-              {p.id === view.hostId && <span className="tag">Host</span>}
-              {!p.connected && <span className="tag dim">offline</span>}
-              {friendButton(p.id, p.username)}
-              {removeButton(p.id, p.name)}
-            </li>
-            ),
-          )}
-        </ul>
+        {pairsLive && view.sides ? (
+          <SideCards view={view} actions={actions} isHost={isHost} row={playerRow} />
+        ) : (
+          <ul className="player-list">{view.players.map(playerRow)}</ul>
+        )}
         {isHost && !seatsFull && people < ROOM_LIMIT && (
           <>
             <button className="btn block add-bot" disabled={ranked} onClick={() => void actions.addBot()}>
@@ -744,7 +755,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
             {ranked && <p className="muted small add-bot-note">🏅 Ranked tables are for people only</p>}
           </>
         )}
-        {view.players.length < info.minPlayers && (
+        {seatsNow < info.minPlayers && (
           <p className="muted small add-bot-note need-players">
             {info.minPlayers === info.maxPlayers ? `👥 Needs exactly ${info.minPlayers} players (add bots)` : `👥 Needs at least ${info.minPlayers} players (add bots)`}
           </p>
@@ -752,6 +763,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
         {isHost && view.players.length + view.watchers.length > 1 && (
           <p className="muted small tap-hint">Tap a player to see their profile or make them the host</p>
         )}
+        {isHost && <PairsRow view={view} onPick={(on) => set({ pairs: on })} />}
       </section>
 
       {/* right under the players: am I playing or watching */}
@@ -867,6 +879,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
                 {bots.length > 0 && <span>🤖 {BOT_LEVEL_NAMES[view.config.botLevel ?? 'expert']} bots</span>}
               </>
             )}
+            {pairsLive && <span>👥 2 per side</span>}
             {(view.config.voice === false || !chatOn('voice', settings)) && <span>🔇 No voice</span>}
             {view.config.turnTimer && <span>⏰ {view.config.turnSec ?? TURN_TIMER.turnSec}s turns</span>}
           </div>
@@ -923,7 +936,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
                 disabled={bots.length > 0 && !ranked}
                 title="🏅 Ranked"
                 desc={bots.length > 0 && !ranked ? 'People only: remove the bots first' : 'Rank points move · logged-in players, no bots'}
-                onClick={() => !ranked && set({ ranked: true })}
+                onClick={() => !ranked && set({ ranked: true, ...(view.config.pairs ? { pairs: false } : {}) })}
               />
             </div>
           )}
@@ -945,7 +958,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
           )}
           {info.teams && (
             <SettingRow title="👥 Teams" desc={mindPlayers(view.config.game) ?? '2 vs 2: partners sit opposite. Needs exactly 4 players'}>
-              <Choice value={view.config.teams} options={[[false, 'Off'], [true, '2 vs 2']]} onPick={(on) => set({ teams: on })} />
+              <Choice value={view.config.teams} options={[[false, 'Off'], [true, '2 vs 2']]} onPick={(on) => set({ teams: on, ...(on && view.config.pairs ? { pairs: false } : {}) })} />
             </SettingRow>
           )}
         </section>
@@ -1048,7 +1061,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
             </div>
           </div>
           <SettingRow title="👥 Teams" desc="2 vs 2: partners sit opposite; when one goes out, both win">
-            <Choice value={view.config.teams} options={[[false, 'Off'], [true, '2 vs 2']]} onPick={(on) => set({ teams: on })} />
+            <Choice value={view.config.teams} options={[[false, 'Off'], [true, '2 vs 2']]} onPick={(on) => set({ teams: on, ...(on && view.config.pairs ? { pairs: false } : {}) })} />
           </SettingRow>
         </section>
       )}
@@ -1098,7 +1111,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
           </SettingRow>
         )}
         <SettingRow title="👥 Teams" desc="Partners play together, both must finish">
-          <Choice value={view.config.teams} options={[[false, 'Off'], [true, '2 vs 2']]} onPick={(on) => set({ teams: on })} />
+          <Choice value={view.config.teams} options={[[false, 'Off'], [true, '2 vs 2']]} onPick={(on) => set({ teams: on, ...(on && view.config.pairs ? { pairs: false } : {}) })} />
         </SettingRow>
         <SettingRow title="🤡 Saza for the loser" desc="The last player wears a silly badge until they win a game here">
           <Choice value={view.config.saza ?? false} options={[[false, 'Off'], [true, 'On']]} onPick={(on) => set({ saza: on })} />

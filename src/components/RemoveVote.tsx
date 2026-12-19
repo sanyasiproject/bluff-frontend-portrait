@@ -56,7 +56,7 @@ export function VoteBanner({ view, actions }: { view: RoomView; actions: Actions
     return () => window.clearInterval(t);
   }, [v?.endsAt]);
   if (!v) return null;
-  const who = (id: string) => [...view.players, ...view.watchers].find((p) => p.id === id)?.name ?? 'Someone';
+  const who = (id: string) => [...view.players, ...(view.mates ?? []), ...view.watchers].find((p) => p.id === id)?.name ?? 'Someone';
   const msLeft = Math.max(0, v.endsAt - serverNow());
   const left = Math.ceil(msLeft / 1000);
   const me = v.target === view.meId;

@@ -100,6 +100,45 @@ export const D: Dict = {
   '🔵 down, 🟠 across': '🔵 खड़े, 🟠 आड़े',
   // 2 vs 2: server
   'Domineering needs 2 players, or 4 in 2 vs 2': 'डॉमिनियरिंग के लिए 2 खिलाड़ी चाहिए, या 2 बनाम 2 में 4',
+  // + L corners: lobby option ("Pieces" is shared: मोहरे)
+  Dominoes: 'डोमिनो',
+  '+ L corners': '+ L कोने',
+  'Only your 1 × 2 domino': 'सिर्फ़ आपका 1 × 2 डोमिनो',
+  'Or lay a 3-square L, any way round': 'या 3 खानों वाला L रखो, किसी भी तरफ़ घुमाकर',
+  // + L corners: the piece switch by the board
+  'Domino ↕': 'डोमिनो ↕',
+  'Domino ↔': 'डोमिनो ↔',
+  'L corner': 'L कोना',
+  '⟳ Turn': '⟳ घुमाओ',
+  'Place L': 'L रखो',
+  'Pick a piece': 'मोहरा चुनो',
+  // + L corners: table
+  "⏰ Time's up: an L corner was laid for you": '⏰ समय ख़त्म: आपके लिए एक L कोना रख दिया गया',
+  'Lay a domino down ↕ or an L corner': 'एक डोमिनो खड़ा रखो ↕ या एक L कोना',
+  'Lay a domino across ↔ or an L corner': 'एक डोमिनो आड़ा रखो ↔ या एक L कोना',
+  'Your turn: lay a domino down ↕ or an L corner': 'आपकी बारी: एक डोमिनो खड़ा रखो ↕ या एक L कोना',
+  'Your turn: lay a domino across ↔ or an L corner': 'आपकी बारी: एक डोमिनो आड़ा रखो ↔ या एक L कोना',
+  'No room for an L corner there': 'वहाँ L कोने की जगह नहीं',
+  'No other turn fits there': 'वहाँ कोई और घुमाव फ़िट नहीं होता',
+  'No room for any piece': 'किसी भी मोहरे की जगह नहीं',
+  'You laid the last piece': 'आख़िरी मोहरा आपने रखा',
+  'Your partner laid the last piece': 'आख़िरी मोहरा आपके साथी ने रखा',
+  'Laid the last piece': 'आख़िरी मोहरा रखा',
+  '🧩 L corners on: 3 squares, any way round': '🧩 L कोने चालू: 3 खाने, किसी भी तरफ़',
+  'An L corner fills 3 squares: it can block both ways at once': 'L कोना 3 खाने भरता है: एक साथ दोनों दिशाएँ रोक सकता है',
+  // + L corners: rules
+  'L corners': 'L कोने',
+  '3 squares, any way round': '3 खाने, किसी भी तरफ़',
+  'With + L corners on in the lobby, you may lay an L corner instead of your domino.': 'लॉबी में + L कोने चालू हों, तो आप अपने डोमिनो की जगह एक L कोना रख सकते हो।',
+  'An L corner covers 3 empty squares of a 2 × 2 box, turned any of the 4 ways.': 'एक L कोना 2 × 2 के चौकोर के 3 ख़ाली खाने ढकता है, चारों में से किसी भी तरफ़ घुमाकर।',
+  'Both sides may lay L corners. Your domino still goes only your way.': 'दोनों तरफ़ के खिलाड़ी L कोने रख सकते हैं। आपका डोमिनो अब भी सिर्फ़ आपकी दिशा में जाता है।',
+  "If you can't lay a domino or an L corner on your turn, you lose.": 'अगर अपनी बारी पर आप न डोमिनो रख सको न L कोना, तो आप हारे।',
+  'Moves left counts dominoes and L corners.': 'चालें बचीं में डोमिनो और L कोने दोनों गिने जाते हैं।',
+  'Pieces: Dominoes, or + L corners (lay an L corner instead of a domino).': 'मोहरे: डोमिनो, या + L कोने (डोमिनो की जगह एक L कोना रखो)।',
+  'With L corners on, pick Domino or L corner by the board; ⟳ Turn turns the L.': 'L कोने चालू हों तो बोर्ड के पास डोमिनो या L कोना चुनो; ⟳ घुमाओ से L घूमता है।',
+  // + L corners: server
+  'Corners are off in this game': 'इस गेम में L कोने बंद हैं',
+  "That corner doesn't fit there": 'वो L कोना वहाँ फ़िट नहीं होता',
 };
 
 export const P: Pattern[] = [
@@ -111,6 +150,11 @@ export const P: Pattern[] = [
   [/^(.+) has no room for a domino\. (.+) wins 🎉$/, '$1 के पास डोमिनो की जगह नहीं। $2 जीते 🎉'],
   [/^(.+) is out of room$/, '$1 के पास जगह ख़त्म'],
   [/^(.+) is laying a domino$/, '$1 डोमिनो रख रहे हैं'],
+  // + L corners
+  [/^(.+) is laying a piece$/, '$1 मोहरा रख रहे हैं'],
+  [/^(.+) laid an L corner$/, '$1 ने L कोना रखा'],
+  [/^🟦 (\d+) × (\d+) board · (\d+) pieces laid$/, '🟦 $1 × $2 बोर्ड · $3 मोहरे रखे'],
+  [/^🟦 (\d+) pieces on a (\d+) × (\d+) board$/, '🟦 $2 × $3 बोर्ड पर $1 मोहरे'],
   [/^Moves left: (.+) (\d+) · (.+) (\d+)$/, 'बची चालें: $1 $2 · $3 $4'],
   [/^🟦 (\d+) × (\d+) board · (\d+) dominoes laid$/, '🟦 $1 × $2 बोर्ड · $3 डोमिनो रखे'],
   [/^🟦 (\d+) dominoes on a (\d+) × (\d+) board$/, '🟦 $2 × $3 बोर्ड पर $1 डोमिनो'],

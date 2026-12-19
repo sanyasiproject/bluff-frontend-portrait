@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { cx } from '../lib/cards';
 import { confettiAt } from '../lib/motion';
 import { secretMissionOf, type RoomView, type SecretMissionDef } from '../types';
+import { selfIdOf } from '../lib/seats';
 
 /** my secret card above my hand: emoji, title and progress; a tap folds it into 🤫 so nobody reads it over my shoulder */
 export function SecretChip({ view }: { view: RoomView }) {
@@ -138,7 +139,7 @@ export function SecretsReveal({ view, nameOf }: RevealProps) {
       {rows.length > 1 && <p className="muted small">{summary} · tap a name to see their card</p>}
       <div className="secrets-list">
         {rows.map((r) => {
-          const me = r.playerId === view.meId;
+          const me = r.playerId === selfIdOf(view);
           const shown = open.has(r.playerId);
           // the server names everyone, even players who have left the room since
           const who = me ? nameOf(r.playerId) : r.name || nameOf(r.playerId);

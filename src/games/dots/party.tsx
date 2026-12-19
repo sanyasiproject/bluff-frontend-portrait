@@ -17,6 +17,7 @@ import { LudoMenus, type Panel } from '../ludo/Menus';
 import { ColorDot, ColorTag, colorName, YouAreBanner } from '../../components/PlayerColor';
 import { BUBBLE_MS } from '../../lib/common';
 import { useOverHold } from '../../lib/overHold';
+import { payersOf, selfIdOf, selfLevelOf, selfResultOf } from '../../lib/seats';
 
 // Shared by the Darts, Dots and Boxes and Colour Wars tables: seat order and colours, corner chips, top bar, game-over flow
 
@@ -52,7 +53,7 @@ export function usePartyTable(view: RoomView) {
 
   useEffect(() => {
     if (!playing) return;
-    startLevel.current = me?.level ?? null;
+    startLevel.current = selfLevelOf(view);
     setPodiumDone(false);
   }, [view.phase]);
   useOnChange(view.phase, (phase) => {
@@ -60,7 +61,7 @@ export function usePartyTable(view: RoomView) {
     (view.loserIds.includes(view.meId) ? sfx.lose : sfx.win)();
     view.winnerIds.forEach((w) => confettiAt(seatEls.current.get(w), w === view.meId ? { count: 60, spread: 1.3 } : { count: 30, spread: 0.8 }));
   });
-  const myLevel = view.coinResults?.find((r) => r.playerId === view.meId)?.level ?? null;
+  const myLevel = selfResultOf(view)?.level ?? null;
   useEffect(() => {
     if (!over || !podiumDone || myLevel === null || startLevel.current === null || myLevel <= startLevel.current) return;
     setLevelUp(myLevel);
@@ -97,7 +98,7 @@ export function usePartyTable(view: RoomView) {
     watching: !me,
     playing,
     over,
-    isHost: view.hostId === view.meId,
+    isHost: view.hostId === selfIdOf(view),
     name,
     plainName,
     fresh,
@@ -168,7 +169,8 @@ export function PartySeat({
 
 /** the top bar: room code, the game's chip, pot, watch requests, voice, quick chat, menu */
 export function PartyTopbar({ t, view, actions, chip }: { t: PartyTable; view: RoomView; actions: Actions; chip: ReactNode }) {
-  const pot = view.config.stake * (view.players.length + view.leftPlayers.length);
+  // shared seats: every partner pays in too
+  const pot = view.config.stake * payersOf(view);
   return (
     <>
       <header className="topbar">

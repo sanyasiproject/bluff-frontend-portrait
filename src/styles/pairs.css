@@ -1,0 +1,70 @@
+/* 👥 Pair up: the lobby's sides (a card per side, up to 2 people) */
+.side-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.side-card {
+  padding: 8px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--side) 10%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--side) 40%, transparent);
+}
+
+.side-card.mine {
+  box-shadow: inset 0 0 0 2px var(--gold);
+}
+
+.side-title {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0 0 6px 2px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.side-title::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--side);
+  align-self: center;
+}
+
+.side-card .player-list {
+  gap: 6px;
+}
+
+.side-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  border: 1px dashed var(--faint);
+  border-radius: 12px;
+}
+
+.side-rest {
+  margin-top: 8px;
+}
+
+.side-hint {
+  margin: 6px 0 0;
+}
+
+.side-shuffle {
+  margin-top: 8px;
+}
+
+.pairs-row {
+  margin-top: 10px;
+}
+
+/* the game menu's "👥 You & Asha" line */
+.pair-tag-line {
+  color: var(--gold);
+  font-weight: 700;
+}

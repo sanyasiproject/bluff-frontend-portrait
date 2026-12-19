@@ -4,6 +4,7 @@ import { request, socket } from './socket';
 import { MIC_STOPPED_TEXT, micErrorText, micUnsupportedText } from './micError';
 import { mutedMember, onMuteChange } from './mute';
 import { chatOn, getAppSettings } from './appSettings';
+import { matesOf, sharesSeat } from './seats';
 
 /**
  * Live voice: phones talk to each other directly (WebRTC, one connection per other person in voice, players or watchers); the server only
@@ -387,6 +388,8 @@ export function voiceAllowed(view: RoomView, id: string | null): boolean {
   const seat = view.players.find((p) => p.id === id);
   if (seat) return !!seat.registered && !seat.bot && !!view.config.voice;
   const w = view.watchers.find((x) => x.id === id);
+  // shared seats: a seat partner talks like a player (logged in)
+  if (id && sharesSeat(view, id)) return !!(matesOf(view).find((x) => x.id === id) ?? w)?.username && !!view.config.voice;
   return !!w && !!w.username && view.watchTalk === true && !!view.config.voice;
 }
 
@@ -411,14 +414,16 @@ export function syncLiveVoice(view: RoomView | null): void {
   if (!isOn()) {
     // 🔊 is on by default: once per room for a seated, logged-in player while the room allows voice (the mic stays off)
     const seat = view.players.find((p) => p.id === meId);
-    if (!autoHeard && !hearOffHere && !busy && !joining && seat?.registered && view.config.voice && !view.cupMatch && chatOn('voice', getAppSettings())) {
+    // a seat partner counts as seated
+    const partner = !!meId && sharesSeat(view, meId) && !![...matesOf(view), ...view.watchers].find((w) => w.id === meId)?.username;
+    if (!autoHeard && !hearOffHere && !busy && !joining && (seat?.registered || partner) && view.config.voice && !view.cupMatch && chatOn('voice', getAppSettings())) {
       autoHeard = true;
       void setHear(true, true);
     }
     emit();
     return;
   }
-  const me = [...view.players, ...view.watchers].find((p) => p.id === meId);
+  const me = [...view.players, ...matesOf(view), ...view.watchers].find((p) => p.id === meId);
   // logged out, the host turned voice off or muted watchers: off here too
   if (!me || !voiceAllowed(view, meId)) {
     turnOff(false);
@@ -437,7 +442,7 @@ export function syncLiveVoice(view: RoomView | null): void {
     return;
   }
   // a peer goes the moment the view says it is no longer live
-  others = [...view.players, ...view.watchers].filter((p) => p.live && p.id !== meId).map((p) => p.id);
+  others = [...view.players, ...matesOf(view), ...view.watchers].filter((p) => p.live && p.id !== meId).map((p) => p.id);
   for (const id of [...peers.keys()]) if (!others.includes(id)) closePeer(id);
   for (const id of others) {
     if (peers.has(id)) continue;

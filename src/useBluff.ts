@@ -38,6 +38,7 @@ import {
   type RoomKickedEvent,
 } from './types';
 import { mutedMember } from './lib/mute';
+import { flightOf, ownNameOf, seatOfMember } from './lib/seats';
 import { openCup } from './cups/nav';
 
 export interface Invite extends InviteEvent {
@@ -175,7 +176,7 @@ export function useBluff() {
               // the room is gone (e.g. server restarted): go back home
               const v = viewRef.current;
               // a watcher dropped mid-game lost no game of their own
-              const watcher = !!v?.watchers.some((w) => w.id === v.meId);
+              const watcher = !!v?.watchers.some((w) => w.id === v.meId) && !v.seatId;
               const hadGame = v?.code === s.code && (restartRef.current || (v.phase !== 'lobby' && !watcher));
               restartRef.current = false;
               session.current = null;
@@ -247,8 +248,8 @@ export function useBluff() {
       const v = viewRef.current;
       // muted by me: nothing from them reaches me
       if (mutedMember(v, c.from)) return;
-      const who =
-        c.from === v?.meId ? 'You' : ([...(v?.players ?? []), ...(v?.watchers ?? [])].find((p) => p.id === c.from)?.name ?? 'Someone');
+      // shared seats: people by their own names, not their side's
+      const who = c.from === v?.meId ? 'You' : ((v && ownNameOf(v, c.from)) ?? 'Someone');
       const set = chatSetOf(v?.config.game);
       const text = set.messages[c.index] ?? '';
       // dropped on the last play: it pops onto the pile instead of floating up
@@ -268,16 +269,18 @@ export function useBluff() {
         else speak(text, false, voiceShiftOf(c.from));
       }
       // one place only: at the table, another player's message is a bubble on their seat; my own, a watcher's and the lobby's float up
-      const onSeat = !!v && v.phase !== 'lobby' && c.from !== v.meId && v.players.some((p) => p.id === c.from);
-      if (onSeat) setBubbles((prev) => [...prev.slice(-10), { key: ++noteSeq, from: c.from, text, at: Date.now() }]);
+      // shared seats: a partner's message shows on the seat they share; my own seat's (mine or my partner's) floats up
+      const seat = v && v.phase !== 'lobby' ? seatOfMember(v, c.from) : null;
+      const onSeat = !!v && !!seat && c.from !== v.meId && seat !== (v.seatId || v.meId);
+      if (onSeat && seat) setBubbles((prev) => [...prev.slice(-10), { key: ++noteSeq, from: seat, text, at: Date.now() }]);
       else setReactions((prev) => [...prev.slice(-12), { key: ++noteSeq, emoji: '', text, who, at: Date.now() }]);
     };
     const onThrow = (t: ThrowEvent) => {
       if (mutedMember(viewRef.current, t.from)) return;
-      setFlyers((prev) => [...prev.slice(-8), { key: ++noteSeq, from: t.from, to: t.to, emoji: THROWS[t.index] ?? '❓', count: 1 }]);
+      setFlyers((prev) => [...prev.slice(-8), { key: ++noteSeq, ...flightOf(viewRef.current, t.from, t.to), emoji: THROWS[t.index] ?? '❓', count: 1 }]);
     };
     const onGift = (g: GiftEvent) => {
-      setFlyers((prev) => [...prev.slice(-8), { key: ++noteSeq, from: g.from, to: g.to, emoji: '🪙', count: 5, label: `+🪙 ${g.amount}` }]);
+      setFlyers((prev) => [...prev.slice(-8), { key: ++noteSeq, ...flightOf(viewRef.current, g.from, g.to), emoji: '🪙', count: 5, label: `+🪙 ${g.amount}` }]);
     };
     const onGiftReceived = (g: GiftReceived) => pushNote('info', `🎁 ${g.fromName} sent you 🪙 ${g.amount}`);
     // the server is shutting down for a deploy; the app reconnects and takes the seat back
@@ -572,6 +575,9 @@ export function useBluff() {
       c7Call: () => run(() => request('c7:call')),
       shuffleTeams: () => run(() => request('room:teams')),
       moveToSlot: (slot: number) => run(() => request('room:slot', { slot })),
+      /** shared seats: move myself to a side with room; the host shuffles the pairs */
+      moveToSide: (side: number) => run(() => request('room:side', { side })),
+      shufflePairs: () => run(() => request('room:pairs')),
       askSwap: (memberId: string) => run(() => request('room:swap', { memberId })),
       answerSwap: (memberId: string, accept: boolean) => run(() => request('room:swapAnswer', { memberId, accept })),
       chat: (kind: ChatKind, index: number) => run(() => request('chat:send', { kind, index })),

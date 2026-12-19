@@ -20,6 +20,7 @@ import { RmcsPodium } from './Podium';
 import '../../styles/rmcs.css';
 import { BUBBLE_MS } from '../../lib/common';
 import { useOverHold } from '../../lib/overHold';
+import { payersOf, selfIdOf, selfLevelOf, selfResultOf } from '../../lib/seats';
 
 /** seats clockwise from me at the bottom */
 const SPOTS: Spot[] = ['bottom', 'left', 'top', 'right'];
@@ -70,12 +71,13 @@ function RmcsInner({ view, actions, bubbles, auth, rm }: PluggedTableProps & { r
   const watching = !me;
   const playing = view.phase === 'playing';
   const over = view.phase === 'over';
-  const isHost = view.hostId === view.meId;
+  const isHost = view.hostId === selfIdOf(view);
   const all = [...view.players, ...view.leftPlayers];
   const name = (id: string | null | undefined) => (id === view.meId ? 'You' : (all.find((p) => p.id === id)?.name ?? 'Someone'));
   const fresh = bubbles.filter((b) => Date.now() - b.at < BUBBLE_MS);
   const bubbleOf = (id: string) => [...fresh].reverse().find((b) => b.from === id) ?? null;
-  const pot = view.config.stake * (view.players.length + view.leftPlayers.length);
+  // shared seats: every partner pays in too
+  const pot = view.config.stake * payersOf(view);
 
   // seats: me at the bottom, the rest clockwise; watchers see the room's order
   const ids = view.players.map((p) => p.id);
@@ -97,7 +99,7 @@ function RmcsInner({ view, actions, bubbles, auth, rm }: PluggedTableProps & { r
   // a new game
   useEffect(() => {
     if (!playing) return;
-    startLevel.current = me?.level ?? null;
+    startLevel.current = selfLevelOf(view);
     setPodiumDone(false);
   }, [view.phase]);
 
@@ -132,7 +134,7 @@ function RmcsInner({ view, actions, bubbles, auth, rm }: PluggedTableProps & { r
   });
   // the last round's chits stay a moment before the podium
   const results = useOverHold(view);
-  const myLevel = view.coinResults?.find((r) => r.playerId === view.meId)?.level ?? null;
+  const myLevel = selfResultOf(view)?.level ?? null;
   useEffect(() => {
     if (!over || !podiumDone || myLevel === null || startLevel.current === null || myLevel <= startLevel.current) return;
     setLevelUp(myLevel);
