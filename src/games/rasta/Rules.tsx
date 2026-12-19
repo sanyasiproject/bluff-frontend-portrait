@@ -25,7 +25,9 @@ export function RastaRules() {
           <span>Tap ✓ Place.</span>
         </p>
       </section>
-      <p className="rr-rules-note">With 2 players you have 10 walls each, with 4 players 5. Dots on the courtyard show your shortest way across.</p>
+      <p className="rr-rules-note">For 2, 3 or 4 players. Walls each: 10 with 2 players, 7 with 3, 5 with 4.</p>
+      <p className="rr-rules-note">With 3 players one runner heads for the empty edge: they get 6 walls instead of 7 and never go first.</p>
+      <p className="rr-rules-note">Dots on the courtyard show your shortest way across.</p>
     </div>
   );
 }

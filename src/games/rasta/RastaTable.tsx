@@ -173,7 +173,8 @@ function RastaInner({ view, actions, bubbles, auth, rv }: PluggedTableProps & { 
   const distText = (d: number) => (d < 0 ? '–' : String(d));
   const left = (id: string) => rv.wallsLeft[id] ?? 0;
   const dist = (id: string) => rv.dist[id] ?? -1;
-  const total = rastaWallsOf(order.length);
+  // the walls I started with (3 players: one fewer for the open run)
+  const total = rastaWallsOf(order.length, mySeat >= 0 ? rv.sides[mySeat] : 0);
   // kept after the last move too, so the courtyard doesn't jump at the win
   const tools = mySeat >= 0 && (playing || !!rv.end);
 

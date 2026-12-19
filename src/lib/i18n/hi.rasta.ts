@@ -49,7 +49,7 @@ export const D: Dict = {
   "That wall doesn't fit there": 'वह दीवार वहाँ नहीं लग सकती',
   'That wall would shut someone in': 'वह दीवार किसी का रास्ता पूरा बंद कर देगी',
   "You can't step there": 'आप वहाँ नहीं जा सकते',
-  'Rasta Rok is for 2 or 4 players': 'रास्ता रोक 2 या 4 खिलाड़ियों का खेल है',
+  'Rasta Rok is for 2 to 4 players': 'रास्ता रोक 2 से 4 खिलाड़ियों का खेल है',
   'Invalid move': 'गलत चाल',
   'Turn limit reached': 'चालों की सीमा पूरी हुई',
   // profile
@@ -81,7 +81,9 @@ export const D: Dict = {
   'Tap the same spot again to turn it, or slide your finger to move it.': 'घुमाने के लिए उसी जगह फिर टैप करो, या खिसकाने के लिए उँगली सरकाओ।',
   'Green ✓ means it fits; red ✕ says why not. A +2 over a rival shows how much it slows them.': 'हरा ✓ मतलब दीवार लग सकती है; लाल ✕ बताता है क्यों नहीं। विरोधी के ऊपर +2 दिखाता है कि वह उन्हें कितना धीमा करेगी।',
   'Tap ✓ Place.': '✓ लगाओ दबाओ।',
-  'With 2 players you have 10 walls each, with 4 players 5. Dots on the courtyard show your shortest way across.': '2 खिलाड़ियों में हर किसी के पास 10 दीवारें, 4 में 5। आँगन पर बिंदु आपका सबसे छोटा रास्ता दिखाते हैं।',
+  'For 2, 3 or 4 players. Walls each: 10 with 2 players, 7 with 3, 5 with 4.': '2, 3 या 4 खिलाड़ियों के लिए। हर किसी की दीवारें: 2 खिलाड़ियों में 10, 3 में 7, 4 में 5।',
+  'With 3 players one runner heads for the empty edge: they get 6 walls instead of 7 and never go first.': '3 खिलाड़ियों में एक खिलाड़ी खाली किनारे की ओर दौड़ता है: उसे 7 की जगह 6 दीवारें मिलती हैं और वह कभी पहली चाल नहीं चलता।',
+  'Dots on the courtyard show your shortest way across.': 'आँगन पर बिंदु आपका सबसे छोटा रास्ता दिखाते हैं।',
 };
 
 export const P: Pattern[] = [
