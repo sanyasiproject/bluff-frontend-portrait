@@ -1,0 +1,270 @@
+/* ---------- Aaina Mahal (Upright): a palace floor of dark marble in a gold inlay, silver mirrors, lamps, murals and beams of light ---------- */
+
+.aa-board {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* the gallery round the floor, where the lamps and murals sit */
+.aa-gallery {
+  fill: #150d30;
+  stroke: #b9891c;
+  stroke-width: 0.7;
+}
+
+/* a push: the line slides one tile from where it was */
+.aa-slide {
+  animation: aa-slide 0.34s cubic-bezier(0.2, 0.8, 0.25, 1) backwards;
+}
+
+@keyframes aa-slide {
+  from { transform: translate(var(--sx), var(--sy)); }
+}
+
+/* a picked push: the shifted line rocks a little towards where it came from */
+.aa-rock {
+  animation: aa-rock 1.3s ease-in-out infinite alternate;
+}
+
+@keyframes aa-rock {
+  from { transform: translate(var(--nx), var(--ny)); }
+  to { transform: translate(0, 0); }
+}
+
+.aa-ghost-line > rect:first-child {
+  fill: rgba(246, 196, 83, 0.1);
+  stroke: #f6c453;
+  stroke-width: 0.6;
+  stroke-dasharray: 2 1.4;
+}
+
+.aa-ghost-in {
+  fill: none;
+  stroke: #ffe08a;
+  stroke-width: 0.7;
+}
+
+/* the tile that would drop out, fading off the far end */
+.aa-ghost-out {
+  opacity: 0.5;
+  animation: aa-drift 1.3s ease-in-out infinite alternate;
+}
+
+@keyframes aa-drift {
+  from { transform: translate(0, 0); opacity: 0.6; }
+  to { transform: translate(var(--nx), var(--ny)); opacity: 0.22; }
+}
+
+/* beams: each segment grows from where the light enters it */
+.aa-ray.dim {
+  opacity: 0.3;
+}
+
+.aa-seg.sweep {
+  transform-origin: 0 0;
+  animation: aa-grow var(--d) linear var(--at) backwards;
+}
+
+@keyframes aa-grow {
+  from { transform: scaleX(0); }
+}
+
+.aa-glint {
+  opacity: 0.9;
+}
+
+.aa-glint.sweep {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: aa-glint 0.45s ease-out var(--at) backwards;
+}
+
+@keyframes aa-glint {
+  from { opacity: 0; transform: scale(2.6); }
+}
+
+/* lamps: a breathing halo and a flickering flame */
+.aa-lamp-halo {
+  animation: aa-breathe 1.8s ease-in-out infinite alternate;
+}
+
+.aa-lamp.dim {
+  opacity: 0.45;
+}
+
+.aa-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: aa-flicker 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes aa-flicker {
+  from { transform: scale(1, 1); }
+  to { transform: scale(0.88, 1.12); }
+}
+
+@keyframes aa-breathe {
+  from { opacity: 0.12; }
+  to { opacity: 0.34; }
+}
+
+/* murals: a lit one glows in its beam's colour */
+.aa-mural text {
+  font-family: inherit;
+}
+
+.aa-mural-halo {
+  animation: aa-glow 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes aa-glow {
+  from { opacity: 0.22; }
+  to { opacity: 0.6; }
+}
+
+.aa-light-up {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: aa-light 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) var(--at) backwards;
+}
+
+@keyframes aa-light {
+  from { opacity: 0.4; transform: scale(0.6); }
+}
+
+/* push arrows: gold when they can be pushed, a ring on the picked one, the blocked one struck through */
+.aa-arrow {
+  outline: none;
+}
+
+.aa-arrow-disc {
+  fill: rgba(20, 12, 46, 0.7);
+  stroke: rgba(246, 196, 83, 0.3);
+  stroke-width: 0.5;
+}
+
+.aa-chev {
+  fill: none;
+  stroke: rgba(246, 196, 83, 0.4);
+  stroke-width: 1.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.aa-arrow.can {
+  cursor: pointer;
+}
+
+.aa-arrow.can .aa-arrow-disc {
+  fill: #2a1b52;
+  stroke: #f6c453;
+  stroke-width: 0.7;
+}
+
+.aa-arrow.can .aa-chev {
+  stroke: #ffd977;
+  animation: aa-beckon 1.1s ease-in-out infinite alternate;
+}
+
+@keyframes aa-beckon {
+  from { opacity: 0.5; }
+}
+
+.aa-arrow.can:hover .aa-arrow-disc,
+.aa-arrow.can:focus-visible .aa-arrow-disc {
+  fill: #3d2878;
+}
+
+.aa-arrow:focus-visible .aa-hit {
+  stroke: #fff;
+  stroke-width: 0.5;
+}
+
+.aa-arrow.picked .aa-arrow-disc {
+  fill: #f6c453;
+  stroke: #fff3c4;
+}
+
+.aa-arrow.picked .aa-chev {
+  stroke: #2a1c00;
+  stroke-width: 1.6;
+  animation: none;
+}
+
+.aa-arrow-ring {
+  fill: none;
+  stroke: #ffd977;
+  stroke-width: 0.6;
+  animation: aa-ring 1.2s ease-out infinite;
+}
+
+@keyframes aa-ring {
+  from { opacity: 0.9; transform: scale(0.8); }
+  to { opacity: 0; transform: scale(1.5); }
+}
+
+.aa-arrow.blocked .aa-arrow-disc {
+  fill: rgba(30, 20, 50, 0.6);
+  stroke: rgba(255, 255, 255, 0.16);
+}
+
+.aa-arrow.blocked .aa-chev {
+  stroke: rgba(255, 255, 255, 0.22);
+}
+
+.aa-slash {
+  stroke: #ff6b6b;
+  stroke-width: 1;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+
+/* "+2" over a lit mural */
+.aa-pop {
+  font-size: 7px;
+  font-weight: 900;
+  paint-order: stroke;
+  stroke: #0b0620;
+  stroke-width: 1.4px;
+  stroke-linejoin: round;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: aa-pop 1.6s ease-out var(--at) both;
+}
+
+@keyframes aa-pop {
+  0% { opacity: 0; transform: scale(0.4); }
+  18% { opacity: 1; transform: scale(1.2); }
+  30% { transform: scale(1); }
+  80% { opacity: 1; transform: translateY(-1.5px); }
+  100% { opacity: 0; transform: translateY(-4px); }
+}
+
+/* small boards (recap, rules) stay still */
+.aa-board.mini .aa-lamp-halo,
+.aa-board.mini .aa-mural-halo,
+.aa-board.mini .aa-flame {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aa-slide,
+  .aa-rock,
+  .aa-ghost-out,
+  .aa-seg.sweep,
+  .aa-glint.sweep,
+  .aa-lamp-halo,
+  .aa-flame,
+  .aa-mural-halo,
+  .aa-light-up,
+  .aa-arrow.can .aa-chev,
+  .aa-arrow-ring,
+  .aa-pop {
+    animation: none;
+  }
+}

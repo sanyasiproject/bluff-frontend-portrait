@@ -1,0 +1,231 @@
+/* ---------- Khazana Khoj: the hex map, my turn's highlights, marks, jeeps, the dust of a failed dig and the treasure ---------- */
+
+.kz-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kz-svg polyline {
+  fill: none;
+  stroke-linejoin: round;
+}
+
+.kz-hex {
+  stroke: #fff3d6;
+  stroke-opacity: 0.62;
+  stroke-width: 1.15;
+  stroke-linejoin: round;
+}
+
+.kz-details,
+.kz-rail,
+.kz-marks-land,
+.kz-over,
+.kz-spot-jeeps,
+.kz-marks,
+.kz-jeeps,
+.kz-treasure,
+.kz-dust {
+  pointer-events: none;
+}
+
+.kz-hit {
+  fill: transparent;
+  cursor: pointer;
+}
+
+/* my turn: what my jeep reaches, how far it drives */
+.kz-reach {
+  fill: rgba(255, 249, 225, 0.15);
+}
+
+.kz-drive {
+  fill: none;
+  stroke: rgba(160, 230, 255, 0.9);
+  stroke-width: 1.3;
+  stroke-dasharray: 2.4 2.4;
+}
+
+/* the helper: cells still possible for me */
+.kz-possible {
+  fill: rgba(255, 205, 70, 0.2);
+  stroke: #ffd24a;
+  stroke-width: 1.9;
+  stroke-dasharray: 4 3;
+}
+
+/* my leak step: cells my tip rules out */
+.kz-leak {
+  fill: rgba(255, 82, 82, 0.34);
+  stroke: #ff9a8f;
+  stroke-width: 1.8;
+  animation: kz-glow 1s ease-in-out infinite alternate;
+}
+
+/* where my jeep could drive to reach the picked cell */
+.kz-spot {
+  fill: rgba(110, 210, 255, 0.32);
+  stroke: #a6e4ff;
+  stroke-width: 1.8;
+  animation: kz-glow 0.9s ease-in-out infinite alternate;
+}
+
+.kz-last {
+  fill: none;
+  stroke-width: 2.4;
+  stroke-dasharray: 5 3;
+  animation: kz-fade-in 0.4s ease-out backwards;
+}
+
+.kz-sel-in {
+  fill: rgba(255, 255, 255, 0.14);
+  stroke: #fffbe8;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.kz-sel-out {
+  fill: none;
+  stroke: #ffc93c;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  animation: kz-glow 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes kz-glow {
+  from { opacity: 0.45; }
+  to { opacity: 1; }
+}
+
+@keyframes kz-fade-in {
+  from { opacity: 0; }
+}
+
+/* a disc or cube drops onto its cell */
+.kz-mark {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.kz-mark.drop {
+  animation: kz-drop 0.55s cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+
+@keyframes kz-drop {
+  from { opacity: 0; transform: translateY(-18px) scale(1.35); }
+  55% { opacity: 1; }
+}
+
+/* jeeps drive from cell to cell; the mover's idles; a stuck one leans in the mud */
+.kz-jeep-at {
+  transition: transform 0.8s cubic-bezier(0.45, 0.05, 0.3, 1);
+}
+
+.kz-jeep {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+.kz-jeep.turn {
+  animation: kz-idle 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes kz-idle {
+  from { transform: translateY(0); }
+  to { transform: translateY(-1.4px); }
+}
+
+.kz-jeep.stuck {
+  transform: rotate(-10deg);
+  animation: kz-spin-wheels 0.25s ease-in-out 3 alternate backwards;
+}
+
+@keyframes kz-spin-wheels {
+  from { transform: rotate(-6deg) translateX(-1px); }
+  to { transform: rotate(-12deg) translateX(1px); }
+}
+
+.kz-stuck {
+  animation: kz-glow 0.7s ease-in-out infinite alternate;
+}
+
+/* a failed dig throws up dust */
+.kz-puff {
+  fill: #f1e0bc;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: kz-puff 1s ease-out forwards;
+}
+
+@keyframes kz-puff {
+  from { opacity: 0.95; transform: translate(0, 0) scale(0.4); }
+  to { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(2); }
+}
+
+/* the khazana: rays turn behind the chest; a find bursts it out of the ground */
+.kz-rays path {
+  fill: #ffe082;
+  opacity: 0.7;
+}
+
+.kz-rays,
+.kz-treasure,
+.kz-chest {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.kz-rays {
+  animation: kz-turn 10s linear infinite;
+}
+
+@keyframes kz-turn {
+  to { transform: rotate(360deg); }
+}
+
+.kz-treasure.burst {
+  animation: kz-burst 0.9s cubic-bezier(0.2, 1.6, 0.4, 1) backwards;
+}
+
+.kz-treasure.burst .kz-chest {
+  animation: kz-hop 0.6s ease-out 0.8s 2 alternate;
+}
+
+@keyframes kz-burst {
+  from { opacity: 0; transform: translateY(10px) scale(0.2); }
+  60% { opacity: 1; }
+}
+
+@keyframes kz-hop {
+  to { transform: translateY(-3px) scale(1.06); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kz-leak,
+  .kz-spot,
+  .kz-last,
+  .kz-sel-out,
+  .kz-mark.drop,
+  .kz-jeep.turn,
+  .kz-jeep.stuck,
+  .kz-stuck,
+  .kz-rays,
+  .kz-treasure.burst,
+  .kz-treasure.burst .kz-chest {
+    animation: none;
+  }
+
+  .kz-jeep-at {
+    transition: none;
+  }
+
+  .kz-puff {
+    display: none;
+  }
+}

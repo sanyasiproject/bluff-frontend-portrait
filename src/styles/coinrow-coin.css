@@ -1,0 +1,101 @@
+/* ---------- Minted coins (Coins in a Row, Row of Piles): copper, silver, gold and a rayed gold, the value stamped big ---------- */
+
+/* the coin's size comes from --cd, set by whatever holds it */
+.rc-coin {
+  position: relative;
+  display: block;
+  width: var(--cd);
+  height: var(--cd);
+  flex: none;
+  pointer-events: none;
+}
+
+.rc-coin.t-cu { --c0: #ffe1c7; --c1: #e39a63; --c2: #a65a2c; --c3: #5a2a0e; --ink: #451c05; }
+.rc-coin.t-ag { --c0: #ffffff; --c1: #dfe4ec; --c2: #9ba5b4; --c3: #4c5564; --ink: #262c36; }
+.rc-coin.t-au { --c0: #fff8cf; --c1: #ffd54f; --c2: #c98b00; --c3: #6b4500; --ink: #4f3100; }
+.rc-coin.t-top { --c0: #fffbe0; --c1: #ffe066; --c2: #e0a000; --c3: #7a4a00; --ink: #4a2c00; }
+
+.rc-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 26%, var(--c0) 0 10%, transparent 34%),
+    radial-gradient(circle at 50% 50%, var(--c1) 0 52%, var(--c2) 84%, var(--c3) 100%);
+  box-shadow:
+    inset 0 0 0 calc(var(--cd) * 0.045) var(--c2),
+    inset 0 0 0 calc(var(--cd) * 0.075) color-mix(in srgb, var(--c0) 60%, transparent),
+    inset 0 calc(var(--cd) * -0.06) calc(var(--cd) * 0.1) color-mix(in srgb, var(--c3) 45%, transparent),
+    0 calc(var(--cd) * 0.06) 0 var(--c3),
+    0 calc(var(--cd) * 0.1) calc(var(--cd) * 0.14) rgba(0, 0, 0, 0.45);
+  color: var(--ink);
+}
+
+/* the milled rim */
+.rc-face::before {
+  content: '';
+  position: absolute;
+  inset: 9%;
+  border: calc(var(--cd) * 0.03) dotted color-mix(in srgb, var(--c3) 55%, transparent);
+  border-radius: 50%;
+}
+
+.rc-face b {
+  position: relative;
+  font-size: calc(var(--cd) * 0.44);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.6),
+    0 -1px 0 rgba(0, 0, 0, 0.22);
+}
+
+/* the top values: a gold halo of rays and a brighter face */
+.rc-rays {
+  position: absolute;
+  inset: -16%;
+  border-radius: 50%;
+  background:
+    radial-gradient(closest-side, rgba(255, 214, 80, 0.55), rgba(255, 214, 80, 0.12) 72%, transparent),
+    repeating-conic-gradient(from 8deg, rgba(255, 230, 140, 0.5) 0 7deg, transparent 7deg 20deg);
+  animation: rc-spin 14s linear infinite;
+}
+
+.rc-coin.t-top .rc-face {
+  box-shadow:
+    inset 0 0 0 calc(var(--cd) * 0.045) var(--c2),
+    inset 0 0 0 calc(var(--cd) * 0.075) rgba(255, 255, 255, 0.75),
+    0 calc(var(--cd) * 0.06) 0 var(--c3),
+    0 0 calc(var(--cd) * 0.22) rgba(255, 200, 40, 0.55),
+    0 calc(var(--cd) * 0.1) calc(var(--cd) * 0.14) rgba(0, 0, 0, 0.45);
+}
+
+@keyframes rc-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* the corner marks that map screen points back to a board */
+.rc-mark {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+/* a coin or pile on its way to the taker's seat */
+@keyframes rc-fly {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  18% { transform: translate(calc(var(--dx) * 0.08), calc(var(--dy) * 0.08 - 26px)) scale(1.12); opacity: 1; }
+  82% { opacity: 1; }
+  100% { transform: translate(var(--dx), var(--dy)) scale(0.36); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rc-rays {
+    animation: none;
+  }
+}

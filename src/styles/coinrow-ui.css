@@ -1,0 +1,245 @@
+/* ---------- Coins in a Row, Row of Piles, Chomp and Domineering (Upright): rooms, the stage under the strip, chips, podium recap, rules ---------- */
+
+/* a dark teal counting house under a warm lamp (the piles too); each game tints its own room below */
+.ld-table.rc-table {
+  isolation: isolate;
+  background:
+    radial-gradient(70% 40% at 50% 55%, color-mix(in srgb, var(--turn-col, #fff) 10%, transparent), transparent 72%),
+    radial-gradient(90% 30% at 50% -4%, rgba(255, 214, 150, 0.16), transparent 70%),
+    radial-gradient(140% 100% at 50% 55%, transparent 50%, rgba(0, 0, 0, 0.7) 100%),
+    linear-gradient(180deg, #0f2f33 0%, #071a1d 55%, #030b0c 100%);
+}
+
+.ld-table.rc-table.chp-table {
+  background:
+    radial-gradient(70% 40% at 50% 55%, color-mix(in srgb, var(--turn-col, #fff) 10%, transparent), transparent 72%),
+    radial-gradient(90% 30% at 50% -4%, rgba(255, 214, 160, 0.16), transparent 70%),
+    radial-gradient(140% 100% at 50% 55%, transparent 50%, rgba(0, 0, 0, 0.72) 100%),
+    linear-gradient(180deg, #2e1a14 0%, #1a0d09 55%, #090403 100%);
+}
+
+.ld-table.rc-table.dmn-table {
+  background:
+    radial-gradient(70% 40% at 50% 55%, color-mix(in srgb, var(--turn-col, #fff) 12%, transparent), transparent 72%),
+    radial-gradient(90% 30% at 50% -4%, rgba(255, 200, 170, 0.12), transparent 70%),
+    radial-gradient(140% 100% at 50% 55%, transparent 50%, rgba(0, 0, 0, 0.72) 100%),
+    linear-gradient(180deg, #263238 0%, #151c20 55%, #070a0c 100%);
+}
+
+/* the board fills the height left under the strip */
+.rc-stage {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 250px;
+  width: calc(100% - 16px);
+  margin: 0 auto;
+}
+
+/* my turn: a soft glow in my colour behind the board */
+.rc-stage::before {
+  content: '';
+  position: absolute;
+  inset: 4% 0;
+  border-radius: 30px;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--turn-col) 26%, transparent), transparent);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+
+.rc-my-turn .rc-stage::before {
+  opacity: 1;
+}
+
+/* "+12" on the taker's chip as the coins land */
+.pg-chip .cnr-gain {
+  position: absolute;
+  right: -4px;
+  top: -10px;
+  z-index: 3;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffe27a, #d79b00);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+  color: #3d2600;
+  font-size: 14px;
+  font-weight: 900;
+  pointer-events: none;
+  animation: rc-gain 1.5s ease-out forwards;
+}
+
+@keyframes rc-gain {
+  0% { opacity: 0; transform: translateY(10px) scale(0.6); }
+  15% { opacity: 1; transform: translateY(0) scale(1.1); }
+  70% { opacity: 1; transform: translateY(-5px) scale(1); }
+  100% { opacity: 0; transform: translateY(-14px) scale(0.95); }
+}
+
+.pg-chip.rc-gone {
+  opacity: 0.55;
+}
+
+/* the podium recap: each player's share, then a line */
+.rc-recap {
+  margin: 4px 0 10px;
+  text-align: center;
+}
+
+.rc-recap p {
+  margin: 6px 0 0;
+  font-size: 13px;
+  opacity: 0.85;
+}
+
+.rc-share {
+  display: flex;
+  overflow: hidden;
+  height: 22px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.rc-share i {
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  color: #10141a;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 900;
+}
+
+.rc-share i.rest {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* rules sheets: small drawn pictures with captions */
+.cnr-rules-pics,
+.chp-rules-pics,
+.dmn-rules-pics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 4px 0 12px;
+}
+
+.cnr-rules-pics {
+  grid-template-columns: 1fr;
+}
+
+.cnr-rule-pic {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 8px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  text-align: center;
+}
+
+.cnr-rule-pic figcaption {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.cnr-rule-pic figcaption small {
+  display: block;
+  font-weight: 500;
+  opacity: 0.75;
+}
+
+.chp-rules-pics .cnr-rule-pic .chp-board.mini {
+  width: 112px;
+}
+
+.dmn-rules-pics .cnr-rule-pic > .dmn-board.mini {
+  width: 100px;
+}
+
+.cnr-mini {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 999px;
+  background: #0f4c4f;
+  box-shadow: inset 0 0 0 3px #1d120a, inset 0 0 0 4px rgba(255, 213, 79, 0.25);
+}
+
+.cnr-mini .rc-coin {
+  --cd: 30px;
+}
+
+.cnr-mini .rc-coin.on {
+  outline: 2px solid #69f0ae;
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+
+.cnr-mini .rc-coin.gone {
+  opacity: 0.25;
+}
+
+.cnr-sec h4 {
+  margin: 12px 0 4px;
+}
+
+.cnr-sec p {
+  margin: 2px 0;
+}
+
+/* Chomp chips: a square of chocolate, a skull for the poison eater */
+.chp-chip-sq {
+  display: inline-block;
+  width: 0.85em;
+  height: 0.85em;
+  border-radius: 18%;
+  background: linear-gradient(145deg, #7a4a2d 0%, #5b3219 45%, #3f210f 100%);
+  box-shadow: inset 2px 2px 0 rgba(255, 210, 170, 0.3), inset -2px -2px 0 rgba(0, 0, 0, 0.35);
+  vertical-align: -0.08em;
+}
+
+.chp-chip-skull {
+  display: inline-block;
+  width: 1.05em;
+  height: 1.05em;
+  vertical-align: -0.15em;
+}
+
+.pg-num.rc-low {
+  color: #ff8a80;
+}
+
+.rc-stage.chp-shake .chp-board {
+  animation: rc-shake 0.6s ease-out;
+}
+
+@keyframes rc-shake {
+  0%, 100% { transform: translate(0, 0); }
+  15% { transform: translate(-8px, 3px); }
+  30% { transform: translate(7px, -4px); }
+  45% { transform: translate(-6px, 2px); }
+  60% { transform: translate(5px, -2px); }
+  80% { transform: translate(-2px, 1px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pg-chip .cnr-gain,
+  .rc-stage.chp-shake .chp-board {
+    animation: none;
+  }
+
+  .rc-stage::before {
+    transition: none;
+  }
+}
+
+/* Chomp chips: when this player eats next */
+.rc-next {
+  font-size: 12px;
+  font-weight: 800;
+  opacity: 0.85;
+}

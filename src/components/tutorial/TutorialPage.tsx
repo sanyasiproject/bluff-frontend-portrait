@@ -162,7 +162,7 @@ const RULE_PICS: Partial<Record<GameKind, [string, string][]>> = {
 };
 
 /** games whose own rules sheet already draws illustrated steps */
-const OWN_PICS = new Set<GameKind>(['sikka', 'goti', 'kanche', 'bingo', 'nava', 'rasta', 'ank', 'tapu']);
+const OWN_PICS = new Set<GameKind>(['sikka', 'goti', 'kanche', 'bingo', 'nava', 'rasta', 'ank', 'tapu', 'nim', 'wythoff', 'fibnim', 'grundy', 'staircase', 'coinrow', 'stonerow', 'chomp', 'domineering', 'aaina', 'khazana']);
 
 /** registry games: a few picture rows, then the full rules */
 function RulesSheet({ game, onDone, onClose }: Props) {

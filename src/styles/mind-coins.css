@@ -1,0 +1,310 @@
+/* ---------- Mind games (Upright): polished gold coins stacked in towers (face + fluted edge), picks, coins flying off and landing ---------- */
+
+.mk-pile {
+  position: relative;
+  flex: none;
+}
+
+/* the soft shadow the pile throws on the felt; a dashed ring when it's empty */
+.mk-base {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: calc(var(--cw) * -0.1);
+  height: calc(var(--cw) * 0.5);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.18) 60%, transparent);
+}
+
+.mk-pile.empty .mk-base {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--cw) * 0.42);
+  background: none;
+  border: 1.5px dashed rgba(255, 240, 210, 0.25);
+}
+
+.mk-coin {
+  position: absolute;
+  left: calc(var(--t) * var(--cw) * 1.12);
+  bottom: calc(var(--l) * var(--cw) * 0.13);
+  width: var(--cw);
+  height: calc(var(--cw) * 0.55);
+  transition: transform 0.2s ease;
+}
+
+/* the edge: a fluted gold band under the face */
+.mk-coin::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--cw) * 0.34);
+  border-radius: 0 0 50% 50% / 0 0 calc(var(--cw) * 0.21) calc(var(--cw) * 0.21);
+  background:
+    repeating-linear-gradient(90deg, rgba(80, 44, 0, 0.3) 0 1px, transparent 1px 3px),
+    linear-gradient(90deg, #6e4300 0%, #c08a10 20%, #f4c94e 46%, #d69c18 68%, #6a4000 100%);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.4);
+}
+
+/* the face: bright gold with a rim ring and a soft highlight */
+.mk-coin::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: calc(var(--cw) * 0.42);
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 30% 24% at 34% 30%, rgba(255, 255, 255, 0.8), transparent 72%),
+    radial-gradient(closest-side, transparent 68%, rgba(128, 78, 0, 0.55) 72%, rgba(255, 238, 170, 0.45) 77%, transparent 81%),
+    radial-gradient(ellipse 85% 95% at 40% 34%, #fff4bf 0%, #ffd54d 32%, #e3a514 66%, #b07600 100%);
+  box-shadow: inset 0 -1px 0 rgba(110, 64, 0, 0.55), inset 0 1px 0 rgba(255, 250, 225, 0.6);
+}
+
+/* picked to go: lifted, ringed in my colour */
+.mk-coin.pick {
+  transform: translateY(calc(var(--cw) * -0.2));
+}
+
+.mk-coin.pick::after {
+  box-shadow: 0 0 0 1.5px var(--me), 0 0 10px var(--me), inset 0 -1px 0 rgba(110, 64, 0, 0.55);
+}
+
+/* the last move: the taken coins lift off and slide toward whoever took them */
+.mk-coin.ghost {
+  pointer-events: none;
+  animation: mk-fly 0.8s cubic-bezier(0.45, 0.05, 0.55, 1) calc(var(--k) * 40ms) both;
+}
+
+@keyframes mk-fly {
+  0% { opacity: 1; transform: none; }
+  25% { opacity: 1; transform: translateY(calc(var(--cw) * -0.6)); }
+  100% { opacity: 0; transform: translate(var(--fx), var(--fy)) scale(0.7); }
+}
+
+/* coins landing on a pile (Staircase: from the step above) */
+.mk-coin.arrive {
+  animation: mk-arrive 0.6s cubic-bezier(0.3, 1.25, 0.5, 1) calc(var(--k) * 80ms + 120ms) backwards;
+}
+
+@keyframes mk-arrive {
+  from { opacity: 0; transform: translate(var(--ax), var(--ay)); }
+  50% { opacity: 1; }
+}
+
+/* ---------- the move dock under the felt ---------- */
+
+.mk-dock {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding: 2px 0 4px;
+}
+
+.mk-dock-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  animation: mk-dock-in 0.28s ease-out backwards;
+}
+
+@keyframes mk-dock-in {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+.mk-btn {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 6px;
+  border: 1px solid rgba(255, 220, 150, 0.22);
+  border-radius: 14px;
+  background: linear-gradient(180deg, #3d2c1b, #22160b);
+  color: #ffe6a6;
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.5);
+}
+
+.mk-btn:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+.mk-btn:disabled {
+  opacity: 0.32;
+}
+
+.mk-x {
+  font-size: 15px;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.mk-max {
+  padding: 0 11px;
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+
+.mk-max.on {
+  opacity: 0.32;
+}
+
+.mk-stepper {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 17px;
+  background: rgba(0, 0, 0, 0.32);
+}
+
+.mk-num {
+  display: grid;
+  justify-items: center;
+  min-width: 52px;
+  line-height: 1;
+}
+
+.mk-num b {
+  color: var(--mk-gold);
+  font-size: 27px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.mk-num small {
+  margin-top: 2px;
+  white-space: nowrap;
+  color: rgba(255, 240, 210, 0.65);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.mk-go {
+  height: 46px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #ffe48c 0%, #f6bb30 55%, #c98900 100%);
+  color: #2a1900;
+  font-size: 16px;
+  font-weight: 900;
+  white-space: nowrap;
+  box-shadow: 0 3px 0 #7a5100, 0 7px 16px rgba(0, 0, 0, 0.45);
+}
+
+.mk-go:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+.mk-go:disabled {
+  opacity: 0.6;
+}
+
+.mk-go.blocked {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffc9c9;
+  font-size: 13px;
+  box-shadow: none;
+}
+
+.mk-chips {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 15px;
+  background: rgba(0, 0, 0, 0.32);
+}
+
+.mk-chip {
+  min-width: 50px;
+  height: 44px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: #ffe6a6;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.mk-chip.on {
+  background: linear-gradient(180deg, #ffe48c, #e3a514);
+  color: #2a1900;
+}
+
+.mk-chip:disabled {
+  opacity: 0.32;
+}
+
+/* the last move in words, or what to tap */
+.mk-last,
+.mk-hint {
+  margin: 0;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.34);
+  color: var(--mk-ink);
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: inset 4px 0 0 var(--mc, transparent);
+  animation: mk-dock-in 0.3s ease-out backwards;
+}
+
+.mk-last.quiet {
+  background: none;
+  box-shadow: none;
+  opacity: 0.55;
+}
+
+.mk-hint {
+  color: #fff;
+  box-shadow: inset 0 0 0 1.5px var(--me);
+  animation: mk-hint 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes mk-hint {
+  from { opacity: 0.72; }
+  to { opacity: 1; }
+}
+
+@media (max-height: 420px) {
+  .mk-dock {
+    min-height: 50px;
+  }
+}
+
+/* Upright: the confirm button gets its own full-width row under the stepper */
+.mk-dock-row {
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: 8px;
+}
+
+.mk-go {
+  flex: 1 0 100%;
+  height: 48px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-coin,
+  .mk-coin.ghost,
+  .mk-coin.arrive,
+  .mk-mark,
+  .mk-dock-row,
+  .mk-last,
+  .mk-hint {
+    animation: none;
+    transition: none;
+  }
+
+  .mk-coin.ghost {
+    display: none;
+  }
+}

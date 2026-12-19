@@ -1,0 +1,229 @@
+/* ---------- Khazana Khoj (Upright): chips on top, the hex map turned upright in a truck-art frame, my tip and my actions under it ---------- */
+
+.ld-table.kz-utable {
+  --kz-chrome: 404px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  isolation: isolate;
+  background:
+    radial-gradient(70% 40% at 50% 45%, color-mix(in srgb, var(--turn-col) 14%, transparent), transparent 72%),
+    radial-gradient(80% 30% at 50% 0%, rgba(255, 200, 120, 0.16), transparent 70%),
+    radial-gradient(140% 100% at 50% 55%, transparent 50%, rgba(0, 0, 0, 0.7) 100%),
+    linear-gradient(180deg, #2a1752 0%, #160c33 55%, #0d0722 100%);
+}
+
+/* the map keeps its shape: full width on tall phones, shorter on short ones */
+.kz-ustage {
+  position: relative;
+  flex: none;
+  width: min(calc(100% - 12px), calc((100dvh - var(--kz-chrome)) * 0.694));
+  min-width: min(296px, calc(100% - 12px));
+  margin: 0 auto;
+}
+
+.kz-frame {
+  padding: 4px;
+  border-radius: 16px;
+  background: repeating-linear-gradient(135deg, #e0245e 0 8px, #f6c453 8px 16px, #2fb37a 16px 24px, #2d8fd0 24px 32px);
+  box-shadow:
+    0 0 0 1.5px rgba(0, 0, 0, 0.5),
+    0 12px 28px rgba(0, 0, 0, 0.5);
+  transition: box-shadow 0.35s ease;
+}
+
+.kz-frame > .kz-svg {
+  border-radius: 12px;
+  background: radial-gradient(80% 80% at 40% 30%, #3a2a5e 0%, #1d1238 100%);
+}
+
+.kz-my-turn .kz-frame {
+  box-shadow:
+    0 0 0 1.5px rgba(0, 0, 0, 0.5),
+    0 0 24px 4px color-mix(in srgb, var(--turn-col) 55%, transparent),
+    0 12px 28px rgba(0, 0, 0, 0.5);
+}
+
+.kz-leaking .kz-frame {
+  box-shadow:
+    0 0 0 1.5px rgba(0, 0, 0, 0.5),
+    0 0 24px 4px rgba(255, 82, 82, 0.5),
+    0 12px 28px rgba(0, 0, 0, 0.5);
+}
+
+/* chips: a hunter who left fades; a stuck jeep's chip gets a red edge */
+.pg-table .seat.pg-chip.kz-out {
+  opacity: 0.5;
+  filter: grayscale(0.8);
+}
+
+.pg-table .seat.pg-chip.kz-stuck-chip {
+  border-style: dashed;
+}
+
+.kz-utable .pg-chip .pg-num {
+  font-size: 16px;
+}
+
+/* the panel under the map */
+.kz-utable .kz-panel {
+  flex: none;
+  gap: 6px;
+  width: min(100%, 480px);
+  margin: 0 auto;
+  padding: 0 8px max(8px, env(safe-area-inset-bottom));
+  overflow: visible;
+}
+
+/* the tip card laid out across: the tip on the left, the count and the tips button on the right */
+.kz-panel .kz-tip-in {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'label label count'
+    'tip tip count'
+    'yes no btn';
+  align-items: center;
+  gap: 2px 8px;
+}
+
+.kz-panel .kz-tip-in > small {
+  grid-area: label;
+}
+
+.kz-panel .kz-tip-in > b {
+  grid-area: tip;
+}
+
+.kz-panel .kz-count {
+  grid-area: count;
+  flex-direction: column;
+  align-items: center;
+  align-self: start;
+  max-width: 84px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-size: 9.5px;
+  line-height: 1.15;
+  text-align: center;
+}
+
+.kz-panel .kz-legend {
+  display: contents;
+}
+
+.kz-panel .kz-legend > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #f2f7f4;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.kz-panel .kz-legend > span:nth-child(1) {
+  grid-area: yes;
+}
+
+.kz-panel .kz-legend > span:nth-child(2) {
+  grid-area: no;
+}
+
+.kz-panel .kz-tips-btn {
+  grid-area: btn;
+}
+
+/* the picked cell on one line */
+.kz-panel .kz-cell {
+  flex-wrap: nowrap;
+  min-height: 34px;
+}
+
+.kz-panel .kz-cell-note {
+  flex-basis: auto;
+  margin-left: auto;
+  text-align: right;
+}
+
+/* ask a rival, or dig, in one row */
+.kz-arow {
+  display: flex;
+  gap: 6px;
+}
+
+.kz-arow > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.kz-arow > .kz-dig {
+  flex-grow: 1.2;
+}
+
+.btn.kz-go {
+  display: grid;
+  place-content: center;
+  gap: 1px;
+  margin: 0;
+  min-height: 48px;
+}
+
+.btn.kz-go .kz-why {
+  margin: 0;
+  color: inherit;
+  font-size: 10px;
+  opacity: 0.85;
+}
+
+.btn.kz-go:disabled .kz-why {
+  color: #ffd0cc;
+}
+
+/* game over: everyone's tip under the podium */
+.kz-recap {
+  display: grid;
+  gap: 5px;
+  text-align: left;
+}
+
+.kz-recap .label {
+  margin: 0 0 2px;
+  text-align: center;
+}
+
+/* the tips sheet scrolls inside the bottom sheet */
+.kz-tips-sheet {
+  max-height: none;
+}
+
+.kz-tips-list ul {
+  grid-template-columns: 1fr;
+}
+
+@media (max-height: 700px) {
+  .ld-table.kz-utable {
+    --kz-chrome: 380px;
+  }
+}
+
+/* phones up to ~860 px tall: a smaller map floor and a one-row tip card, so ask and dig fit without scrolling */
+@media (max-height: 860px) {
+  .ld-table.kz-utable {
+    --kz-chrome: 470px;
+  }
+
+  .kz-ustage {
+    min-width: min(262px, calc(100% - 12px));
+  }
+
+  .kz-panel .kz-tip-in {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: 'tip count btn';
+    padding: 5px 8px;
+  }
+
+  .kz-panel .kz-tip-in > small,
+  .kz-panel .kz-legend > span:nth-child(1),
+  .kz-panel .kz-legend > span:nth-child(2) {
+    display: none;
+  }
+}

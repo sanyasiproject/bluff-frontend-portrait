@@ -1,0 +1,115 @@
+/* ---------- Khazana Khoj: the "Tips in this game" list, with which rivals could still hold each tip ---------- */
+
+.kz-tips-list {
+  display: grid;
+  gap: 10px;
+  text-align: left;
+}
+
+.kz-tips-rivals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.kz-tips-rival {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px 4px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--pc) 18%, rgba(0, 0, 0, 0.3));
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--pc) 60%, transparent);
+  color: #fff;
+}
+
+.kz-tips-rival b {
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.kz-tips-rival small {
+  color: #ffe08a;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.kz-tips-list ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 4px 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kz-tipline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.07);
+  color: #fff;
+}
+
+.kz-tipline.mine {
+  background: rgba(246, 196, 83, 0.16);
+  box-shadow: inset 0 0 0 1.5px rgba(246, 196, 83, 0.7);
+}
+
+.kz-tipline.dead {
+  opacity: 0.42;
+}
+
+.kz-tipline.dead .kz-tipline-text {
+  text-decoration: line-through;
+}
+
+.kz-tipline-text {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.kz-tipline-who {
+  display: inline-flex;
+  flex: none;
+  gap: 3px;
+}
+
+.kz-tipline-who em {
+  color: #f6c453;
+  font-size: 11.5px;
+  font-style: normal;
+  font-weight: 900;
+}
+
+.kz-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px #fff;
+}
+
+.kz-tips-note {
+  margin: 0;
+  color: #cfc6e6;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.kz-tips-sheet {
+  max-height: min(92dvh, 720px);
+  overflow-y: auto;
+}
+
+.kz-tips-sheet h3 {
+  margin: 0 0 10px;
+}
+
+.kz-tips-sheet .btn {
+  margin-top: 12px;
+}

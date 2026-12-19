@@ -1,6 +1,17 @@
 // A drawn illustration per game, filling a tile's art area (16:10, cropped to fit); unknown kinds get an emoji scene
 import { GAME_CATALOG, type GameKind } from '../types';
 import { useArtIds } from './scenes/common';
+import { NimScene } from './scenes/NimScene';
+import { WythoffScene } from './scenes/WythoffScene';
+import { FibNimScene } from './scenes/FibNimScene';
+import { GrundyScene } from './scenes/GrundyScene';
+import { StaircaseScene } from './scenes/StaircaseScene';
+import { CoinRowScene } from './scenes/CoinRowScene';
+import { StoneRowScene } from './scenes/StoneRowScene';
+import { ChompScene } from './scenes/ChompScene';
+import { DomineeringScene } from './scenes/DomineeringScene';
+import { AainaScene } from './scenes/AainaScene';
+import { KhazanaScene } from './scenes/KhazanaScene';
 import { AnkScene } from './scenes/AnkScene';
 import { BingoScene } from './scenes/BingoScene';
 import { BluffScene } from './scenes/BluffScene';
@@ -47,7 +58,8 @@ export interface GameArtProps {
 const DRAWN = { ludo: LudoScene, bluff: BluffScene, crazy7: Crazy7Scene, rang: RangScene, snakes: SnakesScene, rmcs: RmcsScene,
   darts: DartsScene, dots: DotsScene, colorwar: ColorWarScene, fruit: FruitScene, spikes: SpikesScene, chess: ChessScene,
   carrom: CarromScene, bomb: BombScene, seabattle: SeaBattleScene, gomoku: GomokuScene, uttt: UtttScene, wordhunt: WordHuntScene,
-  sikka: SikkaScene, goti: GotiScene, kanche: KancheScene, bingo: BingoScene, nava: NavaScene, rasta: RastaScene, ank: AnkScene, tapu: TapuScene, sprint: SprintScene } as const;
+  sikka: SikkaScene, goti: GotiScene, kanche: KancheScene, bingo: BingoScene, nava: NavaScene, rasta: RastaScene, ank: AnkScene, tapu: TapuScene, sprint: SprintScene,
+  nim: NimScene, wythoff: WythoffScene, fibnim: FibNimScene, grundy: GrundyScene, staircase: StaircaseScene, coinrow: CoinRowScene, stonerow: StoneRowScene, chomp: ChompScene, domineering: DomineeringScene, aaina: AainaScene, khazana: KhazanaScene } as const;
 
 export function GameArt({ kind, className, colors, emoji, fit = 'slice', title }: GameArtProps) {
   const id = useArtIds();

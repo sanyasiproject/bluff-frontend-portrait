@@ -1,0 +1,90 @@
+/* ---------- Mind games (Upright), 3–4 players: the round / teams badge on the felt, chip tags (partner, still in, out), fresh piles dropping in ---------- */
+
+/* the badge in front of the rule line: "Round 2" or "🔵 vs 🟠" */
+.mk-round {
+  display: inline-block;
+  margin-right: 8px;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: var(--mk-gold, #ffd54f);
+  color: #2a1a05;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.mk-fmt-teams .mk-round {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+}
+
+/* the board's holder: the same column the board had in the felt */
+.mk-deal {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* a new knockout deal: the piles (or steps) drop in one by one */
+.mk-deal.dealt .mk-row > *,
+.mk-deal.dealt .mk-stair-row > * {
+  animation: mk-deal-in 0.5s var(--spring, cubic-bezier(0.34, 1.4, 0.64, 1)) backwards;
+}
+
+.mk-deal.dealt .mk-row > :nth-child(2),
+.mk-deal.dealt .mk-stair-row > :nth-child(2) { animation-delay: 70ms; }
+.mk-deal.dealt .mk-row > :nth-child(3),
+.mk-deal.dealt .mk-stair-row > :nth-child(3) { animation-delay: 140ms; }
+.mk-deal.dealt .mk-row > :nth-child(4),
+.mk-deal.dealt .mk-stair-row > :nth-child(4) { animation-delay: 210ms; }
+.mk-deal.dealt .mk-row > :nth-child(5),
+.mk-deal.dealt .mk-stair-row > :nth-child(5) { animation-delay: 280ms; }
+.mk-deal.dealt .mk-row > :nth-child(n + 6),
+.mk-deal.dealt .mk-stair-row > :nth-child(n + 6) { animation-delay: 350ms; }
+
+@keyframes mk-deal-in {
+  from {
+    opacity: 0;
+    transform: translateY(-28px) scale(0.82);
+  }
+}
+
+/* chip tags: my partner, still in, out 1st */
+.mk-chip-tag {
+  display: inline-block;
+  max-width: 100%;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mk-chip-tag.in {
+  background: rgba(105, 240, 174, 0.16);
+  color: #b9f6ca;
+}
+
+/* knocked out: dimmed, greyed */
+.pg-table .seat.pg-chip.mk-chip-out {
+  opacity: 0.5;
+  filter: grayscale(0.85);
+}
+
+/* my partner's chip: a soft glow in the team colour */
+.pg-table .seat.pg-chip.mk-chip-partner:not(.turn) {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--pc) 45%, transparent), 0 0 14px color-mix(in srgb, var(--pc) 35%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mk-deal.dealt .mk-row > *,
+  .mk-deal.dealt .mk-stair-row > * {
+    animation: none;
+  }
+}

@@ -1,0 +1,173 @@
+/* ---------- Mind games' rules sheets: little felt pictures of coin piles, then short lines ---------- */
+
+.mk-rules {
+  --mk-gold: #ffd54f;
+}
+
+.mk-rules-pics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin: 4px 0 12px;
+}
+
+.mk-rule-pic {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 6px;
+  margin: 0;
+  padding: 8px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  text-align: center;
+}
+
+.mk-rule-felt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 118px;
+  padding: 10px 6px 6px;
+  border: 4px solid #5b361a;
+  border-radius: 12px;
+  background: radial-gradient(120% 100% at 50% 35%, #1f5c45 0%, #12402f 60%, #0a2a1e 100%);
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.5);
+}
+
+.mk-rule-pic figcaption {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.mk-rule-pic figcaption small {
+  display: block;
+  font-weight: 500;
+  opacity: 0.75;
+}
+
+.mk-rules-sec h4 {
+  margin: 12px 0 4px;
+}
+
+.mk-rules-sec p {
+  margin: 2px 0;
+}
+
+/* still piles in a row */
+.mk-mini {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: calc(var(--cw) * 0.7);
+}
+
+.mk-mini-pile {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+
+.mk-mini-pile.dim {
+  opacity: 0.4;
+}
+
+.mk-mini-pile b {
+  min-width: 20px;
+  padding: 0 4px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.38);
+  color: #fff3c4;
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1.4;
+}
+
+.mk-mini-pile em {
+  position: absolute;
+  top: -15px;
+  left: 50%;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--me);
+  color: #10131a;
+  font-size: 10.5px;
+  font-style: normal;
+  font-weight: 900;
+  white-space: nowrap;
+  translate: -50% 0;
+}
+
+.mk-mini .mk-coin {
+  transition: none;
+}
+
+/* little stairs for Staircase Nim's pictures */
+.mk-mini-stairs {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.mk-mini-col {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: 2px;
+  width: calc(var(--cw) * 1.9);
+}
+
+.mk-mini-step {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(180deg, #b08050, #6d4523);
+  box-shadow: inset 0 2px 0 rgba(255, 230, 190, 0.45);
+}
+
+.mk-mini-step.ground {
+  height: 4px;
+  border-radius: 2px;
+  background: #3a2412;
+  box-shadow: none;
+}
+
+.mk-mini-step b {
+  color: #fff3c4;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.mk-mini-col.hot .mk-mini-step {
+  box-shadow: inset 0 2px 0 rgba(255, 230, 190, 0.45), 0 0 0 2px var(--me);
+}
+
+.mk-mini-col em {
+  position: absolute;
+  top: -15px;
+  left: 50%;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--me);
+  color: #10131a;
+  font-size: 10.5px;
+  font-style: normal;
+  font-weight: 900;
+  white-space: nowrap;
+  translate: -50% 0;
+}
+
+/* the 3–4 players section: a small heading per format */
+.mk-rules-formats .mk-fmt-head {
+  margin-top: 8px;
+  font-weight: 800;
+}
+
+.mk-rules-formats .mk-fmt-head:first-of-type {
+  margin-top: 2px;
+}

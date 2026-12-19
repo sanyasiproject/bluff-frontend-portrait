@@ -129,6 +129,7 @@ export const P: Pattern[] = [
   [/^Target (\d+)$/, 'टारगेट $1'],
   [/^(.+) hits it first! 🎯$/, '$1 ने सबसे पहले निशाना लगाया! 🎯'],
   [/^(.+) hits it first$/, '$1 ने सबसे पहले निशाना लगाया'],
-  [/^(.+) wins with (\d+) points 🎉$/, '$1 $2 पॉइंट से जीते 🎉'],
-  [/^(.+) wins with (\d+) points$/, '$1 $2 पॉइंट से जीते'],
+  // not the whole "Game over. X wins with N points" line: that splits at the full stop and each part is translated
+  [/^(?!Game over\. )(.+) wins with (\d+) points 🎉$/, '$1 $2 पॉइंट से जीते 🎉'],
+  [/^(?!Game over\. )(.+) wins with (\d+) points$/, '$1 $2 पॉइंट से जीते'],
 ];

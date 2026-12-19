@@ -87,4 +87,8 @@ export const D: Dict = {
   '104 cards, more 7s': '104 पत्ते, ज़्यादा 7',
   '104 cards': '104 पत्ते',
   'All games': 'सारे खेल',
+  // the 2-sided mind games (Nim, Wythoff, Fibonacci Nim, Grundy Split, Staircase Nim, Domineering): what 2, 3 or 4 players play
+  '2 players: duel · 3–4: knockout (no move = out, fresh deal, last one in wins) · 4 with 2 vs 2: teams, partners take turns in turn':
+    '2 खिलाड़ी: आमने-सामने · 3–4: नॉकआउट (चाल नहीं = बाहर, नई बाँट, आख़िर तक बचा जीते) · 4 में 2 बनाम 2: टीमें, साथी बारी-बारी से',
+  '2 players, or 4 in 2 vs 2': '2 खिलाड़ी, या 2 बनाम 2 में 4',
 };

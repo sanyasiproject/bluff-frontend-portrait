@@ -1,0 +1,194 @@
+/* ---------- Coin-pile mind games, Upright (Nim, Wythoff, Fibonacci Nim, Grundy Split, Staircase Nim): a walnut table with green felt, gold coin towers, the move dock ---------- */
+
+.table.mk-table {
+  --mk-ink: #f6e9c8;
+  --mk-gold: #ffd54f;
+}
+
+/* a quiet dark room with one warm lamp over the table */
+.ld-table.mk-table {
+  isolation: isolate;
+  background:
+    radial-gradient(70% 34% at 50% 46%, rgba(255, 214, 140, 0.16), transparent 72%),
+    radial-gradient(70% 34% at 50% 46%, color-mix(in srgb, var(--turn-col, #fff) 9%, transparent), transparent 70%),
+    radial-gradient(140% 100% at 50% 50%, transparent 45%, rgba(0, 0, 0, 0.8) 100%),
+    linear-gradient(180deg, #17120d 0%, #070605 100%);
+}
+
+.mk-felt {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 280px;
+  margin: 0 8px;
+  display: flex;
+  flex-direction: column;
+  padding: 6px 10px 4px;
+  border: clamp(7px, 1.5vw, 13px) solid transparent;
+  border-radius: 26px;
+  background:
+    radial-gradient(70% 60% at 50% 40%, rgba(255, 230, 170, 0.1), transparent 70%) padding-box,
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.018) 0 2px, transparent 2px 5px) padding-box,
+    radial-gradient(120% 100% at 50% 35%, #1f5c45 0%, #12402f 55%, #0a2a1e 100%) padding-box,
+    linear-gradient(140deg, #8a5a30 0%, #5b361a 28%, #3a210d 52%, #6a4120 76%, #2c1708 100%) border-box;
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.5),
+    inset 0 0 50px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 214, 160, 0.18),
+    0 20px 44px rgba(0, 0, 0, 0.65);
+}
+
+/* my turn: a thin glow of my colour round the felt */
+.mk-felt::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 2px var(--me), inset 0 0 26px color-mix(in srgb, var(--me) 35%, transparent);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+
+.mk-felt.live::after {
+  opacity: 0.85;
+}
+
+.mk-rule {
+  align-self: center;
+  max-width: 100%;
+  margin: 0;
+  padding: 3px 14px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.28);
+  color: rgba(255, 240, 210, 0.86);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* the piles' area, measured to size the coins */
+.mk-board {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mk-rows {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.mk-row {
+  display: flex;
+  align-items: flex-end;
+  min-height: var(--row-h, 0px);
+  justify-content: center;
+  gap: calc(var(--cw, 30px) * 0.45);
+}
+
+/* ---------- a pile spot: coins, the count, a name ---------- */
+
+.mk-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 44px;
+  padding: 14px 4px 4px;
+  border-radius: 16px;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mk-slot.can {
+  cursor: pointer;
+}
+
+.mk-slot.can:hover,
+.mk-slot.can:focus-visible {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.mk-slot.sel {
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: 0 0 0 2px var(--me), 0 0 20px color-mix(in srgb, var(--me) 40%, transparent);
+}
+
+.mk-slot.zero {
+  opacity: 0.5;
+}
+
+/* the last move's tag over its pile, in the mover's colour */
+.mk-mark {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  z-index: 3;
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: var(--mark);
+  color: #10131a;
+  font-size: 13px;
+  font-weight: 900;
+  white-space: nowrap;
+  translate: -50% 0;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  animation: mk-mark-in 0.45s var(--spring, ease-out) 0.25s backwards;
+}
+
+@keyframes mk-mark-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.6); }
+}
+
+.mk-count {
+  display: grid;
+  justify-items: center;
+  margin-top: 7px;
+  line-height: 1;
+}
+
+.mk-count b {
+  min-width: 1.6em;
+  padding: 2px 5px 3px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.38);
+  color: #fff3c4;
+  font-size: clamp(15px, calc(var(--cw, 30px) * 0.62), 28px);
+  font-weight: 900;
+  text-align: center;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+  font-variant-numeric: tabular-nums;
+}
+
+.mk-slot.sel .mk-count b {
+  background: var(--me);
+  color: #10131a;
+  text-shadow: none;
+}
+
+.mk-count small {
+  margin-top: 3px;
+  color: rgba(255, 240, 210, 0.62);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* short screens: a smaller rule line */
+@media (max-height: 420px) {
+  .mk-rule {
+    font-size: 11.5px;
+    padding: 2px 12px;
+  }
+}

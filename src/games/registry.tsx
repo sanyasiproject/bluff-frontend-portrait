@@ -38,6 +38,17 @@ export const TABLE_LOAD = {
   ank: () => import('./ank/AnkTable').then((m) => ({ default: m.AnkTable })),
   tapu: () => import('./tapu/TapuTable').then((m) => ({ default: m.TapuTable })),
   sprint: () => import('./sprint/SprintTable').then((m) => ({ default: m.SprintTable })),
+  nim: () => import('./nim/NimTable').then((m) => ({ default: m.NimTable })),
+  wythoff: () => import('./wythoff/WythoffTable').then((m) => ({ default: m.WythoffTable })),
+  fibnim: () => import('./fibnim/FibNimTable').then((m) => ({ default: m.FibNimTable })),
+  grundy: () => import('./grundy/GrundyTable').then((m) => ({ default: m.GrundyTable })),
+  staircase: () => import('./staircase/StaircaseTable').then((m) => ({ default: m.StaircaseTable })),
+  coinrow: () => import('./coinrow/CoinRowTable').then((m) => ({ default: m.CoinRowTable })),
+  stonerow: () => import('./stonerow/StoneRowTable').then((m) => ({ default: m.StoneRowTable })),
+  chomp: () => import('./chomp/ChompTable').then((m) => ({ default: m.ChompTable })),
+  domineering: () => import('./domineering/DomineeringTable').then((m) => ({ default: m.DomineeringTable })),
+  aaina: () => import('./aaina/AainaTable').then((m) => ({ default: m.AainaTable })),
+  khazana: () => import('./khazana/KhazanaTable').then((m) => ({ default: m.KhazanaTable })),
 } satisfies Record<PluggedKind, () => Promise<{ default: ComponentType<PluggedTableProps> }>>;
 
 /** tables whose chunk already arrived (prefetched in the lobby or at home) */
@@ -155,5 +166,49 @@ export const GAME_UI: Record<PluggedKind, GameUi> = {
   sprint: {
     Table: tableFor('sprint'),
     Rules: lazyRetry(() => import('./sprint/Rules').then((m) => ({ default: m.SprintRules }))),
+  },
+  nim: {
+    Table: tableFor('nim'),
+    Rules: lazyRetry(() => import('./nim/Rules').then((m) => ({ default: m.NimRules }))),
+  },
+  wythoff: {
+    Table: tableFor('wythoff'),
+    Rules: lazyRetry(() => import('./wythoff/Rules').then((m) => ({ default: m.WythoffRules }))),
+  },
+  fibnim: {
+    Table: tableFor('fibnim'),
+    Rules: lazyRetry(() => import('./fibnim/Rules').then((m) => ({ default: m.FibNimRules }))),
+  },
+  grundy: {
+    Table: tableFor('grundy'),
+    Rules: lazyRetry(() => import('./grundy/Rules').then((m) => ({ default: m.GrundyRules }))),
+  },
+  staircase: {
+    Table: tableFor('staircase'),
+    Rules: lazyRetry(() => import('./staircase/Rules').then((m) => ({ default: m.StaircaseRules }))),
+  },
+  coinrow: {
+    Table: tableFor('coinrow'),
+    Rules: lazyRetry(() => import('./coinrow/Rules').then((m) => ({ default: m.CoinRowRules }))),
+  },
+  stonerow: {
+    Table: tableFor('stonerow'),
+    Rules: lazyRetry(() => import('./stonerow/Rules').then((m) => ({ default: m.StoneRowRules }))),
+  },
+  chomp: {
+    Table: tableFor('chomp'),
+    Rules: lazyRetry(() => import('./chomp/Rules').then((m) => ({ default: m.ChompRules }))),
+  },
+  domineering: {
+    Table: tableFor('domineering'),
+    Rules: lazyRetry(() => import('./domineering/Rules').then((m) => ({ default: m.DomineeringRules }))),
+  },
+  aaina: {
+    Table: tableFor('aaina'),
+    Rules: lazyRetry(() => import('./aaina/Rules').then((m) => ({ default: m.AainaRules }))),
+  },
+  khazana: {
+    Table: tableFor('khazana'),
+    Rules: lazyRetry(() => import('./khazana/Rules').then((m) => ({ default: m.KhazanaRules }))),
   },
 };

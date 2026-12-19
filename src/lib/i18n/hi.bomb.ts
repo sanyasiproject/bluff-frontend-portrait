@@ -55,7 +55,8 @@ export const P: Pattern[] = [
   [/^(.+) must solve:$/, (m) => `${who(m[1])} को हल करना है:`],
   [/^💀 (.+) (?:is|are) out!$/, (m) => `💀 ${who(m[1])} बाहर!`],
   [/^💥 BOOM! (.+) lost a heart$/, (m) => `💥 धमाका! ${who(m[1])} का एक दिल गया`],
-  [/^(.+) left$/, '$1 बाक़ी'],
+  // not "took 3 coins, 35 left" or "pushed row 3 left" (mind games have their own)
+  [/^(?!.*(?:, \d+|(?:row|column) \d+) left$)(.+) left$/, '$1 बाक़ी'],
   [/^(\d+) rounds? · (\d) hearts each · (fast|normal) fuse$/, (m) => `${m[1]} राउंड · हर किसी के ${m[2]} दिल · ${m[3] === 'fast' ? 'तेज़' : 'सामान्य'} फ़्यूज़`],
   [/^(\d+) \+ (\d+) = \?$/, '$1 + $2 = ?'],
 ];

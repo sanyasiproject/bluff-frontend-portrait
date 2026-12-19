@@ -1,0 +1,295 @@
+/* ---------- Row of Piles: coin stacks on a felt ledge, the first piles bracketed in the mover's colour, the take panel below ---------- */
+
+.stn-board {
+  position: absolute;
+  inset: 0;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* the bracket: a glowing ledge under the piles that may be taken */
+.stn-band {
+  position: absolute;
+  height: 10px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--tc) 85%, #fff), var(--tc));
+  box-shadow: 0 0 14px color-mix(in srgb, var(--tc) 70%, transparent), 0 3px 0 rgba(0, 0, 0, 0.4);
+  opacity: 0.9;
+  transition: transform 0.4s ease, opacity 0.3s ease;
+}
+
+.stn-band::before,
+.stn-band::after {
+  content: '';
+  position: absolute;
+  bottom: 4px;
+  width: 4px;
+  height: 18px;
+  border-radius: 3px;
+  background: var(--tc);
+}
+
+.stn-band::before { left: 0; }
+.stn-band::after { right: 0; }
+
+.stn-pile {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  margin: 0;
+  padding: 0 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: #fff;
+  transition: transform 0.5s var(--spring, cubic-bezier(0.3, 1.4, 0.5, 1));
+}
+
+.stn-pile:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.stn-board.live .stn-pile.open {
+  cursor: pointer;
+}
+
+/* the stack: coin edges, a top face, its metal by value */
+.stn-stack {
+  position: relative;
+  width: 72%;
+  height: max(7px, calc(var(--v) * var(--step)));
+  border-radius: 0 0 40% 40% / 0 0 6px 6px;
+  background:
+    repeating-linear-gradient(0deg, var(--c3) 0 1px, var(--c2) 1px 2px, var(--c1) 2px calc(var(--step) - 0.5px), var(--c2) calc(var(--step) - 0.5px) var(--step)),
+    var(--c2);
+  box-shadow: inset 6px 0 6px -4px color-mix(in srgb, var(--c0) 60%, transparent), inset -6px 0 8px -4px rgba(0, 0, 0, 0.35), 0 6px 10px rgba(0, 0, 0, 0.45);
+  transition: transform 0.22s ease;
+}
+
+.stn-stack::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--pw) * -0.13);
+  height: calc(var(--pw) * 0.26);
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, var(--c0) 0 15%, var(--c1) 45%, var(--c2) 100%);
+  box-shadow: inset 0 0 0 1.5px var(--c2);
+}
+
+.stn-stack.t-cu { --c0: #ffe1c7; --c1: #e39a63; --c2: #a65a2c; --c3: #5a2a0e; }
+.stn-stack.t-ag { --c0: #ffffff; --c1: #dfe4ec; --c2: #9ba5b4; --c3: #4c5564; }
+.stn-stack.t-au { --c0: #fff8cf; --c1: #ffd54f; --c2: #c98b00; --c3: #6b4500; }
+.stn-stack.t-top { --c0: #fffbe0; --c1: #ffe066; --c2: #e0a000; --c3: #7a4a00; }
+
+.stn-stack.t-top::after {
+  content: '';
+  position: absolute;
+  inset: -20% -30%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 214, 80, 0.32), transparent);
+  pointer-events: none;
+}
+
+/* the value plaque under each pile */
+.stn-val {
+  min-width: 78%;
+  padding: 1px 4px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #3b2717, #24160b);
+  box-shadow: inset 0 1px 0 rgba(255, 220, 170, 0.25), 0 2px 0 rgba(0, 0, 0, 0.45);
+  color: #ffe9b0;
+  font-size: clamp(14px, calc(var(--pw) * 0.36), 24px);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+/* the take count over each pile in reach */
+/* in the flow, so it sits right on top of its own stack however tall the pile's slot is */
+.stn-nth {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  box-shadow: inset 0 0 0 1.5px var(--tc);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.stn-pile.sel .stn-nth,
+.stn-pile.sel .stn-stack,
+.stn-pile.sel .stn-val {
+  transform: translateY(-8px);
+}
+
+.stn-pile.sel .stn-val {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--me) 55%, #3b2717), #24160b);
+  box-shadow: 0 0 0 2px var(--me), 0 0 14px var(--me);
+}
+
+.stn-pile.sel .stn-nth {
+  background: var(--me);
+  color: #10141a;
+}
+
+.stn-board.live .stn-pile.open:not(.sel) .stn-nth {
+  animation: stn-nudge 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes stn-nudge {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+
+.stn-fly {
+  position: absolute;
+  z-index: 6;
+  pointer-events: none;
+  animation: rc-fly 1s cubic-bezier(0.45, 0, 0.3, 1) backwards;
+}
+
+/* the panel under the piles: the limit, the counts, Take */
+.stn-panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  padding-top: 4px;
+  text-align: center;
+}
+
+.stn-limit {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 10px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.45);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--tc) 70%, transparent);
+  color: #fff;
+}
+
+.stn-limit b {
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.stn-limit small {
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.stn-go {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+
+
+
+
+.stn-take {
+  min-height: 46px;
+  font-size: 16px;
+}
+
+.stn-x {
+  min-width: 46px;
+  min-height: 46px;
+}
+
+.stn-hint {
+  margin: 0;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  opacity: 0.9;
+}
+
+.stn-info {
+  margin: 0;
+  color: #fff;
+  font-size: 13px;
+  opacity: 0.9;
+}
+
+.stn-info i {
+  font-style: normal;
+  color: var(--lc, #fff);
+  font-weight: 800;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stn-pile,
+  .stn-stack,
+  .stn-band {
+    transition: none;
+  }
+
+  .stn-fly,
+  .stn-board.live .stn-pile.open:not(.sel) .stn-nth {
+    animation: none;
+  }
+}
+
+/* rules sheet: a small row of piles */
+.stn-mini {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 10px 6px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.stn-mpile {
+  display: grid;
+  justify-items: center;
+  align-items: end;
+  gap: 3px;
+  width: 26px;
+  padding-bottom: 4px;
+  border-bottom: 4px solid transparent;
+}
+
+.stn-mpile .stn-stack {
+  width: 20px;
+  box-shadow: none;
+}
+
+.stn-mpile b {
+  font-size: 13px;
+  color: #ffe9b0;
+}
+
+.stn-mpile.lit {
+  border-bottom-color: #69f0ae;
+}
+
+.stn-mpile.gone {
+  opacity: 0.22;
+}

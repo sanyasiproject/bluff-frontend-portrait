@@ -1,0 +1,301 @@
+/* ---------- Chomp: a dark chocolate bar on a porcelain plate, the poison square with a skull, bites that crumble away ---------- */
+
+.chp-board {
+  position: absolute;
+  inset: 0;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.chp-mid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+}
+
+/* the plate */
+.chp-plate {
+  position: relative;
+  padding: 6px;
+  border-radius: 14px;
+  background:
+    radial-gradient(120% 90% at 30% 10%, #fffdf8, #e9e2d6 70%, #cfc5b6);
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 255, 255, 0.7),
+    inset 0 -4px 10px rgba(80, 60, 30, 0.25),
+    0 16px 34px rgba(0, 0, 0, 0.55);
+}
+
+.chp-board.mini .chp-plate {
+  width: 100%;
+  padding: 4px;
+  border-radius: 9px;
+}
+
+.chp-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), 1fr);
+  grid-template-rows: repeat(var(--rows), 1fr);
+  width: 100%;
+  height: 100%;
+}
+
+/* where squares were: a faint dent in the plate */
+.chp-hole {
+  margin: 8%;
+  border-radius: 18%;
+  background: rgba(120, 90, 60, 0.09);
+  box-shadow: inset 0 1px 2px rgba(80, 50, 20, 0.18);
+}
+
+/* a square of chocolate: bevelled, with the moulded inner panel */
+.chp-sq {
+  position: relative;
+  z-index: 1;
+  margin: 1.5px;
+  padding: 0;
+  border: 0;
+  border-radius: 10%;
+  background: linear-gradient(145deg, #7a4a2d 0%, #5b3219 45%, #3f210f 100%);
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 210, 170, 0.28),
+    inset -2px -2px 0 rgba(0, 0, 0, 0.35),
+    0 2px 0 #2a1407;
+  transition: transform 0.18s ease, opacity 0.2s ease;
+}
+
+.chp-sq:disabled {
+  opacity: 1;
+}
+
+.chp-sq::before {
+  content: '';
+  position: absolute;
+  inset: 18%;
+  border-radius: 8%;
+  background: linear-gradient(145deg, #6a3d22, #4d2914);
+  box-shadow: inset 1px 1px 0 rgba(0, 0, 0, 0.35), inset -1px -1px 0 rgba(255, 210, 170, 0.18);
+}
+
+.chp-board.live .chp-sq {
+  cursor: pointer;
+}
+
+/* the poison square: a sickly glaze and the skull */
+.chp-sq.poison {
+  background: linear-gradient(145deg, #5d2a4a 0%, #45173a 50%, #2a0c22 100%);
+  box-shadow:
+    inset 0 0 0 2px #9ce06a,
+    inset 2px 2px 0 rgba(255, 200, 240, 0.25),
+    0 0 10px rgba(156, 224, 106, 0.45),
+    0 2px 0 #1c0716;
+}
+
+.chp-sq.poison::before {
+  display: none;
+}
+
+.chp-skull {
+  position: absolute;
+  inset: 14%;
+  width: 72%;
+  height: 72%;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5));
+}
+
+/* only the poison left: it throbs */
+.chp-sq.poison.lone {
+  animation: chp-throb 0.6s ease-in-out infinite alternate;
+}
+
+@keyframes chp-throb {
+  from { transform: scale(1); }
+  to { transform: scale(1.1); }
+}
+
+/* the poison eaten: a red flash, a shake, then it stays cracked and red */
+.chp-sq.poison.eaten {
+  z-index: 3;
+  background: linear-gradient(145deg, #c62828, #7f0000);
+  box-shadow: inset 0 0 0 2px #ffcdd2, 0 0 26px 6px rgba(255, 40, 40, 0.7);
+  animation: chp-doom 0.9s ease-out both;
+}
+
+.chp-sq.poison.eaten .chp-skull {
+  animation: chp-skull 0.9s ease-out both;
+}
+
+@keyframes chp-doom {
+  0% { transform: scale(1); }
+  12% { transform: scale(1.5) rotate(-8deg); }
+  24% { transform: scale(1.4) rotate(8deg); }
+  36% { transform: scale(1.45) rotate(-6deg); }
+  50% { transform: scale(1.3) rotate(4deg); }
+  100% { transform: scale(1.1) rotate(0); }
+}
+
+@keyframes chp-skull {
+  0% { opacity: 1; transform: scale(1); }
+  30% { transform: scale(1.25); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.chp-plate.poisoned::after {
+  content: '';
+  position: absolute;
+  inset: -20px;
+  z-index: 2;
+  border-radius: 24px;
+  background: radial-gradient(closest-side, rgba(180, 0, 0, 0.35), rgba(60, 0, 0, 0.6));
+  pointer-events: none;
+  animation: chp-vignette 1.4s ease-out forwards;
+}
+
+@keyframes chp-vignette {
+  0% { opacity: 0; }
+  20% { opacity: 1; }
+  100% { opacity: 0.35; }
+}
+
+/* the bite I'm about to take: shaded, the corner square ringed */
+.chp-sq.bite {
+  transform: scale(0.9);
+  opacity: 0.75;
+}
+
+.chp-sq.bite::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 10%;
+  background: repeating-linear-gradient(135deg, rgba(255, 82, 82, 0.4) 0 4px, transparent 4px 8px);
+  box-shadow: inset 0 0 0 2px var(--me, #ff5252);
+}
+
+.chp-sq.pick {
+  opacity: 1;
+  transform: scale(0.94);
+  box-shadow: 0 0 0 3px var(--me), 0 0 16px var(--me);
+}
+
+/* the last bite's corner: a mark in the eater's colour */
+.chp-mark {
+  position: relative;
+  z-index: 0;
+  margin: 12%;
+  border: 2px dashed var(--bc);
+  border-radius: 50% 18% 18% 18%;
+  opacity: 0.85;
+  animation: chp-in 0.4s ease-out 0.5s backwards;
+}
+
+@keyframes chp-in {
+  from { opacity: 0; transform: scale(0.6); }
+}
+
+/* a square crumbling: it drops and breaks into three bits */
+.chp-crumb {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.chp-crumb b {
+  position: absolute;
+  width: 46%;
+  height: 46%;
+  border-radius: 20%;
+  background: linear-gradient(145deg, #7a4a2d, #3f210f);
+  animation: chp-bit 0.75s cubic-bezier(0.4, 0, 0.7, 0.4) backwards;
+  opacity: 0;
+}
+
+.chp-crumb b:nth-child(1) { left: 4%; top: 4%; --bx: -40%; --by: 120%; --br: -70deg; }
+.chp-crumb b:nth-child(2) { right: 4%; top: 10%; --bx: 50%; --by: 150%; --br: 80deg; }
+.chp-crumb b:nth-child(3) { left: 28%; bottom: 4%; --bx: 0%; --by: 170%; --br: 140deg; }
+
+.chp-crumb b {
+  animation-delay: inherit;
+}
+
+@keyframes chp-bit {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0) scale(1.15); }
+  25% { opacity: 1; transform: translate(calc(var(--bx) * 0.3), -18%) rotate(calc(var(--br) * 0.3)) scale(1); }
+  100% { opacity: 0; transform: translate(var(--bx), var(--by)) rotate(var(--br)) scale(0.5); }
+}
+
+/* the bar under the plate: the hint, or Eat */
+.chp-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.chp-eat {
+  min-width: 170px;
+  min-height: 48px;
+  font-size: 17px;
+}
+
+.chp-x {
+  min-width: 48px;
+  min-height: 48px;
+}
+
+.chp-hint,
+.chp-info {
+  margin: 0;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  opacity: 0.92;
+}
+
+.chp-info i {
+  font-style: normal;
+  color: var(--lc, #fff);
+  font-weight: 800;
+}
+
+.chp-board.mini {
+  position: relative;
+  inset: auto;
+  width: 100%;
+}
+
+.chp-board.mini * {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chp-sq {
+    transition: none;
+  }
+
+  .chp-sq.poison.lone,
+  .chp-sq.poison.eaten,
+  .chp-sq.poison.eaten .chp-skull,
+  .chp-plate.poisoned::after,
+  .chp-mark,
+  .chp-crumb b {
+    animation: none;
+  }
+
+  .chp-plate.poisoned::after {
+    opacity: 0.35;
+  }
+}
+
+.chp-sq:disabled {
+  cursor: default;
+}

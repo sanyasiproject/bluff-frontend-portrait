@@ -1,0 +1,364 @@
+/* ---------- Aaina Mahal (Upright): the palace hall, chips on top, the floor full width, the spare tray under it ---------- */
+
+/* a violet hall with a gold lamp glow, tinted by whoever's turn it is */
+.ld-table.aa-table {
+  isolation: isolate;
+  background:
+    radial-gradient(70% 36% at 50% 52%, color-mix(in srgb, var(--turn-col, #fff) 12%, transparent), transparent 72%),
+    radial-gradient(90% 30% at 50% -4%, rgba(246, 196, 83, 0.16), transparent 70%),
+    radial-gradient(140% 100% at 50% 55%, transparent 50%, rgba(4, 2, 12, 0.8) 100%),
+    linear-gradient(180deg, #2a1752 0%, #160c33 55%, #0e0824 100%);
+}
+
+/* a faint jaali of gold dots on the walls */
+.aa-hall {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(circle, rgba(246, 196, 83, 0.08) 0 1.2px, transparent 1.8px) 0 0 / 24px 24px;
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+/* the floor keeps its square: full width, smaller on short screens */
+.aa-stage {
+  position: relative;
+  flex: none;
+  width: min(calc(100% - 8px), calc(100dvh - 390px));
+  min-width: min(270px, 100%);
+  aspect-ratio: 1;
+  margin: 0 auto;
+}
+
+/* my turn: the floor glows in my colour */
+.aa-stage::before {
+  content: '';
+  position: absolute;
+  inset: 4%;
+  border-radius: 12%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--turn-col) 30%, transparent), transparent);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+
+.aa-my-turn .aa-stage::before {
+  opacity: 1;
+}
+
+.aa-stage .aa-board {
+  position: relative;
+}
+
+/* chips: lamp, points and the last push's gain */
+.aa-lamp-chip {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  flex: none;
+  vertical-align: -2px;
+}
+
+.aa-lamp-chip.dim {
+  opacity: 0.5;
+}
+
+.aa-table .pg-chip-stats {
+  white-space: nowrap;
+}
+
+.aa-got {
+  margin-left: 3px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--pc) 30%, transparent);
+  color: #fff;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 900;
+  animation: aa-got 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+}
+
+@keyframes aa-got {
+  from { opacity: 0; transform: scale(0.4); }
+}
+
+.pg-table .seat.pg-chip.aa-out,
+.pg-table .seat.pg-chip.aa-gone {
+  opacity: 0.5;
+  filter: grayscale(0.85);
+}
+
+.pg-table .seat.pg-chip.aa-gone {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  border-style: dashed;
+}
+
+.aa-gone-av {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #3b335c;
+  font-size: 20px;
+}
+
+/* the spare tray: round on top; the tile, its name and what the push would do; Flip and Push along the foot (same height every turn) */
+.aa-tray {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 0.8fr) minmax(0, 1.4fr);
+  grid-template-rows: auto minmax(52px, auto) 46px;
+  grid-template-areas:
+    'round round round'
+    'tile text plan'
+    'flip flip push';
+  align-items: center;
+  gap: 6px 8px;
+  margin: 2px 8px 6px;
+  padding: 8px 10px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgba(42, 28, 84, 0.94), rgba(18, 11, 40, 0.96));
+  box-shadow:
+    inset 0 0 0 1.5px rgba(246, 196, 83, 0.4),
+    0 8px 18px rgba(4, 2, 16, 0.5);
+  color: #f2f7f4;
+}
+
+/* not my turn: the plan box takes the foot too, so the tray keeps its height */
+.aa-tray:not(.mine) {
+  grid-template-areas:
+    'round round round'
+    'tile text plan'
+    'tile text plan';
+}
+
+.aa-tray.mine {
+  box-shadow:
+    inset 0 0 0 2px #f6c453,
+    0 0 18px rgba(246, 196, 83, 0.22),
+    0 8px 18px rgba(4, 2, 16, 0.5);
+}
+
+.aa-round {
+  grid-area: round;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.aa-round b {
+  color: #f6c453;
+  font-size: 12.5px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.aa-pips {
+  display: flex;
+  flex: 1;
+  gap: 3px;
+}
+
+.aa-pips i {
+  flex: 1;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.aa-pips i.done {
+  background: rgba(246, 196, 83, 0.55);
+}
+
+.aa-pips i.now {
+  background: #ffd977;
+  box-shadow: 0 0 6px rgba(255, 217, 119, 0.8);
+}
+
+/* the spare's tile, name and Flip sit straight in the tray's grid */
+.aa-spare {
+  display: contents;
+}
+
+.aa-spare-tile {
+  grid-area: tile;
+  width: 44px;
+  height: 44px;
+}
+
+.aa-tile-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.5));
+}
+
+.aa-spare-tile.landing {
+  opacity: 0;
+}
+
+.aa-spare-tile.landed {
+  animation: aa-land 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) backwards;
+}
+
+@keyframes aa-land {
+  from { opacity: 0.3; transform: scale(0.6); }
+}
+
+.aa-spare-text {
+  grid-area: text;
+  display: grid;
+  min-width: 0;
+  line-height: 1.15;
+}
+
+.aa-spare-text b {
+  font-size: 12.5px;
+  font-weight: 900;
+}
+
+.aa-spare-text small {
+  color: #cfc6e6;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.btn.aa-flip {
+  grid-area: flip;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 10px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.aa-plan {
+  grid-area: plan;
+  align-self: stretch;
+  display: grid;
+  align-content: center;
+  gap: 2px;
+  min-height: 52px;
+  padding: 6px 9px;
+  border: 1px dashed rgba(246, 196, 83, 0.35);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.22);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.aa-plan.on {
+  border-color: rgba(246, 196, 83, 0.75);
+  background: rgba(246, 196, 83, 0.08);
+}
+
+.aa-plan b {
+  color: #f6c453;
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.aa-gain {
+  color: var(--gc);
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.aa-gain.none {
+  color: #cfc6e6;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.aa-hint {
+  color: #cfc6e6;
+}
+
+.aa-last {
+  color: #e9e2c2;
+  font-size: 11.5px;
+}
+
+.btn.aa-push {
+  grid-area: push;
+  min-height: 46px;
+  height: 100%;
+  margin: 0;
+  font-size: 14px;
+}
+
+.btn.aa-push:disabled {
+  opacity: 0.55;
+}
+
+/* the dropped tile on its way to the tray */
+.aa-fly {
+  position: fixed;
+  z-index: 25;
+  pointer-events: none;
+  animation: aa-fly 0.78s cubic-bezier(0.3, 0.7, 0.3, 1) both;
+}
+
+.aa-fly .aa-tile-art {
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
+}
+
+@keyframes aa-fly {
+  0% { transform: translate(0, 0); }
+  28% { transform: translate(var(--ox), var(--oy)) scale(1.1); }
+  100% { transform: translate(var(--dx), var(--dy)) scale(var(--k)); }
+}
+
+/* the end recap: the palace as it ended and the numbers */
+.aa-recap {
+  display: grid;
+  grid-template-columns: minmax(0, 130px) 1fr;
+  align-items: center;
+  gap: 10px;
+}
+
+.aa-recap-map {
+  aspect-ratio: 1;
+}
+
+.aa-recap-stats {
+  display: flex;
+  justify-content: space-around;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.aa-recap-stats li {
+  display: grid;
+  justify-items: center;
+}
+
+.aa-recap-stats b {
+  color: #f6c453;
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.aa-recap-stats small {
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aa-got,
+  .aa-spare-tile.landed,
+  .aa-fly {
+    animation: none;
+  }
+}

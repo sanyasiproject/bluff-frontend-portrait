@@ -144,6 +144,15 @@ export const D: Dict = {
   'First car across the line': 'लाइन पार करने वाली पहली गाड़ी',
   'Then in the order they finish. Those still driving when the race ends by how far they got': 'फिर जिस क्रम में लाइन पार करें। रेस ख़त्म होने पर जो अभी चला रहे हैं, वो कितनी दूर पहुँचे उससे',
   'Crossing on the same step, or the same distance: same place': 'एक ही पल में लाइन पार, या बराबर दूरी: बराबर जगह',
+  // the 2-sided mind games: 3–4 players (knockout) and 2 vs 2
+  'Takes the last coin (with "Last coin: Loses", makes the other player take it). With 3–4: the last one still in': 'आख़िरी सिक्का उठाने वाला ("आख़िरी सिक्का: हार" में, दूसरे से उठवाने वाला)। 3–4 में: आख़िर तक बचा खिलाड़ी',
+  'The other player is 2nd. With 3–4: no move left (with Loses: taking the last coin) puts you out and the rest get a fresh deal; the later you go out, the higher you finish': 'दूसरा खिलाड़ी 2nd। 3–4 में: कोई चाल न बचे (हार में: आख़िरी सिक्का उठाना) तो आप बाहर, बाक़ी नई बाँट से खेलते हैं; जितनी देर से बाहर, उतनी ऊँची जगह',
+  'Takes the last coin. With 3–4: the last one still in': 'आख़िरी सिक्का उठाने वाला। 3–4 में: आख़िर तक बचा खिलाड़ी',
+  'Makes the last split, leaving the other player none. With 3–4: the last one still in': 'आख़िरी बँटवारा करने वाला, दूसरे के लिए कुछ न छोड़े। 3–4 में: आख़िर तक बचा खिलाड़ी',
+  'Makes the last move: every coin is on the ground. With 3–4: the last one still in': 'आख़िरी चाल चलने वाला: सारे सिक्के ज़मीन पर। 3–4 में: आख़िर तक बचा खिलाड़ी',
+  'The other player is 2nd. With 3–4: no move left puts you out and the rest get a fresh deal; the later you go out, the higher you finish': 'दूसरा खिलाड़ी 2nd। 3–4 में: कोई चाल न बचे तो आप बाहर, बाक़ी नई बाँट से खेलते हैं; जितनी देर से बाहर, उतनी ऊँची जगह',
+  '2 vs 2: the winning pair shares 1st, the other pair shares 2nd': '2 बनाम 2: जीतने वाली जोड़ी के दोनों 1st, दूसरी जोड़ी के दोनों 2nd',
+  'Lays the last domino: the other side has no room left (2 players, or 4 in 2 vs 2)': 'आख़िरी डोमिनो रखने वाला: दूसरी तरफ़ जगह नहीं बची (2 खिलाड़ी, या 2 बनाम 2 में 4)',
 };
 
 export const P: Pattern[] = [

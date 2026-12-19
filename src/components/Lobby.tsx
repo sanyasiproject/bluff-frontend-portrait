@@ -103,6 +103,7 @@ import { takePendingGame } from '../lib/gamePick';
 import { chatOn, gameDefaults, gameListed, gameOpen, useAppSettings } from '../lib/appSettings';
 import { SeasonStrip } from './SeasonStrip';
 import { GAME_UI } from '../games/registry';
+import { mindPlayers, mindSeatsBlock } from '../games/mindPlayers';
 import { LobbyLookButton } from './GameLookTiles';
 import { GameBrowse, GAME_DESC } from './GameBrowse';
 
@@ -513,6 +514,8 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
   // games with a fixed or higher player count (Raja Mantri: exactly 4) say so, and bots can fill the seats
   const needsText =
     info.minPlayers === info.maxPlayers ? `${info.name} needs exactly ${info.minPlayers} players: add 🤖 bots` : `${info.name} needs at least ${info.minPlayers} players: add 🤖 bots`;
+  // Domineering: 2 players, or 4 in 2 vs 2
+  const seatsBlock = mindSeatsBlock(view.config.game, view.players.length, !!teamGame);
   const startBlock =
     view.players.length < 2
       ? 'Need at least 2 players'
@@ -524,6 +527,8 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
         ? 'Someone has to play with the bots'
       : teamGame && view.players.length !== 4
         ? 'Teams need exactly 4 players'
+        : seatsBlock
+        ? seatsBlock
         : rankedGuests.length > 0
         ? `Ranked games need everyone logged in: ${names(rankedGuests)}`
         : guests.length > 0
@@ -866,6 +871,8 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
             {view.config.turnTimer && <span>⏰ {view.config.turnSec ?? TURN_TIMER.turnSec}s turns</span>}
           </div>
           {stake > 0 && <p className="muted small">Winner takes 🪙 {formatCoins(pot)}</p>}
+          {/* the 2-sided mind games: what 2, 3 or 4 players play */}
+          {plugged && mindPlayers(view.config.game) && <p className="muted small">{`👥 ${mindPlayers(view.config.game)}`}</p>}
           {bots.length > 0 && <p className="muted small">🤖 Bots put in nothing · coins lost to a bot are gone</p>}
           {ranked && <p className="muted small">🏅 A finished game moves everyone's rank points</p>}
         </section>
@@ -937,7 +944,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
             <GameOptionRows config={view.config} onPick={(id, value) => set({ opts: { ...view.config.opts, ...pending.current.patch.opts, [id]: value } })} />
           )}
           {info.teams && (
-            <SettingRow title="👥 Teams" desc="2 vs 2: partners sit opposite. Needs exactly 4 players">
+            <SettingRow title="👥 Teams" desc={mindPlayers(view.config.game) ?? '2 vs 2: partners sit opposite. Needs exactly 4 players'}>
               <Choice value={view.config.teams} options={[[false, 'Off'], [true, '2 vs 2']]} onPick={(on) => set({ teams: on })} />
             </SettingRow>
           )}

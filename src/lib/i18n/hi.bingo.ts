@@ -87,7 +87,8 @@ export const P: Pattern[] = [
   [/^(\d+) of 5 letters$/, '5 में से $1 अक्षर'],
   [/^(.+): (\d+) lines$/, '$1: $2 लाइन'],
   [/^(.+) \(time up\)$/, '$1 (टाइम ख़त्म)'],
-  [/^(.+) wins$/, '$1 जीते'],
+  // not "Game over. X wins": that splits at the full stop
+  [/^(?!Game over\. )(.+) wins$/, '$1 जीते'],
   [/^(\d+) calls$/, '$1 नंबर बोले'],
   [/^(.+) called$/, '$1 ने बोला'],
   [/^(\d+) seconds left$/, '$1 सेकंड बाकी'],

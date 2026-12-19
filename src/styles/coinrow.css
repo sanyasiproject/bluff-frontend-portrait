@@ -1,0 +1,276 @@
+/* ---------- Coins in a Row: a velvet rail bent into an arch, minted coins on it, the take panel inside the arch ---------- */
+
+.cnr-board {
+  position: absolute;
+  inset: 0;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cnr-track {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.cnr-track path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cnr-groove {
+  stroke: #1d120a;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.55));
+}
+
+.cnr-felt {
+  stroke: #0f4c4f;
+}
+
+.cnr-stitch {
+  stroke: rgba(255, 213, 79, 0.35);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 7;
+}
+
+/* my turn: the rail warms up in my colour */
+.cnr-board.live .cnr-felt {
+  stroke: color-mix(in srgb, var(--me) 22%, #0f4c4f);
+}
+
+.cnr-spot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  transform-origin: 50% 50%;
+  transition: transform 0.5s var(--spring, cubic-bezier(0.3, 1.4, 0.5, 1));
+  cursor: default;
+}
+
+.cnr-spot:disabled {
+  opacity: 1;
+}
+
+.cnr-spot .rc-coin {
+  transition: transform 0.22s ease;
+}
+
+/* the ends I can take: a pulsing ring in my colour */
+.cnr-spot.end,
+.cnr-spot.reach {
+  cursor: pointer;
+}
+
+.cnr-spot.end::before,
+.cnr-spot.reach::before {
+  content: '';
+  position: absolute;
+  inset: -9%;
+  border: 3px solid var(--me);
+  border-radius: 50%;
+  box-shadow: 0 0 16px var(--me);
+  animation: cnr-pulse 1.1s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.cnr-spot.reach::before {
+  border-style: dashed;
+  border-width: 2px;
+  box-shadow: none;
+  opacity: 0.7;
+  animation: none;
+}
+
+@keyframes cnr-pulse {
+  from { opacity: 0.45; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1.06); }
+}
+
+/* picked: the coins lift */
+.cnr-spot.sel .rc-coin {
+  transform: translateY(-14%) scale(1.08);
+}
+
+.cnr-spot.sel::before {
+  border-style: solid;
+  opacity: 1;
+  animation: none;
+}
+
+.cnr-sum {
+  position: absolute;
+  z-index: 5;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 0 0 2px var(--me), 0 6px 14px rgba(0, 0, 0, 0.4);
+  color: #1a1206;
+  font-size: 18px;
+  font-weight: 900;
+  white-space: nowrap;
+  translate: -50% -50%;
+  pointer-events: none;
+  animation: cnr-pop 0.25s var(--spring, ease-out) backwards;
+}
+
+@keyframes cnr-pop {
+  from { opacity: 0; transform: scale(0.4); }
+}
+
+.cnr-fly {
+  position: absolute;
+  z-index: 6;
+  pointer-events: none;
+  animation: rc-fly 0.95s cubic-bezier(0.45, 0, 0.3, 1) backwards;
+}
+
+/* inside the arch: the take panel on my turn, else the plaque */
+.cnr-panel {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 0;
+  text-align: center;
+}
+
+.cnr-hint {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(14px, 2.4dvh + 4px, 18px);
+  font-weight: 800;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+.cnr-ends,
+.cnr-go {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.cnr-end {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 6px 14px;
+  border-radius: 14px;
+  background: rgba(10, 26, 30, 0.82);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--me) 70%, transparent);
+  color: #fff;
+  font-weight: 800;
+}
+
+.cnr-end b {
+  min-width: 34px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ffe27a, #d79b00);
+  color: #3d2600;
+  font-size: 18px;
+}
+
+.cnr-count {
+  display: flex;
+  overflow: hidden;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.25);
+}
+
+.cnr-count button {
+  display: grid;
+  min-width: 92px;
+  min-height: 48px;
+  padding: 4px 12px;
+  border: 0;
+  background: rgba(10, 26, 30, 0.82);
+  color: rgba(255, 255, 255, 0.8);
+  font: inherit;
+}
+
+.cnr-count button.on {
+  background: color-mix(in srgb, var(--me) 34%, #0a1a1e);
+  box-shadow: inset 0 0 0 2px var(--me);
+  color: #fff;
+}
+
+.cnr-count b {
+  font-size: 14px;
+}
+
+.cnr-count small {
+  font-size: 13px;
+  font-weight: 800;
+  color: #ffd54f;
+}
+
+.cnr-take {
+  min-width: 150px;
+  min-height: 48px;
+  font-size: 18px;
+}
+
+.cnr-x {
+  min-width: 48px;
+  min-height: 48px;
+}
+
+/* the plaque: coins left, worth, the last take */
+.cnr-plaque {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 10px 18px;
+  border-radius: 18px;
+  background: rgba(6, 20, 24, 0.6);
+  box-shadow: inset 0 0 0 1px rgba(255, 213, 79, 0.25);
+  color: #fff;
+}
+
+.cnr-plaque b {
+  font-size: clamp(20px, 5dvh, 30px);
+  font-weight: 900;
+  color: #ffe082;
+  line-height: 1.1;
+}
+
+.cnr-plaque small {
+  font-size: 13px;
+  opacity: 0.85;
+}
+
+.cnr-plaque .cnr-lastline {
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 1;
+}
+
+.cnr-plaque .cnr-lastline i {
+  font-style: normal;
+  color: var(--tc, #fff);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cnr-spot,
+  .cnr-spot .rc-coin {
+    transition: none;
+  }
+
+  .cnr-spot.end::before,
+  .cnr-sum,
+  .cnr-fly {
+    animation: none;
+  }
+}

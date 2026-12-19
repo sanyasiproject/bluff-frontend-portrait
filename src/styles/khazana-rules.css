@@ -1,0 +1,58 @@
+/* ---------- Khazana Khoj: the rules sheet, five little maps and short sections ---------- */
+
+.kz-rules {
+  display: grid;
+  gap: 12px;
+  text-align: left;
+}
+
+.kz-rule-pics {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.kz-rule-pic {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  margin: 0;
+  padding: 8px;
+  border-radius: 14px;
+  background:
+    radial-gradient(80% 80% at 40% 30%, #3a2a5e 0%, #1d1238 100%);
+  box-shadow:
+    inset 0 0 0 2px rgba(246, 196, 83, 0.45),
+    0 6px 14px rgba(0, 0, 0, 0.35);
+}
+
+.kz-rule-pic figcaption {
+  display: grid;
+  gap: 1px;
+  color: #fff;
+  text-align: center;
+}
+
+.kz-rule-pic figcaption b {
+  color: #f6c453;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.kz-rule-pic figcaption small {
+  color: #e2dcf2;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.kz-rules-sec h4 {
+  margin: 0 0 3px;
+  font-size: 14px;
+}
+
+.kz-rules-sec p {
+  margin: 0 0 4px;
+  font-size: 13.5px;
+  line-height: 1.4;
+}
