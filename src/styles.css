@@ -182,6 +182,16 @@ p {
   border-color: var(--gold);
 }
 
+/* boxes and sheet buttons keep their full height: in a scrolling sheet (Friends with many friends) a flex column
+   would otherwise squeeze them to fit instead of scrolling, and the search box lost its padding */
+.input {
+  flex-shrink: 0;
+}
+
+.sheet > .btn {
+  flex-shrink: 0;
+}
+
 /* search boxes: drop the phone's own search-field look (iPhone Safari ignores our padding and adds its own inset
    and magnifier), so they line up like every other box; the text keeps clear of the clear button */
 .input[type='search'] {
