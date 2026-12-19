@@ -69,6 +69,7 @@ export function gamesText(settings: CupSettings): string {
 export function ruleChips(s: CupSettings): string[] {
   const out: string[] = [];
   if (s.teams) out.push('Teams of 2');
+  if (s.teams && s.pairs) out.push('Pair up · each team shares one seat');
   if (s.format === 'knockout' && !s.teams && s.koSize > 2) out.push(`Games of ${s.koSize} · top ${s.koAdvance} go on`);
   if (s.format !== 'knockout') {
     out.push(s.leagueSize === 0 && !s.teams ? 'Everyone in one game' : s.teams || s.leagueSize === 2 ? '1 v 1 games' : `Games of ${s.leagueSize}`);

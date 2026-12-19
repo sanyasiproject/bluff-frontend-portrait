@@ -113,6 +113,8 @@ export function withTeams(s: CupSettings, teams: boolean): CupSettings {
   if (teams === s.teams) return s;
   const sides = teams ? Math.round(s.maxSides / 2) : s.maxSides * 2;
   let next: CupSettings = { ...s, teams, maxSides: sides };
+  // Pair up is for team cups only
+  if (!teams && next.pairs) next = { ...next, pairs: false };
   if (teams && styleOf(s) === 'tables') next = applyStyle(next, 'ko');
   if (teams && (next.playoff === 'table3' || next.playoff === 'table4')) next = { ...next, playoff: next.playoff === 'table3' ? 'ladder3' : 'semis4' };
   return fitSides(next);

@@ -1,4 +1,4 @@
-// Step 1, Style: solo or teams of 2, then four picture cards that set every rule (a points table also picks what comes after it)
+// Step 1, Style: solo or teams of 2 (teams: their matches the usual way or Pair up), then four picture cards that set every rule (a points table also picks what comes after it)
 import { Fragment, useEffect, useRef, type CSSProperties } from 'react';
 import { reducedMotion } from '../../lib/motion';
 import { cx } from '../../lib/cards';
@@ -14,6 +14,12 @@ export interface StyleStepProps {
   /** opens How it works for the rules as they stand */
   onHow: () => void;
 }
+
+/** team cups: how team matches play (default the usual way) */
+const PAIRS_CHIPS = [
+  [false, 'Usual way'],
+  [true, 'Pair up'],
+] as const;
 
 /** "Tables of 4 → Semis → Final" with small arrows between the steps */
 export function StyleFlow({ s, className }: { s: CupSettings; className?: string }) {
@@ -61,6 +67,20 @@ export function StyleStep({ s, set, onHow }: StyleStepProps) {
         ]}
         className="ccs-who"
       />
+      {/* teams of 2: their matches the usual way, or Pair up (each team on one seat in games for 2 that can be shared) */}
+      {s.teams && (
+        <section className="ccs-after ccs-pairs" aria-label="Team matches">
+          <b className="ccs-after-title">Team matches</b>
+          <div className="ccs-after-chips" role="radiogroup" aria-label="Team matches">
+            {PAIRS_CHIPS.map(([on, label]) => (
+              <button key={label} type="button" role="radio" aria-checked={!!s.pairs === on} className={cx('nt-chip', !!s.pairs === on && 'on')} onClick={() => set({ ...s, pairs: on })}>
+                {label}
+              </button>
+            ))}
+          </div>
+          <small className="ccs-pairs-line">Pair up: each team shares one seat; either partner can play. Real-time games play the usual way.</small>
+        </section>
+      )}
       <div className="ccs-cards" role="radiogroup" aria-label="Style">
         {STYLES.map((style, i) => {
           const on = style === current;

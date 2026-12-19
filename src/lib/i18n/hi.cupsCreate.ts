@@ -54,6 +54,17 @@ export const D: Dict = {
   'Play for yourself': 'अपने लिए खेलें',
   'Teams of 2': '2 की टीमें',
   'Pairs win together': 'जोड़ियाँ साथ जीतती हैं',
+  // team cups: Pair up (each team on one seat in games for 2); "Pair up" itself is in each app's hi.pairs
+  'Team matches': 'टीम मैच',
+  'Usual way': 'आम तरीका',
+  'Pair up: each team shares one seat; either partner can play. Real-time games play the usual way': 'जोड़ी बनाओ: हर टीम की एक ही सीट; दोनों में से कोई भी खेल सकता है। रियल-टाइम गेम आम तरीके से खेले जाते हैं',
+  'Each team shares one seat': 'हर टीम की एक ही सीट',
+  'each team shares one seat': 'हर टीम की एक ही सीट',
+  'Pair up · each team shares one seat': 'जोड़ी बनाओ · हर टीम की एक ही सीट',
+  // the engine's Pair up lines (CUP_PAIRS_INFO, a settings problem)
+  "Either partner plays the team's seat": 'टीम की सीट से दोनों में से कोई भी खेल सकता है',
+  "Games that can't be shared play the usual way": 'जो गेम साझा नहीं हो सकते, वे आम तरीके से खेले जाते हैं',
+  'Turn Pair up on or off': 'जोड़ी बनाओ चालू या बंद करें',
   '1v1 Knockout': '1v1 नॉकआउट',
   Semis: 'सेमीफ़ाइनल',
   Ladder: 'सीढ़ी',

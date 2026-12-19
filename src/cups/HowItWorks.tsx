@@ -94,6 +94,7 @@ function stepsOf(s: CupSettings): Line[] {
 function goodToKnow(s: CupSettings): Line[] {
   const out: Line[] = [{ icon: '⏱', text: s.turnUpMin > 0 ? `${joinText(s.turnUpMin)} a ready match` : 'No time limit to join a match' }];
   if (s.teams) out.push({ icon: '👥', text: 'Teams of 2: partners win together' });
+  if (s.teams && s.pairs) out.push({ icon: '🪑', text: 'Pair up: each team shares one seat; either partner can play. Real-time games play the usual way.' });
   if (s.games.list.length > 1) out.push({ icon: MODE_INFO[s.games.mode].icon, text: `${MODE_INFO[s.games.mode].name}: ${MODE_INFO[s.games.mode].hint.toLowerCase()}` });
   if (s.bestOf > 1 || s.finalBestOf > 1) out.push({ icon: '🔁', text: s.bestOf === s.finalBestOf ? `Matches are best of ${s.bestOf}` : `Best of ${s.bestOf}, the final best of ${s.finalBestOf}` });
   if (s.thirdPlace) out.push({ icon: '🥉', text: 'Semi-final losers play for 3rd' });

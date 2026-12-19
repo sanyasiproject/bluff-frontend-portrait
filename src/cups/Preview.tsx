@@ -2,7 +2,7 @@
 // ?cupsPreview=home|create|lobby|teams|ko|ko4|league|groups|ipl|done|tiebreak|rests|match|over|busy|strip|ping|bracket|art|trophies
 // trophies: the named cups in every tier (&size=, &shelf=1: the shelves, &pins=1: my pins; &sheet=1 / &profile=1: the trophy case)
 // (tiebreak: a tie at a knockout cut being played again; rests: a finished 1v1 league ranked by points per game)
-// match: &all=1 (everyone here), &teams=1 (2v2), &four=1 (a game of 4 I watch), &hold=1 (the match is paused)
+// match: &all=1 (everyone here), &teams=1 (2v2), &four=1 (a game of 4 I watch), &hold=1 (the match is paused); match and over: &pairs=1 (the room plays Pair up)
 // over: &next=series|champion|play|wait|out|four|boards|decider (&decided=1 is champion)
 // busy: a game in progress with my ready match's pill over it (&confirm=1 taps it); strip: Home with the cups strip (&guest=1: a guest's cup link)
 // ping: my lobby cup's page with "Ping me" (&install=1: an iPhone without the app); any: &alert=ready|many|invite, &offline=1
@@ -44,6 +44,9 @@ function previewSource(extra: CupView[]): CupsSource {
   };
 }
 
+/** &pairs=1: the match room plays Pair up (each team on one seat) */
+const withPairs = (view: RoomView): RoomView => (q.has('pairs') ? { ...view, config: { ...view.config, pairs: true } } : view);
+
 /** the match room's lobby with the fake room's actions */
 function MatchLobby({ view, source }: { view: RoomView; source: CupsSource }) {
   const room = useRoomBits();
@@ -75,7 +78,7 @@ export function CupsPreview() {
   let screen: ReactNode;
   let busy = false;
   if (MODE === 'match') {
-    const view = matchRoom(q.has('teams') ? 'teams' : q.has('four') ? 'four' : q.has('all') ? 'all' : 'solo');
+    const view = withPairs(matchRoom(q.has('teams') ? 'teams' : q.has('four') ? 'four' : q.has('all') ? 'all' : 'solo'));
     screen = (
       <CupPreviewRoom view={view}>
         <MatchLobby view={view} source={source} />
@@ -83,9 +86,9 @@ export function CupsPreview() {
     );
   } else if (over) {
     screen = (
-      <CupPreviewRoom view={over.view}>
+      <CupPreviewRoom view={withPairs(over.view)}>
         <main className="cup-ml nt-night" aria-hidden />
-        <AppGameOver view={over.view} />
+        <AppGameOver view={withPairs(over.view)} />
       </CupPreviewRoom>
     );
   } else if (MODE === 'busy') {

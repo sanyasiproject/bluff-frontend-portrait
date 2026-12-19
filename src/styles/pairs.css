@@ -59,6 +59,29 @@
   margin-top: 8px;
 }
 
+/* 🔄 Swap on someone of another side: small like + Add; in a crowded row (host tag, friend tag, ✕) the buttons wrap to a line of their own */
+.side-card .side-swap {
+  flex: none;
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: 13px;
+}
+
+.side-card .player-row:has(.side-swap) {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.side-card .player-row:has(.side-swap) .row-open {
+  flex: 1 1 110px;
+}
+
+/* my ask waits for an answer: "⏳ Asked Raju to swap sides…" */
+.side-asked {
+  color: var(--gold);
+  font-weight: 700;
+}
+
 .pairs-row {
   margin-top: 10px;
 }

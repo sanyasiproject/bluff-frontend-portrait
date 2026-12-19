@@ -50,7 +50,7 @@ export function CupSummary({ s, className }: { s: CupSettings; className?: strin
         </span>
         <span className="ccr-chip">⏱ {joinText(s.turnUpMin)}</span>
         {(s.bestOf > 1 || s.finalBestOf > 1) && <span className="ccr-chip">🔁 {bestOfText(s)}</span>}
-        {s.teams && <span className="ccr-chip">👥 Teams of 2</span>}
+        {s.teams && <span className="ccr-chip">{s.pairs ? '👥 Teams of 2 · Pair up' : '👥 Teams of 2'}</span>}
       </div>
     </section>
   );

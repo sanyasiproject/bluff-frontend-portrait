@@ -56,7 +56,8 @@ function Series({ link }: { link: CupMatchLink }) {
 /** a team game of 4 in one room: each team's points (4·3·2·1 by place) and its two places, "🦁 Sher 7 · 1st+2nd" */
 function TeamPoints({ view, cup, match }: { view: RoomView; cup: CupView; match: CupMatchView | null }) {
   const link = view.cupMatch!;
-  if (!cup.settings.teams || view.config.teams || link.board > 0 || link.players.length !== 4 || !link.expected) return null;
+  // Pair up: 4 people but one game for 2 (a team per seat), so no places to add up
+  if (!cup.settings.teams || view.config.teams || view.config.pairs || link.board > 0 || link.players.length !== 4 || !link.expected) return null;
   const placeOf = (id: string) => view.players.find((p) => p.id === link.expected?.find((x) => x.id === id)?.member)?.place ?? null;
   const last = match?.games[match.games.length - 1] ?? null;
   const teams = cup.teams

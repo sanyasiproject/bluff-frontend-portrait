@@ -106,7 +106,7 @@ import { chatOn, gameDefaults, gameListed, gameOpen, useAppSettings } from '../l
 import { SeasonStrip } from './SeasonStrip';
 import { GAME_UI } from '../games/registry';
 import { mindPlayers, mindSeatsBlock } from '../games/mindPlayers';
-import { PairsRow, pairsOn, SideCards } from './LobbyPairs';
+import { PairSwapPopup, PairsRow, pairsOn, SideCards } from './LobbyPairs';
 import { LobbyLookButton } from './GameLookTiles';
 import { GameBrowse, GAME_DESC } from './GameBrowse';
 
@@ -646,8 +646,8 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
       </button>
     ) : null;
 
-  // one person's row in the Players panel (flat, or inside a side card with 👥 Pair up)
-  const playerRow = (p: PublicPlayer) =>
+  // one person's row in the Players panel (flat, or inside a side card with 👥 Pair up, where tail is its 🔄 Swap)
+  const playerRow = (p: PublicPlayer, tail?: ReactNode) =>
     p.bot ? (
       <li key={p.id} className="player-row bot-row">
         <span className="row-open">
@@ -657,6 +657,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
           </span>
         </span>
         <span className="tag dim">Bot</span>
+        {tail}
         {removeButton(p.id, p.name)}
       </li>
     ) : (
@@ -685,6 +686,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
         {p.id === view.hostId && <span className="tag">Host</span>}
         {!p.connected && <span className="tag dim">offline</span>}
         {friendButton(p.id, p.username)}
+        {tail}
         {removeButton(p.id, p.name)}
       </li>
     );
@@ -746,7 +748,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
         {pairsLive && view.sides ? (
           <SideCards view={view} actions={actions} isHost={isHost} row={playerRow} />
         ) : (
-          <ul className="player-list">{view.players.map(playerRow)}</ul>
+          <ul className="player-list">{view.players.map((p) => playerRow(p))}</ul>
         )}
         {isHost && !seatsFull && people < ROOM_LIMIT && (
           <>
@@ -1327,6 +1329,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
         </PlayerSheet>
       )}
       <SwapPopup view={view} actions={actions} />
+      <PairSwapPopup view={view} actions={actions} />
       {removing && (
         <ConfirmBox
           title={`Remove ${removing.name} from the room?`}

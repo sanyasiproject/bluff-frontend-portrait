@@ -146,7 +146,7 @@ export function CreateCup({ source, initial, editCode, onDone, onCancel }: Creat
   // back: one step at a time while making a cup; editing rules goes straight back to the cup
   const back = () => (!editCode && step > 1 ? setStep((step - 1) as WizardStep) : onCancel());
   const values: Record<WizardStep, { value: ReactNode; sub: string }> = {
-    1: { value: <StyleFlow s={s} />, sub: `${s.teams ? 'Teams of 2' : 'Solo'} · up to ${s.maxSides}${s.teams ? ' teams' : ''}` },
+    1: { value: <StyleFlow s={s} />, sub: `${s.teams ? (s.pairs ? 'Pair up' : 'Teams of 2') : 'Solo'} · up to ${s.maxSides}${s.teams ? ' teams' : ''}` },
     2: {
       value: (
         <>

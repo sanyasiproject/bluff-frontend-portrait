@@ -147,7 +147,8 @@ export function CupMatchLobby({ view, actions, source }: { view: RoomView; actio
     const name = (cup && teamOf(cup, side)?.name) ?? expected.find((p) => p.side === side)?.name;
     return link.score.find((s) => s.name === name)?.wins ?? null;
   };
-  const detail = [link.label, link.board > 0 ? (link.board === 3 ? 'Decider' : `Board ${link.board} of 2`) : null, link.bestOf > 1 ? `Best of ${link.bestOf}` : null]
+  // a team match with Pair up: one game for 2, each team sharing a seat (the teams show as usual, two names a side)
+  const detail = [link.label, link.board > 0 ? (link.board === 3 ? 'Decider' : `Board ${link.board} of 2`) : null, view.config.pairs ? 'Pair up' : null, link.bestOf > 1 ? `Best of ${link.bestOf}` : null]
     .filter(Boolean)
     .join(' · ');
   const hold = match?.hold ?? null;

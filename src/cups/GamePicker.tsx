@@ -19,6 +19,8 @@ export interface GamePickerProps {
   /** the match sizes this cup plays (solo); a game that fits none is greyed */
   sizes: number[];
   teams: boolean;
+  /** a team cup with Pair up: games for 2 that can be shared show it (settings.teams && settings.pairs) */
+  pairs?: boolean;
   /** show each picked game's place in the list (games taking turns); otherwise a tick */
   numbered?: boolean;
   className?: string;
@@ -50,8 +52,9 @@ export function optionsText(pick: CupGamePick): string {
     .join(' · ');
 }
 
-/** how a team match plays a game: one 2v2 game, both pairs in one game of 4, or two boards at once */
+/** how a team match plays a game: one 2v2 game, both pairs in one game of 4, or two boards at once (Pair up: one game for 2, each team on one seat) */
 export const TEAM_PLAY = {
+  pairs: { badge: 'Pair up', hint: 'Each team shares one seat' },
   duo: { badge: '2v2', hint: 'Partners play one 2v2 game' },
   four: { badge: '4 in one game', hint: 'Both pairs in one game, places add up' },
   boards: { badge: '2 boards', hint: 'Two 1v1 games at once' },
@@ -67,7 +70,7 @@ function sizesText(pick: CupGamePick): string {
 
 type Cat = 'all' | GameCategory;
 
-export function GamePicker({ list, onChange, games, sizes, teams, numbered = list.length > 1, className }: GamePickerProps) {
+export function GamePicker({ list, onChange, games, sizes, teams, pairs = false, numbered = list.length > 1, className }: GamePickerProps) {
   const [cat, setCat] = useState<Cat>('all');
   // dev previews: &opts=<game> opens that game's settings
   const [sheet, setSheet] = useState<GameKind | null>(() => (import.meta.env.DEV ? (new URLSearchParams(location.search).get('opts') as GameKind | null) : null));
@@ -118,8 +121,8 @@ export function GamePicker({ list, onChange, games, sizes, teams, numbered = lis
                   ) : fit.fit === 'none' ? (
                     <small className="ccx-tile-why">{fit.why}</small>
                   ) : teams ? (
-                    <small className="ccx-tile-meta" title={TEAM_PLAY[cupTeamPlay(pick)].hint}>
-                      👥 {TEAM_PLAY[cupTeamPlay(pick)].badge}
+                    <small className="ccx-tile-meta" title={TEAM_PLAY[cupTeamPlay(pick, teams && pairs)].hint}>
+                      👥 {TEAM_PLAY[cupTeamPlay(pick, teams && pairs)].badge}
                     </small>
                   ) : (
                     <small className="ccx-tile-meta">

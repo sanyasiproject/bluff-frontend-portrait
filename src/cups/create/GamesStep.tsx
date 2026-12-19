@@ -104,7 +104,7 @@ export function GamesStep({ s, set, games }: GamesStepProps) {
           })}
         </ul>
       )}
-      <GamePicker list={plan.list} onChange={setList} games={games} sizes={sizes} teams={s.teams} numbered={plan.mode === 'rotate'} />
+      <GamePicker list={plan.list} onChange={setList} games={games} sizes={sizes} teams={s.teams} pairs={s.teams && !!s.pairs} numbered={plan.mode === 'rotate'} />
     </div>
   );
 }

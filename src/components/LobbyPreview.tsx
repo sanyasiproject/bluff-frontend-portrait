@@ -5,7 +5,7 @@ import { Lobby } from './Lobby';
 
 // Dev only (?lobbyPreview=player | watch, add &homePreview=1 to skip the intro): the lobby as a non-host, no server.
 // Priya hosts a Ludo room; I sit in it, or watch. Suggest needs the server, so it answers "No connection" here
-// ?lobbyPreview=pairs (or =pairs-guest): 👥 Pair up on, 5 people in 3 sides, me hosting (or Priya)
+// ?lobbyPreview=pairs (or =pairs-guest): 👥 Pair up on, 5 people in 3 sides, me hosting (or Priya); &swap=out my ask to swap sides, &swap=in Raju asks me
 
 export function LobbyPreview({ auth, mode }: { auth: Auth; mode: string }) {
   if (mode.startsWith('pairs')) return <PairsPreview auth={auth} host={mode === 'pairs'} />;
@@ -30,6 +30,7 @@ function PairsPreview({ auth, host }: { auth: Auth; host: boolean }) {
   const base = previewView('ludo', null, ids, {}, null, null);
   const names = ['Ravi', 'Priya', 'Raju', 'Meera', 'Asha'];
   const players = base.players.map((p, i) => ({ ...p, name: names[i], bot: false, ready: true }));
+  const swap = new URLSearchParams(location.search).get('swap');
   const view = {
     ...base,
     phase: 'lobby',
@@ -38,6 +39,7 @@ function PairsPreview({ auth, host }: { auth: Auth; host: boolean }) {
     config: { ...base.config, pairs: true },
     players,
     sides: [['me', 'b1'], ['b2', 'b3'], ['b4']],
+    swapAsks: swap === 'out' ? [{ fromId: 'me', toId: 'b2' }] : swap === 'in' ? [{ fromId: 'b2', toId: 'me' }] : [],
     seatId: 'me',
     watchTalk: true,
   } as unknown as RoomView;
