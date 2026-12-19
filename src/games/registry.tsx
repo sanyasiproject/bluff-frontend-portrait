@@ -49,6 +49,18 @@ export const TABLE_LOAD = {
   domineering: () => import('./domineering/DomineeringTable').then((m) => ({ default: m.DomineeringTable })),
   aaina: () => import('./aaina/AainaTable').then((m) => ({ default: m.AainaTable })),
   khazana: () => import('./khazana/KhazanaTable').then((m) => ({ default: m.KhazanaTable })),
+  barsaat: () => import('./barsaat/BarsaatTable').then((m) => ({ default: m.BarsaatTable })),
+  hadd: () => import('./hadd/HaddTable').then((m) => ({ default: m.HaddTable })),
+  hawa: () => import('./hawa/HawaTable').then((m) => ({ default: m.HawaTable })),
+  jhoomar: () => import('./jhoomar/JhoomarTable').then((m) => ({ default: m.JhoomarTable })),
+  khotasikka: () => import('./khotasikka/KhotaSikkaTable').then((m) => ({ default: m.KhotaSikkaTable })),
+  bandar: () => import('./bandar/BandarTable').then((m) => ({ default: m.BandarTable })),
+  mirchi: () => import('./mirchi/MirchiTable').then((m) => ({ default: m.MirchiTable })),
+  raatbazaar: () => import('./raatbazaar/RaatBazaarTable').then((m) => ({ default: m.RaatBazaarTable })),
+  hissa: () => import('./hissa/HissaTable').then((m) => ({ default: m.HissaTable })),
+  imli: () => import('./imli/ImliTable').then((m) => ({ default: m.ImliTable })),
+  dhoop: () => import('./dhoop/DhoopTable').then((m) => ({ default: m.DhoopTable })),
+  mela: () => import('./mela/MelaTable').then((m) => ({ default: m.MelaTable })),
 } satisfies Record<PluggedKind, () => Promise<{ default: ComponentType<PluggedTableProps> }>>;
 
 /** tables whose chunk already arrived (prefetched in the lobby or at home) */
@@ -210,5 +222,53 @@ export const GAME_UI: Record<PluggedKind, GameUi> = {
   khazana: {
     Table: tableFor('khazana'),
     Rules: lazyRetry(() => import('./khazana/Rules').then((m) => ({ default: m.KhazanaRules }))),
+  },
+  barsaat: {
+    Table: tableFor('barsaat'),
+    Rules: lazyRetry(() => import('./barsaat/Rules').then((m) => ({ default: m.BarsaatRules }))),
+  },
+  hadd: {
+    Table: tableFor('hadd'),
+    Rules: lazyRetry(() => import('./hadd/Rules').then((m) => ({ default: m.HaddRules }))),
+  },
+  hawa: {
+    Table: tableFor('hawa'),
+    Rules: lazyRetry(() => import('./hawa/Rules').then((m) => ({ default: m.HawaRules }))),
+  },
+  jhoomar: {
+    Table: tableFor('jhoomar'),
+    Rules: lazyRetry(() => import('./jhoomar/Rules').then((m) => ({ default: m.JhoomarRules }))),
+  },
+  khotasikka: {
+    Table: tableFor('khotasikka'),
+    Rules: lazyRetry(() => import('./khotasikka/Rules').then((m) => ({ default: m.KhotaSikkaRules }))),
+  },
+  bandar: {
+    Table: tableFor('bandar'),
+    Rules: lazyRetry(() => import('./bandar/Rules').then((m) => ({ default: m.BandarRules }))),
+  },
+  mirchi: {
+    Table: tableFor('mirchi'),
+    Rules: lazyRetry(() => import('./mirchi/Rules').then((m) => ({ default: m.MirchiRules }))),
+  },
+  raatbazaar: {
+    Table: tableFor('raatbazaar'),
+    Rules: lazyRetry(() => import('./raatbazaar/Rules').then((m) => ({ default: m.RaatBazaarRules }))),
+  },
+  hissa: {
+    Table: tableFor('hissa'),
+    Rules: lazyRetry(() => import('./hissa/Rules').then((m) => ({ default: m.HissaRules }))),
+  },
+  imli: {
+    Table: tableFor('imli'),
+    Rules: lazyRetry(() => import('./imli/Rules').then((m) => ({ default: m.ImliRules }))),
+  },
+  dhoop: {
+    Table: tableFor('dhoop'),
+    Rules: lazyRetry(() => import('./dhoop/Rules').then((m) => ({ default: m.DhoopRules }))),
+  },
+  mela: {
+    Table: tableFor('mela'),
+    Rules: lazyRetry(() => import('./mela/Rules').then((m) => ({ default: m.MelaRules }))),
   },
 };

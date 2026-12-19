@@ -1,0 +1,71 @@
+/* ---------- Barsaat rules (same rules in Upright's barsaat-rules.css): both modes, a tiny board each, then the controls ---------- */
+
+.bs-rules {
+  display: grid;
+  gap: 12px;
+}
+
+.bs-rules-lead {
+  margin: 0;
+  font-weight: 700;
+}
+
+.bs-rules-sec {
+  display: grid;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 0 0 1px rgba(255, 214, 160, 0.16);
+}
+
+.bs-rules-sec h4,
+.bs-rules-sec h5 {
+  margin: 0;
+}
+
+.bs-rules-sec h4 {
+  color: #f6c453;
+  font-size: 16px;
+}
+
+.bs-rules-sec h5 {
+  font-size: 13px;
+  opacity: 0.85;
+}
+
+.bs-rules-sec p {
+  margin: 0;
+  font-size: 13px;
+  opacity: 0.9;
+}
+
+.bs-rules ul {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 18px;
+}
+
+.bs-rules-both {
+  list-style: none;
+  padding-left: 0 !important;
+}
+
+.bs-rulepic {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.bs-rulepic .bs-frame.mini {
+  width: min(190px, 60vw);
+}
+
+.bs-rulepic figcaption {
+  max-width: 280px;
+  font-size: 12px;
+  text-align: center;
+  opacity: 0.8;
+}

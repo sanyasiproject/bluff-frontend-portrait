@@ -1,0 +1,173 @@
+/* ---------- Mela Maidan (Upright): the fair at night, chips on top, the fairground full width, the stall panel under it ---------- */
+
+/* a warm night sky with festoon light, tinted by whoever's turn it is */
+.ld-table.ml-table {
+  isolation: isolate;
+  background:
+    radial-gradient(70% 36% at 50% 50%, color-mix(in srgb, var(--turn-col, #fff) 10%, transparent), transparent 72%),
+    radial-gradient(80% 40% at 50% 45%, rgba(255, 214, 140, 0.14), transparent 72%),
+    linear-gradient(180deg, #17120d 0%, #070605 100%);
+}
+
+/* a string of fair lights along the top */
+.ml-sky {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 22px;
+  background: radial-gradient(circle, rgba(255, 214, 140, 0.55) 0 2px, transparent 3px) 0 6px / 30px 22px repeat-x;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+/* the fair: full width, as tall as the screen allows */
+.ml-stage {
+  position: relative;
+  flex: none;
+  width: calc(100% - 12px);
+  height: clamp(240px, calc(100dvh - 400px), 600px);
+  margin: 0 auto;
+}
+
+/* my turn: a soft glow in my colour under the fair */
+.ml-stage::before {
+  content: '';
+  position: absolute;
+  inset: 6%;
+  border-radius: 30%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--turn-col) 26%, transparent), transparent);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+
+.ml-my-turn .ml-stage::before {
+  opacity: 1;
+}
+
+/* chips: stall, coins and a head start */
+.ml-table .pg-chip-stats {
+  align-items: center;
+  white-space: nowrap;
+}
+
+.ml-stall-chip {
+  display: inline-block;
+  width: 15px;
+  height: 15px;
+  flex: none;
+  vertical-align: -2px;
+}
+
+.ml-got {
+  padding: 0 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--pc) 28%, transparent);
+  color: #ffe08a;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 900;
+}
+
+.ml-out {
+  opacity: 0.55;
+  filter: grayscale(0.8);
+}
+
+.ml-gone {
+  opacity: 0.55;
+}
+
+.ml-gone-av {
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.1);
+  font-size: 20px;
+}
+
+/* five players: five slim chips in one row */
+.ml-chips[data-n='5'] {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px 4px 0;
+}
+
+.ml-chips[data-n='5'] .seat.pg-chip,
+.ml-chips[data-n='4'] .seat.pg-chip {
+  padding: 5px 2px 4px;
+}
+
+.ml-chips[data-n='5'] .seat.pg-chip .avatar {
+  width: 34px;
+  height: 34px;
+  font-size: 15px;
+}
+
+.ml-chips[data-n='5'] .seat-name {
+  font-size: 11px;
+}
+
+.ml-chips[data-n='5'] .pc-tag.mine .pc-icon,
+.ml-chips[data-n='5'] .ml-got {
+  display: none;
+}
+
+/* the panel under the fair */
+.ml-panel.ml-panel-up {
+  width: calc(100% - 16px);
+  max-width: 460px;
+  margin: 6px auto 0;
+  box-sizing: border-box;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.ml-panel-up .ml-rule {
+  grid-column: 1;
+}
+
+.ml-panel-up .ml-free {
+  grid-column: 2;
+  text-align: right;
+}
+
+.ml-panel-up .ml-plan,
+.ml-panel-up .ml-wait,
+.ml-panel-up .ml-btns,
+.ml-panel-up .ml-log {
+  grid-column: 1 / -1;
+}
+
+.ml-panel-up .ml-plan {
+  min-height: 46px;
+  padding: 6px 10px;
+}
+
+.ml-panel-up .ml-btns .btn {
+  min-height: 48px;
+}
+
+/* short phones: two log lines */
+@media (max-height: 740px) {
+  .ml-panel-up .ml-log li:nth-child(n + 3) {
+    display: none;
+  }
+
+  .ml-panel-up .ml-rule small {
+    display: none;
+  }
+}
+
+.ml-fifth {
+  margin: 0 0 6px;
+  text-align: center;
+}
+
+.pg-podium .ml-recap {
+  color: #f6e9c8;
+}
+
+.pg-podium .ml-recap-map {
+  height: 140px;
+}

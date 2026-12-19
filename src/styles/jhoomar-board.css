@@ -1,0 +1,184 @@
+/* ---------- Jhoomar: the chandelier on green felt in a walnut frame (same rules in both apps) ---------- */
+
+.jm-stage {
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+}
+
+.jm-frame {
+  box-sizing: border-box;
+  width: min(100cqw, 100cqh * var(--jm-ratio, 1.1));
+  max-width: 100%;
+  padding: 4px;
+  border: 9px solid #5b361a;
+  border-radius: 22px;
+  background:
+    radial-gradient(120% 100% at 50% 35%, #1f5c45 0%, #12402f 55%, #0a2a1e 100%);
+  box-shadow:
+    inset 0 0 34px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 1px rgba(255, 214, 160, 0.12),
+    0 14px 32px rgba(0, 0, 0, 0.6);
+}
+
+.jm-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  touch-action: manipulation;
+}
+
+.jm-bar {
+  fill: #c9973f;
+  stroke: #8a5a1c;
+  stroke-width: 0.35;
+}
+
+.jm-thread {
+  stroke: rgba(217, 201, 163, 0.72);
+  stroke-width: 0.55;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.jm-thread.ok {
+  stroke: #f6c453;
+  stroke-width: 0.75;
+  filter: drop-shadow(0 0 0.8px rgba(246, 196, 83, 0.9));
+  animation: jm-glow 1.6s ease-in-out infinite;
+}
+
+.jm-thread.on {
+  stroke: #fff;
+  stroke-width: 1.1;
+  filter: drop-shadow(0 0 1.2px #fff);
+}
+
+/* the wide invisible tap area on each thread I may snip */
+.jm-hit {
+  stroke: transparent;
+  stroke-width: 6.5;
+  stroke-linecap: round;
+  pointer-events: stroke;
+  cursor: pointer;
+  outline: none;
+}
+
+.jm-hit:focus-visible {
+  stroke: rgba(255, 255, 255, 0.18);
+}
+
+.jm-snap {
+  stroke: #fff;
+  stroke-width: 1;
+  animation: jm-snap 0.6s ease-out forwards;
+}
+
+.jm-fall {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: jm-fall 1s cubic-bezier(0.5, 0, 0.9, 0.6) forwards;
+}
+
+@keyframes jm-glow {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@keyframes jm-snap {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes jm-fall {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(26px) rotate(25deg);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jm-thread.ok,
+  .jm-snap,
+  .jm-fall {
+    animation: none;
+  }
+  .jm-fall,
+  .jm-snap {
+    opacity: 0;
+  }
+}
+
+/* the rules sheet's little chandeliers */
+.jm-rules {
+  display: grid;
+  gap: 12px;
+  text-align: left;
+}
+
+.jm-rule-pics {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+}
+
+.jm-rule-pic {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  margin: 0;
+  padding: 8px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #241a10 0%, #110c07 100%);
+  box-shadow:
+    inset 0 0 0 2px rgba(246, 196, 83, 0.4),
+    0 6px 14px rgba(0, 0, 0, 0.35);
+}
+
+.jm-rule-pic .jm-frame {
+  width: 100%;
+  border-width: 6px;
+  border-radius: 14px;
+  padding: 2px;
+}
+
+.jm-rule-pic figcaption {
+  display: grid;
+  gap: 1px;
+  color: #fff;
+  text-align: center;
+}
+
+.jm-rule-pic figcaption b {
+  color: #f6c453;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.jm-rule-pic figcaption small {
+  color: #f1e6cc;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.jm-rules-sec h4 {
+  margin: 0 0 3px;
+  font-size: 14px;
+}
+
+.jm-rules-sec p {
+  margin: 0 0 4px;
+  font-size: 13.5px;
+  line-height: 1.4;
+}

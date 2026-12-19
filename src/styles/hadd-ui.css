@@ -1,0 +1,168 @@
+/* ---------- Hadd (Upright): the panel under the field (turn clock, Lock in, the score hint, the log) ---------- */
+
+.hd-utable .hd-panel {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: min(100%, 480px);
+  margin: 0 auto;
+  padding: 0 8px max(8px, env(safe-area-inset-bottom));
+}
+
+/* the clock and Lock in side by side */
+.hd-urow {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.hd-urow .hd-clock {
+  flex: 1;
+  min-width: 0;
+}
+
+.hd-urow .hd-lock {
+  flex: 1.2;
+}
+
+.hd-gainline {
+  margin: 0;
+  color: #c9f5d6;
+  font-size: 12.5px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.hd-gainline.neg {
+  color: #ffd0cc;
+}
+
+/* the turn and the seconds left, with a bar that runs down */
+.hd-clock {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px 11px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.38);
+  overflow: hidden;
+}
+
+.hd-turn {
+  color: #fff3c4;
+  font-size: 13.5px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+
+.hd-secs {
+  min-width: 36px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f6c453;
+  color: #2a1c00;
+  font-size: 14px;
+  font-weight: 900;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.hd-secs.low {
+  background: #ff6b5a;
+  color: #fff;
+  animation: hd-ubeat 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes hd-ubeat {
+  from {
+    transform: scale(1);
+  }
+
+  to {
+    transform: scale(1.12);
+  }
+}
+
+.hd-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: #f6c453;
+  transform-origin: left center;
+  transition: transform 0.25s linear;
+}
+
+/* Lock in: the gold button */
+.btn.hd-lock {
+  min-height: 46px;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #ffd770, #f6b733);
+  color: #2a1c00;
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.btn.hd-lock:disabled {
+  opacity: 0.5;
+}
+
+.btn.hd-lock.done:disabled {
+  opacity: 1;
+  background: rgba(134, 227, 164, 0.2);
+  box-shadow: inset 0 0 0 1.5px rgba(134, 227, 164, 0.7);
+  color: #c9f5d6;
+}
+
+/* the last few turns */
+.hd-log {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.3);
+  list-style: none;
+}
+
+.hd-log li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  color: rgba(246, 233, 200, 0.82);
+  font-size: 11.5px;
+  line-height: 1.3;
+}
+
+.hd-log li:first-child {
+  animation: pg-strip-in 0.3s ease-out backwards;
+}
+
+.hd-log li + li {
+  opacity: 0.6;
+}
+
+.hd-log b {
+  color: #f6c453;
+  font-weight: 900;
+}
+
+.hd-log span {
+  padding-left: 9px;
+  background: radial-gradient(circle at 3px 50%, var(--pc) 0 3px, transparent 3.5px);
+}
+
+.hd-log-empty {
+  font-style: italic;
+}
+
+
+.hd-gainline.lockd {
+  color: #ffe9a8;
+}

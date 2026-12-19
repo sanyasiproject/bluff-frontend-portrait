@@ -1,0 +1,289 @@
+/* ---------- Imli Daana: a ring of wooden pits on green felt in a walnut frame, tamarind seeds, a kitty in the middle (identical to the wide app's land-imli.css) ---------- */
+
+/* the ring (both layouts) */
+.im-ring {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.im-frame {
+  fill: #5b361a;
+  stroke: #3a2210;
+  stroke-width: 0.8;
+}
+
+.im-felt {
+  stroke: rgba(0, 0, 0, 0.45);
+  stroke-width: 0.6;
+}
+
+.im-track {
+  fill: none;
+  stroke: rgba(246, 233, 200, 0.12);
+  stroke-width: 0.5;
+  stroke-dasharray: 1.2 1.6;
+}
+
+.im-center-big {
+  fill: #fff3c4;
+  font-size: 8px;
+  font-weight: 900;
+  text-anchor: middle;
+}
+
+.im-center-small {
+  fill: rgba(246, 233, 200, 0.8);
+  font-size: 3.6px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.im-pit {
+  cursor: default;
+  outline: none;
+}
+
+.im-pit.can {
+  cursor: pointer;
+}
+
+.im-hit {
+  fill: transparent;
+}
+
+.im-hole {
+  stroke: #7a5232;
+  stroke-width: 0.9;
+}
+
+.im-pit.can .im-hole {
+  stroke: rgba(246, 196, 83, 0.8);
+}
+
+.im-pit.full .im-hole {
+  stroke: #f6c453;
+  stroke-width: 1.3;
+}
+
+.im-pit.empty .im-hole {
+  opacity: 0.6;
+}
+
+.im-pit.picked .im-hole {
+  stroke: #ffffff;
+  stroke-width: 1.4;
+}
+
+.im-pit.can:focus-visible .im-hole {
+  stroke: #ffffff;
+  stroke-dasharray: 1.5 1;
+}
+
+.im-seed {
+  fill: #8d5a2b;
+  stroke: #3b220d;
+  stroke-width: 0.3;
+}
+
+.im-pit.full .im-seed {
+  fill: #b07a3a;
+}
+
+.im-count {
+  fill: #fff3c4;
+  font-size: 3.6px;
+  font-weight: 900;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: rgba(0, 0, 0, 0.7);
+  stroke-width: 0.8;
+}
+
+.im-pit.empty .im-count {
+  fill: #cdbf9e;
+}
+
+.im-pit-body {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* the picked pit lifts a little */
+.im-pit.picked .im-pit-body {
+  transform: scale(1.08);
+}
+
+.im-from {
+  fill: none;
+  stroke-width: 1;
+  opacity: 0.85;
+}
+
+.im-land {
+  fill: none;
+  stroke-width: 0.9;
+  stroke-dasharray: 2 1.4;
+}
+
+.im-pit.land .im-land {
+  animation: im-spin 3s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes im-spin {
+  to { transform: rotate(360deg); }
+}
+
+.im-step {
+  fill: #ffffff;
+  font-size: 3.4px;
+  font-weight: 900;
+  text-anchor: middle;
+}
+
+.im-badge {
+  fill: #ffe08a;
+  font-size: 3.6px;
+  font-weight: 900;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: rgba(0, 0, 0, 0.75);
+  stroke-width: 0.8;
+}
+
+.im-badge.bad {
+  fill: #cfcfcf;
+}
+
+/* the reveal: each pit the seeds reach bounces in turn, the sown pit dips, the landing pit flashes */
+.im-pit-body.drop {
+  animation: im-drop 0.32s cubic-bezier(0.3, 1.6, 0.5, 1) var(--d) backwards;
+}
+
+@keyframes im-drop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.16); }
+  100% { transform: scale(1); }
+}
+
+.im-pit-body.lift {
+  animation: im-lift 0.4s ease-out backwards;
+}
+
+@keyframes im-lift {
+  from { transform: scale(0.86); opacity: 0.6; }
+}
+
+.im-flash {
+  opacity: 0;
+  pointer-events: none;
+  animation: im-flash 0.9s ease-out var(--d) backwards;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes im-flash {
+  0% { opacity: 0.75; transform: scale(0.6); }
+  100% { opacity: 0; transform: scale(1.5); }
+}
+
+.im-pop {
+  font-size: 6px;
+  font-weight: 900;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: rgba(0, 0, 0, 0.75);
+  stroke-width: 1;
+  animation: im-pop 1.2s ease-out backwards;
+  pointer-events: none;
+}
+
+@keyframes im-pop {
+  0% { opacity: 0; transform: translateY(3px); }
+  20% { opacity: 1; transform: translateY(0); }
+  100% { opacity: 0; transform: translateY(-7px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .im-pit-body.drop,
+  .im-pit-body.lift,
+  .im-flash,
+  .im-pop,
+  .im-pit.land .im-land {
+    animation: none;
+  }
+
+  .im-pit.picked .im-pit-body {
+    transform: none;
+  }
+}
+
+/* rules: the small ring and the lines */
+.im-rules ul {
+  margin: 8px 0;
+  padding-left: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+
+.im-rule-pic {
+  display: block;
+  width: min(220px, 60%);
+  margin: 0 auto 6px;
+}
+
+.im-rp circle {
+  fill: #2a1a0e;
+  stroke: #7a5232;
+  stroke-width: 1;
+}
+
+.im-rp text {
+  fill: #fff3c4;
+  font-size: 8px;
+  font-weight: 900;
+  text-anchor: middle;
+}
+
+.im-rp.from circle {
+  stroke: #ffffff;
+  stroke-width: 1.6;
+}
+
+.im-rp.toll circle {
+  stroke: #f6c453;
+  stroke-width: 1.6;
+}
+
+.im-rp.step circle {
+  stroke: #9be7c4;
+  stroke-dasharray: 2 1.5;
+}
+
+.im-rp.cap circle {
+  fill: #40c4ff;
+  stroke: #ffffff;
+  stroke-width: 1.4;
+}
+
+.im-rp-note {
+  fill: #fff3c4;
+  font-size: 6px;
+  font-weight: 800;
+  text-anchor: middle;
+}
+
+.im-rules-sec h4 {
+  margin: 10px 0 4px;
+}
+
+.im-rules-sec p {
+  margin: 2px 0;
+}

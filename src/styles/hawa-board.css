@@ -1,0 +1,250 @@
+/* ---------- Hawa Ka Rukh: the strip on felt in a walnut frame, wind arrows, villages and holder rings, balloons, reach squares and landing ghosts ---------- */
+
+.hw-frame {
+  padding: 6px;
+  border: 8px solid #5b361a;
+  border-radius: 20px;
+  background: radial-gradient(120% 100% at 50% 35%, #1f5c45 0%, #12402f 55%, #0a2a1e 100%);
+  box-shadow:
+    inset 0 0 30px rgba(0, 0, 0, 0.55),
+    0 0 0 1.5px rgba(0, 0, 0, 0.45),
+    0 14px 34px rgba(0, 0, 0, 0.55);
+  transition: box-shadow 0.35s ease;
+}
+
+.hw-board {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: hidden;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* each seat's sector, a faint band; its owner's colour as a tab above */
+.hw-sector {
+  fill: rgba(0, 0, 0, 0.14);
+}
+
+.hw-sector.alt {
+  fill: rgba(255, 255, 255, 0.035);
+}
+
+.hw-sector-tab {
+  opacity: 0.75;
+}
+
+.hw-edge {
+  fill: rgba(255, 138, 128, 0.55);
+}
+
+/* the shown layer tints the felt a little: low green, mid teal, high blue */
+.hw-l1 .hw-sector {
+  fill: rgba(30, 120, 140, 0.16);
+}
+
+.hw-l2 .hw-sector {
+  fill: rgba(60, 110, 200, 0.2);
+}
+
+.hw-l1 .hw-sector.alt,
+.hw-l2 .hw-sector.alt {
+  fill: rgba(255, 255, 255, 0.05);
+}
+
+.hw-wind {
+  fill: rgba(246, 233, 200, 0.3);
+  stroke: rgba(246, 233, 200, 0.3);
+  stroke-width: 0.55;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+path.hw-wind {
+  fill: none;
+}
+
+/* reach: 2 cells round my balloons */
+.hw-reach {
+  fill: none;
+  stroke-width: 0.6;
+  stroke-dasharray: 1.6 1.4;
+  opacity: 0.35;
+}
+
+.hw-reach.on {
+  opacity: 0.75;
+}
+
+/* villages: a cream hut disc with its value, ringed by its holder */
+.hw-village {
+  fill: #f3e3c3;
+  stroke: #8a5a2b;
+  stroke-width: 0.6;
+}
+
+.hw-vnum {
+  fill: #3a2410;
+  font-size: 4.8px;
+  font-weight: 900;
+  text-anchor: middle;
+}
+
+.hw-hold {
+  fill: none;
+  stroke-width: 1.4;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hw-ring 0.5s ease-out 0.7s backwards;
+}
+
+.hw-hold.jam {
+  stroke: #fff;
+  stroke-dasharray: 1.4 1;
+}
+
+@keyframes hw-ring {
+  from {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+.hw-home {
+  opacity: 0.35;
+}
+
+/* where my choices land: gold marks, the chosen one solid with a dotted path */
+.hw-ghost rect {
+  fill: rgba(246, 196, 83, 0.1);
+  stroke: #f6c453;
+  stroke-width: 0.7;
+  stroke-dasharray: 1.3 0.9;
+}
+
+.hw-ghost text {
+  fill: #ffe08a;
+  font-size: 4.2px;
+  font-weight: 900;
+  text-anchor: middle;
+}
+
+.hw-ghost.on rect {
+  fill: rgba(246, 196, 83, 0.32);
+  stroke-dasharray: none;
+  stroke-width: 0.9;
+}
+
+.hw-ghost.lost rect {
+  fill: rgba(255, 107, 90, 0.25);
+  stroke: #ff8a80;
+}
+
+.hw-ghost.lost text {
+  fill: #ffd0cc;
+}
+
+.hw-ghost.dim {
+  opacity: 0.45;
+}
+
+.hw-path {
+  stroke: #f6c453;
+  stroke-width: 0.6;
+  stroke-dasharray: 0.8 1;
+  opacity: 0.8;
+}
+
+/* balloons: they drift on the reveal (transform only) */
+.hw-balloon {
+  transition: transform 0.75s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+
+.hw-balloon.jump {
+  transition: none;
+}
+
+.hw-balloon.mine {
+  cursor: pointer;
+}
+
+.hw-ball {
+  fill: var(--bc);
+  stroke: #10131a;
+  stroke-width: 0.6;
+}
+
+.hw-balloon.mine .hw-ball {
+  stroke: #fff;
+  stroke-width: 0.8;
+}
+
+.hw-balloon.out {
+  opacity: 0.45;
+}
+
+.hw-blet {
+  fill: #10131a;
+  font-size: 3.6px;
+  font-weight: 900;
+  text-anchor: middle;
+}
+
+.hw-string {
+  stroke: rgba(246, 233, 200, 0.7);
+  stroke-width: 0.35;
+}
+
+.hw-basket {
+  fill: #a8733f;
+}
+
+.hw-selring {
+  fill: none;
+  stroke: #fff3c4;
+  stroke-width: 0.6;
+  animation: hw-glow 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes hw-glow {
+  from {
+    opacity: 0.35;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.hw-sway {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: hw-sway 3.2s ease-in-out infinite alternate;
+}
+
+@keyframes hw-sway {
+  from {
+    transform: rotate(-4deg);
+  }
+
+  to {
+    transform: rotate(4deg);
+  }
+}
+
+.hw-hit {
+  fill: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hw-balloon,
+  .hw-frame {
+    transition: none;
+  }
+
+  .hw-sway,
+  .hw-selring,
+  .hw-hold {
+    animation: none;
+  }
+}

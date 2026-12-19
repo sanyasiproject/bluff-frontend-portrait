@@ -1,0 +1,128 @@
+import type { Dict, Pattern } from './types';
+
+// raatbazaar: catalog, lobby options, table, rules, server lines (both apps)
+
+/** a name or a list of names ("Priya, Ravi and You") in Hindi */
+const names = (s: string): string => {
+  const parts = s.split(/, | and /).map((p) => (p === 'You' ? 'आप' : p));
+  return parts.length <= 1 ? parts[0] : `${parts.slice(0, -1).join(', ')} और ${parts[parts.length - 1]}`;
+};
+/** "You" → "आपने", "Priya" → "Priya ने" */
+const by = (s: string): string => (s === 'You' ? 'आपने' : `${names(s)} ने`);
+const lanes = (n: string) => `${n} ${n === '1' ? 'गली' : 'गलियाँ'}`;
+
+export const D: Dict = {
+  // catalog, lobby
+  'Raat Bazaar': 'रात बाज़ार',
+  'Open stalls first: each pays its rate for every minute left': 'पहले दुकानें खोलो: हर दुकान बचे हर मिनट की दर से कमाती है',
+  'Setup stalls': 'तैयारी वाली दुकानें',
+  'Some stalls take 2 minutes to open but pay double': 'कुछ दुकानें खुलने में 2 मिनट लेती हैं, पर दोगुना देती हैं',
+  Markets: 'बाज़ार',
+  'Scores add up': 'स्कोर जुड़ते जाते हैं',
+  // the table
+  'Lighting the lanterns…': 'लालटेनें जल रही हैं…',
+  'Runners on the move': 'धावक चल पड़े',
+  'Tap a stall to send a runner': 'धावक भेजने के लिए किसी दुकान पर टैप करो',
+  'Send your other runner, or press Done': 'दूसरा धावक भी भेजो, या हो गया दबाओ',
+  'A new map. Runners back at the gates': 'नया नक़्शा। धावक वापस अपने फाटक पर',
+  '⚙️ Setup stalls: 2 minutes, double pay': '⚙️ तैयारी वाली दुकानें: 2 मिनट, दोगुनी कमाई',
+  'A stall pays its rate for every minute left: open big ones early': 'दुकान बचे हर मिनट की दर से कमाती है: बड़ी दुकानें जल्दी खोलो',
+  'Count lanes: a rival nearer to a stall gets there first': 'गलियाँ गिनो: जो विरोधी दुकान के ज़्यादा पास है, वही पहले पहुँचेगा',
+  'Send your two runners different ways': 'अपने दोनों धावकों को अलग-अलग राह भेजो',
+  'Two openers in one minute split the pay': 'एक ही मिनट में दो खोलने वाले कमाई बाँट लेते हैं',
+  '🏆 First': '🏆 पहला',
+  '👋 Left': '👋 चले गए',
+  '✓ Locked': '✓ लॉक',
+  '… Choosing': '… चुन रहे हैं',
+  'Market closed': 'बाज़ार बंद',
+  'Your runners': 'आपके धावक',
+  'Waiting here': 'यहीं रुका है',
+  'Too late: opens after the market closes': 'बहुत देर: बाज़ार बंद होने के बाद खुलेगी',
+  'No order: waits': 'कोई आदेश नहीं: रुका है',
+  '✋ Stop': '✋ रुको',
+  Done: 'हो गया',
+  'Sending…': 'भेज रहे हैं…',
+  'Your runners left the market': 'आपके धावक बाज़ार से चले गए',
+  'Last openings': 'हाल में खुली दुकानें',
+  'Stalls pay rate × minutes left': 'दुकान की कमाई = दर × बचे मिनट',
+  'Your runners leave the market; your money stays': 'आपके धावक बाज़ार छोड़ देंगे; आपकी कमाई बनी रहेगी',
+  'Their runners leave the market; their money stays': 'उनके धावक बाज़ार छोड़ देंगे; उनकी कमाई बनी रहेगी',
+  '🏮 1 market played': '🏮 1 बाज़ार खेला',
+  'Night market': 'रात का बाज़ार',
+  'Your gate': 'आपका फाटक',
+  Junction: 'चौराहा',
+  'Example market': 'उदाहरण बाज़ार',
+  Locked: 'लॉक',
+  Choosing: 'चुन रहे हैं',
+  Purple: 'बैंगनी',
+  // rules
+  '1 · Send a runner': '1 · धावक भेजो',
+  'Tap a stall: it walks one lane a minute': 'दुकान पर टैप करो: धावक हर मिनट एक गली चलता है',
+  '2 · Open it': '2 · दुकान खोलो',
+  '3 · Same minute: split': '3 · एक ही मिनट: बँटवारा',
+  'Setup stall': 'तैयारी वाली दुकान',
+  'Two minutes of work, double pay': 'दो मिनट का काम, दोगुनी कमाई',
+  '🏮 The market': '🏮 बाज़ार',
+  'A night market of lanes and junctions. Some junctions hold a stall with a rate from 2 to 9. Everyone has a gate and two runners that start there.': 'गलियों और चौराहों का एक रात का बाज़ार। कुछ चौराहों पर 2 से 9 की दर वाली दुकान है। हर किसी का एक फाटक है और दो धावक, जो वहीं से शुरू करते हैं।',
+  '⏱️ Minutes': '⏱️ मिनट',
+  'A market lasts 20 minutes. Each minute, every runner walks one lane toward its order, or opens the stall it stands on. Everyone moves at the same time.': 'एक बाज़ार 20 मिनट चलता है। हर मिनट हर धावक अपने आदेश की ओर एक गली चलता है, या जिस दुकान पर खड़ा है उसे खोलता है। सब एक साथ चलते हैं।',
+  '💰 Pay': '💰 कमाई',
+  'A stall pays its rate for every minute left: a 7 opened at minute 4 pays 7 × 16 = 112. Open big stalls early.': 'दुकान बचे हर मिनट की दर से कमाती है: मिनट 4 पर खुली 7 की दुकान 7 × 16 = 112 देती है। बड़ी दुकानें जल्दी खोलो।',
+  'Two players opening one stall in the same minute split it. A stall already open is gone.': 'एक ही मिनट में एक दुकान खोलने वाले दो खिलाड़ी उसे बाँट लेते हैं। जो दुकान खुल चुकी, वह गई।',
+  '👣 Standing orders': '👣 पक्के आदेश',
+  'Tap a runner, then a stall or junction: it keeps walking there by itself and opens the stall when it arrives. Tap the same spot again or Stop to clear it.': 'धावक पर टैप करो, फिर किसी दुकान या चौराहे पर: वह अपने-आप वहाँ चलता रहेगा और पहुँचकर दुकान खोल देगा। आदेश हटाने के लिए उसी जगह फिर टैप करो या रुको दबाओ।',
+  'Once both your runners have orders you are locked in. You can still change them until the minute ends. Done locks you in without orders.': 'दोनों धावकों को आदेश मिलते ही आप लॉक हो जाते हो। मिनट ख़त्म होने तक आदेश बदल सकते हो। हो गया दबाने से बिना आदेश के भी लॉक हो जाते हो।',
+  '🏁 The end': '🏁 अंत',
+  'A market ends after minute 20 or when every stall is open. With 3 markets each has a new map and the scores add up. Most money wins; ties share the place.': 'बाज़ार मिनट 20 के बाद या सारी दुकानें खुलने पर ख़त्म होता है। 3 बाज़ारों में हर बार नया नक़्शा होता है और स्कोर जुड़ते हैं। सबसे ज़्यादा कमाई वाला जीतता है; बराबरी पर स्थान बँटता है।',
+  '⚙️ Options': '⚙️ विकल्प',
+  'Markets: 1 or 3 (scores add up).': 'बाज़ार: 1 या 3 (स्कोर जुड़ते हैं)।',
+  'Setup stalls: about a third of the stalls (×2) take 2 minutes of work and pay double. Walking away loses the work.': 'तैयारी वाली दुकानें: लगभग एक-तिहाई दुकानें (×2) 2 मिनट का काम लेती हैं और दोगुना देती हैं। बीच में चले जाने से काम बेकार।',
+  '🧠 Tips': '🧠 सुझाव',
+  'Count lanes: a rival nearer to a stall will get there first.': 'गलियाँ गिनो: जो विरोधी दुकान के ज़्यादा पास है, वही पहले पहुँचेगा।',
+  'Send your two runners different ways.': 'अपने दोनों धावकों को अलग-अलग राह भेजो।',
+  'A small stall on the way is often worth a minute.': 'रास्ते की छोटी दुकान अक्सर एक मिनट के लायक़ होती है।',
+  // server
+  'Raat Bazaar needs 2 to 5 players': 'रात बाज़ार के लिए 2 से 5 खिलाड़ी चाहिए',
+  'The next market is opening': 'अगला बाज़ार खुल रहा है',
+  'Pick one of your runners': 'अपना कोई धावक चुनो',
+  'Pick a junction on the map': 'नक़्शे पर कोई चौराहा चुनो',
+  'That stall is already open': 'वह दुकान पहले ही खुल चुकी है',
+};
+
+export const P: Pattern[] = [
+  // the announcer
+  [/^Market (\d+) of (\d+) opens 🏮$/, 'बाज़ार $1/$2 खुला 🏮'],
+  [/^Market (\d+) of (\d+) opens$/, 'बाज़ार $1/$2 खुला'],
+  [/^(?!.*\. )(.+) split the (\d) stall: (\d+) each$/, (m) => `${by(m[1])} ${m[2]} की दुकान बाँटी: ${m[3]}-${m[3]}`],
+  [/^(?!.*\. )(.+) opens? the (\d) stall: \+(\d+) 🏮$/, (m) => `${by(m[1])} ${m[2]} की दुकान खोली: +${m[3]} 🏮`],
+  [/^(?!.*\. )(.+) opened the (\d) stall: \+(\d+)$/, (m) => `${by(m[1])} ${m[2]} की दुकान खोली: +${m[3]}`],
+  [/^(?:Game over\. )?(.+) shares? 1st with (\d+) 🎉$/, (m) => `${m[0].startsWith('Game over') ? 'गेम ख़त्म। ' : ''}${names(m[1])} ${m[2]} के साथ पहले स्थान पर बराबर 🎉`],
+  [/^(?!Game over\. )(.+) wins? with (\d+) 🎉$/, (m) => `${m[1] === 'You' ? 'आप' : m[1]} ${m[2]} के साथ जीते 🎉`],
+  // the table
+  [/^Market (\d+) closed · next market…$/, 'बाज़ार $1 बंद · अगला बाज़ार…'],
+  [/^Market (\d+) of (\d+) · minute (\d+) of (\d+)$/, 'बाज़ार $1/$2 · मिनट $3/$4'],
+  [/^Market (\d+)\/(\d+) · Minute (\d+)\/(\d+)$/, 'बाज़ार $1/$2 · मिनट $3/$4'],
+  [/^Minute (\d+) \/ (\d+)$/, 'मिनट $1 / $2'],
+  [/^Runners on the move · waiting for (\d+)$/, 'धावक चल पड़े · $1 और का इंतज़ार'],
+  [/^Split the (\d) stall$/, '$1 की दुकान बँट गई'],
+  [/^You opened the (\d) stall$/, 'आपने $1 की दुकान खोली'],
+  [/^Market (\d+) of (\d+)$/, 'बाज़ार $1/$2'],
+  [/^Market (\d+)$/, 'बाज़ार $1'],
+  [/^🏮 Market (\d+) of (\d+) · (\d+) stalls$/, '🏮 बाज़ार $1/$2 · $3 दुकानें'],
+  [/^🏮 Market (\d+) of (\d+): a new map$/, '🏮 बाज़ार $1/$2: नया नक़्शा'],
+  [/^💰 (\d+) so far$/, '💰 अब तक $1'],
+  [/^(\d+) stalls?$/, (m) => `${m[1]} ${m[1] === '1' ? 'दुकान' : 'दुकानें'}`],
+  [/^(\d+) stalls still closed$/, '$1 दुकानें अब भी बंद'],
+  [/^Runner (\d)$/, 'धावक $1'],
+  [/^Walking: (\d+) lanes?$/, (m) => `चल रहा है: ${lanes(m[1])}`],
+  [/^Opens minute (\d+) · pays (\d+)$/, 'मिनट $1 पर खुलेगी · $2 कमाई'],
+  [/^🏮 (\d+) markets played$/, '🏮 $1 बाज़ार खेले'],
+  [/^🤝 Split the (\d) stall: (\d+) each$/, '🤝 $1 की दुकान बँटी: $2-$2'],
+  [/^💰 \+(\d+) for the (\d) stall$/, '💰 $2 की दुकान से +$1'],
+  [/^Stall rate (\d), opened by (.+) for (\d+)$/, (m) => `दुकान, दर ${m[1]}, ${by(m[2])} ${m[3]} में खोली`],
+  [/^Stall rate (\d), setup stall$/, 'दुकान, दर $1, तैयारी वाली'],
+  [/^Stall rate (\d)$/, 'दुकान, दर $1'],
+  [/^(.+)'s gate$/, '$1 का फाटक'],
+  [/^Rate (\d) at minute (\d+) pays (\d) × (\d+) = (\d+)$/, 'दर $1, मिनट $2 पर: $3 × $4 = $5'],
+  [/^Both open the (\d) at minute (\d+): (\d+) each$/, 'दोनों ने मिनट $2 पर $1 खोली: $3-$3'],
+];

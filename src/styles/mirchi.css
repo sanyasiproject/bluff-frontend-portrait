@@ -1,0 +1,630 @@
+/* ---------- Mirchi Maidan (Upright): chips on top, the chilli field on a walnut frame, my orders under it ---------- */
+
+.table.mz-utable {
+  display: flex;
+  flex-direction: column;
+  color: #f6e9c8;
+  background:
+    radial-gradient(80% 40% at 50% 45%, rgba(255, 214, 140, 0.14), transparent 72%),
+    linear-gradient(180deg, #17120d 0%, #070605 100%);
+}
+
+.mz-utable .pg-chips[data-n='5'] {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px 4px 0;
+}
+
+.mz-utable .pg-chips[data-n='5'] .seat.pg-chip {
+  padding: 5px 1px 4px;
+}
+
+.mz-utable .seat.mz-out {
+  opacity: 0.55;
+}
+
+.mz-utable .mz-tick {
+  margin-left: 4px;
+  font-size: 11px;
+}
+
+/* the field: as wide as the phone allows, never taller than the room left */
+.mz-ustage {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  padding: 2px 8px;
+}
+
+.mz-ustage .mz-frame {
+  --mz-w: min(100%, max(280px, calc(100dvh - 480px)));
+  padding: 5px;
+  border-width: 7px;
+}
+
+.mz-ustage .mz-field {
+  gap: 2px;
+}
+
+.mz-my-turn .mz-ustage .mz-frame {
+  box-shadow:
+    inset 0 0 30px rgba(0, 0, 0, 0.55),
+    0 0 0 1.5px rgba(0, 0, 0, 0.55),
+    0 0 22px 4px color-mix(in srgb, var(--turn-col) 50%, transparent);
+}
+
+.mz-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 6px 10px max(10px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+}
+
+.mz-round {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 8px;
+  font-size: 12.5px;
+  color: rgba(246, 233, 200, 0.85);
+}
+
+.mz-round .mz-mine {
+  font-size: 11.5px;
+}
+
+.mz-over-line {
+  text-align: center;
+}
+
+/* the field: felt cells on a walnut frame */
+.mz-frame {
+  box-sizing: border-box;
+  width: var(--mz-w, 100%);
+  padding: 7px;
+  border: 8px solid #5b361a;
+  border-radius: 20px;
+  background: radial-gradient(120% 100% at 50% 35%, #1f5c45 0%, #12402f 55%, #0a2a1e 100%);
+  box-shadow:
+    inset 0 0 30px rgba(0, 0, 0, 0.55),
+    0 0 0 1.5px rgba(0, 0, 0, 0.55),
+    0 14px 34px rgba(0, 0, 0, 0.55);
+  transition: box-shadow 0.35s ease;
+}
+
+.mz-field {
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 3px;
+  container-type: inline-size;
+}
+
+.mz-cell {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  font: inherit;
+  font-weight: 900;
+  font-size: calc(55cqi / var(--n));
+  line-height: 1;
+  color: #3a2410;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mz-cell:disabled {
+  cursor: default;
+}
+
+.mz-cell.closed {
+  background: linear-gradient(160deg, #4b9c72 0%, #3a865f 60%, #2f744f 100%);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.22), inset 0 2px 0 rgba(255, 255, 255, 0.12);
+}
+
+.mz-cell.open {
+  background: #e9dcc0;
+  box-shadow: inset 0 1px 3px rgba(80, 50, 20, 0.35);
+}
+
+.mz-cell.open.home {
+  background: repeating-linear-gradient(135deg, #d9c08e 0 6px, #cfb27a 6px 12px);
+  box-shadow: inset 0 -3px 0 #a67c3f;
+}
+
+.mz-cell.burnt {
+  background: radial-gradient(circle at 50% 55%, #7a2020 0%, #4a1212 80%);
+}
+
+.mz-cell.closed.gold {
+  background: radial-gradient(circle at 40% 35%, #6aa57e 0%, #3a865f 75%);
+}
+
+.mz-gold {
+  width: 56%;
+  height: 56%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3b0 0%, #f6c453 45%, #b8861b 100%);
+  box-shadow: 0 0 0 2px rgba(120, 80, 10, 0.55), 0 0 10px rgba(255, 210, 90, 0.6);
+}
+
+.mz-gold.dug {
+  position: absolute;
+  inset: auto 4% 4% auto;
+  width: 30%;
+  height: 30%;
+  opacity: 0.8;
+}
+
+.mz-cell.n1 { color: #0d47a1; }
+.mz-cell.n2 { color: #1b5e20; }
+.mz-cell.n3 { color: #b71c1c; }
+.mz-cell.n4 { color: #4a148c; }
+.mz-cell.n5,
+.mz-cell.n6,
+.mz-cell.n7,
+.mz-cell.n8 { color: #5d2a00; }
+
+.mz-num {
+  position: relative;
+  z-index: 1;
+}
+
+.mz-chilli-ic {
+  display: block;
+}
+
+/* inside a field cell the icon scales with the cell */
+.mz-cell .mz-chilli-ic {
+  width: 62%;
+  height: 62%;
+}
+
+/* my own secret chillies: a dashed blue outline (only I see it) */
+.mz-cell.mine,
+.mz-cell.picked {
+  outline: 2px dashed rgba(64, 196, 255, 0.9);
+  outline-offset: -3px;
+}
+
+.mz-cell.picked {
+  background: linear-gradient(160deg, #2f6f8f 0%, #245a75 100%);
+}
+
+.mz-mine-ic {
+  position: absolute;
+  right: 6%;
+  bottom: 6%;
+  width: 42%;
+  height: 42%;
+  display: grid;
+  place-items: center;
+}
+
+.mz-mine-ic .mz-chilli-ic {
+  width: 100%;
+  height: 100%;
+}
+
+.mz-cell.picked .mz-mine-ic {
+  inset: 0;
+  width: auto;
+  height: auto;
+}
+
+.mz-cell.picked .mz-mine-ic .mz-chilli-ic {
+  width: 62%;
+  height: 62%;
+}
+
+/* the selected digger's targets: dig (gold glow), walk (dashed), plant (red dashed) */
+.mz-cell.hot-dig {
+  box-shadow: inset 0 0 0 2.5px #f6c453, 0 0 10px rgba(246, 196, 83, 0.6);
+}
+
+.mz-cell.hot-walk {
+  outline: 2px dashed #fff3c4;
+  outline-offset: -4px;
+}
+
+.mz-cell.hot-plant {
+  box-shadow: inset 0 0 0 2.5px #ff8a80, 0 0 10px rgba(255, 138, 128, 0.7);
+}
+
+.mz-cell.dim {
+  opacity: 0.55;
+}
+
+.mz-cell.fresh {
+  animation: mz-shake 0.5s ease 2;
+}
+
+@keyframes mz-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-2px) rotate(-3deg); }
+  75% { transform: translateX(2px) rotate(3deg); }
+}
+
+.mz-sniff {
+  position: absolute;
+  left: 6%;
+  top: 4%;
+  font-size: calc(36cqi / var(--n));
+  font-weight: 900;
+}
+
+.mz-sniff.hot { color: #ff5252; }
+.mz-sniff.safe { color: #b9f6ca; }
+
+.mz-drop {
+  position: absolute;
+  left: 3%;
+  bottom: 3%;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  font-size: calc(30cqi / var(--n));
+  color: #fff3c4;
+  text-shadow: 0 1px 2px #000;
+}
+
+.mz-diggers {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+.mz-diggers[data-n='2'] .mz-digger,
+.mz-diggers[data-n='3'] .mz-digger {
+  margin: 0 -14%;
+  transform: scale(0.8);
+}
+
+.mz-digger {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(var(--ds, 22px), 78%);
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--pc) 70%, #fff), var(--pc) 70%);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5), 0 0 0 2px rgba(20, 12, 4, 0.7);
+  color: #10131a;
+  font-size: calc(var(--ds, 22px) * 0.5);
+  font-weight: 900;
+  transition: transform 0.25s ease;
+}
+
+.mz-field .mz-digger {
+  width: 72%;
+  font-size: calc(38cqi / var(--n));
+}
+
+.mz-digger.sel {
+  box-shadow: 0 0 0 2.5px #fff3c4, 0 0 12px 3px color-mix(in srgb, var(--pc) 80%, transparent);
+  animation: mz-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes mz-pulse {
+  50% { transform: scale(1.08); }
+}
+
+/* baskets carried: a small badge */
+.mz-carry {
+  position: absolute;
+  right: -18%;
+  top: -18%;
+  min-width: 52%;
+  padding: 0 2px;
+  border-radius: 999px;
+  background: #c68a3c;
+  box-shadow: 0 0 0 1.5px #4a2a08;
+  color: #fff;
+  font-size: 0.75em;
+  font-style: normal;
+  line-height: 1.35;
+}
+
+.mz-carry::after {
+  content: attr(data-n);
+}
+
+.mz-holding {
+  position: absolute;
+  left: -22%;
+  bottom: -18%;
+  font-size: 0.8em;
+  font-style: normal;
+}
+
+/* my orders on the field: a small badge with the digger's number */
+.mz-mark {
+  position: absolute;
+  top: 2%;
+  right: 3%;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  padding: 0 2px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.55);
+  box-shadow: inset 0 0 0 1.5px var(--pc);
+  color: #fff;
+  font-size: calc(28cqi / var(--n));
+}
+
+.mz-mark b {
+  margin-left: 1px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mz-cell.fresh,
+  .mz-digger.sel {
+    animation: none;
+  }
+}
+
+/* the controls under or beside the field */
+.mz-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.mz-row {
+  display: flex;
+  gap: 6px;
+}
+
+.mz-row > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.mz-tabs {
+  display: flex;
+  gap: 6px;
+}
+
+.mz-tab {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px 2px;
+  border: 1px solid rgba(255, 214, 160, 0.22);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #f6e9c8;
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.mz-tab.on {
+  background: color-mix(in srgb, var(--pc) 22%, rgba(0, 0, 0, 0.35));
+  box-shadow: inset 0 0 0 2px var(--pc);
+}
+
+.mz-btn {
+  min-height: 44px;
+  padding: 0 6px;
+  border: 1px solid rgba(255, 214, 160, 0.28);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #f6e9c8;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.mz-btn.on {
+  background: #f6c453;
+  color: #2a1c00;
+}
+
+.mz-btn:disabled {
+  opacity: 0.45;
+}
+
+.mz-btn.mz-lock {
+  border: none;
+  background: #f6c453;
+  color: #2a1c00;
+  font-size: 14px;
+}
+
+.mz-btn.mz-lock.done {
+  background: rgba(105, 240, 174, 0.2);
+  box-shadow: inset 0 0 0 1.5px rgba(105, 240, 174, 0.7);
+  color: #b9f6ca;
+  opacity: 1;
+}
+
+.mz-hint {
+  margin: 0;
+  font-size: 12px;
+  color: rgba(246, 233, 200, 0.72);
+  text-align: center;
+}
+
+.mz-plantcount {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #a7d8ff;
+  font-size: 14px;
+}
+
+.mz-mine {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(246, 233, 200, 0.85);
+}
+
+.mz-mine span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+/* the last rounds, newest first */
+.mz-log {
+  margin: 0;
+  padding: 7px 10px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.3);
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.mz-log li {
+  font-size: 11.5px;
+  line-height: 1.3;
+  color: rgba(246, 233, 200, 0.75);
+}
+
+.mz-log li:first-child {
+  color: #fff3c4;
+}
+
+/* the status pill and toasts */
+.mz-pill {
+  align-self: center;
+  margin: 0;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.38);
+  color: #fff3c4;
+  font-size: 13px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.mz-pill.mine {
+  background: #f6c453;
+  color: #2a1c00;
+}
+
+.mz-toast {
+  margin: 0;
+  padding: 7px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 800;
+  text-align: center;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff3c4;
+  animation: mz-pop 0.3s ease backwards;
+}
+
+.mz-toast.bad { background: rgba(198, 40, 40, 0.85); color: #fff; }
+.mz-toast.gold { background: #f6c453; color: #2a1c00; }
+.mz-toast.good { background: rgba(46, 125, 50, 0.85); color: #fff; }
+
+@keyframes mz-pop {
+  from { opacity: 0; transform: translateY(6px) scale(0.96); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mz-toast { animation: none; }
+}
+
+/* seat chips: locked tick and what they carry */
+.mz-seatrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #fff;
+}
+
+.mz-tick {
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(105, 240, 174, 0.22);
+  color: #b9f6ca;
+  font-style: normal;
+}
+
+.mz-tick.wait {
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(246, 233, 200, 0.7);
+}
+
+/* the rules: four little fields in a grid, then short sections */
+.mz-rules h4 {
+  margin: 14px 0 4px;
+}
+
+.mz-rules p,
+.mz-rules li {
+  line-height: 1.45;
+}
+
+.mz-rules ul {
+  padding-left: 18px;
+}
+
+.mz-rule-pics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin: 6px 0 10px;
+}
+
+.mz-rule-pic {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mz-rule-pic .mz-frame {
+  --mz-w: 100%;
+  padding: 4px;
+  border-width: 5px;
+  border-radius: 14px;
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.5);
+}
+
+.mz-rule-pic .mz-field {
+  gap: 2px;
+}
+
+.mz-rule-pic figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12.5px;
+}
+
+.mz-rule-pic figcaption small {
+  opacity: 0.75;
+}

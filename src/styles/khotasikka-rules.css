@@ -1,0 +1,14 @@
+/* ---------- Khota Sikka rules sheet ---------- */
+
+.ks-rules h4 {
+  margin: 14px 0 4px;
+}
+
+.ks-rules p,
+.ks-rules li {
+  line-height: 1.45;
+}
+
+.ks-rule-lead {
+  font-weight: 700;
+}

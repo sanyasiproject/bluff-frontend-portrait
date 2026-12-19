@@ -1,0 +1,275 @@
+/* ---------- Bandar Aaya! (Upright): the panel under the courtyard (round clock, Lock in, my move, the pad and banana, the log) ---------- */
+
+.bn-utable .bn-panel {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: min(100%, 480px);
+  margin: 0 auto;
+  padding: 0 8px max(8px, env(safe-area-inset-bottom));
+}
+
+/* the pad on the left; the clock, the banana and Lock in on the right */
+.bn-urow {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.bn-ucol {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bn-ubtns {
+  flex: 1;
+  display: flex;
+  gap: 6px;
+}
+
+.bn-ubtns .bn-lock {
+  flex: 1;
+  min-height: 44px;
+}
+
+.bn-gainline {
+  margin: 0;
+  color: #c9f5d6;
+  font-size: 12.5px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.bn-gainline.bad {
+  color: #ffd0cc;
+}
+
+/* the turn and the seconds left, with a bar that runs down */
+.bn-clock {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px 11px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.38);
+  overflow: hidden;
+}
+
+.bn-turn {
+  color: #fff3c4;
+  font-size: 13.5px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+
+.bn-secs {
+  min-width: 36px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #f6c453;
+  color: #2a1c00;
+  font-size: 14px;
+  font-weight: 900;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.bn-secs.low {
+  background: #ff6b5a;
+  color: #fff;
+  animation: bn-ubeat 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes bn-ubeat {
+  from {
+    transform: scale(1);
+  }
+
+  to {
+    transform: scale(1.12);
+  }
+}
+
+.bn-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: #f6c453;
+  transform-origin: left center;
+  transition: transform 0.25s linear;
+}
+
+/* Lock in: the gold button */
+.btn.bn-lock {
+  min-height: 46px;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #ffd770, #f6b733);
+  color: #2a1c00;
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.btn.bn-lock:disabled {
+  opacity: 0.5;
+}
+
+.btn.bn-lock.done:disabled {
+  opacity: 1;
+  background: rgba(134, 227, 164, 0.2);
+  box-shadow: inset 0 0 0 1.5px rgba(134, 227, 164, 0.7);
+  color: #c9f5d6;
+}
+
+/* the last few rounds */
+.bn-log {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.3);
+  list-style: none;
+}
+
+.bn-log li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  color: rgba(246, 233, 200, 0.82);
+  font-size: 11.5px;
+  line-height: 1.3;
+}
+
+.bn-log li:first-child {
+  animation: pg-strip-in 0.3s ease-out backwards;
+}
+
+.bn-log li + li {
+  opacity: 0.6;
+}
+
+.bn-log b {
+  color: #f6c453;
+  font-weight: 900;
+}
+
+.bn-log span {
+  padding-left: 9px;
+  background: radial-gradient(circle at 3px 50%, var(--pc) 0 3px, transparent 3.5px);
+}
+
+.bn-log-empty {
+  font-style: italic;
+}
+
+
+.bn-gainline.lockd {
+  color: #ffe9a8;
+}
+
+/* when the next monkey joins */
+.bn-grow,
+.bn-rule {
+  margin: 0;
+  color: rgba(246, 233, 200, 0.75);
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.bn-rule {
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: rgba(224, 176, 122, 0.1);
+}
+
+/* the nine moves */
+.bn-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 44px);
+  gap: 4px;
+}
+
+.bn-padkey {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid rgba(255, 214, 160, 0.25);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #f6e9c8;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.bn-padkey.on {
+  background: #f6c453;
+  color: #2a1c00;
+}
+
+.bn-padkey:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.bn-banana {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 52px;
+  padding: 6px;
+  border: 1px solid rgba(255, 224, 102, 0.35);
+  border-radius: 14px;
+  background: rgba(255, 224, 102, 0.08);
+  color: #fff3c4;
+  font: inherit;
+  cursor: pointer;
+}
+
+.bn-banana span {
+  font-size: 24px;
+  line-height: 1;
+}
+
+.bn-banana small {
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.bn-banana.on {
+  background: #ffe066;
+  color: #2a1c00;
+  box-shadow: 0 0 14px rgba(255, 224, 102, 0.45);
+}
+
+.bn-banana:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.bn-log span.note {
+  padding-left: 0;
+  background: none;
+  color: #e0b07a;
+}
+
+.bn-utable .bn-grow,
+.bn-utable .bn-rule {
+  text-align: center;
+}

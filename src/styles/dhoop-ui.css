@@ -1,0 +1,155 @@
+/* ---------- Dhoop Chhaon (Upright): a desert evening, chips on top, the board full width, the dock under it ---------- */
+
+.ld-table.dh-table {
+  isolation: isolate;
+  background:
+    radial-gradient(70% 36% at 50% 48%, color-mix(in srgb, var(--turn-col, #fff) 10%, transparent), transparent 72%),
+    radial-gradient(80% 40% at 50% 45%, rgba(255, 214, 140, 0.14), transparent 72%),
+    radial-gradient(140% 100% at 50% 55%, transparent 50%, rgba(3, 2, 1, 0.8) 100%),
+    linear-gradient(180deg, #17120d 0%, #070605 100%);
+}
+
+/* a low sun's glow across the walls */
+.dh-hall {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(80% 30% at 50% 0%, rgba(255, 190, 90, 0.12), transparent 70%);
+  pointer-events: none;
+}
+
+/* five chips fit one row */
+.pg-chips.dh-chips[data-n='5'] {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px 4px 0;
+}
+
+.dh-chips[data-n='5'] .seat.pg-chip .avatar {
+  width: 36px;
+  height: 36px;
+}
+
+.dh-chips[data-n='5'] .seat.pg-chip .seat-name {
+  font-size: 11px;
+}
+
+.dh-chips[data-n='5'] .pg-num {
+  font-size: 17px;
+}
+
+.dh-dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--pc);
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.4);
+  vertical-align: -1px;
+}
+
+.dh-tick {
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #e8dcc0;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 900;
+}
+
+.dh-tick.on {
+  background: #2e7d32;
+  color: #fff;
+  animation: pg-strip-in 0.3s var(--nt-bounce) both;
+}
+
+.dh-sunc {
+  color: #ffe08a;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 800;
+}
+
+.dh-got {
+  color: #ffe08a;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 900;
+  animation: pg-strip-in 0.3s var(--nt-bounce) both;
+}
+
+.dh-out {
+  opacity: 0.5;
+  filter: grayscale(0.85);
+}
+
+/* the board keeps its square: full width, smaller on short screens */
+.dh-up-stage {
+  position: relative;
+  flex: none;
+  width: min(calc(100% - 8px), calc(100dvh - 430px));
+  min-width: min(270px, 100%);
+  margin: 0 auto;
+}
+
+/* my move: the board glows in my colour */
+.dh-up-stage::before {
+  content: '';
+  position: absolute;
+  inset: -3%;
+  border-radius: 10%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--turn-col) 28%, transparent), transparent);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+
+.dh-my-turn .dh-up-stage::before {
+  opacity: 1;
+}
+
+/* the dock under the board */
+.dh-dock.dh-up-dock {
+  gap: 6px 8px;
+  width: calc(100% - 16px);
+  max-width: 460px;
+  margin: 0 auto 8px;
+  padding: 8px 10px;
+}
+
+.dh-up-dock .dh-log li:nth-child(n + 2) {
+  display: none;
+}
+
+/* short phones: tighter dock */
+@media (max-height: 700px) {
+  .dh-up-stage {
+    width: min(calc(100% - 8px), calc(100dvh - 400px));
+  }
+
+  .dh-dock.dh-up-dock {
+    gap: 4px 8px;
+    padding: 6px 8px;
+  }
+
+  .dh-up-dock .dh-preview,
+  .dh-up-dock .dh-plan {
+    padding: 4px 8px;
+  }
+
+  .dh-up-dock .dh-log {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dh-table *,
+  .dh-rules * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

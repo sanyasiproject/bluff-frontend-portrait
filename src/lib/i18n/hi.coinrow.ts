@@ -78,12 +78,12 @@ export const D: Dict = {
 
 export const P: Pattern[] = [
   [/^(.+) grabs (\d+) 💰$/, '$1 ने $2 झटक लिए 💰'],
-  [/^(.+) wins with (\d+) coins 🎉$/, '$1 $2 सिक्कों के साथ जीते 🎉'],
+  [/^(?!Game over\. )(.+) wins with (\d+) coins 🎉$/, '$1 $2 सिक्कों के साथ जीते 🎉'],
   [/^(.+) and (.+) tie on (\d+) coins 🤝$/, '$1 और $2 $3 सिक्कों पर बराबर 🤝'],
   [/^You share the win on (\d+) 🤝$/, 'आप $1 पर जीत बाँटते हो 🤝'],
   [/^You win with (\d+) coins! 💰$/, 'आप $1 सिक्कों के साथ जीते! 💰'],
   [/^Tie on (\d+) coins 🤝$/, '$1 सिक्कों पर बराबरी 🤝'],
-  [/^(.+) wins with (\d+) coins$/, '$1 $2 सिक्कों के साथ जीते'],
+  [/^(?!Game over\. )(.+) wins with (\d+) coins$/, '$1 $2 सिक्कों के साथ जीते'],
   [/^(.+) is choosing$/, '$1 चुन रहे हैं'],
   [/^(\d+) coins? left on the rail$/, 'पटरी पर $1 सिक्के बचे'],
   [/^🪙 (\d+) coins left, worth (\d+)$/, '🪙 $1 सिक्के बचे, कुल $2'],

@@ -1,0 +1,223 @@
+/* ---------- Hawa Ka Rukh (Upright): chips on top, a window of the strip in a walnut frame with the whole strip small under it, then the controls ---------- */
+
+.ld-table.hw-utable {
+  overflow-x: hidden;
+  overflow-y: auto;
+  isolation: isolate;
+  background:
+    radial-gradient(80% 40% at 50% 40%, rgba(255, 214, 140, 0.14), transparent 72%),
+    radial-gradient(70% 40% at 50% 40%, color-mix(in srgb, var(--turn-col) 10%, transparent), transparent 72%),
+    linear-gradient(180deg, #17120d 0%, #070605 100%);
+  color: #f6e9c8;
+}
+
+.hw-ustage {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: min(calc(100% - 12px), 560px);
+  margin: 0 auto;
+}
+
+.hw-my-turn .hw-frame {
+  box-shadow:
+    inset 0 0 30px rgba(0, 0, 0, 0.55),
+    0 0 0 1.5px rgba(0, 0, 0, 0.45),
+    0 0 22px 4px color-mix(in srgb, var(--turn-col) 45%, transparent),
+    0 12px 28px rgba(0, 0, 0, 0.5);
+}
+
+/* the chips: up to five in a row */
+.hw-uchips {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  padding: 4px 8px 0;
+}
+
+.hw-uchips[data-n='2'] {
+  grid-template-columns: repeat(2, minmax(0, 130px));
+  justify-content: center;
+  gap: 18px;
+}
+
+.hw-uchips[data-n='3'] {
+  grid-template-columns: repeat(3, minmax(0, 120px));
+  justify-content: center;
+}
+
+.hw-uchips[data-n='5'] {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px 4px 0;
+}
+
+.hw-utable .seat.hw-chip {
+  width: 100%;
+  max-width: 130px;
+  justify-self: center;
+  gap: 2px;
+  padding: 6px 3px 5px;
+  border: 2px solid var(--pc);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.hw-utable .seat.hw-chip .avatar {
+  width: 40px;
+  height: 40px;
+}
+
+.hw-utable .seat.hw-chip .seat-name {
+  max-width: 100%;
+  font-size: 12px;
+}
+
+.hw-utable .seat.hw-chip .seat-count {
+  display: none;
+}
+
+.hw-utable .seat.hw-chip.me .seat-name {
+  color: var(--nt-gold-hi, #ffd75e);
+}
+
+.hw-utable .seat.hw-chip.locked {
+  box-shadow:
+    0 0 0 2px rgba(134, 227, 164, 0.85),
+    0 0 12px rgba(134, 227, 164, 0.35);
+}
+
+.hw-utable .seat.hw-chip.out,
+.hw-utable .seat.hw-chip.gone {
+  opacity: 0.5;
+  filter: grayscale(0.8);
+}
+
+.hw-uchips.many .seat.hw-chip .avatar {
+  width: 30px;
+  height: 30px;
+  font-size: 14px;
+}
+
+.hw-uchips.many .seat.hw-chip .seat-name {
+  font-size: 11px;
+}
+
+.hw-chip-tag {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.hw-pts {
+  color: #fff3c4;
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+  font-variant-numeric: tabular-nums;
+}
+
+.hw-uchips.many .hw-pts {
+  font-size: 15px;
+}
+
+.hw-token {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid #10131a;
+  background: var(--pc);
+  color: #10131a;
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 900;
+}
+
+.hw-uchips.many .hw-chip-tag .hw-token {
+  display: none;
+}
+
+.hw-ltick {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(246, 233, 200, 0.7);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 900;
+}
+
+.hw-ltick.on {
+  background: #86e3a4;
+  color: #0f2b14;
+  animation: pg-strip-in 0.3s ease-out backwards;
+}
+
+/* the panel under the strip */
+.hw-utable .hw-panel {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: min(100%, 520px);
+  margin: 6px auto 0;
+  padding: 0 8px max(8px, env(safe-area-inset-bottom));
+}
+
+.hw-under {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* the clock and Lock in side by side */
+.hw-urow {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.hw-urow .hw-clock {
+  flex: 1;
+  min-width: 0;
+}
+
+.hw-urow .hw-lock {
+  flex: 1.2;
+}
+
+.hw-utable .hw-rnd {
+  min-width: 17px;
+}
+
+/* short phones */
+@media (max-height: 700px) {
+  .hw-utable .seat.hw-chip .avatar {
+    width: 30px;
+    height: 30px;
+  }
+
+  .hw-ustage .hw-frame {
+    padding: 4px;
+    border-width: 6px;
+    border-radius: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hw-ltick.on {
+    animation: none;
+  }
+}

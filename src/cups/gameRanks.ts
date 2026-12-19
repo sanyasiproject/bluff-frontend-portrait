@@ -202,6 +202,66 @@ export const GAME_RANKS: Record<GameKind, GameRank> = {
     rest: 'Everyone else shares 2nd',
     tie: 'Nobody finds it in time: everyone shares 1st',
   },
+  barsaat: {
+    first: 'Most points after the last monsoon: water drained to your coast (Baandh: water standing on your fields)',
+    rest: 'Everyone else by their points',
+    tie: 'Equal points share the place',
+  },
+  hadd: {
+    first: 'The highest land score (value x fence level) after the last turn',
+    rest: 'Everyone else by their score',
+    tie: 'Equal scores: more cells goes ahead; still equal, they share',
+  },
+  hawa: {
+    first: 'The most village points after the last round',
+    rest: 'Everyone else by their points',
+    tie: 'Equal points share the place',
+  },
+  jhoomar: {
+    first: 'The most points: beads won by snipping plus your beads still hanging (Last cut: whoever snips last)',
+    rest: 'Everyone else by their points',
+    tie: 'Equal points share the place',
+  },
+  khotasikka: {
+    first: 'The most points from catching forged coins and keeping your own hidden',
+    rest: 'Everyone else by their points',
+    tie: 'Equal points share the place',
+  },
+  bandar: {
+    first: 'The most mangoes after the last round',
+    rest: 'Everyone else by their mangoes',
+    tie: 'Equal mangoes share the place',
+  },
+  mirchi: {
+    first: 'The most points: crop carried home plus chilli burns paid to you',
+    rest: 'Everyone else by their points',
+    tie: 'Equal points share the place',
+  },
+  raatbazaar: {
+    first: 'The most earnings from opened stalls, over every market',
+    rest: 'Everyone else by their earnings',
+    tie: 'Equal earnings share the place',
+  },
+  hissa: {
+    first: 'The most points from goods majorities, less spoiled tiles',
+    rest: 'Everyone else by their points',
+    tie: 'Equal points share the place',
+  },
+  imli: {
+    first: 'The most seeds banked over the match',
+    rest: 'Everyone else by their seeds',
+    tie: 'Equal seeds share the place',
+  },
+  dhoop: {
+    first: 'The most points from selling towers and leftover sunshine',
+    rest: 'Everyone else by their points',
+    tie: 'Equal points share the place',
+  },
+  mela: {
+    first: 'The most coins under their stalls (bonus coins included)',
+    rest: 'Everyone else by their coins',
+    tie: 'Equal coins share the place',
+  },
 };
 
 /** the same for every game */

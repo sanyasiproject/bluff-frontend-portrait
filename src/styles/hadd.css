@@ -1,0 +1,182 @@
+/* ---------- Hadd (Upright): chips on top, the field on felt in a walnut frame, the clock, Lock in and the log under it ---------- */
+
+.ld-table.hd-utable {
+  --hd-chrome: 396px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  isolation: isolate;
+  background:
+    radial-gradient(80% 40% at 50% 45%, rgba(255, 214, 140, 0.14), transparent 72%),
+    radial-gradient(70% 40% at 50% 45%, color-mix(in srgb, var(--turn-col) 10%, transparent), transparent 72%),
+    linear-gradient(180deg, #17120d 0%, #070605 100%);
+  color: #f6e9c8;
+}
+
+/* the field keeps its square: full width on tall phones, smaller on short ones */
+.hd-ustage {
+  position: relative;
+  flex: none;
+  width: min(calc(100% - 12px), calc(100dvh - var(--hd-chrome)));
+  min-width: min(280px, calc(100% - 12px));
+  margin: 0 auto;
+}
+
+.hd-my-turn .hd-frame {
+  box-shadow:
+    inset 0 0 30px rgba(0, 0, 0, 0.55),
+    0 0 0 1.5px rgba(0, 0, 0, 0.45),
+    0 0 22px 4px color-mix(in srgb, var(--turn-col) 45%, transparent),
+    0 12px 28px rgba(0, 0, 0, 0.5);
+}
+
+/* the chips: up to five in a row */
+.hd-chips {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  padding: 4px 8px 0;
+}
+
+.hd-chips[data-n='2'] {
+  grid-template-columns: repeat(2, minmax(0, 130px));
+  justify-content: center;
+  gap: 18px;
+}
+
+.hd-chips[data-n='3'] {
+  grid-template-columns: repeat(3, minmax(0, 120px));
+  justify-content: center;
+}
+
+.hd-chips[data-n='5'] {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px 4px 0;
+}
+
+.hd-utable .seat.hd-chip {
+  width: 100%;
+  max-width: 130px;
+  justify-self: center;
+  gap: 2px;
+  padding: 6px 3px 5px;
+  border: 2px solid var(--pc);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.hd-utable .seat.hd-chip .avatar {
+  width: 40px;
+  height: 40px;
+}
+
+.hd-utable .seat.hd-chip .seat-name {
+  max-width: 100%;
+  font-size: 12px;
+}
+
+.hd-utable .seat.hd-chip .seat-count {
+  display: none;
+}
+
+.hd-utable .seat.hd-chip.me .seat-name {
+  color: var(--nt-gold-hi, #ffd75e);
+}
+
+.hd-utable .seat.hd-chip.locked {
+  box-shadow:
+    0 0 0 2px rgba(134, 227, 164, 0.85),
+    0 0 12px rgba(134, 227, 164, 0.35);
+}
+
+.hd-utable .seat.hd-chip.out,
+.hd-utable .seat.hd-chip.gone {
+  opacity: 0.5;
+  filter: grayscale(0.8);
+}
+
+.hd-chips.many .seat.hd-chip .avatar {
+  width: 30px;
+  height: 30px;
+  font-size: 14px;
+}
+
+.hd-chips.many .seat.hd-chip .seat-name {
+  font-size: 11px;
+}
+
+.hd-chip-tag {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.hd-pts {
+  color: #fff3c4;
+  font-size: 18px;
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+  font-variant-numeric: tabular-nums;
+}
+
+.hd-chips.many .hd-pts {
+  font-size: 15px;
+}
+
+.hd-chip-token {
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid #10131a;
+  background: var(--pc);
+  color: #10131a;
+  font-size: 9px;
+  font-style: normal;
+  font-weight: 900;
+}
+
+.hd-chips.many .hd-chip-token {
+  display: none;
+}
+
+.hd-ltick {
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(246, 233, 200, 0.7);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 900;
+}
+
+.hd-ltick.on {
+  background: #86e3a4;
+  color: #0f2b14;
+  animation: pg-strip-in 0.3s ease-out backwards;
+}
+
+/* short phones */
+@media (max-height: 700px) {
+  .ld-table.hd-utable {
+    --hd-chrome: 360px;
+  }
+
+  .hd-utable .seat.hd-chip .avatar {
+    width: 30px;
+    height: 30px;
+  }
+
+  .hd-ustage .hd-frame {
+    padding: 5px;
+    border-width: 6px;
+    border-radius: 18px;
+  }
+}

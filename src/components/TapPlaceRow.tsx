@@ -5,7 +5,7 @@ import { useTapAgainToPlace } from '../lib/tapPlace';
 import type { GameKind } from '../types';
 
 /** tables where a second tap on the shown pick can lay or take it (add a game here once its table reads the setting) */
-export const TAP_PLACE_GAMES: readonly GameKind[] = ['chomp', 'coinrow', 'stonerow', 'khazana', 'domineering'];
+export const TAP_PLACE_GAMES: readonly GameKind[] = ['chomp', 'coinrow', 'stonerow', 'khazana', 'domineering', 'hadd', 'imli'];
 
 /** the menu row; nothing for other games */
 export function TapPlaceRow({ game }: { game: GameKind }) {

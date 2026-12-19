@@ -1,0 +1,303 @@
+/* ---------- Hadd: the field on felt in a walnut frame, cells with grain-sack values, fence rings and pips, the pieces and the reveal marks ---------- */
+
+.hd-frame {
+  padding: 7px;
+  border: 8px solid #5b361a;
+  border-radius: 22px;
+  background: radial-gradient(120% 100% at 50% 35%, #1f5c45 0%, #12402f 55%, #0a2a1e 100%);
+  box-shadow:
+    inset 0 0 30px rgba(0, 0, 0, 0.55),
+    0 0 0 1.5px rgba(0, 0, 0, 0.45),
+    0 14px 34px rgba(0, 0, 0, 0.55);
+  transition: box-shadow 0.35s ease;
+}
+
+.hd-board {
+  --n: 8;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  width: 100%;
+  aspect-ratio: 1;
+  container-type: inline-size;
+}
+
+.hd-cell {
+  position: relative;
+  display: block;
+  min-width: 0;
+  aspect-ratio: 1;
+  margin: 0;
+  padding: 1.5px;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hd-cell:not(:disabled) {
+  cursor: pointer;
+}
+
+.hd-in {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 18%;
+  background: var(--tint);
+  box-shadow: inset 0 0 0 calc(var(--lv) * 1.6px + (var(--lv) - 1) * 0.6px) var(--pc);
+}
+
+.hd-cell:not(.own) .hd-in {
+  box-shadow: inset 0 0 0 1px rgba(255, 236, 200, 0.08);
+}
+
+.hd-v {
+  font-size: calc(100cqi / var(--n) * 0.36);
+  font-weight: 900;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.72);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+  font-variant-numeric: tabular-nums;
+}
+
+.hd-cell.v4 .hd-v {
+  color: #ffe9a8;
+}
+
+.hd-cell.v5 .hd-v {
+  color: #ffd24a;
+}
+
+.hd-cell.v1 .hd-v {
+  color: rgba(255, 255, 255, 0.5);
+}
+
+/* the fence pips along the bottom: one per level */
+.hd-pips {
+  position: absolute;
+  left: 50%;
+  bottom: 9%;
+  display: flex;
+  gap: 2px;
+  transform: translateX(-50%);
+}
+
+.hd-pips i {
+  width: calc(100cqi / var(--n) * 0.11);
+  height: calc(100cqi / var(--n) * 0.06);
+  min-width: 3px;
+  min-height: 2px;
+  border-radius: 2px;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.hd-pips i.on {
+  background: var(--pc);
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.6);
+}
+
+/* cells I may pick: a gold ring that breathes */
+.hd-cell.ok .hd-in::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 2px #f6c453,
+    0 0 9px rgba(246, 196, 83, 0.55);
+  pointer-events: none;
+  animation: hd-breathe 1.8s ease-in-out infinite;
+}
+
+.hd-cell.sel .hd-in::after,
+.hd-cell.lockd .hd-in::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 3px #fff,
+    0 0 14px rgba(255, 255, 255, 0.6);
+  pointer-events: none;
+  animation: none;
+}
+
+.hd-cell.lockd .hd-in::after {
+  box-shadow:
+    inset 0 0 0 3px #f6c453,
+    0 0 14px rgba(246, 196, 83, 0.7);
+}
+
+.hd-cell.sel .hd-in {
+  transform: scale(1.06);
+  transition: transform 0.15s ease;
+}
+
+.hd-lockmark {
+  position: absolute;
+  left: 4%;
+  top: 2%;
+  font-size: calc(100cqi / var(--n) * 0.22);
+  line-height: 1;
+}
+
+@keyframes hd-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+/* the pieces sit on a layer over the cells and slide from cell to cell */
+.hd-pieces {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hd-piece {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(100% / var(--n));
+  height: calc(100% / var(--n));
+  transform: translate(calc(var(--x) * 100%), calc(var(--y) * 100%));
+  transition: transform 0.45s cubic-bezier(0.3, 0.7, 0.3, 1);
+  z-index: 2;
+}
+
+.hd-token {
+  position: absolute;
+  right: 2%;
+  top: 2%;
+  display: grid;
+  place-items: center;
+  width: 44%;
+  height: 44%;
+  border-radius: 50%;
+  border: 2px solid #10131a;
+  background: var(--pc);
+  color: #10131a;
+  font-size: calc(100cqi / var(--n) * 0.22);
+  font-style: normal;
+  font-weight: 900;
+  line-height: 1;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+}
+
+.hd-piece.mine .hd-token {
+  border-color: #fff;
+}
+
+.hd-token.hop {
+  animation: hd-hop 0.5s ease-out;
+}
+
+.hd-token.lunge {
+  animation: hd-lunge 0.55s ease-in-out;
+}
+
+@keyframes hd-hop {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+
+  45% {
+    transform: translateY(-55%) scale(1.15);
+  }
+
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* towards the picked cell and back: a bounce, a block or a chip */
+@keyframes hd-lunge {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+
+  45% {
+    transform: translate(calc(var(--dx) * 120%), calc(var(--dy) * 120%)) scale(1.1);
+  }
+
+  60% {
+    transform: translate(calc(var(--dx) * 90%), calc(var(--dy) * 90%)) scale(0.95);
+  }
+}
+
+/* the reveal marks on picked cells, once */
+.hd-fx {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: calc(100cqi / var(--n) * 0.34);
+  font-style: normal;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 0 6px var(--fc), 0 1px 2px #000;
+  pointer-events: none;
+  opacity: 0;
+  animation: hd-mark 1.3s 0.35s ease-out both;
+  z-index: 3;
+}
+
+.hd-fx.fx-claim,
+.hd-fx.fx-capture {
+  animation-name: hd-pop;
+}
+
+@keyframes hd-mark {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+
+  25% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+
+  70% {
+    opacity: 1;
+    transform: scale(1) translateY(-10%);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1) translateY(-30%);
+  }
+}
+
+@keyframes hd-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+
+  30% {
+    opacity: 1;
+    transform: scale(1.3);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+/* rules pictures: smaller, no glow */
+.hd-board.small .hd-cell.ok .hd-in::after {
+  animation: none;
+}

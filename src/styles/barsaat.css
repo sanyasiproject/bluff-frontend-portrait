@@ -1,0 +1,475 @@
+/* ---------- Barsaat board (same rules in Upright's barsaat.css): walnut frame, felt, squares coloured by height, lakes, coasts, fields, rock ---------- */
+
+.bs-frame {
+  position: relative;
+  width: 100%;
+  padding: 2.6%;
+  border-radius: 5.5%;
+  background:
+    radial-gradient(90% 60% at 50% 6%, rgba(255, 236, 200, 0.22), transparent 62%),
+    linear-gradient(160deg, #7a4a24 0%, #5b361a 48%, #2e1708 100%);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 228, 186, 0.22),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.45),
+    0 16px 36px rgba(0, 0, 0, 0.6);
+}
+
+.bs-felt {
+  padding: 2.2%;
+  border-radius: 3.5%;
+  background: radial-gradient(120% 100% at 50% 35%, #1f5c45 0%, #12402f 55%, #0a2a1e 100%);
+  box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.55);
+  container-type: inline-size;
+}
+
+.bs-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: max(1px, calc(100cqw / var(--n) * 0.08));
+}
+
+/* heights 0 (low, green) to 9 (high, pale stone) */
+.bs-cell.h0 { --hb: #1f6b45; --hf: #fff; }
+.bs-cell.h1 { --hb: #2f7d43; --hf: #fff; }
+.bs-cell.h2 { --hb: #5a9a3f; --hf: #0d1a08; }
+.bs-cell.h3 { --hb: #8db14a; --hf: #10140a; }
+.bs-cell.h4 { --hb: #c2b950; --hf: #1a1600; }
+.bs-cell.h5 { --hb: #d6a74a; --hf: #1a1000; }
+.bs-cell.h6 { --hb: #b9814a; --hf: #140a00; }
+.bs-cell.h7 { --hb: #8e5f3c; --hf: #fff; }
+.bs-cell.h8 { --hb: #6e5a4e; --hf: #fff; }
+.bs-cell.h9 { --hb: #d9d4cc; --hf: #1a1a1a; }
+
+.bs-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  padding: 0 0 8%;
+  border: 0;
+  border-radius: 18%;
+  background: var(--hb);
+  color: var(--hf);
+  font: 800 calc(100cqw / var(--n) * 0.44) / 1 ui-rounded, system-ui, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: filter 0.15s ease;
+}
+
+.bs-cell:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.bs-cell.live {
+  cursor: pointer;
+}
+
+.bs-cell.live:hover {
+  filter: brightness(1.2);
+}
+
+/* standing water: deeper is bluer */
+.bs-cell.lake {
+  --lk: rgb(36 98 150 / calc(0.6 + var(--depth, 0.3) * 0.35));
+  background: linear-gradient(var(--lk), var(--lk)), var(--hb);
+  color: #fff;
+}
+
+.bs-cell.lake::before {
+  content: '';
+  position: absolute;
+  inset: 14% 12% auto;
+  height: 10%;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.28);
+  pointer-events: none;
+}
+
+/* rock: changed three times, grey stone that can't change again */
+.bs-cell.rock {
+  background:
+    radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.18) 0 8%, transparent 10%),
+    radial-gradient(circle at 70% 65%, rgba(0, 0, 0, 0.22) 0 9%, transparent 11%),
+    linear-gradient(160deg, #9a958e, #5f5b56);
+  color: #f2efe9;
+}
+
+.bs-cell.rock.lake {
+  background: linear-gradient(var(--lk), var(--lk)), linear-gradient(160deg, #9a958e, #5f5b56);
+}
+
+.bs-h {
+  position: relative;
+  z-index: 1;
+  font-weight: 900;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
+}
+
+/* the coast a square drains to */
+.bs-own {
+  position: absolute;
+  left: 9%;
+  right: 9%;
+  bottom: 7%;
+  height: 15%;
+  border-radius: 99px;
+  background: var(--own);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+/* changes so far: one or two dots; the third makes rock */
+.bs-pips {
+  position: absolute;
+  top: 9%;
+  left: 9%;
+  width: 34%;
+  height: 14%;
+  pointer-events: none;
+}
+
+.bs-pips.k1 { background: radial-gradient(circle at 15% 50%, rgba(255, 255, 255, 0.85) 0 18%, transparent 22%); }
+.bs-pips.k2 {
+  background:
+    radial-gradient(circle at 15% 50%, rgba(255, 255, 255, 0.9) 0 18%, transparent 22%),
+    radial-gradient(circle at 55% 50%, rgba(255, 255, 255, 0.9) 0 18%, transparent 22%);
+}
+
+/* a field: ringed in its owner's colour with a little flag */
+.bs-flag {
+  position: absolute;
+  inset: 0;
+  border: max(2px, calc(100cqw / var(--n) * 0.09)) solid var(--fc);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.bs-flag::after {
+  content: '';
+  position: absolute;
+  top: 6%;
+  right: 6%;
+  width: 26%;
+  height: 22%;
+  background: var(--fc);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+/* picks and previews */
+.bs-cell.sel {
+  z-index: 2;
+  outline: max(2px, calc(100cqw / var(--n) * 0.1)) solid #f6c453;
+  outline-offset: 1px;
+}
+
+.bs-cell.flip {
+  z-index: 1;
+  outline: 2px dashed rgba(255, 255, 255, 0.92);
+  outline-offset: -1px;
+}
+
+.bs-cell.planned .bs-h {
+  color: #ffe08a;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+  animation: bs-bump 0.3s ease-out;
+}
+
+@keyframes bs-bump {
+  from { transform: scale(1.35); }
+}
+
+.bs-badge {
+  position: absolute;
+  top: -14%;
+  right: -14%;
+  z-index: 3;
+  padding: 1px 3px;
+  border-radius: 99px;
+  background: #f6c453;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+  color: #2a1c00;
+  font-size: max(9px, calc(100cqw / var(--n) * 0.3));
+  font-style: normal;
+  font-weight: 900;
+  line-height: 1.1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.bs-badge.locked {
+  background: #2a1c00;
+  box-shadow: 0 0 0 1.5px #f6c453;
+  color: #ffe08a;
+}
+
+/* the sea round Nadi Chor's island, in the colour of the coast it belongs to */
+.bs-sea {
+  aspect-ratio: 1;
+  border-radius: 18%;
+  background:
+    repeating-linear-gradient(160deg, rgba(255, 255, 255, 0.1) 0 12%, transparent 12% 30%),
+    color-mix(in srgb, var(--sc) 45%, #0c3150);
+  opacity: 0.92;
+}
+
+/* the reveal: each move pops up in its player's colour and floats off */
+.bs-pop {
+  position: absolute;
+  left: calc((var(--c) + 0.5) * 100% / var(--n));
+  top: calc((var(--r) + 0.1) * 100% / var(--n));
+  z-index: 4;
+  padding: 0 4px;
+  border-radius: 99px;
+  background: rgba(10, 8, 6, 0.78);
+  box-shadow: 0 0 0 1.5px var(--pc);
+  color: var(--pc);
+  font-size: max(11px, calc(100cqw / var(--n) * 0.42));
+  font-style: normal;
+  font-weight: 900;
+  white-space: nowrap;
+  translate: -50% -50%;
+  pointer-events: none;
+  animation: bs-pop 2.2s ease-out forwards;
+}
+
+@keyframes bs-pop {
+  0% { opacity: 0; transform: scale(0.5); }
+  15% { opacity: 1; transform: scale(1.15); }
+  70% { opacity: 1; transform: translateY(-60%) scale(1); }
+  100% { opacity: 0; transform: translateY(-140%) scale(0.9); }
+}
+
+/* the dock: round, clock, preview, actions, lock, log */
+.bs-dock {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgba(40, 28, 18, 0.94), rgba(14, 10, 7, 0.96));
+  box-shadow:
+    inset 0 0 0 1.5px rgba(246, 196, 83, 0.3),
+    0 10px 22px rgba(0, 0, 0, 0.55);
+  color: #f6e9c8;
+}
+
+.bs-dock.mine {
+  box-shadow:
+    inset 0 0 0 2px #f6c453,
+    0 0 22px rgba(246, 196, 83, 0.2),
+    0 10px 22px rgba(0, 0, 0, 0.55);
+}
+
+.bs-round {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bs-round b {
+  color: #f6c453;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.bs-clock {
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff3c4;
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.bs-clock.low {
+  background: #c62828;
+  color: #fff;
+  animation: bs-tick 1s ease-in-out infinite;
+}
+
+@keyframes bs-tick {
+  50% { transform: scale(1.08); }
+}
+
+/* rounds: done, now, and Baandh's monsoons (×1 ×2 ×3) */
+.bs-rounds {
+  display: flex;
+  gap: 3px;
+  padding-bottom: 12px;
+}
+
+.bs-rounds i {
+  position: relative;
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.bs-rounds i.done { background: rgba(246, 196, 83, 0.55); }
+.bs-rounds i.now { background: #f6c453; box-shadow: 0 0 8px rgba(246, 196, 83, 0.6); }
+.bs-rounds i.monsoon { background-image: linear-gradient(90deg, transparent 60%, #5ab0f0 60%); }
+
+.bs-rounds i[data-m]::after {
+  content: attr(data-m);
+  position: absolute;
+  top: 8px;
+  right: -4px;
+  color: #8fd0ff;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 900;
+}
+
+.bs-preview {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.3);
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.bs-preview small {
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  opacity: 0.85;
+}
+
+.bs-acts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.bs-act {
+  display: grid;
+  place-items: center;
+  gap: 1px;
+  min-height: 44px;
+  padding: 4px 2px;
+  border: 2px solid rgba(255, 214, 160, 0.25);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #f6e9c8;
+  font: inherit;
+  cursor: pointer;
+}
+
+.bs-act b {
+  font-size: 13px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.bs-act small {
+  font-size: 10px;
+  opacity: 0.75;
+}
+
+.bs-act.on {
+  border-color: #f6c453;
+  background: rgba(246, 196, 83, 0.22);
+}
+
+.bs-act:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+.bs-blocks {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bs-meter {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+}
+
+.bs-meter i {
+  flex: 1;
+  height: 22px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 214, 160, 0.25);
+}
+
+.bs-meter i.on {
+  background: linear-gradient(180deg, #a5743f, #6e4a22);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.3);
+}
+
+.bs-clear,
+.bs-lock {
+  min-height: 44px;
+  border: 0;
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.bs-clear {
+  padding: 0 12px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #f6e9c8;
+  font-size: 13px;
+}
+
+.bs-lock {
+  width: 100%;
+  background: #f6c453;
+  color: #2a1c00;
+  font-size: 15px;
+}
+
+.bs-lock:disabled,
+.bs-clear:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.bs-locked {
+  margin: 0;
+  padding: 8px;
+  border-radius: 10px;
+  background: rgba(105, 240, 174, 0.12);
+  color: #b9f6ca;
+  font-size: 12.5px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.bs-log {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.3);
+  list-style: none;
+}
+
+.bs-log li {
+  overflow: hidden;
+  color: rgba(246, 233, 200, 0.82);
+  font-size: 11px;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bs-log li:first-child {
+  color: #fff3c4;
+}
