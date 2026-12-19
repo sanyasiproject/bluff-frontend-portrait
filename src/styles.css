@@ -182,6 +182,22 @@ p {
   border-color: var(--gold);
 }
 
+/* search boxes: drop the phone's own search-field look (iPhone Safari ignores our padding and adds its own inset
+   and magnifier), so they line up like every other box; the text keeps clear of the clear button */
+.input[type='search'] {
+  -webkit-appearance: none;
+  appearance: none;
+  padding: 0 14px;
+}
+
+.input[type='search']::-webkit-search-decoration {
+  -webkit-appearance: none;
+}
+
+.input[type='search']::-webkit-search-cancel-button {
+  margin-left: 8px;
+}
+
 /* multi-line message boxes: room above the first line and at the sides */
 :where(textarea).input {
   height: auto;
