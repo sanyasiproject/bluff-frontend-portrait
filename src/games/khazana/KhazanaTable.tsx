@@ -3,6 +3,7 @@ import { useTimeouts } from '../../lib/useTimeouts';
 import { cx } from '../../lib/cards';
 import { confettiAt, reducedMotion } from '../../lib/motion';
 import { sfx, unlockAudio } from '../../lib/sounds';
+import { useTapAgainToPlace } from '../../lib/tapPlace';
 import { useOnChange } from '../../components/tableParts';
 import { useTurnEndsAt } from '../../components/TurnTimer';
 import { KHAZANA_DRIVE, KHAZANA_REACH, PARTY_COLORS, type KhazanaMoveInput, type KhazanaView } from '../../types';
@@ -48,6 +49,8 @@ function KhazanaInner({ view, actions, bubbles, auth, kv }: PluggedTableProps & 
 
   const [plan, setPlan] = useState<number | null>(null);
   const [sel, setSel] = useState<number | null>(null);
+  // the leak: a second tap on the picked cell places the cube only with "Tap again to place" on
+  const [again] = useTapAgainToPlace();
   const [driving, setDriving] = useState(false);
   const [tipsOpen, setTipsOpen] = useState(false);
   const [dust, setDust] = useState<{ cell: number; key: number } | null>(null);
@@ -164,7 +167,7 @@ function KhazanaInner({ view, actions, bubbles, auth, kv }: PluggedTableProps & 
   const tap = (cell: number) => {
     unlockAudio();
     if (leaking) {
-      if (sel === cell && leakSet.has(cell)) return leak(cell);
+      if (sel === cell && leakSet.has(cell)) return again ? leak(cell) : undefined;
       if (!leakSet.has(cell)) sfx.ludoOops();
       return setSel(cell);
     }

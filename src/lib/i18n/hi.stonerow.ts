@@ -30,6 +30,7 @@ export const D: Dict = {
   'Piles: 8, 10 or 12 piles in the row.': 'ढेर: कतार में 8, 10 या 12 ढेर।',
   'Values: piles of 1 to 9 coins, or 1 to 20.': 'मूल्य: 1 से 9 सिक्कों के ढेर, या 1 से 20 के।',
   'Tap the pile with the number you want: that many piles from the left light up. Then press Take or tap it again.': 'जितने चाहिए उस नंबर वाला ढेर दबाओ: बाईं ओर से उतने ढेर चमकेंगे। फिर लो दबाओ या दोबारा दबाओ।',
+  'Tap the pile with the number you want: that many piles from the left light up. Then press Take.': 'जितने चाहिए उस नंबर वाला ढेर दबाओ: बाईं ओर से उतने ढेर चमकेंगे। फिर लो दबाओ।',
   'The glowing bracket under the piles shows how far you may take.': 'ढेरों के नीचे चमकती पट्टी बताती है कि आप कहाँ तक ले सकते हो।',
   'First turn: up to 2': 'पहली बारी: 2 तक',
   'take the 5, or the 5 and the 8': '5 लो, या 5 और 8',

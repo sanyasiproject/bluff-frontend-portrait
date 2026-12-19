@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import { canStartRemoveVote, REMOVE_VOTE, type RoomView } from '../types';
 import type { Actions } from '../useBluff';
 import { serverNow } from '../lib/serverClock';
+import { selfIdOf } from '../lib/seats';
 
 // The remove vote: "Vote to remove" in a player's sheet, and the banner with yes/needed, the countdown, Yes/No and the host's Remove/Keep
 
@@ -15,7 +16,8 @@ export function VoteRemoveButton({ targetId, name, onDone }: { targetId: string;
   if (!ctx) return null;
   const { view, actions } = ctx;
   // cup matches: the cup decides who plays, so no remove votes
-  if (view.cupMatch || !canStartRemoveVote(view, targetId)) return null;
+  // the room's view (with mates) as me the person, never a table's shared-seat id
+  if (view.cupMatch || !canStartRemoveVote({ ...view, meId: selfIdOf(view) }, targetId)) return null;
   const host = targetId === view.hostId;
   return sure ? (
     <div className="confirm-inline">

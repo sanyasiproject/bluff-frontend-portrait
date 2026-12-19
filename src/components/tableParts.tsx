@@ -16,8 +16,9 @@ import { GiftRow, ThrowRow } from './PlayerActions';
 import { SeatRank } from './Ranked';
 import { RoomVoteContext, VoteRemoveButton } from './RemoveVote';
 import { WatchTalkMenuRow } from './WatchTalk';
+import { TapPlaceRow } from './TapPlaceRow';
 import { watcherMuted } from '../lib/watchTalk';
-import { pairTagOf, watchersOnly } from '../lib/seats';
+import { pairTagOf, seatVoiceOf, watchersOnly } from '../lib/seats';
 import '../styles/pairs.css';
 import { SazaTag } from './Saza';
 import { StreakMark, TurnCountdown } from './TurnTimer';
@@ -58,6 +59,8 @@ interface SeatProps {
 }
 
 export function Seat({ player, turn, passed, viewing, action, bubble, onClick, label, seatRef, team, partner, tag, extra, ranked, turnEndsAt, turnSec, style }: SeatProps) {
+  // shared seats: the mic mark is on while anyone playing this seat talks
+  const voice = seatVoiceOf(useContext(RoomVoteContext)?.view, player);
   // the shop aura everyone sees round this player's seat, drawn live (AuraCanvas)
   const aura = player.shop?.aura ?? undefined;
   const badge = player.place ? placeLabel(player.place) : !player.connected ? 'offline' : player.away ? '💤' : passed ? 'pass' : null;
@@ -81,7 +84,7 @@ export function Seat({ player, turn, passed, viewing, action, bubble, onClick, l
       <Avatar name={player.name} avatar={player.avatar} bot={player.bot}>
         {player.level && <span className="seat-lv">{player.level}</span>}
         <SazaTag badge={player.saza} className="seat-saza" />
-        <LiveMark player={player} />
+        <LiveMark player={voice} />
         <MuteMark player={player} className="mute-mark seat-mute" />
         {ranked && player.rank && <SeatRank rank={player.rank} />}
       </Avatar>
@@ -221,6 +224,7 @@ export function GameMenu({
       </p>
       {pairTag && <p className="game-rules-line pair-tag-line">{pairTag}</p>}
       {children}
+      <TapPlaceRow game={c.game} />
       <WatchTalkMenuRow />
       <div className="menu-buttons">
         <button className="btn block" onClick={onToggleSound}>

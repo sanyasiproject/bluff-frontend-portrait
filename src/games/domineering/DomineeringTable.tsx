@@ -8,15 +8,15 @@ import { PARTY_COLORS, type DomineeringCorner, type DomineeringView } from '../.
 import type { PluggedTableProps } from '../registry';
 import { PartyChips, PartyEnd, PartyStrip, PartyTopbar, usePartyTable } from '../dots/party';
 import { MindPodium, useSay } from '../coinrow/parts';
-import { DomBoard } from './DomBoard';
-import { isTeams, markOf, partnerOf, roleArrow, roleName, stuckOf, TEAM_COLORS, TEAM_MARKS, teamColor, teamDir, teamName, teamOf, teamOptions, winnersOf } from './domTeams';
+import { DomBoard, type DomDir } from './DomBoard';
+import { isTeams, layBoth, markOf, partnerOf, roleArrow, roleName, stuckOf, TEAM_COLORS, TEAM_MARKS, teamColor, teamDir, teamName, teamOf, teamOptions, wayClass, wayName, winnersOf } from './domTeams';
 import '../../styles/ludo.css';
 import '../../styles/pgames.css';
 import '../../styles/coinrow-ui.css';
 import '../../styles/domineering.css';
 import '../../styles/domineering-ui.css';
 
-// Domineering table: the chips with their direction and moves left (2, or 4 in 2 vs 2 with a teams row), the strip, the slate board; tap a square for a ghost, tap again or Place
+// Domineering table: the chips with their direction (Any way with Both ways) and moves left (2, or 4 in 2 vs 2 with a teams row), the strip, the slate board; tap a square for a ghost, then Place
 
 export function DomineeringTable(props: PluggedTableProps) {
   const dv = props.view.plugged?.kind === 'domineering' ? props.view.plugged.domineering : null;
@@ -49,7 +49,9 @@ function DomInner({ view, actions, bubbles, auth, dv }: PluggedTableProps & { dv
   const stuck = stuckOf(dv, over, view.leftPlayers.map((p) => p.id));
   // the end: the side that ran out of room stays dim
   const lost = stuck ? order.flatMap((id, i) => (won.includes(id) ? [] : [i])) : undefined;
-  const icon = (id: string) => <i className={cx('dmn-mini', dv.roles[id])} style={{ '--dc': colorOf(id) } as CSSProperties} aria-hidden />;
+  // Both ways: everyone lays down or across, so no roles on the chips
+  const both = layBoth(dv);
+  const icon = (id: string) => <i className={cx('dmn-mini', wayClass(dv, id))} style={{ '--dc': colorOf(id) } as CSSProperties} aria-hidden />;
   // + L corners: an L of 3 squares, any way round, instead of a domino
   const corners = dv.pieces === 'corners';
   const orL = corners ? ' or an L corner' : '';
@@ -74,31 +76,34 @@ function DomInner({ view, actions, bubbles, auth, dv }: PluggedTableProps & { dv
     say(s === view.meId ? (corners ? '🚫 No room for any piece' : '🚫 No room for your domino') : `🚫 ${t.plainName(s)} is out of room`, s === view.meId || s === myPartner ? 'bad' : 'gold');
   });
 
-  const placeAt = (cell: number) => {
+  const placeAt = (cell: number, dir: DomDir) => {
     if (!live) return;
     unlockAudio();
-    void t.act(() => actions.gameMove({ kind: 'domineering', move: { type: 'place', cell } }));
+    // Both ways: the way picked by the board goes with the move
+    void t.act(() => actions.gameMove({ kind: 'domineering', move: both ? { type: 'place', cell, dir } : { type: 'place', cell } }));
   };
   const cornerAt = (cell: number, corner: DomineeringCorner) => {
     if (!live) return;
     unlockAudio();
     void t.act(() => actions.gameMove({ kind: 'domineering', move: { type: 'corner', cell, corner } }));
   };
-  const nope = (why: 'domino' | 'corner' | 'turn' = 'domino') => {
+  const nope = (why: 'domino' | 'corner' | 'turn' = 'domino', dir: DomDir | null = myDir) => {
     sfx.ludoOops();
-    say(why === 'corner' ? 'No room for an L corner there' : why === 'turn' ? 'No other turn fits there' : myDir === 'across' ? 'No room for a domino across there' : 'No room for a domino down there', 'bad');
+    say(why === 'corner' ? 'No room for an L corner there' : why === 'turn' ? 'No other turn fits there' : dir === 'across' ? 'No room for a domino across there' : 'No room for a domino down there', 'bad');
   };
 
   const status = !playing || !dv.turnId
     ? ''
     : myTurn
-      ? `${myDir === 'across' ? 'Your turn: lay a domino across ↔' : 'Your turn: lay a domino down ↕'}${orL}`
+      ? both
+        ? corners ? 'Your turn: lay a domino ↕ ↔ or an L corner' : 'Your turn: lay a domino down ↕ or across ↔'
+        : `${myDir === 'across' ? 'Your turn: lay a domino across ↔' : 'Your turn: lay a domino down ↕'}${orL}`
       : dv.turnId === myPartner ? "Your partner's turn" : corners ? `${t.plainName(dv.turnId)} is laying a piece` : `${t.plainName(dv.turnId)} is laying a domino`;
   const firstId = mySeat >= 0 ? view.meId : order[0];
   const secondId = order.find((id) => id !== firstId) ?? '';
   // teams: my team first
   const [ta, tb] = myTeam === 1 ? [1, 0] : [0, 1];
-  const teamIcon = (n: number) => <i className={cx('dmn-mini', teamDir(dv, n))} style={{ '--dc': TEAM_COLORS[n] } as CSSProperties} aria-hidden />;
+  const teamIcon = (n: number) => <i className={cx('dmn-mini', both ? 'both' : teamDir(dv, n))} style={{ '--dc': TEAM_COLORS[n] } as CSSProperties} aria-hidden />;
   const movesLine = teams ? (
     <p className="dmn-left">
       {teamIcon(ta)}
@@ -128,7 +133,7 @@ function DomInner({ view, actions, bubbles, auth, dv }: PluggedTableProps & { dv
         turnId={playing ? dv.turnId : null}
         turnEndsAt={turnEndsAt}
         iconOf={icon}
-        nameOf={(id) => `${teams ? `${markOf(dv, id)} ` : ''}${roleName(dv.roles[id])} ${roleArrow(dv.roles[id])}`}
+        nameOf={(id) => `${teams ? `${markOf(dv, id)} ` : ''}${wayName(dv, id)}`}
         extra={(id) => left(id) && 'rc-gone'}
         tag={(id) => {
           const n = dv.options[id] ?? 0;
@@ -137,7 +142,7 @@ function DomInner({ view, actions, bubbles, auth, dv }: PluggedTableProps & { dv
               {teams && id === myPartner && <small className="dmn-ptag">🤝 Partner</small>}
               {teams && id !== view.meId && <span className="dmn-mark">{markOf(dv, id)}</span>}
               {icon(id)}
-              <b key={n} className={cx('pg-num bump', playing && n <= 2 && 'rc-low')}>{`${roleArrow(dv.roles[id])} ${n}`}</b>
+              <b key={n} className={cx('pg-num bump', playing && n <= 2 && 'rc-low')}>{`${both ? '↕↔' : roleArrow(dv.roles[id])} ${n}`}</b>
             </>
           );
         }}
@@ -165,6 +170,7 @@ function DomInner({ view, actions, bubbles, auth, dv }: PluggedTableProps & { dv
           mySeat={mySeat}
           laid={dv.laid}
           corners={corners}
+          both={both}
           onPlace={placeAt}
           onCorner={cornerAt}
           onNope={nope}
@@ -175,9 +181,11 @@ function DomInner({ view, actions, bubbles, auth, dv }: PluggedTableProps & { dv
         />
       </div>
       <p className="ld-sixes pg-rules-line">
-        {`${teams
-          ? myDir ? `${roleArrow(myDir)} Your team lays dominoes ${myDir === 'across' ? 'across' : 'down'} · no room on a turn loses for the team` : '🔵 vs 🟠 · no room on a turn loses for the team'
-          : myDir ? `${roleArrow(myDir)} You lay dominoes ${myDir === 'across' ? 'across' : 'down'} · no room on your turn loses` : '↕ Down vs ↔ Across · no room on your turn loses'}${corners ? ' · + L corners' : ''}`}
+        {both
+          ? `↕↔ Everyone lays dominoes down or across · ${teams ? 'no room on a turn loses for the team' : 'no room on your turn loses'}${corners ? ' · + L corners' : ''}`
+          : `${teams
+            ? myDir ? `${roleArrow(myDir)} Your team lays dominoes ${myDir === 'across' ? 'across' : 'down'} · no room on a turn loses for the team` : '🔵 vs 🟠 · no room on a turn loses for the team'
+            : myDir ? `${roleArrow(myDir)} You lay dominoes ${myDir === 'across' ? 'across' : 'down'} · no room on your turn loses` : '↕ Down vs ↔ Across · no room on your turn loses'}${corners ? ' · + L corners' : ''}`}
       </p>
       <PartyEnd
         t={t}
@@ -193,8 +201,8 @@ function DomInner({ view, actions, bubbles, auth, dv }: PluggedTableProps & { dv
             colorOf={colorOf}
             sub={(id) =>
               teams
-                ? left(id) ? '🚪 Left the game' : id === stuck ? '🚫 Out of room' : won.includes(id) && dv.last?.playerId === id ? lastWord : `${markOf(dv, id)} Team ${roleName(dv.roles[id])}`
-                : left(id) ? '🚪 Left the game' : id === dv.winner ? lastWord : id === stuck ? '🚫 Out of room' : `${roleName(dv.roles[id])} player`
+                ? left(id) ? '🚪 Left the game' : id === stuck ? '🚫 Out of room' : won.includes(id) && dv.last?.playerId === id ? lastWord : both ? `Team ${markOf(dv, id)}` : `${markOf(dv, id)} Team ${roleName(dv.roles[id])}`
+                : left(id) ? '🚪 Left the game' : id === dv.winner ? lastWord : id === stuck ? '🚫 Out of room' : both ? wayName(dv, id) : `${roleName(dv.roles[id])} player`
             }
             onDone={() => t.setPodiumDone(true)}
             recap={

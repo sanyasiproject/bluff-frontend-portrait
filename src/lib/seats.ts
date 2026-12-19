@@ -1,4 +1,4 @@
-import type { RoomView } from '../types';
+import type { PublicPlayer, RoomView, WatcherView } from '../types';
 
 // Shared seats (👥 Pair up): two people play one game seat. Tables read meId as the seat I play for;
 // selfId keeps who I am, for chat, voice, host checks, my own results and anything else about me as a person.
@@ -23,6 +23,16 @@ export function seatOfMember(view: Pick<RoomView, 'players'>, id: string): strin
 
 /** the people playing a seat who aren't its entry in players (own name, avatar, voice); empty otherwise */
 export const matesOf = (view: Pick<RoomView, 'mates'>) => view.mates ?? [];
+
+/** whose mic a seat's mark shows: the first of its people (entry, then partners) with the mic on, else the entry, else a partner in voice */
+export function seatVoiceOf(view: Pick<RoomView, 'mates' | 'sides'> | null | undefined, player: PublicPlayer): PublicPlayer | WatcherView {
+  const mates = view ? matesOf(view) : [];
+  if (!mates.length) return player;
+  // in a game sides[i][0] is the seat; without sides, the seat's partners
+  const ids = view?.sides?.find((s) => s[0] === player.id) ?? [player.id, ...(player.partners ?? [])];
+  const people = [player, ...mates.filter((m) => m.id !== player.id && ids.includes(m.id))];
+  return people.find((p) => p.live && p.mic !== false) ?? (player.live ? player : (people.find((p) => p.live) ?? player));
+}
 
 /** a member who shares someone else's seat in this game */
 export const sharesSeat = (view: Pick<RoomView, 'players'>, id: string): boolean => view.players.some((p) => p.partners?.includes(id));

@@ -37,7 +37,7 @@ export function DomineeringRules() {
         <RulePic title="Across ↔" sub="lies left to right">
           <Mini cells={[E, 0, E, E, E, 0, E, E, 1, 1, E, E, E, E, E, E]} />
         </RulePic>
-        <RulePic title="Tap: a ghost" sub="tap again to lay it">
+        <RulePic title="Tap: a ghost" sub="then press Place">
           <Mini cells={[E, 0, E, E, E, 0, E, E, 1, 1, E, E, E, E, E, E]} ghost={10} />
         </RulePic>
         <RulePic title="No room? You lose" sub="Across can't fit one">
@@ -85,15 +85,22 @@ export function DomineeringRules() {
         <p>Moves left counts dominoes and L corners.</p>
       </section>
       <section className="cnr-sec">
+        <h4>Both ways</h4>
+        <p>With Directions: Both ways in the lobby, everyone may lay a domino down ↕ or across ↔.</p>
+        <p>Pick Down ↕ or Across ↔ by the board, then tap a square. No room either way on your turn? You lose.</p>
+      </section>
+      <section className="cnr-sec">
         <h4>Lobby options</h4>
         <p>Board: 6 × 6, 7 × 7 or 8 × 8 squares.</p>
         <p>Host lays: Random, Down (Down moves first) or Across. With Random, the last game's loser lays down on Play again.</p>
+        <p>Directions: Own way (one side down ↕, the other across ↔) or Both ways (everyone may lay down or across).</p>
         <p>Pieces: Dominoes, or + L corners (lay an L corner instead of a domino).</p>
         <p>Teams: 2 vs 2 with 4 players.</p>
       </section>
       <section className="cnr-sec">
         <h4>Controls</h4>
-        <p>Tap a square to see a ghost domino your way, then tap it again or press Place.</p>
+        <p>Tap a square to see a ghost domino, then press Place to lay it.</p>
+        <p>Tap again to place (beside Place): On lets a second tap on the ghost lay it too. This phone keeps your choice.</p>
         <p>With L corners on, pick Domino or L corner by the board; ⟳ Turn turns the L.</p>
         <p>Dark squares are ones your domino can no longer cover.</p>
         <p>Moves left counts the spots each player could still use.</p>

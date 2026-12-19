@@ -24,4 +24,6 @@ export const mindSfx = {
   out: () => sfx.cwOut(),
   /** knockout: a fresh deal */
   deal: () => sfx.shuffle(),
+  /** knockout: someone wins a round and finishes */
+  won: () => sfx.win(),
 };

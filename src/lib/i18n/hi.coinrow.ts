@@ -52,6 +52,7 @@ export const D: Dict = {
   'Take: 1 coin a turn, or 1 or 2 coins from one end.': 'लेना: हर बारी 1 सिक्का, या एक सिरे से 1 या 2 सिक्के।',
   'Values: coins worth 1 to 9, or 1 to 20.': 'मूल्य: 1 से 9 के सिक्के, या 1 से 20 के।',
   'Tap a glowing end coin, then tap it again or press Take.': 'सिरे का चमकता सिक्का दबाओ, फिर दोबारा दबाओ या लो दबाओ।',
+  'Tap a glowing end coin, then press Take.': 'सिरे का चमकता सिक्का दबाओ, फिर लो दबाओ।',
   'With 1 or 2: tap the next coin too, or switch between 1 coin and 2 coins.': '1 या 2 में: अगला सिक्का भी दबाओ, या 1 सिक्के और 2 सिक्कों के बीच बदलो।',
   'Your total is the big number on your card.': 'आपका जोड़ आपके कार्ड पर बड़ा नंबर है।',
   'Take an end': 'एक सिरा लो',

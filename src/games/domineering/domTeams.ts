@@ -16,6 +16,15 @@ export const TEAM_SEAT_COLORS = [TEAM_COLORS[0], TEAM_COLORS[1], PARTNER_SHADES[
 export const roleName = (d: DomDir | undefined) => (d === 'across' ? 'Across' : 'Down');
 export const roleArrow = (d: DomDir | undefined) => (d === 'across' ? '↔' : '↕');
 
+/** Both ways is on: everyone lays down or across (roles don't count) */
+export const layBoth = (dv: DomineeringView): boolean => dv.lay === 'both';
+
+/** a player's way on their card: "Down ↕", "Across ↔", or "Any way ↕↔" with Both ways */
+export const wayName = (dv: DomineeringView, id: string): string => (layBoth(dv) ? 'Any way ↕↔' : `${roleName(dv.roles[id])} ${roleArrow(dv.roles[id])}`);
+
+/** the mini domino's class: the role, or a plus with Both ways */
+export const wayClass = (dv: DomineeringView, id: string): string => (layBoth(dv) ? 'both' : (dv.roles[id] ?? 'down'));
+
 /** 2 vs 2 is on (4 players, two teams) */
 export const isTeams = (dv: DomineeringView): boolean => dv.format === 'teams' && !!dv.teams;
 
@@ -39,8 +48,9 @@ export const partnerOf = (dv: DomineeringView, id: string | null | undefined): s
 /** the team's way: partners share it */
 export const teamDir = (dv: DomineeringView, team: number): DomDir => dv.roles[dv.teams?.[team]?.[0] ?? ''] ?? (team === 0 ? 'down' : 'across');
 
-/** "🔵 Team Down ↕" */
-export const teamName = (dv: DomineeringView, team: number): string => `${TEAM_MARKS[team]} Team ${roleName(teamDir(dv, team))} ${roleArrow(teamDir(dv, team))}`;
+/** "🔵 Team Down ↕" ("Team 🔵" with Both ways) */
+export const teamName = (dv: DomineeringView, team: number): string =>
+  layBoth(dv) ? `Team ${TEAM_MARKS[team]}` : `${TEAM_MARKS[team]} Team ${roleName(teamDir(dv, team))} ${roleArrow(teamDir(dv, team))}`;
 
 /** a team's moves left: partners lay the same way, so the count of a partner still playing */
 export function teamOptions(dv: DomineeringView, team: number): number {

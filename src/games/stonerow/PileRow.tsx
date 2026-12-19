@@ -1,7 +1,9 @@
 // Row of Piles: coin piles in a row (wrapping onto more lines when narrow), the first maxTake bracketed; pick how many, then Take
+// tapping the picked pile again takes only with "Tap again to place" on (lib/tapPlace)
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { cx } from '../../lib/cards';
 import { reducedMotion } from '../../lib/motion';
+import { useTapAgainToPlace } from '../../lib/tapPlace';
 import type { StoneRowView } from '../../types';
 import { Coin, coinTier, flightStyle, Marks, nextKeys, seatPoint, useBox, type Flight } from '../coinrow/coinArt';
 
@@ -56,6 +58,7 @@ export function PileRow({ row, max, maxTake, m, last, live, turnColor, myColor, 
   const keys = useMemo(() => nextKeys(prev.current, seq, n, last ? { from: 'left', count: last.count } : null), [seq, n]);
   const lay = useMemo(() => pileLayout(box.w, box.h, n, panelH), [box.w, box.h, n, panelH]);
   const [sel, setSel] = useState(0);
+  const [again] = useTapAgainToPlace();
   const [flights, setFlights] = useState<(Flight & { value: number; d: number })[]>([]);
   // the coin thickness: the tallest pile fits between the count badge and the plaque
   const step = Math.max(1.2, Math.min(4.6, (lay.lh - 72 - lay.pw * 0.13) / Math.max(1, max)));
@@ -85,7 +88,7 @@ export function PileRow({ row, max, maxTake, m, last, live, turnColor, myColor, 
   const sum = row.slice(0, sel).reduce((a, b) => a + b, 0);
   const pick = (x: number) => {
     if (!live || x < 1 || x > limit) return;
-    if (x === sel) return void onTake?.(x);
+    if (x === sel) return void (again && onTake?.(x));
     onPick?.();
     setSel(x);
   };

@@ -47,6 +47,10 @@ export const D: Dict = {
   'Whoever eats the poison loses. Everyone else shares 1st place.': 'जो ज़हर खाए, वो हारे। बाक़ी सब पहला स्थान बाँटते हैं।',
   'Bar: 4 × 5, 5 × 6, 6 × 7 or 7 × 8 squares (rows × columns).': 'बार: 4 × 5, 5 × 6, 6 × 7 या 7 × 8 खाने (पंक्तियाँ × कॉलम)।',
   'Tap a square to see the bite shaded, then tap it again or press Eat.': 'बाइट देखने के लिए एक खाना दबाओ, फिर दोबारा दबाओ या खाओ दबाओ।',
+  'Tap a square to see the bite shaded, then press Eat.': 'बाइट देखने के लिए एक खाना दबाओ, फिर खाओ दबाओ।',
+  // the table menu's "Tap again to place" row (Chomp, Coins in a Row, Row of Piles, Khazana Khoj)
+  'Tap again to place': 'दोबारा दबाकर रखो',
+  'Off: confirm with the button': 'बंद: बटन से पक्का करो',
   '1 · Pick a square': '1 · एक खाना चुनो',
   'the shaded ones get eaten': 'छायादार खाने खाए जाएँगे',
   '2 · Bite': '2 · बाइट',

@@ -123,7 +123,9 @@ export const D: Dict = {
   "You're out of this game": 'आप इस गेम से बाहर हो जाएँगे',
   "They're out of this game": 'वो इस गेम से बाहर हो जाएँगे',
   'Your partner moves after the next rival: leave them a good spot': 'अगले विरोधी के बाद आपके साथी की बारी है: उनके लिए अच्छी जगह छोड़ो',
-  "Each round, don't be the one left with no move": 'हर राउंड में ऐसे मत फँसो कि आपके पास कोई चाल न बचे',
+  "Each round, don't be the one who takes the last coin": 'हर राउंड में आख़िरी सिक्का उठाने वाले मत बनो',
+  'Each round, make the last move to win it and finish high': 'हर राउंड में आख़िरी चाल चलकर उसे जीतो और ऊपर रहो',
+  'Finished last': 'आख़िरी नंबर पर रहे',
   // 3–4 players: the rules sheet
   '3–4 players': '3–4 खिलाड़ी',
   '2 vs 2': '2 बनाम 2',
@@ -134,11 +136,16 @@ export const D: Dict = {
   'The team that takes the last coin loses.': 'जो टीम आख़िरी सिक्का उठाए, वो हारती है।',
   "The team that can't split on its turn loses.": 'जिस टीम के पास अपनी बारी पर बाँटने को कुछ न हो, वो हारती है।',
   'If a partner leaves, the other plays on alone.': 'अगर कोई साथी चला जाए, तो दूसरा अकेले खेलता रहता है।',
-  "No move on your turn? You're out.": 'अपनी बारी पर कोई चाल नहीं? आप बाहर।',
   "Take the last coin and you're out.": 'आख़िरी सिक्का उठाया तो आप बाहर।',
-  "No split on your turn? You're out.": 'अपनी बारी पर बाँटने को कुछ नहीं? आप बाहर।',
   'The rest get a fresh deal and play on.': 'बाक़ी खिलाड़ियों को नए ढेर मिलते हैं और खेल चलता रहता है।',
   'The last one in wins.': 'जो आख़िर तक टिका रहे, वो जीतता है।',
+  // knockout: the last move of a round wins it (misère: the last coin is out)
+  'Make the last move of a round and you win the round.': 'राउंड की आख़िरी चाल चलो और राउंड जीतो।',
+  'Take the last coin and you win the round.': 'आख़िरी सिक्का उठाओ और राउंड जीतो।',
+  'Make the last split and you win the round.': 'आख़िरी बँटवारा करो और राउंड जीतो।',
+  'You finish in the best place still open: 1st, then 2nd, and so on.': 'आप सबसे ऊपर की ख़ाली जगह पर रहते हो: पहले नंबर पर, फिर दूसरे, और इसी तरह।',
+  'You finish in the worst place still open.': 'आप सबसे नीचे की ख़ाली जगह पर रहते हो।',
+  'The one left at the end finishes last.': 'जो आख़िर में बचे, वो आख़िरी नंबर पर रहता है।',
 };
 
 /** "Out 1st" … "Out 4th": the order of going out in a knockout */
@@ -166,9 +173,12 @@ export const P: Pattern[] = [
   [/^(.+) took (\d+) from pile (\d+)$/, (m) => `${m[1] === 'You' ? 'आप' : m[1]} ने ढेर ${m[3]} से ${m[2]} ${m[2] === '1' ? 'उठाया' : 'उठाए'}`],
   [/^🪙 (\d+) coins left on the table$/, '🪙 टेबल पर $1 सिक्के बचे'],
   [/^(.+) had to take the last coin\. (.+) wins 🎉$/, '$1 को आख़िरी सिक्का उठाना पड़ा। $2 जीते 🎉'],
-  // 3–4 players: the server's lines (knockout, teams)
-  [/^(.+) has no move left and is out ❌$/, '$1 के पास कोई चाल नहीं बची, वो बाहर ❌'],
-  [/^(.+) has no split left and is out ❌$/, '$1 के पास बाँटने को कुछ नहीं बचा, वो बाहर ❌'],
+  // 3–4 players: the server's lines (knockout: a round won, misère's out; teams)
+  [/^(.+) takes the last coin and wins round (\d+) 🏆$/, '$1 ने आख़िरी सिक्का उठाया और राउंड $2 जीत गए 🏆'],
+  [/^(.+) makes the last split and wins round (\d+) 🏆$/, '$1 ने आख़िरी बँटवारा किया और राउंड $2 जीत गए 🏆'],
+  [/^(.+) makes the last move and wins round (\d+) 🏆$/, '$1 ने आख़िरी चाल चली और राउंड $2 जीत गए 🏆'],
+  [/^Game over\. (.+) finishes last$/, 'गेम ख़त्म। $1 आख़िरी नंबर पर रहे'],
+  [/^(.+) finishes last$/, '$1 आख़िरी नंबर पर रहे'],
   [/^(.+) took the last coin and is out ❌$/, '$1 ने आख़िरी सिक्का उठाया, वो बाहर ❌'],
   [/^Round (\d+): a fresh deal for the last (\d+)$/, 'राउंड $1: बचे हुए $2 खिलाड़ियों के लिए नए ढेर'],
   [/^(.+) is the last one in and wins 🎉$/, '$1 आख़िर तक टिके रहे और जीत गए 🎉'],
@@ -190,6 +200,11 @@ export const P: Pattern[] = [
   [/^(\d+) players still in$/, '$1 खिलाड़ी अब भी खेल में'],
   [/^(\d+) rounds$/, '$1 राउंड'],
   [/^Out (1st|2nd|3rd|4th)$/, (m) => `${OUT_ORD[m[1]]} नंबर पर बाहर`],
+  // knockout round winners: the banner, the card, the info line
+  [/^You win round (\d+) 🏆$/, 'आप राउंड $1 जीते 🏆'],
+  [/^(.+) wins round (\d+) 🏆$/, '$1 राउंड $2 जीते 🏆'],
+  [/^Won round (\d+)$/, 'राउंड $1 जीता'],
+  [/^You won round (\d+)$/, 'आपने राउंड $1 जीता'],
   // a name only: lines like "… has no room and is out ❌" stay for their own games
   [/^((?:(?! and | has | took ).)+) is out ❌$/, '$1 बाहर ❌'],
   [/^Partner: (.+)$/, 'साथी: $1'],

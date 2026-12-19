@@ -10,8 +10,8 @@ export interface GameRank {
   tie?: string;
 }
 
-// the pile games with 3–4 players: knocked out one by one, a fresh deal each time; and the six 2-sided mind games in 2 vs 2
-const KNOCKOUT_REST = 'The other player is 2nd. With 3–4: no move left puts you out and the rest get a fresh deal; the later you go out, the higher you finish';
+// the pile games with 3–4 players: each round's last move wins it, a fresh deal for the rest; and the six 2-sided mind games in 2 vs 2
+const KNOCKOUT_REST = "The other player is 2nd. With 3–4: whoever makes a round's last move wins it and takes the best place left; the rest get a fresh deal and the one left at the end is last";
 const PAIR_TIE = '2 vs 2: the winning pair shares 1st, the other pair shares 2nd';
 
 export const GAME_RANKS: Record<GameKind, GameRank> = {
@@ -148,27 +148,27 @@ export const GAME_RANKS: Record<GameKind, GameRank> = {
     tie: 'Crossing on the same step, or the same distance: same place',
   },
   nim: {
-    first: 'Takes the last coin (with "Last coin: Loses", makes the other player take it). With 3–4: the last one still in',
-    rest: 'The other player is 2nd. With 3–4: no move left (with Loses: taking the last coin) puts you out and the rest get a fresh deal; the later you go out, the higher you finish',
+    first: 'Takes the last coin (with "Last coin: Loses", makes the other player take it). With 3–4: wins round 1',
+    rest: "The other player is 2nd. With 3–4: each round's last-coin taker takes the best place left and the rest get a fresh deal (with Loses: taking the last coin puts you out and the last one in wins)",
     tie: PAIR_TIE,
   },
   wythoff: {
-    first: 'Takes the last coin. With 3–4: the last one still in',
+    first: 'Takes the last coin. With 3–4: wins round 1',
     rest: KNOCKOUT_REST,
     tie: PAIR_TIE,
   },
   fibnim: {
-    first: 'Takes the last coin. With 3–4: the last one still in',
+    first: 'Takes the last coin. With 3–4: wins round 1',
     rest: KNOCKOUT_REST,
     tie: PAIR_TIE,
   },
   grundy: {
-    first: 'Makes the last split, leaving the other player none. With 3–4: the last one still in',
+    first: 'Makes the last split, leaving the other player none. With 3–4: wins round 1',
     rest: KNOCKOUT_REST,
     tie: PAIR_TIE,
   },
   staircase: {
-    first: 'Makes the last move: every coin is on the ground. With 3–4: the last one still in',
+    first: 'Makes the last move: every coin is on the ground. With 3–4: wins round 1',
     rest: KNOCKOUT_REST,
     tie: PAIR_TIE,
   },

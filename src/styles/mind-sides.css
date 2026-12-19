@@ -71,7 +71,19 @@
   color: #b9f6ca;
 }
 
-/* knocked out: dimmed, greyed */
+/* knockout: a round winner who finished, a gold tag that may take two lines ("Won round 1 · 1st") */
+.mk-chip-tag.won {
+  background: rgba(255, 213, 79, 0.2);
+  color: #ffe082;
+  white-space: normal;
+  text-align: center;
+}
+
+.pg-table .seat.pg-chip.mk-chip-won {
+  box-shadow: 0 0 0 2px rgba(255, 213, 79, 0.55), 0 0 12px rgba(255, 213, 79, 0.3);
+}
+
+/* knocked out or left: dimmed, greyed */
 .pg-table .seat.pg-chip.mk-chip-out {
   opacity: 0.5;
   filter: grayscale(0.85);

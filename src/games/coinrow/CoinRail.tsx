@@ -1,7 +1,9 @@
 // Coins in a Row: the coins on a velvet rail bent into an arch; on my turn the ends glow, tap one (or two) then tap again or Take
+// the second tap takes only with "Tap again to place" on (lib/tapPlace); off, only Take does
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { cx } from '../../lib/cards';
 import { reducedMotion } from '../../lib/motion';
+import { useTapAgainToPlace } from '../../lib/tapPlace';
 import type { CoinRowView } from '../../types';
 import { Coin, flightStyle, Marks, nextKeys, seatPoint, useBox, type Flight } from './coinArt';
 
@@ -84,6 +86,7 @@ export function CoinRail({ row, max, takeMax, last, live, myColor, onTake, onNop
   const keys = useMemo(() => nextKeys(prev.current, seq, n, last ? { from: last.end, count: last.values.length } : null), [seq, n]);
   const lay = useMemo(() => archLayout(box.w, box.h, n), [box.w, box.h, n]);
   const [sel, setSel] = useState<CoinPick | null>(null);
+  const [again] = useTapAgainToPlace();
   const [flights, setFlights] = useState<(Flight & { value: number; d: number })[]>([]);
 
   useEffect(() => setSel(null), [seq, live]);
@@ -117,7 +120,7 @@ export function CoinRail({ row, max, takeMax, last, live, myColor, onTake, onNop
     if (!live) return;
     const opts = picksAt(i, n, takeMax);
     if (!opts.length) return onNope?.();
-    if (sel && opts.some((o) => o.end === sel.end && o.count === sel.count)) return take(sel);
+    if (sel && opts.some((o) => o.end === sel.end && o.count === sel.count)) return again ? take(sel) : undefined;
     onPick?.();
     setSel(opts.find((o) => o.end === sel?.end) ?? opts[0]);
   };

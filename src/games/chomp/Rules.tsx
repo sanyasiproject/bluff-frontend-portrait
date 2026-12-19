@@ -1,4 +1,5 @@
 import { RulePic } from '../coinrow/Rules';
+import { useTapAgainToPlace } from '../../lib/tapPlace';
 import { ChompBar } from './ChompBar';
 import '../../styles/coinrow-ui.css';
 import '../../styles/chomp.css';
@@ -10,6 +11,7 @@ const Mini = ({ widths, shade, poisoned }: { widths: number[]; shade?: [number, 
 
 /** Chomp's rules: four little bars, then the short lines, the lobby option and controls; lobby, Rules page and How to play sheet */
 export function ChompRules() {
+  const [again] = useTapAgainToPlace();
   return (
     <div className="chp-rules">
       <div className="chp-rules-pics">
@@ -39,7 +41,7 @@ export function ChompRules() {
       </section>
       <section className="cnr-sec">
         <h4>Controls</h4>
-        <p>Tap a square to see the bite shaded, then tap it again or press Eat.</p>
+        <p>{again ? 'Tap a square to see the bite shaded, then tap it again or press Eat.' : 'Tap a square to see the bite shaded, then press Eat.'}</p>
         <p>Your chip says when you eat: now, next, or your place in the queue.</p>
       </section>
     </div>

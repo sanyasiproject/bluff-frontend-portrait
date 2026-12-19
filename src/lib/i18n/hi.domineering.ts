@@ -139,6 +139,39 @@ export const D: Dict = {
   // + L corners: server
   'Corners are off in this game': 'इस गेम में L कोने बंद हैं',
   "That corner doesn't fit there": 'वो L कोना वहाँ फ़िट नहीं होता',
+  // Both ways: lobby option
+  Directions: 'दिशा',
+  'Own way': 'अपनी दिशा',
+  'Both ways': 'दोनों दिशाएँ',
+  'One side down ↕, the other across ↔': 'एक तरफ़ खड़े ↕, दूसरी तरफ़ आड़े ↔',
+  'Everyone may lay down or across': 'हर कोई खड़ा या आड़ा रख सकता है',
+  // Both ways: table
+  'Any way ↕↔': 'कोई भी दिशा ↕↔',
+  'You · Any way ↕↔': 'आप · कोई भी दिशा ↕↔',
+  'Lay a domino down ↕ or across ↔': 'एक डोमिनो खड़ा ↕ या आड़ा ↔ रखो',
+  'Lay a domino ↕ ↔ or an L corner': 'एक डोमिनो ↕ ↔ या एक L कोना रखो',
+  'Your turn: lay a domino down ↕ or across ↔': 'आपकी बारी: एक डोमिनो खड़ा ↕ या आड़ा ↔ रखो',
+  'Your turn: lay a domino ↕ ↔ or an L corner': 'आपकी बारी: एक डोमिनो ↕ ↔ या एक L कोना रखो',
+  'Everyone lays dominoes down or across': 'सब डोमिनो खड़े या आड़े रखते हैं',
+  'Lay down or across: block the spots they need': 'खड़ा या आड़ा रखो: उनकी ज़रूरी जगहें रोको',
+  'Leave room your partner can use': 'ऐसी जगह छोड़ो जो आपके साथी के काम आए',
+  // Both ways: rules
+  'With Directions: Both ways in the lobby, everyone may lay a domino down ↕ or across ↔.': 'लॉबी में दिशा: दोनों दिशाएँ हो, तो हर कोई डोमिनो खड़ा ↕ या आड़ा ↔ रख सकता है।',
+  'Pick Down ↕ or Across ↔ by the board, then tap a square. No room either way on your turn? You lose.':
+    'बोर्ड के पास खड़ा ↕ या आड़ा ↔ चुनो, फिर एक खाना दबाओ। अपनी बारी पर किसी भी दिशा में जगह नहीं? आप हारे।',
+  'Directions: Own way (one side down ↕, the other across ↔) or Both ways (everyone may lay down or across).':
+    'दिशा: अपनी दिशा (एक तरफ़ खड़े ↕, दूसरी तरफ़ आड़े ↔) या दोनों दिशाएँ (हर कोई खड़ा या आड़ा रख सकता है)।',
+  // Both ways: server
+  'Pick down or across': 'खड़ा या आड़ा चुनो',
+  'You lay across in this game': 'इस गेम में आप आड़ा रखते हो',
+  'You lay down in this game': 'इस गेम में आप खड़ा रखते हो',
+  // Tap again to place (this phone's choice, beside Place)
+  'Tap again to place': 'दोबारा दबाकर रखो',
+  'Off: lay pieces with the Place button': 'बंद: मोहरे "रखो" बटन से रखो',
+  'then press Place': 'फिर रखो दबाओ',
+  'Tap a square to see a ghost domino, then press Place to lay it.': 'धुंधला डोमिनो देखने के लिए एक खाना दबाओ, फिर उसे रखने के लिए रखो दबाओ।',
+  'Tap again to place (beside Place): On lets a second tap on the ghost lay it too. This phone keeps your choice.':
+    'दोबारा दबाकर रखो (रखो के पास): चालू हो तो धुंधले मोहरे पर दूसरी बार दबाने से भी वो रख दिया जाता है। यह फ़ोन आपकी पसंद याद रखता है।',
 };
 
 export const P: Pattern[] = [

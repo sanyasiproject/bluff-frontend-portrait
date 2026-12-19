@@ -36,14 +36,16 @@ export function MiniPiles({ piles, cw = 18, cap = 10, picks = [], tags = [], dim
   );
 }
 
-/** how the 3–4 player formats end for a game: the team that loses and who goes out (defaults: can't move) */
+/** how the 3–4 player formats end for a game: the team that loses (default: can't move); knockout's round win (default: the last move), or misère's out */
 export interface MindFormatLines {
   teamLose?: string;
+  koWin?: string;
+  /** misère Nim: the last coin knocks you out instead of winning the round */
   koOut?: string;
 }
 
-/** the "3–4 players" section: Teams (2 vs 2) and Knockout */
-export function MindFormatsRules({ teamLose = "The team that can't move on its turn loses.", koOut = "No move on your turn? You're out." }: MindFormatLines) {
+/** the "3–4 players" section: Teams (2 vs 2) and Knockout (the last move wins each round; misère: the last coin is out) */
+export function MindFormatsRules({ teamLose = "The team that can't move on its turn loses.", koWin = 'Make the last move of a round and you win the round.', koOut }: MindFormatLines) {
   return (
     <section className="mk-rules-sec mk-rules-formats">
       <h4>3–4 players</h4>
@@ -52,10 +54,23 @@ export function MindFormatsRules({ teamLose = "The team that can't move on its t
       <p>The teams take turns in turn: a 🔵 player, then a 🟠 player, round the table.</p>
       <p>{teamLose}</p>
       <p>If a partner leaves, the other plays on alone.</p>
-      <p className="mk-fmt-head">❌ Knockout · 3 or 4 players</p>
-      <p>{koOut}</p>
-      <p>The rest get a fresh deal and play on.</p>
-      <p>The last one in wins.</p>
+      {koOut ? (
+        <>
+          <p className="mk-fmt-head">❌ Knockout · 3 or 4 players</p>
+          <p>{koOut}</p>
+          <p>You finish in the worst place still open.</p>
+          <p>The rest get a fresh deal and play on.</p>
+          <p>The last one in wins.</p>
+        </>
+      ) : (
+        <>
+          <p className="mk-fmt-head">🏆 Knockout · 3 or 4 players</p>
+          <p>{koWin}</p>
+          <p>You finish in the best place still open: 1st, then 2nd, and so on.</p>
+          <p>The rest get a fresh deal and play on.</p>
+          <p>The one left at the end finishes last.</p>
+        </>
+      )}
     </section>
   );
 }

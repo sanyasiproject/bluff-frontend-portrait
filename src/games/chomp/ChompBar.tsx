@@ -1,7 +1,9 @@
 // Chomp: a chocolate bar on a plate, the poison square top-left with a drawn skull; tap a square to see the bite, tap again or Eat
+// the second tap eats only with "Tap again to place" on (lib/tapPlace); off, only Eat does
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { cx } from '../../lib/cards';
 import { reducedMotion } from '../../lib/motion';
+import { useTapAgainToPlace } from '../../lib/tapPlace';
 import type { ChompView } from '../../types';
 import { useBox } from '../coinrow/coinArt';
 
@@ -63,6 +65,7 @@ export function ChompBar({ rows, cols, widths, last, lastColor, live, myColor, p
   const ref = useRef<HTMLDivElement>(null);
   const box = useBox(ref);
   const [sel, setSel] = useState<[number, number] | null>(null);
+  const [again] = useTapAgainToPlace();
   const [crumbs, setCrumbs] = useState<Crumb[]>([]);
   const prev = useRef(widths);
   const seq = last?.seq ?? 0;
@@ -95,7 +98,7 @@ export function ChompBar({ rows, cols, widths, last, lastColor, live, myColor, p
   const tap = (r: number, c: number) => {
     if (!live) return;
     if (r === 0 && c === 0) return onNope?.(true);
-    if (sel && sel[0] === r && sel[1] === c) return onEat?.(r, c);
+    if (sel && sel[0] === r && sel[1] === c) return again ? onEat?.(r, c) : undefined;
     onPick?.();
     setSel([r, c]);
   };

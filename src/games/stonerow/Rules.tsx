@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import { cx } from '../../lib/cards';
+import { useTapAgainToPlace } from '../../lib/tapPlace';
 import { coinTier } from '../coinrow/coinArt';
 import { RulePic } from '../coinrow/Rules';
 import '../../styles/coinrow-ui.css';
@@ -21,6 +22,7 @@ function MiniPiles({ row, lit = 0, gone = 0 }: { row: number[]; lit?: number; go
 
 /** Row of Piles' rules: two little pile rows, then the short lines, lobby options and controls; lobby, Rules page and How to play sheet */
 export function StoneRowRules() {
+  const [again] = useTapAgainToPlace();
   return (
     <div className="stn-rules">
       <div className="cnr-rules-pics">
@@ -45,7 +47,11 @@ export function StoneRowRules() {
       </section>
       <section className="cnr-sec">
         <h4>Controls</h4>
-        <p>Tap the pile with the number you want: that many piles from the left light up. Then press Take or tap it again.</p>
+        <p>
+          {again
+            ? 'Tap the pile with the number you want: that many piles from the left light up. Then press Take or tap it again.'
+            : 'Tap the pile with the number you want: that many piles from the left light up. Then press Take.'}
+        </p>
         <p>The glowing bracket under the piles shows how far you may take.</p>
       </section>
     </div>

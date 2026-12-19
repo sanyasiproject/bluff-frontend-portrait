@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cx } from '../../lib/cards';
+import { useTapAgainToPlace } from '../../lib/tapPlace';
 import { Coin } from './coinArt';
 import '../../styles/coinrow-coin.css';
 import '../../styles/coinrow-ui.css';
@@ -32,6 +33,7 @@ const ROW = [4, 9, 2, 7, 3, 8];
 
 /** Coins in a Row's rules: three little rows, then the short lines, lobby options and controls; lobby, Rules page and How to play sheet */
 export function CoinRowRules() {
+  const [again] = useTapAgainToPlace();
   return (
     <div className="cnr-rules">
       <div className="cnr-rules-pics">
@@ -60,7 +62,7 @@ export function CoinRowRules() {
       </section>
       <section className="cnr-sec">
         <h4>Controls</h4>
-        <p>Tap a glowing end coin, then tap it again or press Take.</p>
+        <p>{again ? 'Tap a glowing end coin, then tap it again or press Take.' : 'Tap a glowing end coin, then press Take.'}</p>
         <p>With 1 or 2: tap the next coin too, or switch between 1 coin and 2 coins.</p>
         <p>Your total is the 💰 number on your chip.</p>
       </section>

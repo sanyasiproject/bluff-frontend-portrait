@@ -15,6 +15,7 @@ export const FIBNIM_CONTROLS = ['The felt shows the last take and the most you m
 export function FibNimRules() {
   return (
     <MindRulesSheet
+      formats={{ koWin: 'Take the last coin and you win the round.' }}
       pics={
         <>
           <RulePic title="1 · First take" sub="Anything but the whole pile">

@@ -71,11 +71,11 @@ export function MindShell({ view, actions, bubbles, auth, m, g, kind, chip, rule
     window.setTimeout(() => say(winToast(view, g, m), 'gold'), 500);
   });
 
-  const left = (id: string) => view.leftPlayers.some((p) => p.id === id);
+  const left = (id: string) => view.leftPlayers.some((p) => p.id === id) || s.hasLeft(id);
   const placeOf = s.placeOf;
   const status = sideStatus(s, { playing: t.playing, turnId: g.turnId, myTurn: m.myTurn, prompt, line: (id) => `${t.plainName(id)} is thinking` });
   const ranking = [...m.order].sort((a, b) => placeOf(a) - placeOf(b));
-  const sub = (id: string) => (s.duel ? (s.won(id) ? `🏆 ${winLine}` : left(id) ? '🚪 Left the game' : loseLine) : `${s.won(id) ? '🏆 ' : ''}${sideLine(s, id, left(id))}`);
+  const sub = (id: string) => (s.duel ? (s.won(id) ? `🏆 ${winLine}` : left(id) ? '🚪 Left the game' : loseLine) : `${s.won(id) || s.finished(id) ? '🏆 ' : ''}${sideLine(s, id, left(id))}`);
   // the format on the felt: the knockout round, or the two teams
   const badge = s.ko ? `Round ${g.round}` : s.teams ? '🔵 vs 🟠' : null;
   const quiet = t.over ? '' : s.ko && g.round > 1 ? `Round ${g.round} · fresh piles` : 'No moves yet';

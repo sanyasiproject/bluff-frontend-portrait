@@ -14,6 +14,7 @@ export const WYTHOFF_CONTROLS = ['Tap pile A or pile B, or the Both button betwe
 export function WythoffRules() {
   return (
     <MindRulesSheet
+      formats={{ koWin: 'Take the last coin and you win the round.' }}
       pics={
         <>
           <RulePic title="1 · One pile" sub="Any number from it">
