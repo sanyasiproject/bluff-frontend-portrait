@@ -60,12 +60,25 @@ export const D: Dict = {
   ', added': ', जोड़ा गया',
   ', left out': ', छोड़ा गया',
   '🔵 vs 🟠': '🔵 बनाम 🟠',
+  // rules lines (lobby Help and the in-game 📘 How to play)
+  'Nothing fits? One card is picked for you; play it if it fits, or Pass.': 'कुछ नहीं मिलता? आपके लिए एक पत्ता उठेगा; मिले तो उसे चलें, नहीं तो पास करें।',
+  '⚡ Force play: a card you pick that fits is played at once.': '⚡ उठाओ और चलो: उठाया पत्ता मिलता हो तो वो तुरंत चल दिया जाता है।',
+  '👥 2 vs 2: partners sit opposite. When one of you goes out, your team wins.': '👥 2 बनाम 2: जोड़ीदार आमने-सामने बैठते हैं। आप में से एक के पत्ते ख़त्म होते ही आपकी टीम जीतती है।',
 };
 
 export const P: Pattern[] = [
   [/^played (\d+)×(?: (\d))?$/, (m) => `${m[2] ? `${m[1]}× ${m[2]}` : `${m[1]}×`} चले`],
   [/^Doubles · (\d)$/, 'जोड़ी चाल · $1'],
   [/^Put down (\d+) together$/, '$1 पत्ते एक साथ चलें'],
+  // rules lines (lobby Help and the in-game 📘 How to play)
+  [
+    /^Nothing fits\? One card is picked for you; keep picking \(up to (\d+) a turn\), play a card that fits, or Pass\.$/,
+    'कुछ नहीं मिलता? आपके लिए एक पत्ता उठेगा; और उठाते रहें (हर बारी अधिकतम $1), मिलता पत्ता चलें, या पास करें।',
+  ],
+  [
+    /^⏱ (\d+) minute game: if nobody is out by then, the fewest points left win \(equal points share the place\)\.$/,
+    '⏱ $1 मिनट का गेम: तब तक किसी के पत्ते ख़त्म न हों तो सबसे कम बचे अंक वाले जीतते हैं (बराबर अंक वाले एक ही स्थान बाँटते हैं)।',
+  ],
   [new RegExp(`^Colour next: ${COLORS}$`), (m) => `अगला रंग: ${COLOR[m[1]]}`],
   [/^(\d+) cards each$/, 'हर किसी को $1 पत्ते'],
   [/^Last card penalty (\d+)$/, 'आख़िरी पत्ता भूलने पर $1'],

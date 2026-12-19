@@ -17,4 +17,6 @@ export const P: Pattern[] = [
     /^Stake funnelling: (\d+)\+ accounts up to (\d+) days old, (\d+%)\+ of their staked losses to one account$/,
     'दाँव से सिक्के जमा करना: $2 दिन तक पुराने $1+ अकाउंट, उनकी दाँव की हार का $3+ एक ही अकाउंट को',
   ],
+  // the in-game 📘 How to play title, with the game's Hindi name (before the games list's English-name pattern)
+  [/^How to play (.+)$/, (m, tr) => `${tr(m[1])} कैसे खेलें`],
 ];

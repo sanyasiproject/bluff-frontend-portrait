@@ -1,0 +1,17 @@
+/* in-game 📘 How to play: the title and Got it stay in view, the rules scroll between them */
+.htp-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  text-align: left;
+}
+
+.htp-body > ul:first-child {
+  margin-top: 0;
+}
+
+.htp-title,
+.htp-done {
+  flex: none;
+}
