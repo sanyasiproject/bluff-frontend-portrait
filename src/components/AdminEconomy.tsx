@@ -6,6 +6,7 @@ import type { CoinReason, EconomyReport } from '../types';
 import type { Auth } from '../useAuth';
 import { AdminAlerts } from './AdminAlerts';
 import { HBars, short, StackDays } from './AdminBars';
+import { AdminGameCoins } from './AdminGameCoins';
 import { AdminGifts } from './AdminGifts';
 
 /** the owner's notes on each coin source and sink, and what to change */
@@ -126,6 +127,8 @@ export function AdminEconomy({ auth, onOpenUser }: { auth: Auth; onOpenUser?: (i
             <h3>Where coins go</h3>
             {totalOut > 0 ? <HBars label="Coins out by reason" rows={reasonRows(t.out)} /> : <p className="muted small">Nothing yet</p>}
           </section>
+
+          <AdminGameCoins data={data} onOpenUser={onOpenUser} />
 
           <p className="muted small ec-note">
             <span>Amounts are not changed from here.</span>{' '}

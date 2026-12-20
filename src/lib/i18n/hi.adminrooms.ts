@@ -2,6 +2,9 @@ import type { Dict, Pattern } from './types';
 
 // admin page: the Rooms tab, and what players see when an admin closes their room or removes them
 export const D: Dict = {
+  // a watcher in the admin Rooms list
+  'Waiting for a seat': 'सीट का इंतज़ार',
+  'They stop watching and go back to Home at once.': 'वे देखना बंद करके तुरंत होम पर लौट जाएँगे।',
   Rooms: 'रूम',
   '1 room open': '1 रूम खुला',
   'Needs a newer server': 'इसके लिए नया सर्वर चाहिए',

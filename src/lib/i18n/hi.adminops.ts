@@ -2,6 +2,16 @@ import type { Dict, Pattern } from './types';
 
 // admin ⚙️ Switches, 🎮 Games and 🪙 Economy tabs; Home's banner and maintenance card
 export const D: Dict = {
+  // Economy: coins by game
+  '🎮 Coins by game': '🎮 गेम के हिसाब से सिक्के',
+  'Coins by game': 'गेम के हिसाब से सिक्के',
+  'Coins each game put into accounts: stakes won, minus stakes lost, plus bets and daily rewards. Stakes won from bots are new coins.':
+    'हर गेम ने खातों में कितने सिक्के डाले: जीते दाँव, घटाओ हारे दाँव, जोड़ो दाँव-शर्तें और रोज़ के इनाम। बॉट से जीते दाँव नए सिक्के होते हैं।',
+  'Games are kept for 30 days, so this part covers the last 30 days.': 'गेम 30 दिन रखे जाते हैं, इसलिए यह हिस्सा पिछले 30 दिनों का है।',
+  'Show fewer': 'कम दिखाएँ',
+  Staked: 'दाँव वाले',
+  '👑 Top gainer': '👑 सबसे ज़्यादा कमाने वाला',
+  '💥 Biggest win': '💥 सबसे बड़ी जीत',
   Switches: 'स्विच',
   Economy: 'सिक्कों का हिसाब',
   'Quick maintenance': 'थोड़ी देर का मेंटेनेंस',

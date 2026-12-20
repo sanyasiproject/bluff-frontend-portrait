@@ -144,3 +144,8 @@
 .ar-old {
   padding: 24px 0;
 }
+
+/* who is watching, under the seats */
+.ar-watch-h {
+  margin: 6px 0 2px;
+}
