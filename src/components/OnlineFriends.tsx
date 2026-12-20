@@ -51,11 +51,18 @@ export function OnlineFriends({ auth, onJoin }: Props) {
         <ul className="online-strip">
           {online.map((f) => (
             <li key={f.id}>
-              <button type="button" className="online-chip" aria-label={`${f.displayName}, ${status(f)}`} onClick={() => setOpen(true)}>
+              <button type="button" className={cx('online-chip', f.favourite && 'fav')} aria-label={`${f.displayName}${f.favourite ? ', favourite' : ''}, ${status(f)}`} onClick={() => setOpen(true)}>
                 <Avatar name={f.displayName} avatar={f.avatar} size="sm">
                   <i className="presence on" />
                 </Avatar>
-                <b data-no-translate>{f.displayName}</b>
+                <b data-no-translate>
+                  {f.favourite && (
+                    <span className="fav-star" aria-hidden>
+                      ★{' '}
+                    </span>
+                  )}
+                  {f.displayName}
+                </b>
                 <span className={cx('online-where', f.inRoom === null && 'free')}>{status(f)}</span>
               </button>
               {/* a friend in a lobby: ask to join in one tap; a game in progress goes through Friends */}

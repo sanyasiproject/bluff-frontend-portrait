@@ -89,12 +89,12 @@ export function useOnlineFriends(authToken: string | null | undefined): FriendVi
   return list;
 }
 
-/** online friends first: free ones, then in a lobby, then in a game; each group by name */
+/** online friends: my favourites first, then free ones, then in a lobby, then in a game; each group by name */
 export function onlineFirst(list: FriendView[]): FriendView[] {
   const busy = (f: FriendView) => (f.inRoom === null ? 0 : f.roomPhase === 'playing' ? 2 : 1);
   return list
     .filter((f) => f.online)
-    .sort((a, b) => busy(a) - busy(b) || a.displayName.localeCompare(b.displayName));
+    .sort((a, b) => Number(!!b.favourite) - Number(!!a.favourite) || busy(a) - busy(b) || a.displayName.localeCompare(b.displayName));
 }
 
 /** the friend seen most recently among those offline, for the empty line */

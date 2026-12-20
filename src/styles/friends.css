@@ -158,3 +158,8 @@
   font-size: 14px;
   line-height: 1;
 }
+
+/* the home Online now strip: favourites lead, with a gold star */
+.online-chip .fav-star {
+  color: #f6c453;
+}
