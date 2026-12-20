@@ -91,7 +91,7 @@
 .dh-up-stage {
   position: relative;
   flex: none;
-  width: min(calc(100% - 8px), calc(100dvh - 430px));
+  width: min(calc(100% - 8px), calc(100dvh - 455px));
   min-width: min(270px, 100%);
   margin: 0 auto;
 }

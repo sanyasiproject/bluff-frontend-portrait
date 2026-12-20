@@ -12,6 +12,18 @@ import { ChompScene } from './scenes/ChompScene';
 import { DomineeringScene } from './scenes/DomineeringScene';
 import { AainaScene } from './scenes/AainaScene';
 import { KhazanaScene } from './scenes/KhazanaScene';
+import { BarsaatScene } from './scenes/BarsaatScene';
+import { HaddScene } from './scenes/HaddScene';
+import { HawaScene } from './scenes/HawaScene';
+import { JhoomarScene } from './scenes/JhoomarScene';
+import { KhotaSikkaScene } from './scenes/KhotaSikkaScene';
+import { BandarScene } from './scenes/BandarScene';
+import { MirchiScene } from './scenes/MirchiScene';
+import { RaatBazaarScene } from './scenes/RaatBazaarScene';
+import { HissaScene } from './scenes/HissaScene';
+import { ImliScene } from './scenes/ImliScene';
+import { DhoopScene } from './scenes/DhoopScene';
+import { MelaScene } from './scenes/MelaScene';
 import { AnkScene } from './scenes/AnkScene';
 import { BingoScene } from './scenes/BingoScene';
 import { BluffScene } from './scenes/BluffScene';
@@ -59,7 +71,8 @@ const DRAWN = { ludo: LudoScene, bluff: BluffScene, crazy7: Crazy7Scene, rang: R
   darts: DartsScene, dots: DotsScene, colorwar: ColorWarScene, fruit: FruitScene, spikes: SpikesScene, chess: ChessScene,
   carrom: CarromScene, bomb: BombScene, seabattle: SeaBattleScene, gomoku: GomokuScene, uttt: UtttScene, wordhunt: WordHuntScene,
   sikka: SikkaScene, goti: GotiScene, kanche: KancheScene, bingo: BingoScene, nava: NavaScene, rasta: RastaScene, ank: AnkScene, tapu: TapuScene, sprint: SprintScene,
-  nim: NimScene, wythoff: WythoffScene, fibnim: FibNimScene, grundy: GrundyScene, staircase: StaircaseScene, coinrow: CoinRowScene, stonerow: StoneRowScene, chomp: ChompScene, domineering: DomineeringScene, aaina: AainaScene, khazana: KhazanaScene } as const;
+  nim: NimScene, wythoff: WythoffScene, fibnim: FibNimScene, grundy: GrundyScene, staircase: StaircaseScene, coinrow: CoinRowScene, stonerow: StoneRowScene, chomp: ChompScene, domineering: DomineeringScene, aaina: AainaScene, khazana: KhazanaScene,
+  barsaat: BarsaatScene, hadd: HaddScene, hawa: HawaScene, jhoomar: JhoomarScene, khotasikka: KhotaSikkaScene, bandar: BandarScene, mirchi: MirchiScene, raatbazaar: RaatBazaarScene, hissa: HissaScene, imli: ImliScene, dhoop: DhoopScene, mela: MelaScene } as const;
 
 export function GameArt({ kind, className, colors, emoji, fit = 'slice', title }: GameArtProps) {
   const id = useArtIds();

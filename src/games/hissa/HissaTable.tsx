@@ -28,7 +28,9 @@ function HissaInner({ view, actions, bubbles, auth, hv }: PluggedTableProps & { 
   const later = useTimeouts();
   const t = usePartyTable(view);
   const order = hv.seats;
-  const colorOf = (id: string | null | undefined) => PARTY_COLORS[Math.max(0, order.indexOf(id ?? '')) % PARTY_COLORS.length];
+  // a fifth seat gets purple, as in the other new games
+  const colors = [...PARTY_COLORS, '#c58cff'];
+  const colorOf = (id: string | null | undefined) => colors[Math.max(0, order.indexOf(id ?? '')) % colors.length];
   const turnEndsAt = useTurnEndsAt(view);
   const playing = t.playing && !hv.over;
   const isOut = (id: string) => hv.out.includes(id) || view.leftPlayers.some((p) => p.id === id);
