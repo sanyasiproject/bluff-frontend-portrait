@@ -154,14 +154,14 @@
 }
 .wh-letter {
   font-family: Georgia, 'Times New Roman', serif;
-  font-size: calc(min(88vw, 100dvh - 330px) / var(--n) * 0.5);
+  font-size: calc(min(88vw, 100dvh - 330px - var(--pg-rows, 0px)) / var(--n) * 0.5);
   font-weight: 900;
   line-height: 1;
   color: #3b2410;
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 .wh-letter.qu {
-  font-size: calc(min(88vw, 100dvh - 330px) / var(--n) * 0.36);
+  font-size: calc(min(88vw, 100dvh - 330px - var(--pg-rows, 0px)) / var(--n) * 0.36);
 }
 .wh-tile.on {
   transform: scale(0.94);
@@ -390,6 +390,16 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .wh-cols.n4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+/* 5 to 8 players: two rows of columns (3 + 2, 3 + 3, 4 + 3, 4 + 4) */
+.wh-cols:is(.n5, .n6, .n7, .n8) {
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+.wh-cols:is(.n5, .n6) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.wh-cols:is(.n7, .n8) {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 .wh-col {

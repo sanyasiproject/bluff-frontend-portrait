@@ -5,7 +5,7 @@ import { confettiAt } from '../../lib/motion';
 import { sfx, unlockAudio } from '../../lib/sounds';
 import { useOnChange } from '../../components/tableParts';
 import { useTurnEndsAt } from '../../components/TurnTimer';
-import { PARTY_COLORS, sikkaDropRow, type SikkaView } from '../../types';
+import { PARTY_COLORS_8, sikkaDropRow, type SikkaView } from '../../types';
 import type { PluggedTableProps } from '../registry';
 import { PartyChips, PartyEnd, PartyStrip, PartyTopbar, usePartyTable, type PartyToast } from '../dots/party';
 import { fallMs, sikkaRatio, SikkaBoard } from './Board';
@@ -30,7 +30,7 @@ function SikkaInner({ view, actions, bubbles, auth, sv }: PluggedTableProps & { 
   const t = usePartyTable(view);
   const order = sv.seats;
   const colorIdx = (id: string | null | undefined) => sv.colors[order.indexOf(id ?? '')] ?? 0;
-  const colorOf = (id: string | null | undefined) => PARTY_COLORS[colorIdx(id) % PARTY_COLORS.length];
+  const colorOf = (id: string | null | undefined) => PARTY_COLORS_8[colorIdx(id) % PARTY_COLORS_8.length];
   const partnerOf = (id: string) => sv.teams?.find((team) => team.includes(id))?.find((x) => x !== id) ?? null;
   const best = (id: string) => sv.best[id] ?? 0;
   const together = (ids: string[]) => ids.map(t.name).join(' & ');
@@ -193,7 +193,7 @@ function SikkaInner({ view, actions, bubbles, auth, sv }: PluggedTableProps & { 
           cols={sv.cols}
           rows={sv.rows}
           cells={sv.cells}
-          palette={PARTY_COLORS}
+          palette={PARTY_COLORS_8}
           looks={cellLooks}
           myLook={lookOf(view.meId)}
           last={sv.last ? { seq: sv.last.seq, col: sv.last.col, row: sv.last.row } : null}

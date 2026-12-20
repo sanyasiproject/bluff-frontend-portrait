@@ -2,12 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import { COLORWAR_BURST, COLORWAR_FIRST, GAME_LOOKS, type ColorWarCell, type ColorWarView, type PluggedMove, type PublicPlayer, type RoomView } from '../../types';
 import type { Auth } from '../../useAuth';
 import type { Actions } from '../../useBluff';
+import { PREVIEW_IDS, PREVIEW_NAMES } from '../previewKit';
 import { ColorWarTable } from './ColorWarTable';
 import { neighbours } from './useBursts';
 
-// Dev only (?colorwarPreview=1): a local Colour Wars game against 3 bots, no server. ?colorwarPreview=over shows the podium; ?colorwarSize=7
+// Dev only (?colorwarPreview=1): a local Colour Wars game against 3 bots, no server. ?colorwarPreview=over shows the podium; ?colorwarSize=7; &n=2..8 seats
 
-const IDS = ['me', 'b1', 'b2', 'b3'];
+/** the address the page opened with: the app may tidy the address bar before this chunk loads */
+const startQuery = () => new URLSearchParams(new URL((performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.name ?? location.href).search);
+const IDS = PREVIEW_IDS.slice(0, Math.min(8, Math.max(2, Number(startQuery().get('n')) || 4)));
 /** every dot look on show: seat i wears the next design, so all four are on the board */
 const DOTS = GAME_LOOKS.colorwar?.[0].looks.map((l) => l.id) ?? [];
 const player = (id: string, name: string, bot: boolean): PublicPlayer =>
@@ -31,7 +34,7 @@ const player = (id: string, name: string, bot: boolean): PublicPlayer =>
   }) as PublicPlayer;
 
 function startView(): ColorWarView {
-  const size = Number(new URLSearchParams(location.search).get('colorwarSize')) || 5;
+  const size = Number(startQuery().get('colorwarSize')) || 5;
   const cells: ColorWarCell[] = Array.from({ length: size * size }, () => ({
     owner: null,
     dots: 0,
@@ -68,7 +71,7 @@ function tap(cv: ColorWarView, cell: number): ColorWarView {
   cv.alive.filter((id) => !alive.includes(id)).forEach((id) => (places[id] = cv.alive.length - Object.keys(places).length));
   if (alive.length === 1) places[alive[0]] = 1;
   const i = IDS.indexOf(pid);
-  const turnId = alive.length <= 1 ? null : ([1, 2, 3, 4].map((k) => IDS[(i + k) % 4]).find((id) => alive.includes(id)) ?? null);
+  const turnId = alive.length <= 1 ? null : (IDS.map((_, k) => IDS[(i + k + 1) % IDS.length]).find((id) => alive.includes(id)) ?? null);
   return {
     ...cv,
     cells,
@@ -99,7 +102,7 @@ export function ColorWarPreview({ auth }: { auth: Auth }) {
   const [cv, setCv] = useState(startView);
   const ref = useRef(cv);
   ref.current = cv;
-  const over = new URLSearchParams(location.search).get('colorwarPreview') === 'over';
+  const over = startQuery().get('colorwarPreview') === 'over';
 
   useEffect(() => {
     if (over || !cv.turnId || cv.turnId === 'me') return;
@@ -117,7 +120,7 @@ export function ColorWarPreview({ auth }: { auth: Auth }) {
           }
         : async () => null,
   });
-  const players = [player('me', 'Ravi', false), player('b1', 'Priya', true), player('b2', 'Raju', true), player('b3', 'Meera', true)];
+  const players = IDS.map((id, i) => player(id, PREVIEW_NAMES[i], id !== 'me'));
   players.forEach((p, i) => (p.look = { dots: DOTS[(i + 1) % DOTS.length] }));
   const finished = over || (cv.turnId === null && cv.last !== null);
   const shown: ColorWarView = over
@@ -125,7 +128,7 @@ export function ColorWarPreview({ auth }: { auth: Auth }) {
         ...cv,
         turnId: null,
         alive: ['me'],
-        places: { me: 1, b2: 2, b1: 3, b3: 4 },
+        places: Object.fromEntries(IDS.map((id, i) => [id, i + 1])),
         cells: cv.cells.map((c, i) => (i % 3 ? { owner: 'me', dots: 1 + (i % 3) } : c)),
       }
     : cv;

@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { dotsBoxesOf, dotsBoxLines, dotsLineCount, GAME_LOOKS, type DotsView, type PluggedMove, type PublicPlayer, type RoomView } from '../../types';
+import { dotsBoxesOf, dotsBoxLines, dotsLineCount, dotsSizeOf, GAME_LOOKS, type DotsView, type PluggedMove, type PublicPlayer, type RoomView } from '../../types';
 import type { Auth } from '../../useAuth';
 import type { Actions } from '../../useBluff';
+import { PREVIEW_IDS, PREVIEW_NAMES } from '../previewKit';
 import { DotsTable } from './DotsTable';
 
-// Dev only (?dotsPreview=1): a local Dots and Boxes game against 3 bots, no server. ?dotsPreview=over shows the podium; ?dotsSize=4|6
+// Dev only (?dotsPreview=1): a local Dots and Boxes game against 3 bots, no server. ?dotsPreview=over shows the podium; ?dotsSize=4|6; &n=2..8 seats
 
-const IDS = ['me', 'b1', 'b2', 'b3'];
+const IDS = PREVIEW_IDS.slice(0, Math.min(8, Math.max(2, Number(new URLSearchParams(location.search).get('n')) || 4)));
 /** every box look on show: seat i wears the next design, so all four are on the board */
 const BOXES = GAME_LOOKS.dots?.[0].looks.map((l) => l.id) ?? [];
 const player = (id: string, name: string, bot: boolean): PublicPlayer =>
@@ -32,12 +33,13 @@ const player = (id: string, name: string, bot: boolean): PublicPlayer =>
 const sides = (dv: DotsView, box: number) => dotsBoxLines(dv.size, Math.floor(box / dv.size), box % dv.size).filter((l) => dv.lines[l] !== undefined).length;
 
 function startView(): DotsView {
-  const size = Number(new URLSearchParams(location.search).get('dotsSize')) || 5;
+  // 6 or more seats get at least 6 × 6, as on the server
+  const size = dotsSizeOf(Number(new URLSearchParams(location.search).get('dotsSize')) || 5, IDS.length);
   return {
     size,
     lines: {},
     boxes: {},
-    scores: { me: 0, b1: 0, b2: 0, b3: 0 },
+    scores: Object.fromEntries(IDS.map((id) => [id, 0])),
     turnId: 'me',
     last: null,
   };
@@ -53,7 +55,7 @@ function draw(dv: DotsView, line: number): DotsView {
   closed.forEach((b) => (boxes[b] = pid));
   const scores = { ...dv.scores, [pid]: dv.scores[pid] + closed.length };
   const done = Object.keys(boxes).length === dv.size * dv.size;
-  const turnId = done ? null : closed.length ? pid : IDS[(IDS.indexOf(pid) + 1) % 4];
+  const turnId = done ? null : closed.length ? pid : IDS[(IDS.indexOf(pid) + 1) % IDS.length];
   return {
     ...next,
     boxes,
@@ -94,10 +96,10 @@ export function DotsPreview({ auth }: { auth: Auth }) {
           }
         : async () => null,
   });
-  const players = [player('me', 'Ravi', false), player('b1', 'Priya', true), player('b2', 'Raju', true), player('b3', 'Meera', true)];
+  const players = IDS.map((id, i) => player(id, PREVIEW_NAMES[i], id !== 'me'));
   players.forEach((p, i) => (p.look = { boxes: BOXES[(i + 1) % BOXES.length] }));
   const finished = over || (dv.turnId === null && dv.last !== null);
-  const shown: DotsView = over ? { ...dv, turnId: null, scores: { me: 9, b1: 6, b2: 7, b3: 3 } } : dv;
+  const shown: DotsView = over ? { ...dv, turnId: null, scores: Object.fromEntries(IDS.map((id, i) => [id, [9, 6, 7, 3, 5, 2, 4, 1][i]])) } : dv;
   const best = Math.max(...Object.values(shown.scores));
   const winners = IDS.filter((id) => shown.scores[id] === best);
   const view = {

@@ -94,6 +94,19 @@ const CROWD: Record<number, { at: [number, number][]; s: number }> = {
   4: { at: [[-7, -9], [7, -9], [-7, 2], [7, 2]], s: 0.6 },
 };
 
+/** 5 to 8 on one cell: two rows, the top row takes the odd one */
+function twoRows(n: number, dx: number, y0: number, y1: number): [number, number][] {
+  const top = Math.ceil(n / 2);
+  const row = (k: number, y: number) => Array.from({ length: k }, (_, i): [number, number] => [(i - (k - 1) / 2) * dx, y]);
+  return [...row(top, y0), ...row(n - top, y1)];
+}
+
+/** marks on a cell (one per player, up to 8) and how small */
+const spotsOf = (n: number): { at: [number, number][]; s: number } => (n <= 4 ? { at: SPOTS[Math.max(1, n)], s: 1 } : { at: twoRows(Math.min(8, n), 7.6, 2.6, 9.8), s: 0.7 });
+
+/** jeeps sharing a cell (up to 8) */
+const crowdOf = (n: number): { at: [number, number][]; s: number } => (n <= 4 ? CROWD[Math.max(1, n)] : { at: twoRows(Math.min(8, n), 8.6, -9, 1), s: 0.46 });
+
 const ALL = Array.from({ length: CELLS }, (_, c) => c);
 const PUFFS: [number, number][] = [[-12, -6], [-7, -12], [0, -14], [7, -12], [12, -6], [-10, 3], [10, 3]];
 
@@ -269,9 +282,9 @@ export function KhazanaMap(p: KhazanaMapProps) {
         {[...byCell.entries()].map(([cell, ks]) => {
           const [x, y] = pt(cell);
           const sorted = [...ks].sort((a, b) => seatOf(a.playerId) - seatOf(b.playerId));
-          const spots = SPOTS[Math.min(4, sorted.length)];
-          return sorted.slice(0, 4).map((k, i) => (
-            <g key={markKey(k)} transform={`translate(${(x + spots[i][0]).toFixed(1)} ${(y + spots[i][1]).toFixed(1)})`}>
+          const spots = spotsOf(sorted.length);
+          return sorted.slice(0, 8).map((k, i) => (
+            <g key={markKey(k)} transform={`translate(${(x + spots.at[i][0]).toFixed(1)} ${(y + spots.at[i][1]).toFixed(1)})${spots.s === 1 ? '' : ` scale(${spots.s})`}`}>
               <g className={cx('kz-mark', k.kind, !first.current!.has(markKey(k)) && 'drop')}>{k.kind === 'yes' ? <Disc color={p.colorOf(k.playerId)} /> : <Cube color={p.colorOf(k.playerId)} />}</g>
             </g>
           ));
@@ -287,7 +300,7 @@ export function KhazanaMap(p: KhazanaMapProps) {
           const at = jeepAt[id];
           if (at === undefined || !inCrop.has(at)) return null;
           const here = crowd.get(at) ?? [id];
-          const c = CROWD[Math.min(4, here.length)];
+          const c = crowdOf(here.length);
           const [ox, oy] = c.at[Math.max(0, here.indexOf(id))] ?? [0, -4];
           const [x, y] = pt(at);
           const stuck = p.stuck?.includes(id) ?? false;

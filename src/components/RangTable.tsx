@@ -30,6 +30,7 @@ import { BUBBLE_MS, plural } from '../lib/common';
 import { watchNoteFor } from '../lib/watchNote';
 import { useOverHold } from '../lib/overHold';
 import { payersOf, selfIdOf, selfLevelOf, selfResultOf } from '../lib/seats';
+import '../styles/card-seats.css';
 
 const MIN_SLICE = 28;
 const RATIO = 1.4;
@@ -730,7 +731,7 @@ function RangTableInner({ view, actions, bubbles, auth }: TableProps) {
       </header>
       <LiveVoiceNotice />
 
-      <section className="seats">
+      <section className="seats" data-n={opponents.length}>
         {opponents.map((p) => {
           const a = acts[p.id];
           return (

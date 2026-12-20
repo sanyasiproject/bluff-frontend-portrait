@@ -6,7 +6,7 @@ import { PREVIEW_IDS, previewActions, previewView } from '../previewKit';
 import { WordHuntTable } from './WordHuntTable';
 
 // Dev only (?wordhuntPreview=1): a local Word Grid Hunt against 2 bots on a fixed grid with a tiny demo word list
-// (=reveal starts at a round end, =over the podium, =5 a 5×5 grid). The real dictionary lives on the server.
+// (=reveal starts at a round end, =over the podium, =5 a 5×5 grid, &n=2..8 seats). The real dictionary lives on the server.
 // &look=classic|wood|kagaz|neon is my tile design; &look=cycle shows the next one every 4 s
 
 let query = '';
@@ -59,7 +59,7 @@ function round(s: Sim | null, r: number): Sim {
   const n = arg() === '5' ? 5 : 4;
   const grid = n === 5 ? GRID5 : GRID4;
   const minLen = n === 5 ? 4 : 3;
-  const ids = PREVIEW_IDS.slice(0, 3);
+  const ids = PREVIEW_IDS.slice(0, Math.min(8, Math.max(2, Number(new URLSearchParams(query).get('n')) || 3)));
   const now = Date.now();
   const solvable = WORDS.filter((w) => w.length >= minLen && find(grid, n, w));
   return {

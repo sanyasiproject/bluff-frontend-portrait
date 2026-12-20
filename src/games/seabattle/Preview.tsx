@@ -47,10 +47,11 @@ function overShots(fleet: SeaShip[], won: boolean): number[] {
   return shots;
 }
 const OVER_WINNER = 'b2';
-const OVER_PLACES: Record<string, number> = { b2: 1, me: 2, b1: 3, b3: 4 };
+const OVER_PLACES: Record<string, number> = { b2: 1, me: 2, b1: 3, b3: 4, b4: 5, b5: 6, b6: 7, b7: 8 };
 
 function start(): Sim {
-  const n = arg() === '2' ? 2 : 4;
+  // &n=2..8 seats (4 by default)
+  const n = arg() === '2' ? 2 : Math.min(8, Math.max(2, Number(new URLSearchParams(query).get('n')) || 4));
   const ids = PREVIEW_IDS.slice(0, n);
   const fleets = Object.fromEntries(ids.map((id) => [id, seaRandomFleet()]));
   const battle = arg() === 'battle' || arg() === 'over';

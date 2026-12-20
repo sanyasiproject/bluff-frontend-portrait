@@ -31,6 +31,7 @@ import { BUBBLE_MS, plural } from '../lib/common';
 import { watchNoteFor } from '../lib/watchNote';
 import { useOverHold } from '../lib/overHold';
 import { payersOf, selfIdOf, selfLevelOf, selfResultOf } from '../lib/seats';
+import '../styles/card-seats.css';
 
 /** "7♠", "10♥" */
 const short = (c: Card) => `${c.rank}${SUIT_SYMBOL[c.suit]}`;
@@ -445,7 +446,7 @@ export function Crazy7Table({ view, actions, bubbles, auth }: { view: RoomView; 
       </header>
       <LiveVoiceNotice />
 
-      <section className="seats">
+      <section className="seats" data-n={opponents.length}>
         {opponents.map((p) => (
           <Seat
             key={p.id}

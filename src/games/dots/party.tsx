@@ -5,7 +5,7 @@ import { compactCoins } from '../../lib/coins';
 import { confettiAt } from '../../lib/motion';
 import { sfx, unlockAudio } from '../../lib/sounds';
 import { isSoundOn, setSoundOn, unlockSpeech } from '../../lib/speech';
-import { PARTY_COLORS, type RoomView } from '../../types';
+import { PARTY_COLORS_8, type RoomView } from '../../types';
 import type { Actions, ChatBubble } from '../../useBluff';
 import type { Auth } from '../../useAuth';
 import { GameOver } from '../../components/Overlays';
@@ -26,8 +26,8 @@ export function partyOrder(view: RoomView, keys?: string[]): string[] {
   const room = [...view.players, ...view.leftPlayers].map((p) => p.id);
   return keys && keys.length > 0 ? keys : room;
 }
-/** a player's colour from their seat */
-export const partyColor = (order: string[], id: string | null | undefined): string => PARTY_COLORS[Math.max(0, order.indexOf(id ?? '')) % PARTY_COLORS.length];
+/** a player's colour from their seat: PARTY_COLORS, then purple, orange, pink and white for seats 5 to 8 */
+export const partyColor = (order: string[], id: string | null | undefined): string => PARTY_COLORS_8[Math.max(0, order.indexOf(id ?? '')) % PARTY_COLORS_8.length];
 /** the first letter of a name, for boxes and blobs */
 export const initialOf = (name: string): string => (Array.from(name.trim())[0] ?? '?').toUpperCase();
 
@@ -230,7 +230,7 @@ export function PartyEnd({
   );
 }
 
-/** every player's chip in one row above the board, in seat order */
+/** every player's chip above the board, in seat order: one row up to 5, two rows for 6 to 8 (pgames.css, data-n) */
 export function PartyChips({
   t,
   view,
@@ -258,11 +258,11 @@ export function PartyChips({
   /** each player's colour name for the "you are" tags (default: the seat colour's name) */
   nameOf?: (id: string) => string | undefined;
 }) {
-  const ids = order.filter((id) => view.players.some((p) => p.id === id)).slice(0, 4);
+  const ids = order.filter((id) => view.players.some((p) => p.id === id)).slice(0, 8);
   const mine = view.players.some((p) => p.id === view.meId) ? colorOf(view.meId) : null;
   const myIcon = iconOf?.(view.meId) ?? (mine ? <ColorDot color={mine} /> : null);
   return (
-    <div className="pg-chips" data-n={ids.length}>
+    <div className="pg-chips pg-seats" data-n={ids.length}>
       {mine && <YouAreBanner color={mine} name={nameOf?.(view.meId) ?? colorName(mine)} icon={myIcon} playing={t.playing} />}
       {ids.map((id) => (
         <PartySeat

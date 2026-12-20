@@ -1,12 +1,20 @@
 import { dartScore, type DartThrow, type DartsView } from '../../types';
+import { PREVIEW_IDS } from '../previewKit';
 
 // Dev only: the server's Darts rules for the preview: rounds from the same first seat, hitting zero waits for the round,
 // same-round finishers have a bull-off (one dart each, closest places higher, exact ties throw again)
 
-export const IDS = ['me', 'b1', 'b2', 'b3'];
+/** the address the page opened with: the app may tidy the address bar before this chunk loads */
+export const startQuery = () => new URLSearchParams(new URL((performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.name ?? location.href).search);
+
+/** &n=2..8 seats (4 by default) */
+export const IDS = PREVIEW_IDS.slice(0, Math.min(8, Math.max(2, Number(startQuery().get('n')) || 4)));
+
+/** the seats past the first four: some points left, still throwing */
+const extraLeft = () => Object.fromEntries(IDS.slice(4).map((id, i) => [id, 90 + i * 17]));
 
 export function startView(perTurn: number): DartsView {
-  return { start: 301, perTurn, round: 1, waiting: [], bullOff: null, left: { me: 301, b1: 301, b2: 301, b3: 301 }, turnId: 'me', thrown: [], turnStart: 301, last: null, places: {} };
+  return { start: 301, perTurn, round: 1, waiting: [], bullOff: null, left: Object.fromEntries(IDS.map((id) => [id, 301])), turnId: 'me', thrown: [], turnStart: 301, last: null, places: {} };
 }
 
 /** a bull-off in progress: Priya and Meera have thrown, my dart decides it (Raju plays on for 4th) */
@@ -19,7 +27,7 @@ export function bullOffView(): DartsView {
     round: 7,
     waiting: [],
     bullOff: { ids: ['b1', 'b3', 'me'], thrown: [b1, b3], place: 1, round: 1 },
-    left: { me: 0, b1: 0, b2: 64, b3: 0 },
+    left: { me: 0, b1: 0, b2: 64, b3: 0, ...extraLeft() },
     turnId: 'me',
     thrown: [],
     turnStart: 0,

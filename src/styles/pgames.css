@@ -146,6 +146,10 @@
 .pg-podium .ld-recap p.label {
   margin: 0;
 }
+/* 5 to 8 players: the places after 4th, close together */
+.pg-podium p.pg-rest + p.pg-rest {
+  margin-top: -6px;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .pg-table *,
@@ -308,11 +312,11 @@
   }
 }
 
-/* the play surface: square, the full column width, shrinking only on very short screens */
+/* the play surface: square, the full column width, shrinking only on very short screens; --pg-rows: the second chip row at 6 to 8 seats */
 .pg-stage {
   position: relative;
   flex: none;
-  width: min(calc(100% - 12px), calc(100dvh - 330px));
+  width: min(calc(100% - 12px), calc(100dvh - 330px - var(--pg-rows, 0px)));
   min-width: min(260px, 100%);
   aspect-ratio: 1;
   margin: 0 auto;
@@ -358,3 +362,45 @@
 .pg-chips[data-n='4'] .pc-tag.mine .pc-icon,
 .pg-chips[data-n='3'] .pc-tag.mine .pc-icon { display: none; }
 .pg-chips .pc-tag.mine b { white-space: normal; text-align: center; line-height: 1.1; }
+
+/* ---------- 5 to 8 seats (PartyChips, .pg-seats): 5 in one row of small chips, 6 to 8 in two centred rows (3 + 3, 4 + 3, 4 + 4) ---------- */
+.pg-seats[data-n='5'] {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px 4px 0;
+}
+.pg-seats:is([data-n='6'], [data-n='7'], [data-n='8']) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px 4px;
+  padding: 2px 4px 0;
+}
+.pg-seats[data-n='6'] > .seat.pg-chip {
+  flex: 0 0 calc((100% - 8px) / 3);
+}
+.pg-seats:is([data-n='7'], [data-n='8']) > .seat.pg-chip {
+  flex: 0 0 calc((100% - 12px) / 4);
+}
+.pg-table .pg-seats:is([data-n='5'], [data-n='6'], [data-n='7'], [data-n='8']) .seat.pg-chip {
+  gap: 1px;
+  padding: 4px 2px 3px;
+  border-radius: 13px;
+}
+.pg-table .pg-seats:is([data-n='5'], [data-n='6'], [data-n='7'], [data-n='8']) .seat.pg-chip .avatar {
+  width: 32px;
+  height: 32px;
+}
+.pg-table .pg-seats:is([data-n='5'], [data-n='6'], [data-n='7'], [data-n='8']) .seat.pg-chip .seat-name {
+  font-size: 11px;
+}
+.pg-seats:is([data-n='5'], [data-n='6'], [data-n='7'], [data-n='8']) .pg-num {
+  font-size: 17px;
+}
+.pg-seats:is([data-n='5'], [data-n='6'], [data-n='7'], [data-n='8']) .pc-tag.mine .pc-icon {
+  display: none;
+}
+/* the board gives the second chip row its height */
+.pg-table:has(.pg-seats:is([data-n='6'], [data-n='7'], [data-n='8'])) {
+  --pg-rows: 70px;
+}

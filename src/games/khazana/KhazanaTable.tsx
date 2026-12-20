@@ -6,7 +6,7 @@ import { sfx, unlockAudio } from '../../lib/sounds';
 import { useTapAgainToPlace } from '../../lib/tapPlace';
 import { useOnChange } from '../../components/tableParts';
 import { useTurnEndsAt } from '../../components/TurnTimer';
-import { KHAZANA_DRIVE, KHAZANA_REACH, PARTY_COLORS, type KhazanaMoveInput, type KhazanaView } from '../../types';
+import { KHAZANA_DRIVE, KHAZANA_REACH, PARTY_COLORS_8, type KhazanaMoveInput, type KhazanaView } from '../../types';
 import type { PluggedTableProps } from '../registry';
 import { PartyChips, PartyEnd, PartyStrip, PartyTopbar, usePartyTable, type PartyToast } from '../dots/party';
 import { CellCard, JeepIcon, Legend, MarkIcon, TipCard } from './bits';
@@ -33,7 +33,7 @@ function KhazanaInner({ view, actions, bubbles, auth, kv }: PluggedTableProps & 
   const later = useTimeouts();
   const t = usePartyTable(view);
   const order = kv.seats;
-  const colorOf = (id: string | null | undefined) => PARTY_COLORS[Math.max(0, order.indexOf(id ?? '')) % PARTY_COLORS.length];
+  const colorOf = (id: string | null | undefined) => PARTY_COLORS_8[Math.max(0, order.indexOf(id ?? '')) % PARTY_COLORS_8.length];
   const turnEndsAt = useTurnEndsAt(view);
   const meId = view.meId;
   const stuck = kv.stuck ?? [];
@@ -78,6 +78,8 @@ function KhazanaInner({ view, actions, bubbles, auth, kv }: PluggedTableProps & 
   const leakSet = useMemo(() => new Set(leaking ? leakCells(kv, allows, meId) : []), [leaking, kv.marks, allows, meId]);
   const possible = useMemo(() => (kv.possible ? new Set(kv.possible) : null), [kv.possible]);
   const rivals = order.filter((id) => id !== meId && kv.jeeps[id] !== undefined);
+  // 6 to 8 at the table: the ask chips and Dig take two rows
+  const manyRivals = rivals.length >= 5;
   const far = acting && sel !== null && dist(from, sel) > KHAZANA_REACH;
   const spots = far && sel !== null && dist(myJeep, sel) <= KHAZANA_DRIVE + KHAZANA_REACH ? spotsFor(myJeep, sel) : [];
   const spotSet = driving ? driveSet : spots.length ? new Set(spots) : undefined;
@@ -221,7 +223,8 @@ function KhazanaInner({ view, actions, bubbles, auth, kv }: PluggedTableProps & 
   } else if (leaking) {
     body = (
       <>
-        {sel !== null ? cellCard(sel) : <p className="kz-hint">Your tip rules out the glowing cells. Pick one for your no cube</p>}
+        {/* 6 to 8 at the table: the status line above the map already says what to do */}
+        {manyRivals ? null : sel !== null ? cellCard(sel) : <p className="kz-hint">Your tip rules out the glowing cells. Pick one for your no cube</p>}
         <button type="button" className="btn primary block kz-go" disabled={sel === null || !!leakWhy || t.busy} onClick={() => sel !== null && leak(sel)}>
           Place my no cube here
           {leakWhy && <small className="kz-why">{leakWhy}</small>}
@@ -231,7 +234,8 @@ function KhazanaInner({ view, actions, bubbles, auth, kv }: PluggedTableProps & 
   } else if (acting) {
     body = (
       <>
-        {sel === null ? <p className="kz-hint">{driving ? 'Tap a dashed cell to drive there' : plan !== null ? 'Tap a cell near your jeep. Tap the faded jeep to stay put' : 'Tap a cell within 2 steps of your jeep'}</p> : cellCard(sel)}
+        {/* 5 or more rivals: their ask chips take two rows, so the picked cell's card gives way (Dig still says why not) */}
+        {sel === null ? <p className="kz-hint">{driving ? 'Tap a dashed cell to drive there' : plan !== null ? 'Tap a cell near your jeep. Tap the faded jeep to stay put' : 'Tap a cell within 2 steps of your jeep'}</p> : manyRivals && !far ? null : cellCard(sel)}
         {sel === null && (
           <div className="kz-drive-row">
             <button type="button" className={cx('kz-mini', driving && 'on')} aria-pressed={driving} onClick={() => setDriving(!driving)}>
@@ -251,7 +255,7 @@ function KhazanaInner({ view, actions, bubbles, auth, kv }: PluggedTableProps & 
           </button>
         )}
         {sel !== null && !far && (
-          <div className="kz-arow">
+          <div className={cx('kz-arow', manyRivals && 'kz-arow-many')} style={{ '--kz-cols': Math.min(4, Math.ceil((rivals.length + 1) / 2)) } as CSSProperties}>
             {rivals.map((id) => {
               const done = !!markOf(kv, id, sel);
               return (

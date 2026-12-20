@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { PRESET_NAME_MAX, PRESETS_PER_GAME, gameInfo, type RoomPreset, type RoomView } from '../types';
+import { PRESET_NAME_MAX, PRESETS_PER_GAME, gameInfo, seatLimitOf, seatRulesOf, type RoomPreset, type RoomView } from '../types';
 import type { Auth } from '../useAuth';
 import type { Actions } from '../useBluff';
 import { deletePreset, listPresets, savePreset } from '../lib/presets';
@@ -80,8 +80,8 @@ function PresetsSheet({ view, actions, auth, onClose }: { view: RoomView; action
   useEffect(() => void run(() => listPresets(token, game)), [token, game]);
   const load = async (p: RoomPreset) => {
     await actions.setConfig(p.config);
-    // seat the preset's bots in free seats
-    const free = Math.max(0, gameInfo(p.game).maxPlayers - view.players.length);
+    // seat the preset's bots in free seats (the table's seats: up to 8 casual, 5 ranked or Pair up)
+    const free = Math.max(0, seatLimitOf(p.game, seatRulesOf(p.config, !!view.cupMatch)) - view.players.length);
     for (let i = bots; i < Math.min(p.bots, bots + free); i++) await actions.addBot();
     actions.toast(`⭐ Loaded ${p.name}`);
     onClose();

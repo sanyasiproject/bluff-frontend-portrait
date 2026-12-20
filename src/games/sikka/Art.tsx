@@ -69,11 +69,21 @@ export function SikkaDefs({ id, palette }: { id: string; palette: readonly strin
   );
 }
 
+// seats 5 to 8: triangle, square, ring, three bars
+const MORE_MARKS = [
+  'M0 -0.16L0.15 0.11L-0.15 0.11Z',
+  'M-0.11 -0.11h0.22v0.22h-0.22Z',
+  'M-0.15 0a0.15 0.15 0 1 0 0.3 0a0.15 0.15 0 1 0 -0.3 0ZM-0.07 0a0.07 0.07 0 1 1 0.14 0a0.07 0.07 0 1 1 -0.14 0Z',
+  'M-0.14 -0.11h0.28v0.055h-0.28ZM-0.14 -0.0275h0.28v0.055h-0.28ZM-0.14 0.055h0.28v0.055h-0.28Z',
+];
+
 /** a small raised mark per colour, so colours also differ by shape */
 function Mark({ i }: { i: number }) {
-  const k = i % 4;
+  const k = i % 8;
   const d =
-    k === 0
+    k >= 4
+      ? MORE_MARKS[k - 4]
+      : k === 0
       ? 'M0 -0.16a0.06 0.06 0 1 1 0 0.12a0.06 0.06 0 1 1 0 -0.12ZM0 0.04a0.06 0.06 0 1 1 0 0.12a0.06 0.06 0 1 1 0 -0.12ZM-0.16 0a0.06 0.06 0 1 1 0.12 0a0.06 0.06 0 1 1 -0.12 0ZM0.04 0a0.06 0.06 0 1 1 0.12 0a0.06 0.06 0 1 1 -0.12 0Z'
       : k === 1
         ? 'M0 -0.17L0.045 -0.055L0.165 -0.052L0.07 0.022L0.103 0.14L0 0.07L-0.103 0.14L-0.07 0.022L-0.165 -0.052L-0.045 -0.055Z'

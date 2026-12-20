@@ -138,7 +138,7 @@ function DotsInner({ view, actions, bubbles, auth, dv }: PluggedTableProps & { d
         </div>
       </div>
 
-      <div className="pg-foot db-scores" aria-label={`${closed} of ${total} boxes closed`}>
+      <div className="pg-foot db-scores" data-n={order.length} aria-label={`${closed} of ${total} boxes closed`}>
         {order.map((id) => {
           const n = dv.scores[id] ?? 0;
           return (

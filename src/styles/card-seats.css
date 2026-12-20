@@ -1,0 +1,123 @@
+/* ---------- card tables with 6 to 8 players (5 to 7 others; a watcher sees all 8): small seats in one row of 5, or rows of 3 + 3 and 4 + 3 / 4 + 4, so the pile and my hand keep their room ---------- */
+
+.table .seats:is([data-n='5'], [data-n='6'], [data-n='7'], [data-n='8']) {
+  gap: 6px 5px;
+  padding: 6px 8px 2px;
+}
+
+/* 5 others: one row, the seats shrink to fit a narrow phone */
+.table .seats[data-n='5'] {
+  flex-wrap: nowrap;
+}
+
+/* 6 others: 3 + 3 */
+.table .seats[data-n='6'] {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 224px;
+  margin-inline: auto;
+}
+
+/* 7 others: 4 + 3; a watcher's 8: 4 + 4 */
+.table .seats:is([data-n='7'], [data-n='8']) {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 295px;
+  margin-inline: auto;
+}
+
+.table .seats:is([data-n='5'], [data-n='6'], [data-n='7'], [data-n='8']) > .seat {
+  flex: 0 1 66px;
+  min-width: 0;
+  gap: 2px;
+  padding: 5px 2px 4px;
+  border-radius: 12px;
+}
+
+.table .seats:is([data-n='5'], [data-n='6'], [data-n='7'], [data-n='8']) > .seat .avatar {
+  width: 28px;
+  height: 28px;
+  font-size: 13px;
+}
+
+.table .seats:is([data-n='5'], [data-n='6'], [data-n='7'], [data-n='8']) .seat-name {
+  font-size: 11px;
+}
+
+.table .seats:is([data-n='5'], [data-n='6'], [data-n='7'], [data-n='8']) .seat-count {
+  gap: 3px;
+  font-size: 11px;
+}
+
+.table .seats:is([data-n='5'], [data-n='6'], [data-n='7'], [data-n='8']) :is(.seat-action, .c7-tag) {
+  font-size: 10px;
+}
+
+/* short phones: the seats lie on their side in rows of 3 + 2, 3 + 3, 4 + 3 or 4 + 4 (avatar beside the name and card count, tags under them),
+   the hand gives up a little height and the rules line goes (the menu has it), so the pile and my hand still fit */
+@media (max-height: 700px) {
+  .table .seats:is([data-n='5'], [data-n='6']) {
+    flex-wrap: wrap;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 242px;
+    margin-inline: auto;
+  }
+
+  .table .seats:is([data-n='7'], [data-n='8']) {
+    max-width: 320px;
+  }
+
+  .table .seats:is([data-n='5'], [data-n='6'], [data-n='7'], [data-n='8']) > .seat {
+    display: grid;
+    flex: 0 1 72px;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-auto-flow: row dense;
+    align-items: center;
+    justify-items: start;
+    gap: 0 3px;
+    padding: 3px 4px 4px;
+  }
+
+  .table .seats:is([data-n='5'], [data-n='6'], [data-n='7'], [data-n='8']) > .seat > .avatar {
+    grid-row: 1 / span 2;
+    grid-column: 1;
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+  }
+
+  .table .seats:is([data-n='5'], [data-n='6'], [data-n='7'], [data-n='8']) > .seat > :is(.seat-name, .seat-count) {
+    grid-column: 2;
+    line-height: 1.15;
+  }
+
+  .table .seats:is([data-n='5'], [data-n='6'], [data-n='7'], [data-n='8']) > .seat > :is(.seat-action, .c7-tag) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    line-height: 1.15;
+  }
+
+  /* "next" sits beside the tag before it (Rang: the played card's chip, which says it all without its word) */
+  .table .seats:is([data-n='5'], [data-n='6'], [data-n='7'], [data-n='8']) > .seat > .c7-tag.next {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .table .seats:is([data-n='5'], [data-n='6'], [data-n='7'], [data-n='8']) > .seat > .seat-action:has(+ .rg-chip) {
+    display: none;
+  }
+
+  .table .seats:is([data-n='5'], [data-n='6'], [data-n='7'], [data-n='8']) > .seat > .rg-chip {
+    grid-column: 1;
+    justify-self: center;
+  }
+
+  .table:has(> .seats:is([data-n='5'], [data-n='6'], [data-n='7'], [data-n='8'])) .hand-area {
+    min-height: 130px;
+  }
+
+  .table:has(> .seats:is([data-n='5'], [data-n='6'], [data-n='7'], [data-n='8'])) .c7-rules-chip {
+    display: none;
+  }
+}

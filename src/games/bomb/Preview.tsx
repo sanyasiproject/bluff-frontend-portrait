@@ -5,7 +5,7 @@ import { PREVIEW_IDS, previewActions, previewView } from '../previewKit';
 import { BOMB_LOOKS } from './BombArt';
 import { BombTable } from './BombTable';
 
-// Dev only (?bombPreview=1): a local Bomb Pass against 3 bots (=2 for two players, =over for the podium).
+// Dev only (?bombPreview=1): a local Bomb Pass against 3 bots (=2 for two players, =over for the podium, &n=2..8 seats).
 // The fuse here is short so a BOOM comes quickly. Every seat has a different bomb design, worn by the bomb while they hold it
 // (&look=1..3 turns which one is mine)
 
@@ -60,7 +60,7 @@ interface Sim {
 }
 
 function startSim(): Sim {
-  const n = arg() === '2' ? 2 : 4;
+  const n = Math.min(8, Math.max(2, Number(new URLSearchParams(query).get('n')) || (arg() === '2' ? 2 : 4)));
   const ids = PREVIEW_IDS.slice(0, n);
   const [task, answer] = makeTask();
   const now = Date.now();

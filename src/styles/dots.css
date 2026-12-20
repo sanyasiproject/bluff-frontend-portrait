@@ -152,6 +152,23 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 5px;
 }
+/* 5 to 8 seats: two columns of short rows (no bar), as tall as four rows */
+.db-scores:is([data-n='5'], [data-n='6'], [data-n='7'], [data-n='8']) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 6px;
+}
+.db-scores:is([data-n='5'], [data-n='6'], [data-n='7'], [data-n='8']) .db-score {
+  grid-template-columns: 16px minmax(0, 1fr) 22px;
+  gap: 6px;
+  padding: 2px 8px;
+  font-size: 12px;
+}
+.db-scores:is([data-n='5'], [data-n='6'], [data-n='7'], [data-n='8']) .db-score-track {
+  display: none;
+}
+.db-scores:is([data-n='5'], [data-n='6'], [data-n='7'], [data-n='8']) .db-left {
+  grid-column: 1 / -1;
+}
 .db-score {
   display: grid;
   grid-template-columns: 18px minmax(0, 64px) minmax(0, 1fr) 28px;

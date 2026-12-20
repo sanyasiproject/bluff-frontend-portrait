@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTimeouts } from '../../lib/useTimeouts';
 import { useBack } from '../../lib/back';
 import { cx } from '../../lib/cards';
@@ -215,9 +215,12 @@ function SnakesInner({ view, actions, bubbles, auth, sv }: PluggedTableProps & {
   const meIdx = Math.max(0, sv.seats.findIndex((s) => s.playerId === view.meId));
   const n = sv.seats.length;
   const corners: (SnakesView['seats'][number] | undefined)[] = [undefined, undefined, undefined, undefined];
-  sv.seats.forEach((s, j) => (corners[(CORNERS[n] ?? CORNERS[4])[(j - meIdx + n) % n]] = s));
-  const seatChip = (corner: number) => {
-    const s = corners[corner];
+  // 5 to 8 seats: no corner seats; every chip in two rows over the board, mine first, then in turn order
+  const many = n > 4;
+  if (!many) sv.seats.forEach((s, j) => (corners[(CORNERS[n] ?? CORNERS[4])[(j - meIdx + n) % n]] = s));
+  const inTurn = many ? Array.from({ length: n }, (_, k) => sv.seats[(meIdx + k) % n]) : [];
+  const seatChip = (corner: number) => chipOf(corners[corner]);
+  function chipOf(s: SnakesView['seats'][number] | undefined) {
     const p = s ? view.players.find((x) => x.id === s.playerId) : undefined;
     if (!s || !p) return <div className="ld-seat-empty" />;
     return (
@@ -248,7 +251,7 @@ function SnakesInner({ view, actions, bubbles, auth, sv }: PluggedTableProps & {
         }}
       />
     );
-  };
+  }
 
   // the dice keeps one spot under the board; its ring and name show whose turn it is
   const diceSeat = sv.seats.find((s) => s.playerId === diceBy.current) ?? null;
@@ -265,7 +268,7 @@ function SnakesInner({ view, actions, bubbles, auth, sv }: PluggedTableProps & {
   const rulesLine = [sv.rules.exact ? 'Exact 100' : 'Any roll wins', sv.rules.six ? '6 to start' : null, sv.rules.bite ? 'Bite on' : null].filter(Boolean).join(' · ');
 
   return (
-    <main className="table ld-table sn-table">
+    <main className={cx('table ld-table sn-table', many && 'sn-many')}>
       <header className="topbar">
         <span className="code-chip">{view.code}</span>
         <span className="c7-chip ld-game-chip">
@@ -291,6 +294,13 @@ function SnakesInner({ view, actions, bubbles, auth, sv }: PluggedTableProps & {
       </header>
       <LiveVoiceNotice />
 
+      {many && (
+        <div className="sn-chips" data-n={n}>
+          {inTurn.map((s) => (
+            <Fragment key={s.playerId}>{chipOf(s)}</Fragment>
+          ))}
+        </div>
+      )}
       <div className="ld-row ld-row-top">
         {seatChip(0)}
         <div className="ld-mid">{banner}</div>

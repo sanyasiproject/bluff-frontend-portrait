@@ -5,12 +5,16 @@ import { dotsLineAt, dotsLineCount, type DotsView } from '../../types';
 // The Dots and Boxes page: flat graph paper, big dots, marker lines in each player's colour, closed boxes with the owner's icon.
 // Tap near a gap or drag from dot to dot: the nearest free line previews and is drawn when you let go
 
-/** each seat's box icon (unit box, centre 0,0): star, heart, diamond, triangle */
+/** each seat's box icon (unit box, centre 0,0): star, heart, diamond, triangle; seats 5 to 8 square, plus, hexagon, ring */
 const ICONS = [
   'M0 -1 L0.24 -0.33 L0.95 -0.31 L0.39 0.13 L0.59 0.81 L0 0.41 L-0.59 0.81 L-0.39 0.13 L-0.95 -0.31 L-0.24 -0.33Z',
   'M0 0.88 C-1.25 0.05 -0.95 -1.05 0 -0.42 C0.95 -1.05 1.25 0.05 0 0.88Z',
   'M0 -1 L0.78 0 L0 1 L-0.78 0Z',
   'M0 -0.92 L0.92 0.72 L-0.92 0.72Z',
+  'M-0.72 -0.72 H0.72 V0.72 H-0.72Z',
+  'M-0.28 -0.9 H0.28 V-0.28 H0.9 V0.28 H0.28 V0.9 H-0.28 V0.28 H-0.9 V-0.28 H-0.28Z',
+  'M0 -0.95 L0.82 -0.47 L0.82 0.47 L0 0.95 L-0.82 0.47 L-0.82 -0.47Z',
+  'M-0.86 0 A0.86 0.86 0 1 0 0.86 0 A0.86 0.86 0 1 0 -0.86 0Z M-0.4 0 A0.4 0.4 0 1 1 0.4 0 A0.4 0.4 0 1 1 -0.4 0Z',
 ];
 export const iconPath = (i: number) => ICONS[((i % ICONS.length) + ICONS.length) % ICONS.length];
 

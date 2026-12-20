@@ -11,12 +11,12 @@ import { Ball, BingoGrid, BingoLetters } from './Grid';
 
 // Bingo table parts: the seat chips (avatar, name, letters), the caller's bar, everyone's tickets at the end
 
-/** every seated player's chip in one row; ready ticks in setup, B-I-N-G-O letters in play */
+/** every seated player's chip: one row up to 5, two rows for 6 to 8; ready ticks in setup, B-I-N-G-O letters in play */
 export function BingoChips({ t, view, bv, bubbles }: { t: PartyTable; view: RoomView; bv: BingoView; bubbles: ChatBubble[] }) {
   const ids = bv.seats.filter((id) => view.players.some((p) => p.id === id));
   const setup = bv.phase === 'setup';
   return (
-    <div className="bg-chips" data-n={Math.min(ids.length, 6)}>
+    <div className="bg-chips" data-n={Math.min(ids.length, 8)}>
       {ids.map((id) => {
         const p = view.players.find((x) => x.id === id)!;
         const turn = bv.phase === 'play' && bv.turnId === id;

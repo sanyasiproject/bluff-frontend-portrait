@@ -1,11 +1,21 @@
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { cx } from '../lib/cards';
-import { PARTY_COLORS } from '../types';
+import { PARTY_COLORS, PARTY_COLORS_8 } from '../types';
 import '../styles/player-color.css';
 
 // Who is which colour: the colour band and piece icon on a seat, my "You · Red" chip and the "You are Red" banner
 
-const PARTY_NAMES: Record<string, string> = { [PARTY_COLORS[0]]: 'Red', [PARTY_COLORS[1]]: 'Blue', [PARTY_COLORS[2]]: 'Green', [PARTY_COLORS[3]]: 'Yellow' };
+const PARTY_NAMES: Record<string, string> = {
+  [PARTY_COLORS[0]]: 'Red',
+  [PARTY_COLORS[1]]: 'Blue',
+  [PARTY_COLORS[2]]: 'Green',
+  [PARTY_COLORS[3]]: 'Yellow',
+  // seats 5 to 8
+  [PARTY_COLORS_8[4]]: 'Purple',
+  [PARTY_COLORS_8[5]]: 'Orange',
+  [PARTY_COLORS_8[6]]: 'Pink',
+  [PARTY_COLORS_8[7]]: 'White',
+};
 
 /** a colour's name: a Ludo colour key or a party colour */
 export const colorName = (color: string): string => PARTY_NAMES[color] ?? (color ? color[0].toUpperCase() + color.slice(1) : '');

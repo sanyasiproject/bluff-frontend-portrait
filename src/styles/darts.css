@@ -3,6 +3,20 @@
 .dt-stage {
   touch-action: none;
 }
+/* 6 to 8 seats: the board also makes room for the chalkboard under it */
+.pg-table:has(.pg-seats:is([data-n='6'], [data-n='7'], [data-n='8'])) .dt-stage {
+  width: min(calc(100% - 12px), calc(100dvh - 370px - var(--pg-rows, 0px)));
+  min-width: min(236px, 100%);
+}
+/* short phones with 6 to 8: the rules reminder line goes (the rules sheet has it) */
+@media (max-height: 700px) {
+  .dt-table:has(.pg-seats:is([data-n='6'], [data-n='7'], [data-n='8'])) .pg-rules-line {
+    display: none;
+  }
+  .pg-table:has(.pg-seats:is([data-n='6'], [data-n='7'], [data-n='8'])) .dt-stage {
+    min-width: min(228px, 100%);
+  }
+}
 /* the cabinet: dark wood with a soft spotlight from above */
 .dt-cabinet {
   position: absolute;
@@ -461,6 +475,18 @@
 /* bull-off: the chalkboard lists the tied players and their distances; the closest gets a gold line */
 .dt-bull {
   gap: 2px;
+}
+/* 6 to 8 seats: the chips already show everyone's points, so the chalkboard keeps only the turn (or the bull-off) */
+.pg-table:has(.pg-seats:is([data-n='6'], [data-n='7'], [data-n='8'])) .dt-chalk {
+  grid-template-columns: minmax(0, 1fr);
+}
+.pg-table:has(.pg-seats:is([data-n='6'], [data-n='7'], [data-n='8'])) .dt-chalk-scores {
+  display: none;
+}
+/* a bull-off of 5 or more: its names in two columns */
+.dt-bull-list:has(> li:nth-child(5)) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 12px;
 }
 .dt-bull-title {
   font-size: 14px;

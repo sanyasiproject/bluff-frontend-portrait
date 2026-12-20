@@ -48,6 +48,7 @@ export function TapuRules() {
         <li>🚫 Gotis can't share a tile or cross the water.</li>
         <li>🪤 If you can't step at the start of your turn, you're out. Trap your rivals!</li>
         <li>🏆 The last one who can still move wins.</li>
+        <li>👥 With 6 or more players the island is 2 tiles bigger each way.</li>
         <li>👆 Tap a tile with footprints to step, then tap any empty tile to sink it.</li>
         <li>👣 The number on each goti and chip is how many steps that player has right now.</li>
       </ul>

@@ -5,7 +5,7 @@ import { confettiAt } from '../../lib/motion';
 import { sfx, unlockAudio } from '../../lib/sounds';
 import { useOnChange } from '../../components/tableParts';
 import { useTurnEndsAt } from '../../components/TurnTimer';
-import { PARTY_COLORS, tapuMoves, tapuSinkable, type TapuMoveInput, type TapuView } from '../../types';
+import { PARTY_COLORS_8, tapuMoves, tapuSinkable, type TapuMoveInput, type TapuView } from '../../types';
 import type { PluggedTableProps } from '../registry';
 import { PartyChips, PartyEnd, PartyStrip, PartyTopbar, usePartyTable, type PartyToast } from '../dots/party';
 import { TapuBoard, TapuGoti, type TapuGone, type TapuTrail } from './Board';
@@ -33,8 +33,8 @@ function TapuInner({ view, actions, bubbles, auth, tv }: PluggedTableProps & { t
   const t = usePartyTable(view);
   const order = tv.seats;
   const seatOf = (id: string | null | undefined) => order.indexOf(id ?? '');
-  const colorOf = (id: string | null | undefined) => PARTY_COLORS[Math.max(0, seatOf(id)) % PARTY_COLORS.length];
-  const colors = order.map((_, i) => PARTY_COLORS[i % PARTY_COLORS.length]);
+  const colorOf = (id: string | null | undefined) => PARTY_COLORS_8[Math.max(0, seatOf(id)) % PARTY_COLORS_8.length];
+  const colors = order.map((_, i) => PARTY_COLORS_8[i % PARTY_COLORS_8.length]);
   // each seat's pawn look, as its player picked it (everyone sees it)
   const looks = tapuLooks(view.players, order);
   const mySeat = seatOf(view.meId);

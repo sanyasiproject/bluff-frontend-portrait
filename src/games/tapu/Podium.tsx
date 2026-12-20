@@ -1,4 +1,4 @@
-import { PARTY_COLORS, type RoomView, type TapuView } from '../../types';
+import { PARTY_COLORS_8, type RoomView, type TapuView } from '../../types';
 import { PartyPodium } from '../dots/PartyPodium';
 import { TapuBoard } from './Board';
 import { tapuLooks } from './pawnArt';
@@ -16,7 +16,7 @@ export function TapuPodium({ view, tv, colorOf, onDone }: { view: RoomView; tv: 
   const sub = (id: string) => (id === tv.winner ? '🏝️ Last one moving' : left(id) ? '🚪 Left the game' : '🌊 Stuck');
   const sunk = tv.tiles.filter((x) => !x).length;
   const firstOut = tv.out[0];
-  const colors = order.map((_, i) => PARTY_COLORS[i % PARTY_COLORS.length]);
+  const colors = order.map((_, i) => PARTY_COLORS_8[i % PARTY_COLORS_8.length]);
   const looks = tapuLooks(view.players, order);
   return (
     <PartyPodium

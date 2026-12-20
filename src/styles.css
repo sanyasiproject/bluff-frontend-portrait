@@ -1919,6 +1919,14 @@ a.btn {
   text-align: center;
 }
 
+.medal.medal-word {
+  width: auto;
+  min-width: 28px;
+  font-size: 12px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
 /* ---------- quick chat, reactions, watch mode, awards ---------- */
 
 .reaction-row {

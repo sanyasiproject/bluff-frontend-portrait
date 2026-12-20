@@ -1,16 +1,21 @@
 import { memo } from 'react';
-import { LUDO_COLOR_HEX, type LudoColor } from '../../types';
+import { LUDO_COLOR_HEX, type LudoColor, type SnakesColor } from '../../types';
 
 // A glossy pawn drawn in SVG: soft shadow, rim, body gradient, head highlight; the style changes the finish
 
-const SHADE: Record<LudoColor, [string, string, string]> = {
+const SHADE: Record<LudoColor | SnakesColor, [string, string, string]> = {
   red: ['#ff9a8f', LUDO_COLOR_HEX.red, '#7f0f0c'],
   green: ['#a5ec9f', LUDO_COLOR_HEX.green, '#185c1b'],
   yellow: ['#fff6a8', '#f4c20d', '#8a6400'],
   blue: ['#9fd2ff', LUDO_COLOR_HEX.blue, '#0b3f85'],
+  // Saanp Seedhi seats 5 to 8
+  purple: ['#e3c6ff', '#a66ee6', '#4a1d80'],
+  orange: ['#ffd59a', '#fb8c00', '#8a4300'],
+  pink: ['#ffc2db', '#ec5f9a', '#7d1d4a'],
+  white: ['#ffffff', '#e0e0e0', '#6f6f6f'],
 };
 
-function GotiSvg({ color, style, id }: { color: LudoColor; style: string; id: string }) {
+function GotiSvg({ color, style, id }: { color: LudoColor | SnakesColor; style: string; id: string }) {
   const [light, mid, dark] = SHADE[color];
   const metal = style === 'metal';
   const gem = style === 'gem';

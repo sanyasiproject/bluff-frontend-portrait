@@ -29,6 +29,8 @@ import {
   RANG_MAX_PICKS,
   RANK_DIVISIONS,
   rankName,
+  seatLimitOf,
+  seatRulesOf,
   SHIELD_MAX_CARDS,
   STAKES,
   stakeLevelOf,
@@ -374,7 +376,7 @@ function PluggedRules({ kind }: { kind: GameKind }) {
 const ChessOptions = lazyRetry(() => import('../games/chess/Options').then((m) => ({ default: m.ChessOptions })));
 const ChessRules = lazyRetry(() => import('../games/chess/Rules').then((m) => ({ default: m.ChessRules })));
 
-/** 5 players + 7 watchers, same limit as the server */
+/** seated players plus watchers (up to 8 seats in a casual room), same limit as the server */
 const ROOM_LIMIT = 12;
 
 const names = (players: PublicPlayer[]) => players.map((p) => p.name).join(', ');
@@ -436,10 +438,11 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
   const meWatching = view.watchers.find((w) => w.id === view.meId);
   // people in live voice, players and watchers
   const liveCount = [...view.players, ...view.watchers].filter((p) => p.live).length;
-  // seats: 5, or fewer when the game allows fewer (Ludo 4)
+  // seats (seatLimitOf): the game's own limit, up to 8 casual, 5 ranked / cup / Pair up, 2v2 4
   // 👥 Pair up: two people to a seat, and the game counts sides
   const pairsLive = pairsOn(view);
-  const maxSeats = Math.min(5, gameInfo(view.config.game).maxPlayers) * (pairsLive ? 2 : 1);
+  const seatLimit = seatLimitOf(view.config.game, seatRulesOf(view.config, !!view.cupMatch));
+  const maxSeats = seatLimit * (pairsLive ? 2 : 1);
   const seatsFull = view.players.length >= maxSeats;
   // back from the lobby leaves the room, like the Leave button
   useBack(() => void actions.leave());
@@ -527,10 +530,12 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
       ? 'Need at least 2 players'
       : seatsNow < info.minPlayers
         ? needsText
-      : pairsLive && view.players.length > info.maxPlayers * 2
+      : pairsLive && view.players.length > seatLimit * 2
         ? 'Too many players for 2 per side'
-      : !pairsLive && view.players.length > info.maxPlayers
-        ? `${info.name} is for up to ${info.maxPlayers} players`
+      : !pairsLive && !teamGame && view.players.length > seatLimit
+        ? ranked
+          ? `Ranked tables are for up to ${seatLimit} players`
+          : `${info.name} is for up to ${seatLimit} players`
       : bots.length === view.players.length
         ? 'Someone has to play with the bots'
       : teamGame && view.players.length !== 4
@@ -1306,7 +1311,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
                   {!viewing.connected && <p className="muted small">They're offline, so they can't be the host right now.</p>}
                   {view.watchers.some((w) => w.id === viewing.id) ? (
                     <button className="btn block" disabled={seatsFull} onClick={() => void actions.setWatching(false, viewing.id)}>
-                      🎮 Move to playing{seatsFull ? ' · all 5 seats taken' : ''}
+                      🎮 Move to playing{seatsFull ? ` · all ${maxSeats} seats taken` : ''}
                     </button>
                   ) : (
                     <button className="btn block" onClick={() => void actions.setWatching(true, viewing.id)}>

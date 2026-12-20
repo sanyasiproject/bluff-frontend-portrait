@@ -330,6 +330,8 @@ export function GameOver({ view, onLobby, onRematch, startLevel, onPickSaza, onS
   const winnersOnly = !!view.teams;
   const medal = (p: PublicPlayer) =>
     won(p.id) ? '🥇' : lost(p.id) || !p.place || winnersOnly ? '🙈' : (['🥇', '🥈', '🥉'][p.place - 1] ?? placeLabel(p.place));
+  // 4th and below show the place as a word, smaller than a medal so it stays on one line
+  const medalWord = (p: PublicPlayer) => !won(p.id) && !lost(p.id) && !winnersOnly && (p.place ?? 0) > 3;
   // still holding cards when it ended: ranked by their value (A 1 … K 13), or Rang card points
   const left = (p: PublicPlayer) => (p.cardCount > 0 && p.handValue !== null ? ` · ${p.handValue} ${view.rang ? 'pts' : 'value'}` : '');
   const label = (p: PublicPlayer) =>
@@ -366,7 +368,7 @@ export function GameOver({ view, onLobby, onRematch, startLevel, onPickSaza, onS
         <ol className="results">
           {ranked.map((p, i) => (
             <li key={p.id} className={cx(lost(p.id) && 'loser', won(p.id) && 'winner')} style={{ '--i': i } as CSSProperties}>
-              <span className="medal">{medal(p)}</span>
+              <span className={cx('medal', medalWord(p) && 'medal-word')}>{medal(p)}</span>
               <span className="grow">
                 <span data-no-translate>{p.name}</span>
                 {p.id === view.meId && <span className="muted"> (you)</span>} <LevelBadge level={p.level} /> <SazaTag badge={p.saza} />

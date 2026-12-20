@@ -7,6 +7,22 @@
   margin: 0 auto;
 }
 .sb-table.placing .sb-stage { width: min(calc(100% - 12px), calc(100dvh - 330px)); }
+/* 6 to 8 seats: the second chip row comes off the sea, less the room the one-row minis save */
+.sb-table:has(.pg-seats:is([data-n='6'], [data-n='7'], [data-n='8'])):not(.placing) .sb-stage {
+  width: min(calc(100% - 12px), calc(100dvh - 425px - var(--pg-rows, 0px) + 40px));
+}
+.sb-table.placing:has(.pg-seats:is([data-n='6'], [data-n='7'], [data-n='8'])) .sb-stage {
+  width: min(calc(100% - 12px), calc(100dvh - 336px - var(--pg-rows, 0px)));
+}
+/* short phones with 6 to 8: a lower floor for the sea, and the fleet reminder line goes (the rules sheet has it) */
+@media (max-height: 700px) {
+  .sb-table:has(.pg-seats:is([data-n='6'], [data-n='7'], [data-n='8'])) .sb-stage {
+    min-width: min(214px, 100%);
+  }
+  .sb-table:has(.pg-seats:is([data-n='6'], [data-n='7'], [data-n='8'])) .pg-rules-line {
+    display: none;
+  }
+}
 .sb-sea-name {
   margin: 0 0 4px;
   font-size: 13px;
@@ -60,6 +76,14 @@
 }
 .sb-minis.n2 { grid-template-columns: repeat(2, minmax(0, 92px)); justify-content: center; gap: 28px; }
 .sb-minis.n3 { grid-template-columns: repeat(3, minmax(0, 92px)); justify-content: center; }
+/* 5 to 8 fleets: one row of small seas */
+.sb-minis:is(.n5, .n6, .n7, .n8) { gap: 4px; }
+.sb-minis.n5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.sb-minis.n6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.sb-minis.n7 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.sb-minis.n8 { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+.sb-minis:is(.n5, .n6, .n7, .n8) .sb-mini { padding: 2px; border-radius: 7px; }
+.sb-minis:is(.n6, .n7, .n8) .sb-mini-name { font-size: 9.5px; }
 .sb-mini {
   display: flex;
   flex-direction: column;

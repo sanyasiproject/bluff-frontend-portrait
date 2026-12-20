@@ -3,8 +3,9 @@ import type { Actions } from '../useBluff';
 
 // Dev previews: fake players, a fake room view round a game's view, and actions that only take game moves
 
-export const PREVIEW_NAMES = ['Ravi', 'Priya', 'Raju', 'Meera'];
-export const PREVIEW_IDS = ['me', 'b1', 'b2', 'b3'];
+export const PREVIEW_NAMES = ['Ravi', 'Priya', 'Raju', 'Meera', 'Neha', 'Kabir', 'Zoya', 'Arjun'];
+/** up to 8 seats for the 8-seat games' previews (the first 4 as before) */
+export const PREVIEW_IDS = ['me', 'b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'b7'];
 
 export const previewPlayer = (id: string, name: string, bot: boolean): PublicPlayer =>
   ({ id, name, avatar: null, back: 'classic', table: 'classic', cardCount: 0, handValue: null, connected: true, place: null, registered: true, coins: 5000, username: null, level: 20, bot, ready: true, saza: null }) as PublicPlayer;

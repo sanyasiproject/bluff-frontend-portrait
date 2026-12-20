@@ -1,5 +1,5 @@
 import { cx } from '../../lib/cards';
-import type { LudoColor } from '../../types';
+import type { LudoColor, SnakesColor } from '../../types';
 import { Dice } from './Dice';
 import { Goti } from './Goti';
 
@@ -23,7 +23,7 @@ export function DiceDock({
   skin: string;
   canRoll: boolean;
   /** the turn player's colour, null between games */
-  color: LudoColor | null;
+  color: LudoColor | SnakesColor | null;
   gotiStyle: string;
   /** the turn player's name */
   who: string | null;

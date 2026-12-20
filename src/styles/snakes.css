@@ -125,3 +125,132 @@
 /* "start" and a square number take the same height, so the rows (and the dice) never shift */
 .sn-chip-stats .sn-pos { line-height: 20px; }
 .sn-table .sn-rules-line { line-height: 20px; height: calc(30px + env(safe-area-inset-bottom)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* seats 5 to 8: purple, orange, pink and white (the PARTY_COLORS_8 shades), for chips, the dice ring, tags and the podium */
+:root {
+  --ld-purple: #c58cff;
+  --ld-orange: #ffab40;
+  --ld-pink: #ff80ab;
+  --ld-white: #e0e0e0;
+}
+.ld-seat.ld-purple, .ld-roll.ld-purple { border-color: var(--ld-purple); }
+.ld-seat.ld-orange, .ld-roll.ld-orange { border-color: var(--ld-orange); }
+.ld-seat.ld-pink, .ld-roll.ld-pink { border-color: var(--ld-pink); }
+.ld-seat.ld-white, .ld-roll.ld-white { border-color: var(--ld-white); }
+.ld-purple { --pc: var(--ld-purple); }
+.ld-orange { --pc: var(--ld-orange); }
+.ld-pink { --pc: var(--ld-pink); }
+.ld-white { --pc: var(--ld-white); }
+.ld-block.ld-purple { background: var(--ld-purple); }
+.ld-block.ld-orange { background: var(--ld-orange); }
+.ld-block.ld-pink { background: var(--ld-pink); }
+.ld-block.ld-white { background: var(--ld-white); }
+
+/* 5 to 8 seats: small chips in two centred rows over the board (3 + 2, 3 + 3, 4 + 3, 4 + 4), the turn line under them, the dice alone under the board */
+.sn-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 4px;
+  padding: 0 6px;
+}
+/* a chip on its side: the avatar left, the name, square and colour to its right */
+.sn-chips > .seat.sn-seat {
+  flex: 0 0 calc((100% - 8px) / 3);
+  max-width: 120px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  justify-items: start;
+  gap: 0 4px;
+  padding: 4px 4px 4px 3px;
+}
+.sn-chips > .seat.sn-seat > .avatar {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+}
+.sn-chips > .seat.sn-seat > .seat-name {
+  grid-column: 2;
+  grid-row: 1;
+  max-width: 100%;
+}
+/* the stats' pieces sit in the chip's own grid: the square under the name, the goti on the avatar's corner, my "You · Red" under all */
+.sn-chips .sn-chip-stats {
+  display: contents;
+}
+.sn-chips .sn-chip-stats > .sn-pos {
+  grid-column: 2;
+  grid-row: 2;
+}
+.sn-chips .sn-chip-stats > .pc-tag:not(.mine) {
+  position: absolute;
+  top: 3px;
+  left: 1px;
+  z-index: 2;
+}
+.sn-chips .sn-chip-stats > .pc-tag.mine {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  justify-self: center;
+  margin-top: 1px;
+}
+.sn-chips:is([data-n='7'], [data-n='8']) > .seat.sn-seat {
+  flex-basis: calc((100% - 12px) / 4);
+}
+.sn-chips .seat.sn-seat .avatar {
+  width: 28px;
+  height: 28px;
+}
+.sn-chips .seat.sn-seat .seat-name {
+  font-size: 11px;
+}
+.sn-chips .sn-chip-stats .sn-pos {
+  flex-basis: auto;
+  font-size: 15px;
+  line-height: 18px;
+}
+.sn-chips .sn-chip-stats .sn-pos.at-start {
+  font-size: 11px;
+}
+/* the ladder and snake counts wait for the podium */
+.sn-chips .sn-chip-stats > span[title='Ladders'],
+.sn-chips .sn-chip-stats > span[title='Snakes'] {
+  display: none;
+}
+/* the goti shows each colour; only mine says it in words, on a line of its own */
+.sn-chips .pc-tag:not(.mine) b {
+  display: none;
+}
+.sn-chips .pc-tag.mine {
+  padding: 0 5px;
+  font-size: 9.5px;
+}
+.sn-chips .pc-tag.mine .pc-icon {
+  display: none;
+}
+/* narrow phones: no room for the avatar; the goti takes its place */
+@media (max-width: 360px) {
+  .sn-chips > .seat.sn-seat > .avatar {
+    display: none;
+  }
+  .sn-chips .sn-chip-stats > .pc-tag:not(.mine) {
+    position: static;
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+}
+.sn-many .ld-row-top .ld-mid {
+  min-height: 30px;
+}
+/* the board gives the chip rows their height (they replace the top corner seats) */
+.table.ld-table.sn-many {
+  --ld-chrome: calc(322px + var(--pg-rows, 0px));
+}
+.sn-many:has(.sn-chips:is([data-n='5'], [data-n='6'], [data-n='7'], [data-n='8'])) {
+  --pg-rows: 76px;
+}
+
+/* the podium's places after 4th (5 to 8 players), close together */
+.sn-podium p.sn-rest + p.sn-rest {
+  margin-top: -6px;
+}

@@ -10,7 +10,8 @@
   --bg-gold: #ffc83d;
   /* everything above and below the ticket */
   --bg-chrome: 330px;
-  --bg-w: min(calc(100vw - 24px), 352px, calc((100dvh - var(--bg-chrome)) / 1.16));
+  /* --pg-rows: the second chip row at 6 to 8 players */
+  --bg-w: min(calc(100vw - 24px), 352px, calc((100dvh - var(--bg-chrome) - var(--pg-rows, 0px)) / 1.16));
 }
 
 /* a bingo night: burgundy velvet under a warm lamp, fairy lights out of focus at the edges */
@@ -156,6 +157,48 @@
 .bg-chips[data-n='6'] .bg-letter {
   width: 11px;
   font-size: 11px;
+}
+
+/* 6 to 8 players: two centred rows (3 + 3, 4 + 3, 4 + 4) of small chips, so nobody scrolls out of sight */
+.bg-chips:is([data-n='6'], [data-n='7'], [data-n='8']) {
+  flex-wrap: wrap;
+  gap: 6px 4px;
+  padding: 2px 6px 6px;
+  overflow: visible;
+}
+
+.bg-table .bg-chips[data-n='6'] .seat.bg-chip {
+  width: min(100px, calc((100% - 8px) / 3));
+}
+
+.bg-table .bg-chips:is([data-n='7'], [data-n='8']) .seat.bg-chip {
+  width: calc((100% - 12px) / 4);
+}
+
+.bg-table .bg-chips:is([data-n='6'], [data-n='7'], [data-n='8']) .seat.bg-chip {
+  gap: 1px;
+  padding: 3px 2px 4px;
+  border-radius: 13px;
+}
+
+.bg-table .bg-chips:is([data-n='6'], [data-n='7'], [data-n='8']) .seat.bg-chip .avatar {
+  width: 30px;
+  height: 30px;
+}
+
+.bg-table .bg-chips:is([data-n='6'], [data-n='7'], [data-n='8']) .seat.bg-chip .seat-name {
+  font-size: 11px;
+}
+
+.bg-chips:is([data-n='6'], [data-n='7'], [data-n='8']) .bg-letter {
+  width: 11px;
+  height: 15px;
+  font-size: 10px;
+}
+
+/* the ticket gives the second row its height */
+.bg-table:has(.bg-chips:is([data-n='6'], [data-n='7'], [data-n='8'])) {
+  --pg-rows: 64px;
 }
 
 /* the stage: the caller's bar, then the ticket */
@@ -547,7 +590,7 @@ button.bg-cell:disabled {
 }
 
 .bg-setup .bg-ticket {
-  width: min(calc(100vw - 24px), 352px, calc(100dvh - var(--bg-chrome)));
+  width: min(calc(100vw - 24px), 352px, calc(100dvh - var(--bg-chrome) - var(--pg-rows, 0px)));
 }
 
 .bg-setup-head {

@@ -54,11 +54,12 @@ export function PartyPodium({ view, ranking, colorOf, sub, recap, onDone }: { vi
             );
           })}
         </div>
-        {rows.length > 3 && (
-          <p className="muted small">
-            {MEDAL[Math.min(3, rows[3].place - 1)]} · <span data-no-translate>{name(rows[3].item)}</span> · {sub(rows[3].item)}
+        {/* 4th, and with 5 to 8 players every place after it, one line each */}
+        {rows.slice(3).map(({ item: id, place }) => (
+          <p key={id} className="muted small pg-rest">
+            {MEDAL[place - 1] ?? `${place}th`} · <span data-no-translate>{name(id)}</span> · {sub(id)}
           </p>
-        )}
+        ))}
         <div className="ld-recap">{recap}</div>
         <button className="btn primary block shine" onClick={onDone}>
           See results

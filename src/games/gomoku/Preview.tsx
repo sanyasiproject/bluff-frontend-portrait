@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Auth } from '../../useAuth';
-import { gomokuCentre, type GomokuView } from '../../types';
+import { gomokuCentre, gomokuSizeOf, gomokuWinOf, type GomokuView } from '../../types';
 import { PREVIEW_IDS, previewActions, previewView } from '../previewKit';
 import { STONE_LOOKS } from './designs';
 import { GomokuTable } from './GomokuTable';
 
-// Dev only (?gomokuPreview=1): a local Five in a Row against a bot (=4 four players on 19×19, =over the podium);
+// Dev only (?gomokuPreview=1): a local Five in a Row against a bot (=4 four players on 19×19, =over the podium, &n=2..8 that many seats);
 // each seat shows the next stone design, starting from &look=smooth|glass|pebble|pearl for me
 
 let query = '';
@@ -34,14 +34,14 @@ function lineAt(board: number[], size: number, at: number, seat: number): number
 }
 
 function start(): GomokuView {
-  const n = arg() === '4' ? 4 : 2;
-  const size = n > 2 ? 19 : 15;
+  const n = Math.min(8, Number(new URLSearchParams(query).get('n')) || (arg() === '4' ? 4 : 2));
+  const size = gomokuSizeOf(n);
   const seats = PREVIEW_IDS.slice(0, n);
   const cells = Array(size * size).fill(-1);
   if (arg() === 'over') [0, 1, 2, 3, 4].forEach((k) => (cells[7 * size + 3 + k] = 0));
   if (arg() === 'over') [0, 1, 2].forEach((k) => (cells[8 * size + 4 + k] = 1));
   const moves = cells.filter((c) => c >= 0).length;
-  return { size, cells, seats, turnId: 'me', moves, last: null, line: null, winner: null, draw: false, places: {}, best: Object.fromEntries(seats.map((id) => [id, 0])) };
+  return { size, win: gomokuWinOf(n), cells, seats, turnId: 'me', moves, last: null, line: null, winner: null, draw: false, places: {}, best: Object.fromEntries(seats.map((id) => [id, 0])) };
 }
 
 function play(g: GomokuView, by: string, at: number): GomokuView {
@@ -50,7 +50,7 @@ function play(g: GomokuView, by: string, at: number): GomokuView {
   cells[at] = seat;
   const run = lineAt(cells, g.size, at, seat);
   const best = { ...g.best, [by]: Math.max(g.best[by] ?? 0, run.length) };
-  const won = run.length >= 5;
+  const won = run.length >= (g.win ?? 5);
   const draw = !won && cells.every((s) => s >= 0);
   const next = g.seats[(seat + 1) % g.seats.length];
   const places = won ? Object.fromEntries([by, ...g.seats.filter((id) => id !== by).sort((a, b) => (best[b] ?? 0) - (best[a] ?? 0))].map((id, i) => [id, i + 1])) : g.places;
@@ -73,7 +73,8 @@ function botMove(g: GomokuView): number {
       const b = [...g.cells];
       b[i] = o;
       const len = lineAt(b, g.size, i, o).length;
-      v += o === seat ? (len >= 5 ? 1000 : len * len) : len >= 5 ? 500 : len >= 4 ? 60 : len * len * 0.8;
+      const need = g.win ?? 5;
+      v += o === seat ? (len >= need ? 1000 : len * len) : len >= need ? 500 : len >= need - 1 ? 60 : len * len * 0.8;
     });
     if (v > score) [score, best] = [v, i];
   });

@@ -11,7 +11,7 @@ interface Props {
   rows: number;
   /** rows × cols: -1 empty, else the colour index */
   cells: number[];
-  /** the colours by index (PARTY_COLORS) */
+  /** the colours by index (PARTY_COLORS_8) */
   palette: readonly string[];
   /** each cell's coin design: the design of whoever dropped it (Plain when missing) */
   looks?: readonly (CoinLook | undefined)[];

@@ -1,5 +1,5 @@
 import { cx } from '../lib/cards';
-import { BOT_LEVEL_NAMES, BOT_LEVELS, CHESS_BOT_LEVELS, gameInfo } from '../types';
+import { BOT_LEVEL_NAMES, BOT_LEVELS, CHESS_BOT_LEVELS, gameInfo, seatLimitOf } from '../types';
 import { SEAT_COLORS, type OfflineSeat, type OfflineSetup, type SeatLevel } from './setupTypes';
 
 // The seats: each one a person on this phone (name, colour) or a computer (level)
@@ -75,7 +75,7 @@ export function SetupSeats({ setup, onChange }: { setup: OfflineSetup; onChange:
           )}
         </div>
       ))}
-      {seats.length < info.maxPlayers && (
+      {seats.length < seatLimitOf(setup.game, { offline: true }) && (
         <button type="button" className="btn ghost block off-add" onClick={add}>
           ＋ Add a seat
         </button>
@@ -84,7 +84,7 @@ export function SetupSeats({ setup, onChange }: { setup: OfflineSetup; onChange:
   );
 }
 
-/** seats fitted to a game: within its player count, chess levels 1–8, others Normal/Hard/Expert */
+/** seats fitted to a game: within its player count (one phone: at most 5, seatLimitOf), chess levels 1–8, others Normal/Hard/Expert */
 export function fitSeats(game: string, seats: OfflineSeat[]): OfflineSeat[] {
   const info = gameInfo(game as never);
   const fixLevel = (s: OfflineSeat): OfflineSeat => {
@@ -93,7 +93,7 @@ export function fitSeats(game: string, seats: OfflineSeat[]): OfflineSeat[] {
     const ok = chess ? typeof s.bot === 'number' : typeof s.bot === 'string';
     return ok ? s : { ...s, bot: defaultLevel(game) };
   };
-  const out = seats.slice(0, info.maxPlayers).map(fixLevel);
+  const out = seats.slice(0, seatLimitOf(game as never, { offline: true })).map(fixLevel);
   while (out.length < Math.max(2, info.minPlayers)) out.push({ id: `p${out.length + 1}x`, name: `Player ${out.length + 1}`, color: SEAT_COLORS[out.length] });
   return out;
 }

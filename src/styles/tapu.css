@@ -34,11 +34,11 @@
   to { transform: translate3d(2%, 1.5%, 0); }
 }
 
-/* the island keeps its square: full width, shorter on short screens */
+/* the island keeps its square: full width, shorter on short screens (and with the second chip row at 6 to 8 seats) */
 .tp-stage {
   position: relative;
   flex: none;
-  width: min(calc(100% - 12px), calc(100dvh - 330px));
+  width: min(calc(100% - 12px), calc(100dvh - 330px - var(--pg-rows, 0px)));
   min-width: min(300px, 100%);
   aspect-ratio: 1;
   margin: 0 auto;

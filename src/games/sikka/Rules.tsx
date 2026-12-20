@@ -34,7 +34,7 @@ export function SikkaRules() {
         <li>🪙 Take turns dropping a coin into a column. It falls to the lowest free spot.</li>
         <li>🏆 Line up 4 (or 5) of your colour across, down or diagonally to win.</li>
         <li>🤝 In Jodi, partners share a colour and take turns A, B, A, B.</li>
-        <li>A full board is a draw with 2 players; with 3 or 4 the longest line wins.</li>
+        <li>A full board is a draw with 2 players; with 3 or more the longest line wins.</li>
         <li>🔁 On Play again the last player starts.</li>
         <li>👆 Tap a column to drop. Press and slide to pick, lift to drop.</li>
       </ul>

@@ -1,4 +1,4 @@
-import { PARTY_COLORS, type RoomView, type SikkaView } from '../../types';
+import { PARTY_COLORS_8, type RoomView, type SikkaView } from '../../types';
 import { PartyPodium } from '../dots/PartyPodium';
 import { MiniStand } from './Art';
 import type { CoinLook } from './designs';
@@ -31,7 +31,7 @@ export function SikkaPodium({ view, sv, colorOf, looks, onDone }: { view: RoomVi
         <>
           <p className="label">🪙 Game recap</p>
           <div className="sk-recap">
-            <MiniStand id="skend" cols={sv.cols} rows={sv.rows} cells={sv.cells} palette={PARTY_COLORS} looks={looks} win={sv.win} label="The final board" />
+            <MiniStand id="skend" cols={sv.cols} rows={sv.rows} cells={sv.cells} palette={PARTY_COLORS_8} looks={looks} win={sv.win} label="The final board" />
             <ul>
               {lined ? (
                 <li>

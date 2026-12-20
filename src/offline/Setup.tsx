@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { cx } from '../lib/cards';
-import { gameInfo } from '../types';
+import { gameInfo, seatLimitOf } from '../types';
 import { BackButton } from '../components/BackButton';
 import { useBack } from '../lib/back';
 import { defaultSetup } from './save';
@@ -14,6 +14,8 @@ export function OfflineSetupScreen({ initial, resume, onStart, onResume, onBack 
   const [setup, setSetup] = useState(initial);
   useBack(onBack);
   const info = gameInfo(setup.game);
+  // one phone seats at most 5 (seatLimitOf), even for games online rooms play with 8
+  const most = seatLimitOf(setup.game, { offline: true });
   const people = setup.seats.filter((s) => s.bot === undefined);
   const names = people.map((s) => s.name.trim().toLowerCase());
   const dupes = names.some((n, i) => names.indexOf(n) !== i);
@@ -74,7 +76,7 @@ export function OfflineSetupScreen({ initial, resume, onStart, onResume, onBack 
 
       <section className="panel">
         <h3 className="section-title">
-          Players <span className="muted small">{info.minPlayers === info.maxPlayers ? `${info.maxPlayers}` : `${info.minPlayers}–${info.maxPlayers}`}</span>
+          Players <span className="muted small">{info.minPlayers === most ? `${most}` : `${info.minPlayers}–${most}`}</span>
         </h3>
         <SetupSeats setup={setup} onChange={(seats) => setSetup({ ...setup, seats, teams: setup.teams && seats.length === 4 })} />
       </section>

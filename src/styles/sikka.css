@@ -14,11 +14,11 @@
   margin: auto 0 0;
 }
 
-/* the stand keeps its own shape: full width, shorter on short screens */
+/* the stand keeps its own shape: full width, shorter on short screens (and with the second chip row at 6 to 8 seats) */
 .sk-stage {
   position: relative;
   flex: none;
-  width: min(calc(100% - 12px), calc((100dvh - 310px) * var(--sk-ratio, 1)));
+  width: min(calc(100% - 12px), calc((100dvh - 310px - var(--pg-rows, 0px)) * var(--sk-ratio, 1)));
   min-width: min(260px, 100%);
   aspect-ratio: var(--sk-ratio, 1);
   margin: 0 auto auto;

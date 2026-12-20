@@ -3,6 +3,21 @@
 .cw-stage {
   touch-action: manipulation;
 }
+/* 6 to 8 colours: the board's floor gives way to the second row of colour keys under it */
+.pg-table:has(.pg-seats:is([data-n='6'], [data-n='7'], [data-n='8'])) .cw-stage {
+  min-width: min(232px, 100%);
+}
+.pg-table:has(.pg-seats:is([data-n='6'], [data-n='7'], [data-n='8'])) .cw-territory {
+  gap: 4px;
+}
+.pg-table:has(.pg-seats:is([data-n='6'], [data-n='7'], [data-n='8'])) .cw-key {
+  gap: 3px;
+  padding: 0 4px;
+  font-size: 11px;
+}
+.pg-table:has(.pg-seats:is([data-n='6'], [data-n='7'], [data-n='8'])) .cw-key span {
+  max-width: 40px;
+}
 .cw-wrap {
   border-radius: 20px;
   padding: 2%;

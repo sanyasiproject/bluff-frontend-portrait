@@ -33,6 +33,7 @@ import { watchNoteFor } from '../lib/watchNote';
 import { useOverHold } from '../lib/overHold';
 import { payersOf, selfIdOf, selfLevelOf, selfResultOf } from '../lib/seats';
 import { socket } from '../lib/socket';
+import '../styles/card-seats.css';
 
 /** watchers see what was really put down, outlined green (backs the claim, Kismat cards too) or red */
 function TruthRow({ cards, claim, kismat }: { cards: Card[]; claim: Rank; kismat: Rank | null }) {
@@ -476,7 +477,7 @@ export function Table({ view, actions, bubbles, auth }: { view: RoomView; action
       </header>
       <LiveVoiceNotice />
 
-      <section className="seats">
+      <section className="seats" data-n={opponents.length}>
         {opponents.map((p) => (
           <Seat
             key={p.id}

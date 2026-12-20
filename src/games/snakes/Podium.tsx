@@ -53,11 +53,12 @@ export function SnakesPodium({ view, sv, styleOf, onDone }: { view: RoomView; sv
             );
           })}
         </div>
-        {rows.length > 3 && (
-          <p className="muted small">
-            {MEDAL[Math.min(3, rows[3].place - 1)]} · <span data-no-translate>{name(rows[3].item.playerId)}</span>
+        {/* 4th, and with 5 to 8 players every place after it, one line each */}
+        {rows.slice(3).map(({ item: s, place }) => (
+          <p key={s.playerId} className="muted small sn-rest">
+            {MEDAL[place - 1] ?? `${place}th`} · <span data-no-translate>{name(s.playerId)}</span>
           </p>
-        )}
+        ))}
         <div className="ld-recap">
           <p className="label">🐍 Game recap</p>
           <ul>

@@ -16,7 +16,7 @@
 .kz-ustage {
   position: relative;
   flex: none;
-  width: min(calc(100% - 12px), calc((100dvh - var(--kz-chrome)) * 0.694));
+  width: min(calc(100% - 12px), calc((100dvh - var(--kz-chrome) - var(--pg-rows, 0px)) * 0.694));
   min-width: min(296px, calc(100% - 12px));
   margin: 0 auto;
 }
@@ -226,4 +226,40 @@
   .kz-panel .kz-legend > span:nth-child(2) {
     display: none;
   }
+
+  /* 6 to 8 seats: the second chip row comes out of the map's floor */
+  .pg-table:has(.pg-seats:is([data-n='6'], [data-n='7'], [data-n='8'])) .kz-ustage {
+    min-width: min(232px, calc(100% - 12px));
+  }
+
+  /* and the count sits beside its words, so the tip card is one line lower */
+  .pg-table:has(.pg-seats:is([data-n='6'], [data-n='7'], [data-n='8'])) .kz-panel .kz-count {
+    flex-direction: row;
+    align-items: center;
+    align-self: center;
+    gap: 4px;
+    max-width: 118px;
+    text-align: left;
+  }
+}
+
+/* 4 to 7 rivals: ask chips and Dig in two rows */
+.kz-arow.kz-arow-many {
+  display: grid;
+  grid-template-columns: repeat(var(--kz-cols, 4), minmax(0, 1fr));
+  gap: 4px;
+}
+
+.kz-arow-many > .kz-chip,
+.kz-arow-many > .btn.kz-go {
+  min-height: 34px;
+  padding: 2px;
+}
+
+.kz-arow-many > .kz-chip > small {
+  font-size: 9px;
+}
+
+.kz-arow-many .kz-chip b {
+  font-size: 11.5px;
 }

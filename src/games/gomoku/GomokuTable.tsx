@@ -3,7 +3,7 @@ import { useTimeouts } from '../../lib/useTimeouts';
 import { cx } from '../../lib/cards';
 import { sfx, unlockAudio } from '../../lib/sounds';
 import { useOnChange } from '../../components/tableParts';
-import { gomokuCentre, type GomokuView } from '../../types';
+import { GOMOKU_WIN, gomokuCentre, type GomokuView } from '../../types';
 import { useTurnEndsAt } from '../../components/TurnTimer';
 import type { PluggedTableProps } from '../registry';
 import { PartyChips, PartyEnd, partyColor, PartyStrip, PartyTopbar, usePartyTable, type PartyToast } from '../dots/party';
@@ -51,6 +51,8 @@ function GomokuInner({ view, actions, bubbles, auth, gv }: PluggedTableProps & {
     return <i className={cx('gk-chip-stone', look !== 'smooth' && look)} style={{ '--pc': colorOf(id) } as CSSProperties} />;
   };
   const mySeat = order.indexOf(view.meId);
+  // stones in a line that win: five, or four at a table of 6 or more
+  const need = gv.win ?? GOMOKU_WIN;
   const turnEndsAt = useTurnEndsAt(view);
   const myTurn = t.playing && gv.turnId === view.meId && !gv.winner && !gv.draw;
   const [ghost, setGhost] = useState<number | null>(null);
@@ -84,7 +86,7 @@ function GomokuInner({ view, actions, bubbles, auth, gv }: PluggedTableProps & {
     sfx.gomokuStone();
     if (gv.winner) {
       later(() => sfx.gomokuFive(), 250);
-      say(`🏆 ${t.name(gv.winner)} made five!`, 'gold');
+      say(need === GOMOKU_WIN ? `🏆 ${t.name(gv.winner)} made five!` : `🏆 ${t.name(gv.winner)} made four!`, 'gold');
     } else if (gv.draw) say('🤝 The board is full: a draw', 'gold');
   });
   useEffect(() => {
@@ -147,7 +149,7 @@ function GomokuInner({ view, actions, bubbles, auth, gv }: PluggedTableProps & {
         tag={(id) => (
           <>
             {chipStone(id)}
-            <b key={gv.best[id] ?? 0} className={cx('pg-num bump', (gv.best[id] ?? 0) >= 4 && 'lead')}>
+            <b key={gv.best[id] ?? 0} className={cx('pg-num bump', (gv.best[id] ?? 0) >= need - 1 && 'lead')}>
               {gv.best[id] ?? 0}
             </b>
           </>
@@ -184,7 +186,7 @@ function GomokuInner({ view, actions, bubbles, auth, gv }: PluggedTableProps & {
           </>
         )}
       </div>
-      <p className="ld-sixes pg-rules-line">{`5 in a line wins · row, column or diagonal${zoomable ? ' · pinch or double-tap to zoom' : ''}`}</p>
+      <p className="ld-sixes pg-rules-line">{`${need} in a line wins · row, column or diagonal${zoomable ? ' · pinch or double-tap to zoom' : ''}`}</p>
 
       <PartyEnd t={t} view={view} actions={actions} auth={auth} podium={<GomokuPodium view={view} gv={gv} onDone={() => t.setPodiumDone(true)} />} />
     </main>

@@ -66,8 +66,17 @@ export function decoOf(i: number, t: TileShape): 'palm' | 'tuft' | 'shell' | 'pe
 export const movesBySeat = (tiles: readonly boolean[], pieces: readonly number[], size: number): number[] =>
   pieces.map((at) => (at < 0 ? 0 : tapuMoves(tiles, pieces, size, at).length));
 
-/** a mark on each goti so colours never have to be told apart by hue alone (dot, diamond, triangle, star; viewBox 0 0 10 10) */
-export const GOTI_MARKS = ['M5 2.2a2.8 2.8 0 1 0 0.01 0Z', 'M5 1.4 8.6 5 5 8.6 1.4 5Z', 'M5 1.6 8.8 8.2H1.2Z', 'M5 1 6.2 3.8 9.2 4 6.9 6 7.6 9 5 7.4 2.4 9 3.1 6 0.8 4 3.8 3.8Z'] as const;
+/** a mark on each goti so colours never have to be told apart by hue alone (dot, diamond, triangle, star; seats 5 to 8 square, plus, hexagon, heart; viewBox 0 0 10 10) */
+export const GOTI_MARKS = [
+  'M5 2.2a2.8 2.8 0 1 0 0.01 0Z',
+  'M5 1.4 8.6 5 5 8.6 1.4 5Z',
+  'M5 1.6 8.8 8.2H1.2Z',
+  'M5 1 6.2 3.8 9.2 4 6.9 6 7.6 9 5 7.4 2.4 9 3.1 6 0.8 4 3.8 3.8Z',
+  'M2.4 2.4H7.6V7.6H2.4Z',
+  'M4 1.5H6V4H8.5V6H6V8.5H4V6H1.5V4H4Z',
+  'M5 1.3 8.2 3.15V6.85L5 8.7 1.8 6.85V3.15Z',
+  'M5 8.6 1.7 5.3C0.6 4.1 1.2 2 3 2 4 2 4.6 2.6 5 3.3 5.4 2.6 6 2 7 2 8.8 2 9.4 4.1 8.3 5.3Z',
+] as const;
 
 /** row and column of a cell, for CSS */
 export const rc = (i: number, size: number) => ({ '--c': i % size, '--r': Math.floor(i / size) });

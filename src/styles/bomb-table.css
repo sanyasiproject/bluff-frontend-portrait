@@ -1,7 +1,7 @@
 /* Bomb Pass table: players round a felt table, the bomb between them, the task card at the foot */
 
 .bm-stage {
-  width: min(calc(100% - 12px), calc(100dvh - 360px));
+  width: min(calc(100% - 12px), calc(100dvh - 360px - var(--pg-rows, 0px)));
 }
 .bm-felt {
   position: absolute;
@@ -38,6 +38,37 @@
 .bm-table .seat.bm-seat {
   width: 100%;
   max-width: 124px;
+}
+/* 5 to 8 seats round the table: narrower, slimmer chips */
+.bm-many .bm-spot {
+  width: 24%;
+  max-width: 96px;
+}
+.bm-table.bm-many .seat.bm-seat {
+  gap: 1px;
+  padding: 3px 2px 4px;
+}
+.bm-table.bm-many .seat.bm-seat .avatar {
+  width: 32px;
+  height: 32px;
+}
+.bm-many .pc-tag.mine {
+  padding: 1px 5px;
+  font-size: 10px;
+}
+.bm-many .pc-tag.mine .pc-icon {
+  display: none;
+}
+.bm-many .pc-tag.mine b {
+  white-space: normal;
+  text-align: center;
+  line-height: 1.1;
+}
+.bm-table.bm-many .seat.bm-seat .seat-name {
+  font-size: 11px;
+}
+.bm-many .bm-hearts {
+  font-size: 0.8em;
 }
 .bm-hearts {
   display: inline-flex;

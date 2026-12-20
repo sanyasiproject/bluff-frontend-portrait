@@ -24,6 +24,11 @@ const SPOTS: Record<number, [number, number][]> = {
   3: [[50, 84], [16, 26], [84, 26]],
   4: [[50, 84], [13, 48], [50, 13], [87, 48]],
 };
+/** 5 to 8 seats: evenly round the table, mine at the bottom, then clockwise (left, top, right) */
+const ringSpot = (k: number, n: number): [number, number] => {
+  const a = Math.PI / 2 + (2 * Math.PI * k) / n;
+  return [Math.round((50 + 37 * Math.cos(a)) * 10) / 10, Math.round((50 + 37 * Math.sin(a)) * 10) / 10];
+};
 /** fuse ticks: ms between ticks by heat */
 const TICK_MS = [1000, 620, 400, 230];
 
@@ -61,12 +66,14 @@ function BombInner({ view, actions, bubbles, auth, bv }: PluggedTableProps & { b
   }, [toast]);
 
   // seats: mine at the bottom, the rest clockwise
-  const live = order.filter((id) => view.players.some((p) => p.id === id)).slice(0, 4);
+  const live = order.filter((id) => view.players.some((p) => p.id === id)).slice(0, 8);
   const meAt = Math.max(0, live.indexOf(view.meId));
   const spots = SPOTS[live.length] ?? SPOTS[4];
   const spotOf = (id: string | null | undefined): [number, number] => {
     const i = id ? live.indexOf(id) : -1;
-    return i < 0 ? [50, 50] : spots[(i - meAt + live.length) % live.length];
+    if (i < 0) return [50, 50];
+    const k = (i - meAt + live.length) % live.length;
+    return live.length > 4 ? ringSpot(k, live.length) : spots[k];
   };
   /** where the bomb rests: in front of the holder, towards the middle */
   const restOf = (id: string | null | undefined): [number, number] => {
@@ -171,7 +178,7 @@ function BombInner({ view, actions, bubbles, auth, bv }: PluggedTableProps & { b
           : `${t.name(bv.holder)} ${bv.holder === view.meId ? 'have' : 'has'} the bomb`;
 
   return (
-    <main ref={shakeEl} className={cx('table ld-table pg-table bm-table', holding && 'holding', `heat-${bv.heat}`)}>
+    <main ref={shakeEl} className={cx('table ld-table pg-table bm-table', live.length > 4 && 'bm-many', holding && 'holding', `heat-${bv.heat}`)}>
       <PartyTopbar t={t} view={view} actions={actions} chip={<>💣<span>{` Round ${bv.round}`}</span></>} />
 
       <PartyStrip toast={toast} status={status} mine={holding} live={holding && !shaking} />

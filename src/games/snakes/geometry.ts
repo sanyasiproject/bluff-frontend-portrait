@@ -117,16 +117,17 @@ const SHARE: Record<number, Pt[]> = {
   3: [[-0.2, 0.15], [0.2, 0.15], [0, -0.18]],
   4: [[-0.2, 0.16], [0.2, 0.16], [-0.2, -0.18], [0.2, -0.18]],
 };
+/** 5 to 8 on one square: rows of 3, smaller */
+const shareOf = (n: number, i: number): Pt => (n <= 4 ? (SHARE[n][i] ?? [0, 0]) : [((i % 3) - 1) * 0.26, (Math.floor(i / 3) - (n > 6 ? 1 : 0.5)) * 0.24]);
 export function spotsOf(seats: SnakesSeat[]): Spot[] {
   const out: Spot[] = [];
   const by = new Map<number, SnakesSeat[]>();
   for (const s of seats) if (s.pos > 0) by.set(s.pos, [...(by.get(s.pos) ?? []), s]);
   for (const [sq, list] of by) {
     const [cx, cy] = centerOf(sq);
-    const offs = SHARE[Math.min(4, list.length)];
     list.forEach((s, i) => {
-      const [ox, oy] = offs[i] ?? [0, 0];
-      out.push({ playerId: s.playerId, x: cx - 0.5 + ox, y: cy - 0.5 + oy, scale: list.length > 1 ? 0.72 : 0.92 });
+      const [ox, oy] = shareOf(list.length, i);
+      out.push({ playerId: s.playerId, x: cx - 0.5 + ox, y: cy - 0.5 + oy, scale: list.length > 4 ? 0.58 : list.length > 1 ? 0.72 : 0.92 });
     });
   }
   return out;

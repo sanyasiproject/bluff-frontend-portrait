@@ -4,9 +4,10 @@ import type { Auth } from '../../useAuth';
 import type { Actions } from '../../useBluff';
 import { DartsTable } from './DartsTable';
 import { FLIGHT_LOOKS } from './flights';
-import { bullOffDone, bullOffView, IDS, settleBullOff, startView, throwDart } from './fakeDarts';
+import { PREVIEW_NAMES } from '../previewKit';
+import { bullOffDone, bullOffView, IDS, settleBullOff, startQuery, startView, throwDart } from './fakeDarts';
 
-// Dev only (?dartsPreview=1): a local Darts game against 3 bots, no server, with rounds, waiting and bull-offs (fakeDarts.ts);
+// Dev only (?dartsPreview=1): a local Darts game against 3 bots (&n=2..8 seats), no server, with rounds, waiting and bull-offs (fakeDarts.ts);
 // &darts=1|2|3 darts a turn (default 1). ?dartsPreview=bulloff: a bull-off in progress, my dart decides it. ?dartsPreview=over: the podium.
 // window.dartsLeft = 40 sets my points left, to try checkouts and busts. Every seat throws a different flight design
 // (&look=1..3 turns which one is mine)
@@ -53,7 +54,7 @@ function botAim(left: number): [number, number] {
 }
 
 export function DartsPreview({ auth }: { auth: Auth }) {
-  const q = new URLSearchParams(location.search);
+  const q = startQuery();
   const mode = q.get('dartsPreview');
   const perTurn = Math.max(1, Math.min(3, Number(q.get('darts')) || 1));
   const [dv, setDv] = useState(() => (mode === 'bulloff' ? bullOffView() : startView(perTurn)));
@@ -86,14 +87,14 @@ export function DartsPreview({ auth }: { auth: Auth }) {
           }
         : async () => null,
   });
-  const shift = Math.abs(Number(new URLSearchParams(location.search).get('look')) || 0);
-  const players = [player('me', 'Ravi', false), player('b1', 'Priya', true), player('b2', 'Raju', true), player('b3', 'Meera', true)].map((p, i) => ({ ...p, look: { flights: FLIGHT_LOOKS[(i + shift) % FLIGHT_LOOKS.length] } }));
+  const shift = Math.abs(Number(q.get('look')) || 0);
+  const players = IDS.map((id, i) => player(id, PREVIEW_NAMES[i], id !== 'me')).map((p, i) => ({ ...p, look: { flights: FLIGHT_LOOKS[(i + shift) % FLIGHT_LOOKS.length] } }));
   const finished = over || (dv.turnId === null && dv.last !== null);
   const shown: DartsView = over
     ? {
         ...dv,
         turnId: null,
-        left: { me: 0, b1: 37, b2: 0, b3: 112 },
+        left: Object.fromEntries(IDS.map((id, i) => [id, [0, 37, 0, 112][i] ?? 40 + i * 11])),
         places: { me: 1, b2: 2 },
       }
     : dv;
