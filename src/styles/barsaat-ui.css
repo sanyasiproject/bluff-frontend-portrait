@@ -162,3 +162,115 @@
     transition: none !important;
   }
 }
+
+/* ---------- 2v2: the team scores in the dock, team marks and own points on the chips, my own fields, the team result ---------- */
+
+.bs-round.duo {
+  flex-wrap: wrap;
+}
+
+.bs-teams {
+  margin-inline: auto;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff3c4;
+  font-size: 12.5px;
+  font-weight: 900;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.bs-tmark {
+  font-size: 11px;
+  font-style: normal;
+  line-height: 1;
+}
+
+.bs-ownlbl {
+  color: rgba(246, 233, 200, 0.65);
+  font-size: 9.5px;
+  font-weight: 800;
+}
+
+/* 2v2 chips: the team mark sits in the chip's corner, own points a little smaller (they can have a decimal) */
+.bs-chips.duo .seat.pg-chip {
+  position: relative;
+}
+
+.bs-chips.duo .bs-tmark {
+  position: absolute;
+  top: 5px;
+  left: 6px;
+}
+
+.bs-chips.duo .pg-num {
+  font-size: 15px;
+}
+
+.bs-chips.duo .bs-ownlbl {
+  font-size: 9px;
+}
+
+/* phones under 400 wide: the number (it can have a decimal) and the lock tick keep the room */
+@media (max-width: 400px) {
+  .bs-chips.duo .bs-ownlbl {
+    display: none;
+  }
+}
+
+/* 2v2: my fields fly a white pennant, my partner's the team colour */
+.bs-cell.mine .bs-flag::after {
+  background: #fff;
+}
+
+.bs-teamwin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin: 0 0 6px;
+  color: #fff3c4;
+}
+
+.bs-teamwin b {
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.bs-teamwin span {
+  font-size: 13px;
+  font-weight: 800;
+  opacity: 0.85;
+}
+
+.bs-teams em {
+  font-style: normal;
+}
+
+.bs-teams em + em::before {
+  content: '·';
+  margin: 0 5px;
+  color: rgba(246, 233, 200, 0.6);
+}
+
+.bs-teams i {
+  margin-right: 3px;
+  font-style: normal;
+}
+
+/* narrow phones: numbers in team colours, no marks, so the round row stays one line */
+@media (max-width: 360px) {
+  .bs-teams {
+    padding: 1px 6px;
+    font-size: 11.5px;
+  }
+
+  .bs-teams em {
+    color: var(--tc);
+  }
+
+  .bs-teams i {
+    display: none;
+  }
+}

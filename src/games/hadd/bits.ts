@@ -1,19 +1,26 @@
 // Hadd helpers shared by both apps: seat colours, the pick preview, the log lines and the lock-in clock
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { haddResolve, haddScores, PARTY_COLORS, type HaddResult, type HaddView, type LockStep } from '../../types';
+import { contestTeamIndex, contestTeamSums, haddResolve, haddScores, PARTY_COLORS, type HaddResult, type HaddView, type LockStep } from '../../types';
+import { TEAM_COLORS } from '../mindkit/sides';
 
 /** five seat colours: the party four, then purple */
 export const HADD_COLORS: readonly string[] = [...PARTY_COLORS, '#c58cff'];
 export const HADD_COLOR_NAMES = ['Red', 'Blue', 'Green', 'Yellow', 'Purple'];
 export const haddColor = (seat: number): string => HADD_COLORS[Math.max(0, seat) % HADD_COLORS.length];
+/** a seat's colour on this table: 2v2 paints both partners in their team's colour */
+export const haddPaint = (v: Pick<HaddView, 'teams'>, seat: number): string => (v.teams ? TEAM_COLORS[Math.max(0, seat) % 2] : haddColor(seat));
+/** 2v2: each seat index's team (the server's team argument); null solo */
+export const haddTeam = (v: Pick<HaddView, 'teams' | 'seats'>): number[] | null => (v.teams ? contestTeamIndex(true, v.seats.length) : null);
 
-/** what my pick does if nobody else picks the same cell (haddResolve with only my pick), and my score change */
+/** what my pick does if nobody else picks the same cell (haddResolve with only my pick), and my score change (2v2: my team's) */
 export function haddPreview(v: HaddView, seat: number, cell: number): { result: HaddResult; gain: number } {
   const picks = v.seats.map((_, s) => (s === seat ? cell : -1));
-  const r = haddResolve(v.owner, v.level, v.pos, picks);
+  const team = haddTeam(v);
+  const r = haddResolve(v.owner, v.level, v.pos, picks, team);
   const n = v.seats.length;
-  const before = haddScores(v.owner, v.level, v.value, n).score[seat] ?? 0;
-  const after = haddScores(r.owner, r.level, v.value, n).score[seat] ?? 0;
+  const mine = (score: number[]) => (team ? contestTeamSums(score)[team[seat]] : (score[seat] ?? 0));
+  const before = mine(haddScores(v.owner, v.level, v.value, n).score);
+  const after = mine(haddScores(r.owner, r.level, v.value, n).score);
   return { result: r.results[seat] ?? 'none', gain: after - before };
 }
 

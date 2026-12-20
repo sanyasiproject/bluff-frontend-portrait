@@ -8,6 +8,7 @@ import { PARTY_COLORS, type HissaMoveInput, type HissaView } from '../../types';
 import type { PluggedTableProps } from '../registry';
 import { PartyEnd, PartySeat, PartyStrip, PartyTopbar, usePartyTable, type PartyToast } from '../dots/party';
 import { PartyPodium } from '../dots/PartyPodium';
+import { TEAM_COLOR_NAMES, TEAM_COLORS, TEAM_MARKS, TEAM_NAMES } from '../mindkit/sides';
 import { forYou, knifePieces, logLines, PILE_COLORS, PILE_NAMES, pieceShort, scoreWith } from './logic';
 import { HissaBoard, HissaTally, type BoardMode } from './Parts';
 import '../../styles/ludo.css';
@@ -30,7 +31,10 @@ function HissaInner({ view, actions, bubbles, auth, hv }: PluggedTableProps & { 
   const order = hv.seats;
   // a fifth seat gets purple, as in the other new games
   const colors = [...PARTY_COLORS, '#c58cff'];
-  const colorOf = (id: string | null | undefined) => colors[Math.max(0, order.indexOf(id ?? '')) % colors.length];
+  // 2v2 (hv.teams set): seats 0 & 2 against 1 & 3, coloured by team; only teams score
+  const teams = !!hv.teams;
+  const teamOf = (id: string | null | undefined) => (teams ? Math.max(0, order.indexOf(id ?? '')) % 2 : -1);
+  const colorOf = (id: string | null | undefined) => (teams ? TEAM_COLORS[teamOf(id)] : colors[Math.max(0, order.indexOf(id ?? '')) % colors.length]);
   const turnEndsAt = useTurnEndsAt(view);
   const playing = t.playing && !hv.over;
   const isOut = (id: string) => hv.out.includes(id) || view.leftPlayers.some((p) => p.id === id);
@@ -75,7 +79,8 @@ function HissaInner({ view, actions, bubbles, auth, hv }: PluggedTableProps & { 
     if (hv.pieces && !was.pieces) sfx.fruitSlice();
     if (hv.taken.filter(Boolean).length > (was.round === hv.round ? was.taken.filter(Boolean).length : 0)) sfx.chitOpen();
     const mine = (hv.scores[view.meId] ?? 0) - (was.scores[view.meId] ?? 0);
-    if (mine !== 0 && !t.watching && hv.round === was.round) say(mine > 0 ? `🧺 +${mine} for you` : `${mine} for you`, mine > 0 ? 'gold' : 'bad', 300);
+    const whom = teams ? 'your team' : 'you';
+    if (mine !== 0 && !t.watching && hv.round === was.round) say(mine > 0 ? `🧺 +${mine} for ${whom}` : `${mine} for ${whom}`, mine > 0 ? 'gold' : 'bad', 300);
     const last = hv.last;
     if (last && last.auto && last.playerId === view.meId && last.seq !== was.last?.seq) say(last.type === 'cut' ? "⏰ Time's up: a cut was made for you" : "⏰ Time's up: a piece was taken for you", 'bad');
   }, [hv.moves, hv.round, hv.phase]);
@@ -157,7 +162,9 @@ function HissaInner({ view, actions, bubbles, auth, hv }: PluggedTableProps & { 
   const score = (id: string) => hv.scores[id] ?? 0;
   const place = (id: string) => hv.places[id] ?? (isOut(id) ? 99 : 1 + order.filter((x) => score(x) > score(id)).length);
   const ranking = [...order].sort((a, b) => place(a) - place(b) || score(b) - score(a) || order.indexOf(a) - order.indexOf(b));
-  const sub = (id: string) => (isOut(id) ? `👋 Left · ${pts(score(id))}` : `🧺 ${pts(score(id))}`);
+  const sub = (id: string) => (isOut(id) ? `👋 Left · ${pts(score(id))}` : `${teams ? TEAM_MARKS[teamOf(id)] : '🧺'} ${pts(score(id))}`);
+  // 2v2: the winning team, or 2 for a tie
+  const winTeam = teams && view.winnerIds.length ? (hv.teams!.every((tm) => tm.some((id) => view.winnerIds.includes(id))) ? 2 : teamOf(view.winnerIds[0])) : -1;
 
   return (
     <main className={cx('table ld-table pg-table hs-table', myTurn && 'hs-my-turn')} style={{ '--turn-col': hv.turnId ? colorOf(hv.turnId) : '#fff' } as CSSProperties}>
@@ -167,12 +174,17 @@ function HissaInner({ view, actions, bubbles, auth, hv }: PluggedTableProps & { 
         {order.map((id) => {
           const tag = (
             <>
+              {teams && (
+                <i className="hs-tmark" aria-hidden>
+                  {TEAM_MARKS[teamOf(id)]}
+                </i>
+              )}
               <b key={score(id)} className="pg-num bump">{score(id)}</b>
               {id === hv.cutter && !hv.over && !isOut(id) && <i className="hs-cut-tag">🔪</i>}
             </>
           );
           return view.players.some((p) => p.id === id) ? (
-            <PartySeat key={id} t={t} view={view} bubbles={bubbles} id={id} color={colorOf(id)} turn={id === hv.turnId && playing} turnEndsAt={turnEndsAt} extra={cx('pg-chip', id === view.meId && 'pg-me', isOut(id) && 'hs-out')} tag={tag} />
+            <PartySeat key={id} t={t} view={view} bubbles={bubbles} id={id} color={colorOf(id)} turn={id === hv.turnId && playing} turnEndsAt={turnEndsAt} extra={cx('pg-chip', id === view.meId && 'pg-me', isOut(id) && 'hs-out')} tag={tag} name={teams ? TEAM_COLOR_NAMES[teamOf(id)] : undefined} />
           ) : (
             <div key={id} className="seat pg-seat pg-chip hs-gone" style={{ '--pc': colorOf(id) } as CSSProperties}>
               <span className="avatar hs-gone-av" aria-hidden>
@@ -213,7 +225,7 @@ function HissaInner({ view, actions, bubbles, auth, hv }: PluggedTableProps & { 
             ))}
           </ul>
         )}
-        {choosing && <p className={cx('hs-gain', !gain && 'none')}>{gain ? `${pieceShort(pickTiles)} · ${forYou(gain.after - gain.now)}` : 'Tap a glowing piece'}</p>}
+        {choosing && <p className={cx('hs-gain', !gain && 'none')}>{gain ? `${pieceShort(pickTiles)} · ${forYou(gain.after - gain.now, teams)}` : 'Tap a glowing piece'}</p>}
         {!myTurn && (
           <ul className="hs-log" aria-label="What happened">
             {(t.watching && log.length === 0 ? ['👀 Watching · you play next game'] : log.slice(0, 2)).map((l, i) => (
@@ -228,7 +240,27 @@ function HissaInner({ view, actions, bubbles, auth, hv }: PluggedTableProps & { 
         )}
       </div>
 
-      <PartyEnd t={t} view={view} actions={actions} auth={auth} podium={<PartyPodium view={view} ranking={ranking} colorOf={colorOf} sub={sub} recap={<HissaTally v={hv} colorOf={colorOf} initial={initial} />} onDone={() => t.setPodiumDone(true)} />} />
+      <PartyEnd
+        t={t}
+        view={view}
+        actions={actions}
+        auth={auth}
+        podium={
+          <PartyPodium
+            view={view}
+            ranking={ranking}
+            colorOf={colorOf}
+            sub={sub}
+            recap={
+              <>
+                {!view.stopped && winTeam >= 0 && <p className="hs-over-team">{winTeam === 2 ? '🤝 Tie' : `🏆 ${TEAM_NAMES[winTeam]} wins`}</p>}
+                <HissaTally v={hv} colorOf={colorOf} initial={initial} />
+              </>
+            }
+            onDone={() => t.setPodiumDone(true)}
+          />
+        }
+      />
     </main>
   );
 }

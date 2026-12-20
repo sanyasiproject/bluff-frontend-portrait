@@ -2,6 +2,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { cx } from '../../lib/cards';
 import { HISSA_GOODS, type HissaView } from '../../types';
+import { TEAM_COLORS, TEAM_MARKS } from '../mindkit/sides';
 import { goodTops, PILE_COLORS, PILE_NAMES, pieceOfTiles, tileAria, tileBg, tileEmoji, tileNum } from './logic';
 
 export type BoardMode = 'cutStrip' | 'cutFree' | 'choose' | 'watch';
@@ -154,8 +155,9 @@ export function HissaBoard({ v, mode, knives, piles, pick, colorOf, name, onGap,
   );
 }
 
-/** every player's baskets of each good (the most of a good in gold) and spoiled tiles */
+/** every player's baskets of each good (the most of a good in gold) and spoiled tiles; 2v2: each team's pooled baskets and points */
 export function HissaTally({ v, colorOf, initial }: { v: HissaView; colorOf: (id: string) => string; initial: (id: string) => string }) {
+  if (v.teams && v.teamHave) return <TeamTally v={v} pool={v.teamHave} />;
   const tops = goodTops(v);
   return (
     <table className="hs-tally" aria-label="Baskets each player holds">
@@ -189,6 +191,45 @@ export function HissaTally({ v, colorOf, initial }: { v: HissaView; colorOf: (id
             </tr>
           );
         })}
+      </tbody>
+    </table>
+  );
+}
+
+/** 2v2: the two teams' pooled baskets (they score, not the players), the most of a good in gold, each team's points last */
+function TeamTally({ v, pool }: { v: HissaView; pool: [number[], number[]] }) {
+  const tops = HISSA_GOODS.map((_, g) => Math.max(0, pool[0][g] ?? 0, pool[1][g] ?? 0));
+  return (
+    <table className="hs-tally hs-tally-teams" aria-label="Baskets each team holds">
+      <thead>
+        <tr>
+          <th />
+          {HISSA_GOODS.map((g) => (
+            <th key={g.id} aria-label={g.name}>
+              {g.emoji}
+            </th>
+          ))}
+          <th aria-label="Spoiled">🤢</th>
+          <th aria-label="Points">🏆</th>
+        </tr>
+      </thead>
+      <tbody>
+        {pool.map((h, t) => (
+          <tr key={t} className={cx(v.teams![t].every((id) => v.out.includes(id)) && 'out')}>
+            <th>
+              <span className="hs-lead hs-tlead" style={{ '--pc': TEAM_COLORS[t] } as CSSProperties}>
+                {TEAM_MARKS[t]}
+              </span>
+            </th>
+            {HISSA_GOODS.map((g, i) => (
+              <td key={g.id} className={cx(h[i] > 0 && h[i] === tops[i] && 'top')}>
+                {h[i]}
+              </td>
+            ))}
+            <td className={cx(h[5] > 0 && 'bad')}>{h[5] ? `−${2 * h[5]}` : '0'}</td>
+            <td className="hs-tpts">{v.teamScores?.[t] ?? 0}</td>
+          </tr>
+        ))}
       </tbody>
     </table>
   );

@@ -9,7 +9,8 @@ import type { MelaMoveInput, MelaView, RoomView } from '../../types';
 import type { ChatBubble } from '../../useBluff';
 import type { PluggedTableProps } from '../registry';
 import { PartyEnd, PartySeat, PartyStrip, PartyTopbar, usePartyTable, type PartyTable, type PartyToast } from '../dots/party';
-import { melaBoard, melaColor, melaColorName, melaGrid, melaPlan, RULE_LABEL, whyNot } from './geom';
+import { TEAM_COLOR_NAMES, TEAM_MARKS } from '../mindkit/sides';
+import { melaBoard, melaColorName, melaGrid, melaPaint, melaPlan, RULE_LABEL, whyNot } from './geom';
 import { MelaMap, type MelaFresh } from './MelaMap';
 import { MelaPanel, StallChip } from './MelaPanel';
 import { MelaPodium } from './Podium';
@@ -43,7 +44,8 @@ function MelaInner({ view, actions, bubbles, auth, mv }: PluggedTableProps & { m
   const t = usePartyTable(view);
   const order = mv.seats;
   const seatOf = (id: string | null | undefined) => order.indexOf(id ?? '');
-  const colorOf = (id: string | null | undefined) => melaColor(seatOf(id));
+  const duo = !!mv.teams;
+  const colorOf = (id: string | null | undefined) => melaPaint(duo, seatOf(id));
   const turnEndsAt = useTurnEndsAt(view);
   const playing = t.playing && !mv.over;
   const isOut = (id: string) => mv.out.includes(id) || view.leftPlayers.some((p) => p.id === id);
@@ -63,11 +65,11 @@ function MelaInner({ view, actions, bubbles, auth, mv }: PluggedTableProps & { m
 
   const inPlay = order.flatMap((id, s) => (isOut(id) ? [] : [s]));
   const { cols, rows } = melaGrid(mv);
-  const board = useMemo(() => melaBoard(mv, inPlay), [mv.plots, mv.edges, mv.rule, inPlay.join()]);
+  const board = useMemo(() => melaBoard(mv, inPlay), [mv.plots, mv.edges, mv.rule, inPlay.join(), duo]);
   const legal = useMemo(() => (myTurn ? new Set(mv.legal) : null), [myTurn, mv.legal]);
   const plan = useMemo(
-    () => (myTurn && pick !== null && legal?.has(pick) ? melaPlan(mv.plots, board.nb, mv.rule, mySeat, inPlay, pick) : null),
-    [myTurn, pick, legal, mv.plots, board, mv.rule, mySeat, inPlay.join()],
+    () => (myTurn && pick !== null && legal?.has(pick) ? melaPlan(mv.plots, board.nb, mv.rule, mySeat, inPlay, pick, duo) : null),
+    [myTurn, pick, legal, mv.plots, board, mv.rule, mySeat, inPlay.join(), duo],
   );
   const free = mv.plots.filter((p) => p.owner < 0).length;
   const last = mv.last;
@@ -147,9 +149,9 @@ function MelaInner({ view, actions, bubbles, auth, mv }: PluggedTableProps & { m
   const waiting = playing && mv.turnId && !myTurn ? `${turnName} is choosing a plot` : t.over ? 'Game over' : '';
 
   return (
-    <main className={cx('table ld-table pg-table ml-table', myTurn && 'ml-my-turn')} style={{ '--turn-col': mv.turnId ? colorOf(mv.turnId) : '#fff' } as CSSProperties}>
+    <main className={cx('table ld-table pg-table ml-table', myTurn && 'ml-my-turn', duo && 'ml-duo')} style={{ '--turn-col': mv.turnId ? colorOf(mv.turnId) : '#fff' } as CSSProperties}>
       <i className="ml-sky" aria-hidden />
-      <PartyTopbar t={t} view={view} actions={actions} chip={<>🎪<span>{` ${RULE_LABEL[mv.rule]}`}</span></>} />
+      <PartyTopbar t={t} view={view} actions={actions} chip={mv.teamScores ? <span>{`${TEAM_MARKS[0]} ${mv.teamScores[0]} · ${TEAM_MARKS[1]} ${mv.teamScores[1]}`}</span> : <>🎪<span>{` ${RULE_LABEL[mv.rule]}`}</span></>} />
 
       <MelaChips
         t={t}
@@ -180,6 +182,8 @@ function MelaInner({ view, actions, bubbles, auth, mv }: PluggedTableProps & { m
           onTap={onTap}
           whose={whose}
           label="The fairground: plots joined by paths"
+          duo={duo}
+          me={mySeat}
         />
       </div>
 
@@ -216,13 +220,16 @@ function MelaChips({ t, view, bubbles, mv, colorOf, turnId, turnEndsAt, out }: {
   const all = [...view.players, ...view.leftPlayers];
   const here = view.players.some((p) => p.id === view.meId) && order.includes(view.meId);
   const mine = here ? colorOf(view.meId) : null;
-  const nameOf = (id: string) => melaColorName(order.indexOf(id)) ?? colorName(colorOf(id));
+  // 2v2: the team mark and each player's own coins (the team scores are on the top chip)
+  const duo = !!mv.teams;
+  const nameOf = (id: string) => (duo ? TEAM_COLOR_NAMES[order.indexOf(id) % 2] : (melaColorName(order.indexOf(id)) ?? colorName(colorOf(id))));
   const tag = (id: string) => {
-    const score = mv.scores[id] ?? 0;
+    const score = duo ? (mv.ownScores?.[id] ?? mv.scores[id] ?? 0) : (mv.scores[id] ?? 0);
     const bonus = mv.bonus[id] ?? 0;
     return (
       <>
-        <StallChip color={colorOf(id)} dim={out(id)} />
+        {duo ? <i className="ml-tmark">{TEAM_MARKS[order.indexOf(id) % 2]}</i> : <StallChip color={colorOf(id)} dim={out(id)} />}
+        {duo && <small className="ml-ownlbl">own</small>}
         <b key={score} className="pg-num bump">
           {score}
         </b>
@@ -231,7 +238,7 @@ function MelaChips({ t, view, bubbles, mv, colorOf, turnId, turnEndsAt, out }: {
     );
   };
   return (
-    <div className="pg-chips ml-chips" data-n={order.length}>
+    <div className={cx('pg-chips ml-chips', duo && 'duo')} data-n={order.length}>
       {mine && <YouAreBanner color={mine} name={nameOf(view.meId)} icon={<StallChip color={mine} />} playing={t.playing} />}
       {order.map((id) =>
         view.players.some((p) => p.id === id) ? (

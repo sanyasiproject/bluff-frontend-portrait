@@ -10,6 +10,8 @@ const ofs = (n: string) => of(n).replace(/का$/, 'के');
 const from = (n: string) => (n === 'You' || n === 'you' ? 'आपसे' : `${n} से`);
 const piece = (n: string) => (n === 'You' ? 'आपका मोहरा' : `${n} का मोहरा`);
 const pts = (n: string) => (n === '1' ? 'अंक' : 'अंकों');
+/** 2v2 winners: "Ravi and Priya" → "Ravi और Priya" */
+const pair = (s: string) => s.split(' and ').map((n) => (n === 'You' ? 'आप' : n)).join(' और ');
 
 export const D: Dict = {
   // catalog
@@ -92,6 +94,12 @@ export const D: Dict = {
   'Everyone locks in at once. Same cell? Both bounce. A cell with a piece is blocked': 'सब एक साथ लॉक करते हैं। एक ही खाना? दोनों लौटते हैं। मोहरे वाला खाना रुका रहता है',
   'Score = sacks × level over your cells. Most points wins; ties go to more cells': 'स्कोर = आपके खानों पर बोरियाँ × स्तर। सबसे ज़्यादा अंक जीतते हैं; बराबरी पर ज़्यादा खाने',
   'How to play Hadd': 'हद कैसे खेलें',
+  // 2v2
+  'Team blue wins': 'नीली टीम जीती',
+  'Team orange wins': 'नारंगी टीम जीती',
+  Tie: 'बराबरी',
+  own: 'अपने',
+  'Game stopped, a team lost its players. No coins moved': 'गेम रुक गया, एक टीम के सारे खिलाड़ी चले गए। कोई सिक्का नहीं गया',
   // server errors
   'Already locked': 'पहले ही लॉक हो चुका',
   // server refusals
@@ -108,6 +116,12 @@ export const P: Pattern[] = [
   [/^(?!.*\. )(.+) takes a cell from (.+)$/, (m) => `${by(m[1])} ${from(m[2])} एक खाना छीना`],
   [/^Game over\. (.+) wins with (\d+) points? \(more cells\) 🎉$/, (m) => `गेम ख़त्म। ${m[1] === 'You' ? 'आप' : m[1]} ${m[2]} ${pts(m[2])} के साथ जीते (ज़्यादा खाने) 🎉`],
   [/^(?!Game over\. )(.+) wins with (\d+) points? \(more cells\) 🎉$/, (m) => `${m[1] === 'You' ? 'आप' : m[1]} ${m[2]} ${pts(m[2])} के साथ जीते (ज़्यादा खाने) 🎉`],
+  // 2v2: the end lines and own points
+  [/^Game over\. (.+) win with (\d+) points? \(more cells\) 🎉$/, (m) => `गेम ख़त्म। ${pair(m[1])} ${m[2]} ${pts(m[2])} के साथ जीते (ज़्यादा खाने) 🎉`],
+  [/^Game over\. (.+) win with (\d+) points? 🎉$/, (m) => `गेम ख़त्म। ${pair(m[1])} ${m[2]} ${pts(m[2])} के साथ जीते 🎉`],
+  [/^Game over\. Both teams tie with (\d+) points? 🤝$/, (m) => `गेम ख़त्म। दोनों टीमें ${m[1]} ${pts(m[1])} के साथ बराबर 🤝`],
+  [/^Game over\. (.+) win 🎉$/, (m) => `गेम ख़त्म। ${pair(m[1])} जीते 🎉`],
+  [/^own (\d+)$/, 'अपने $1'],
   // the pick hint
   [/^Claim this (\d) at level 1$/, 'यह $1 वाला खाना स्तर 1 पर लो'],
   [/^Fortify to level (\d)$/, 'बाड़ स्तर $1 तक पक्की करो'],

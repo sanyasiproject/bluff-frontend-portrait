@@ -91,7 +91,7 @@ export function MelaRecap({ av, cols, rows, upright }: { av: MelaView; cols: num
   return (
     <div className="ml-recap">
       <div className="ml-recap-map" aria-hidden>
-        <MelaMap mini plots={av.plots} edges={av.edges} cols={cols} rows={rows} upright={upright} label="The fair as it ended" />
+        <MelaMap mini plots={av.plots} edges={av.edges} cols={cols} rows={rows} upright={upright} duo={!!av.teams} label="The fair as it ended" />
       </div>
       <ul className="ml-recap-stats">
         <li>

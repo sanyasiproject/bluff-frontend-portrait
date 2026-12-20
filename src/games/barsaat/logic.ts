@@ -1,11 +1,16 @@
 // Barsaat's shared pieces (byte-identical in Upright): seat colours, number words, square names and the previews, worked out with the shared helpers in types.ts
-import { BARSAAT_BAANDH_MONSOONS, BARSAAT_DELTA, BARSAAT_MAX_HEIGHT, BARSAAT_ROCK_AFTER, PARTY_COLORS, barsaatDrain, barsaatFieldWater, barsaatLevels, type BarsaatAction, type BarsaatView } from '../../types';
+import { BARSAAT_BAANDH_MONSOONS, BARSAAT_DELTA, BARSAAT_MAX_HEIGHT, BARSAAT_ROCK_AFTER, PARTY_COLORS, barsaatDrain, barsaatFieldWater, barsaatLevels, contestTeamSums, type BarsaatAction, type BarsaatView } from '../../types';
+import { TEAM_COLORS } from '../mindkit/sides';
 
 /** seat colours by seat index: the party colours, then purple for a fifth seat */
 export const BARSAAT_COLORS: readonly string[] = [...PARTY_COLORS, '#c58cff'];
 const COLOR_NAMES = ['Red', 'Blue', 'Green', 'Yellow', 'Purple'];
 export const seatColor = (seat: number): string => BARSAAT_COLORS[seat] ?? '#cfcfcf';
 export const seatColorName = (seat: number): string => COLOR_NAMES[seat] ?? 'Colour';
+/** a seat's colour on this table: 2v2 paints both partners in their team's colour */
+export const paintOf = (bv: Pick<BarsaatView, 'teams'>, seat: number): string => (bv.teams && seat >= 0 ? TEAM_COLORS[seat % 2] : seatColor(seat));
+/** 2v2: a per-seat number for my team (seats 0 + 2 or 1 + 3); solo: my seat's */
+export const forMe = (bv: Pick<BarsaatView, 'teams'>, bySeat: readonly number[], seat: number): number => (bv.teams ? contestTeamSums(bySeat)[seat % 2] : (bySeat[seat] ?? 0));
 
 /** scores to 1 decimal only when needed */
 export const fmt = (n: number): string => {
@@ -36,11 +41,11 @@ export function ownersOf(share: number[][], height: readonly number[]): number[]
 }
 
 /** the drain stripe under a square: one colour, or even bands when owners tie */
-export function stripeOf(own: number[]): string | undefined {
+export function stripeOf(own: number[], color: (seat: number) => string = seatColor): string | undefined {
   if (!own.length) return undefined;
-  if (own.length === 1) return seatColor(own[0]);
+  if (own.length === 1) return color(own[0]);
   const w = 100 / own.length;
-  return `linear-gradient(90deg, ${own.map((s, k) => `${seatColor(s)} ${k * w}% ${(k + 1) * w}%`).join(', ')})`;
+  return `linear-gradient(90deg, ${own.map((s, k) => `${color(s)} ${k * w}% ${(k + 1) * w}%`).join(', ')})`;
 }
 
 export interface BarsaatBoardState {

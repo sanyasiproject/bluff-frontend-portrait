@@ -11,7 +11,8 @@ import type { ChatBubble } from '../../useBluff';
 import type { PluggedTableProps } from '../registry';
 import { PartyEnd, PartyStrip, PartyTopbar, usePartyTable, type PartyTable, type PartyToast } from '../dots/party';
 import { PartyPodium } from '../dots/PartyPodium';
-import { haddColor, HADD_COLOR_NAMES, haddHint, haddPreview, initialOf, useHaddLog, useLockLeft } from './bits';
+import { TEAM_COLOR_NAMES, TEAM_MARKS, TEAM_NAMES } from '../mindkit/sides';
+import { HADD_COLOR_NAMES, haddHint, haddPaint, haddPreview, initialOf, useHaddLog, useLockLeft } from './bits';
 import { HaddBoard, type HaddFx } from './HaddBoard';
 import { haddSfx } from './sounds';
 import '../../styles/ludo.css';
@@ -33,7 +34,8 @@ function HaddInner({ view, actions, bubbles, auth, hv }: PluggedTableProps & { h
   const t = usePartyTable(view);
   const order = hv.seats;
   const meId = view.meId;
-  const colorOf = (id: string | null | undefined) => haddColor(order.indexOf(id ?? ''));
+  const colorOf = (id: string | null | undefined) => haddPaint(hv, order.indexOf(id ?? ''));
+  const colors = order.map((_, s) => haddPaint(hv, s));
   const nameOf = (s: number) => t.name(order[s]);
   const mySeat = order.indexOf(meId);
   const seated = !t.watching && mySeat >= 0;
@@ -135,18 +137,25 @@ function HaddInner({ view, actions, bubbles, auth, hv }: PluggedTableProps & { h
     else if (myLocked) status = waiting > 0 ? `Locked · waiting for ${waiting} more` : 'Locked · revealing';
     else status = hint ?? 'Tap a glowing cell: claim, fortify or chip';
   }
+  // 2v2: the team scores on the top chip, the team result on the podium
+  const teamOf = (id: string): 0 | 1 | null => (hv.teams ? (hv.teams[0].includes(id) ? 0 : 1) : null);
+  const teamLine = hv.teamScores ? `${TEAM_MARKS[0]} ${hv.teamScores[0]} · ${TEAM_MARKS[1]} ${hv.teamScores[1]}` : '';
+  const tie = !!hv.teams && hv.teams.every((x) => x.some((id) => hv.winnerIds.includes(id)));
+  const wonTeam = hv.winnerIds.length ? teamOf(hv.winnerIds[0]) : null;
+  const teamResult = !hv.teams || !hv.winnerIds.length ? '' : tie ? 'Tie' : wonTeam !== null ? `${TEAM_NAMES[wonTeam]} wins` : '';
+  const own = (id: string) => hv.ownScores?.[id] ?? scoreOf(id);
   const place = (id: string) => hv.places[id] ?? 9;
   const ranking = [...order].sort((a, b) => place(a) - place(b) || order.indexOf(a) - order.indexOf(b));
   const left2 = (id: string) => view.leftPlayers.some((p) => p.id === id);
 
   return (
-    <main className={cx('table ld-table pg-table hd-utable', live && 'hd-my-turn')} style={{ '--turn-col': seated ? colorOf(meId) : '#f6c453' } as CSSProperties}>
-      <PartyTopbar t={t} view={view} actions={actions} chip={<>🚩<span>{hv.over ? ' Hadd' : ` Hadd · ${hv.turn}/${hv.turns}`}</span></>} />
+    <main className={cx('table ld-table pg-table hd-utable', live && 'hd-my-turn', hv.teams && 'hd-duo')} style={{ '--turn-col': seated ? colorOf(meId) : '#f6c453' } as CSSProperties}>
+      <PartyTopbar t={t} view={view} actions={actions} chip={teamLine ? <span>{teamLine}</span> : <>🚩<span>{hv.over ? ' Hadd' : ` Hadd · ${hv.turn}/${hv.turns}`}</span></>} />
       <HaddChips t={t} view={view} bubbles={bubbles} hv={hv} marks={marks} open={open} cellsText={cellsText} />
       <PartyStrip toast={toast} status={status} mine={live || myLocked} live={live} />
       <div ref={boardRef} className="hd-ustage">
         <div className="hd-frame">
-          <HaddBoard size={hv.size} value={hv.value} owner={hv.owner} level={hv.level} pos={hv.pos} marks={marks} names={names} reach={live ? reach : undefined} sel={live ? sel : null} locked={hv.myLock} me={mySeat} fx={fx} onTap={tap} />
+          <HaddBoard size={hv.size} value={hv.value} owner={hv.owner} level={hv.level} pos={hv.pos} marks={marks} names={names} reach={live ? reach : undefined} sel={live ? sel : null} locked={hv.myLock} me={mySeat} fx={fx} onTap={tap} colors={colors} />
         </div>
       </div>
       <section className="hd-panel">
@@ -173,7 +182,7 @@ function HaddInner({ view, actions, bubbles, auth, hv }: PluggedTableProps & { h
           {log.map((x) => (
             <li key={x.turn}>
               <b>{`Turn ${x.turn}`}</b>
-              {x.items.length === 0 ? <span>Nothing changed</span> : x.items.map((it) => <span key={it.seat} style={{ '--pc': haddColor(it.seat) } as CSSProperties}>{it.text}</span>)}
+              {x.items.length === 0 ? <span>Nothing changed</span> : x.items.map((it) => <span key={it.seat} style={{ '--pc': colors[it.seat] } as CSSProperties}>{it.text}</span>)}
             </li>
           ))}
         </ol>
@@ -189,9 +198,19 @@ function HaddInner({ view, actions, bubbles, auth, hv }: PluggedTableProps & { h
             view={view}
             ranking={ranking}
             colorOf={colorOf}
-            sub={(id) => (left2(id) ? '🚪 Left the game' : `${scoreOf(id)} points · ${cellsText(hv.cells[id] ?? 0)}`)}
+            sub={(id) => (left2(id) ? '🚪 Left the game' : `${own(id)} points · ${cellsText(hv.cells[id] ?? 0)}`)}
             onDone={() => t.setPodiumDone(true)}
-            recap={<p className="label">{`🗺️ ${hv.size} × ${hv.size} field · ${hv.turns} turns`}</p>}
+            recap={
+              <>
+                {teamResult && !view.stopped && (
+                  <p className="hd-teamwin">
+                    <b>{teamResult}</b>
+                    <span>{teamLine}</span>
+                  </p>
+                )}
+                <p className="label">{`🗺️ ${hv.size} × ${hv.size} field · ${hv.turns} turns`}</p>
+              </>
+            }
           />
         }
       />
@@ -203,28 +222,35 @@ function HaddInner({ view, actions, bubbles, auth, hv }: PluggedTableProps & { h
 function HaddChips({ t, view, bubbles, hv, marks, open, cellsText }: { t: PartyTable; view: RoomView; bubbles: ChatBubble[]; hv: HaddView; marks: string[]; open: boolean; cellsText: (n: number) => string }) {
   const ids = hv.seats;
   const mySeat = ids.indexOf(view.meId);
-  const mine = mySeat >= 0 && !t.watching ? haddColor(mySeat) : null;
+  const paint = (s: number) => haddPaint(hv, s);
+  const mine = mySeat >= 0 && !t.watching ? paint(mySeat) : null;
+  // 2v2: chips show the team mark and each player's own points (the team scores are on the top chip)
+  const duo = !!hv.teams;
   const token = (s: number) => (
-    <i className="hd-chip-token" style={{ '--pc': haddColor(s) } as CSSProperties}>
+    <i className="hd-chip-token" style={{ '--pc': paint(s) } as CSSProperties}>
       {marks[s]}
     </i>
   );
   return (
-    <div className={cx('hd-chips', ids.length > 4 && 'many')} data-n={ids.length}>
-      {mine && <YouAreBanner color={mine} name={HADD_COLOR_NAMES[mySeat % HADD_COLOR_NAMES.length]} icon={token(mySeat)} playing={t.playing} />}
+    <div className={cx('hd-chips', ids.length > 4 && 'many', duo && 'duo')} data-n={ids.length}>
+      {mine && <YouAreBanner color={mine} name={duo ? TEAM_COLOR_NAMES[mySeat % 2] : HADD_COLOR_NAMES[mySeat % HADD_COLOR_NAMES.length]} icon={token(mySeat)} playing={t.playing} />}
       {ids.map((id, s) => {
         const p = view.players.find((x) => x.id === id);
         const out = hv.pos[s] < 0 || hv.out.includes(id);
         const done = hv.lock.locked.includes(id);
-        const pts = hv.scores[id] ?? 0;
+        const pts = duo ? (hv.ownScores?.[id] ?? hv.scores[id] ?? 0) : (hv.scores[id] ?? 0);
+        const mark = duo && <i className="hd-tmark">{TEAM_MARKS[s % 2]}</i>;
+        const ownTag = duo && <small className="hd-ownlbl">own</small>;
         if (!p) {
           return (
-            <div key={id} className="seat hd-chip gone" style={{ '--pc': haddColor(s) } as CSSProperties}>
+            <div key={id} className="seat hd-chip gone" style={{ '--pc': paint(s) } as CSSProperties}>
               <span className="avatar">👋</span>
               <span className="seat-name" data-no-translate>
                 {t.plainName(id)}
               </span>
               <span className="hd-chip-tag">
+                {mark}
+                {ownTag}
                 <b className="hd-pts">{pts}</b>
               </span>
             </div>
@@ -241,10 +267,11 @@ function HaddChips({ t, view, bubbles, hv, marks, open, cellsText }: { t: PartyT
             onClick={id === view.meId ? undefined : () => t.setTarget(id)}
             label={`Throw an emoji at ${p.name}`}
             extra={cx('hd-chip', id === view.meId && 'me', done && open && 'locked', out && !hv.over && 'out')}
-            style={{ '--pc': haddColor(s) } as CSSProperties}
+            style={{ '--pc': paint(s) } as CSSProperties}
             tag={
               <span className="hd-chip-tag" title={cellsText(hv.cells[id] ?? 0)}>
-                {token(s)}
+                {mark || token(s)}
+                {ownTag}
                 <b key={pts} className="hd-pts bump">
                   {pts}
                 </b>

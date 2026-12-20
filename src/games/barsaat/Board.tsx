@@ -2,7 +2,7 @@
 import type { CSSProperties } from 'react';
 import { cx } from '../../lib/cards';
 import type { BarsaatView } from '../../types';
-import { cellName, isRock, seatColor, stripeOf, type BarsaatBoardState } from './logic';
+import { cellName, isRock, paintOf, stripeOf, type BarsaatBoardState } from './logic';
 
 export interface BoardPop {
   key: string;
@@ -30,12 +30,15 @@ interface Props {
   onTap?: (i: number) => void;
   label: string;
   className?: string;
+  /** my seat index: 2v2 marks my own fields apart from my partner's */
+  me?: number;
 }
 
 const ringOf = (cols: string[] | undefined) => (cols?.length ? cols.map((c, k) => `0 0 0 ${2 + k * 2}px ${c}`).join(', ') : undefined);
 
-export function BarsaatBoard({ bv, shown, real, names, sel, flips, badges, rings, pops = [], can, onTap, label, className }: Props) {
+export function BarsaatBoard({ bv, shown, real, names, sel, flips, badges, rings, pops = [], can, onTap, label, className, me = -1 }: Props) {
   const n = bv.size;
+  const seatColor = (s: number) => paintOf(bv, s);
   const nadi = bv.mode === 'nadi';
   return (
     <div className={cx('bs-frame', className)}>
@@ -63,8 +66,8 @@ export function BarsaatBoard({ bv, shown, real, names, sel, flips, badges, rings
               <button
                 key={i}
                 type="button"
-                className={cx('bs-cell', `h${h}`, lake && 'lake', rock && 'rock', field >= 0 && 'field', planned && 'planned', sel === i && 'sel', flips?.has(i) && 'flip', tap && 'live')}
-                style={{ '--own': stripeOf(own), '--fc': field >= 0 ? seatColor(field) : undefined, '--depth': Math.min(1, depth / 4), boxShadow: ringOf(rings?.get(i)) } as CSSProperties}
+                className={cx('bs-cell', `h${h}`, lake && 'lake', rock && 'rock', field >= 0 && 'field', !!bv.teams && field >= 0 && field === me && 'mine', planned && 'planned', sel === i && 'sel', flips?.has(i) && 'flip', tap && 'live')}
+                style={{ '--own': stripeOf(own, seatColor), '--fc': field >= 0 ? seatColor(field) : undefined, '--depth': Math.min(1, depth / 4), boxShadow: ringOf(rings?.get(i)) } as CSSProperties}
                 disabled={!tap}
                 aria-label={parts.join(', ')}
                 aria-pressed={sel === i || undefined}

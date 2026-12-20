@@ -45,6 +45,9 @@ export function useKhota({ kv, meId, seated, playing, name, colorOf, send, onNew
   const why = loadWhy(pans);
   const caught = new Set(kv.caught.map((c) => c.coin));
   const myCoin = kv.myForgery?.coin ?? null;
+  // 2v2: my partner and their forgery (partners see both fakes)
+  const mateId = kv.teams?.find((t) => t.includes(meId))?.find((x) => x !== meId) ?? null;
+  const mateF = mateId ? (kv.partnerForgery ?? null) : null;
 
   // a new step starts clean
   const step = `${kv.phase}|${kv.history.length}|${kv.turnId}`;
@@ -67,9 +70,11 @@ export function useKhota({ kv, meId, seated, playing, name, colorOf, send, onNew
     seenClaims.current = kv.history.length;
     const mine = kv.lastClaims.find((c) => c.by === meId);
     const lostMine = myCoin !== null && kv.lastClaims.some((c) => c.right && c.coin === myCoin);
+    const lostMate = mateF !== null && kv.lastClaims.some((c) => c.right && c.coin === mateF.coin);
     if (mine?.right) onNews({ text: `You caught coin ${mine.coin}! ${plus(mine.points)}`, tone: 'gold' });
     else if (mine) onNews({ text: `Wrong about coin ${mine.coin}: ${plus(mine.points)}`, tone: 'bad' });
     else if (lostMine) onNews({ text: 'Your fake was caught', tone: 'bad' });
+    else if (lostMate) onNews({ text: "Your partner's fake was caught", tone: 'bad' });
   }, [kv.lastClaims, kv.history.length]);
 
   const tap = (coin: number) => {
@@ -105,12 +110,14 @@ export function useKhota({ kv, meId, seated, playing, name, colorOf, send, onNew
     const known = ownerOf(kv, coin);
     const dealt = kv.myDealt.includes(coin);
     const mine = coin === myCoin;
+    const mate = mateF !== null && coin === mateF.coin;
     const pan = loading ? load[coin] : undefined;
-    const off = noting ? !seated : forging ? !dealt : claiming ? caught.has(coin) || mine : loading ? caught.has(coin) : true;
-    const tag = known ? (known.dir > 0 ? '▲' : '▼') : pan !== undefined ? (nPans === 3 ? PAN_NAMES[pan] : pan === 0 ? 'L' : 'R') : mine && kv.myForgery ? `★${kv.myForgery.dir > 0 ? '▲' : '▼'}` : undefined;
+    const off = noting ? !seated : forging ? !dealt : claiming ? caught.has(coin) || mine || mate : loading ? caught.has(coin) : true;
+    const tag = known ? (known.dir > 0 ? '▲' : '▼') : pan !== undefined ? (nPans === 3 ? PAN_NAMES[pan] : pan === 0 ? 'L' : 'R') : mine && kv.myForgery ? `★${kv.myForgery.dir > 0 ? '▲' : '▼'}` : mate ? `☆${mateF.dir > 0 ? '▲' : '▼'}` : undefined;
     const bits = [`Coin ${coin}`];
     if (known) bits.push(known.owner === meId ? `your fake, ${dirWord(known.dir)}` : `${name(known.owner)}'s fake, ${dirWord(known.dir)}`);
     else if (mine) bits.push('your fake');
+    else if (mate) bits.push(`${name(mateId)}'s fake, ${dirWord(mateF.dir)}`);
     else if (dealt) bits.push('dealt to you');
     if (pan !== undefined) bits.push(nPans === 3 ? `on pan ${PAN_NAMES[pan]}` : pan === 0 ? 'on the left pan' : 'on the right pan');
     return {
@@ -119,6 +126,7 @@ export function useKhota({ kv, meId, seated, playing, name, colorOf, send, onNew
       fake: known ? { color: colorOf(known.owner), dir: known.dir, caught: caught.has(coin) } : undefined,
       dealt,
       mine,
+      mate: mate && !known && mateId ? colorOf(mateId) : undefined,
       sel: (forging || claiming) && sel === coin,
       note: notes[coin] || undefined,
       tag,
@@ -148,11 +156,14 @@ export function useKhota({ kv, meId, seated, playing, name, colorOf, send, onNew
   else if (loading) line = pans.map((p, i) => `${nPans === 3 ? PAN_NAMES[i] : i === 0 ? 'L' : 'R'} ${p.length}`).join(' · ') + ' (4 a pan at most)';
   else if (lastW && !kv.over) line = `${name(lastW.by)}: ${resultWord(lastW)}`;
   const mineLine = kv.myForgery ? `Your fake: coin ${kv.myForgery.coin}, ${dirWord(kv.myForgery.dir)}${caught.has(kv.myForgery.coin) ? ' (caught)' : ''}` : kv.myDealt.length ? `Your coins: ${panText(kv.myDealt)}` : '';
+  // 2v2: my partner's fake as they forged it, and their Jugaad (an armed or used one reads their coin the other way once)
+  const jug = kv.partnerJugaad === 'armed' ? ' · 🪄 armed' : kv.partnerJugaad === 'used' ? ' · 🪄 used' : '';
+  const mateLine = mateF && mateId ? `🤝 ${name(mateId)}'s fake: coin ${mateF.coin}, ${dirWord(mateF.dir)}${caught.has(mateF.coin) ? ' (caught)' : ''}${jug}` : '';
   const counts = { weighs: kv.weighsLeft[meId] ?? 0, scales: kv.scalesLeft[meId] ?? 0, free: freeCoins(kv).length };
 
   return {
     sel, dir, setDir, load, three: nPans === 3, pickThree, canThree, ask, setAsk, noting, setNoting, busy, secs,
-    live, locked, forging, claiming, loading, why, looks, balance, status, line, mineLine, counts,
+    live, locked, forging, claiming, loading, why, looks, balance, status, line, mineLine, mateLine, mateCoin: mateF?.coin ?? null, counts,
     tap, lockForge, lockClaim, pass, weigh, clear: () => setLoad({}), jugaad,
   };
 }

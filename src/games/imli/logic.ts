@@ -1,9 +1,16 @@
 // Imli Daana for the tables: seat colours, a sow traced pit by pit (the preview and the reveal), the plain-words lines. Identical in both apps
 import { IMLI_FULL, PARTY_COLORS, imliSow, type ImliView } from '../../types';
+import { TEAM_COLORS, TEAM_MARKS } from '../mindkit/sides';
 
 export const IMLI_COLORS: readonly string[] = [...PARTY_COLORS, '#c58cff'];
 export const imliColor = (seat: number): string => IMLI_COLORS[Math.max(0, seat) % IMLI_COLORS.length];
 export const IMLI_COLOR_NAMES: readonly string[] = ['Red', 'Blue', 'Green', 'Yellow', 'Purple'];
+
+/** a seat's colour: 2v2 (v.teams set) its team's, seats 0 & 2 blue and 1 & 3 orange; solo its own */
+export const imliSeatColor = (v: Pick<ImliView, 'teams'>, seat: number): string => (v.teams ? TEAM_COLORS[Math.max(0, seat) % 2] : imliColor(seat));
+
+/** 2v2: the team banner "🔵 12 · 🟠 9" from the pooled scores; null in solo play */
+export const imliTeamLine = (v: Pick<ImliView, 'teams' | 'teamScores'>): string | null => (v.teams && v.teamScores ? `${TEAM_MARKS[0]} ${v.teamScores[0]} · ${TEAM_MARKS[1]} ${v.teamScores[1]}` : null);
 
 /** one seed of a sow: the pit it reached and whether a full pit turned it into a toll */
 export interface ImliStep {

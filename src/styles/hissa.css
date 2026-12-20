@@ -526,3 +526,29 @@ button.hs-tile {
     height: 15px;
   }
 }
+
+/* ---------- 2v2: the team tally (pooled baskets, each team's points last), the winning team under the podium ---------- */
+
+.hs-lead.hs-tlead {
+  background: none;
+  font-size: 13px;
+}
+
+.hs-tally td.hs-tpts {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff3c4;
+  font-weight: 900;
+}
+
+.hs-over-team {
+  margin: 4px 0 8px;
+  color: #fff3c4;
+  font-weight: 900;
+  text-align: center;
+}
+
+.hs-tmark {
+  font-size: 11px;
+  font-style: normal;
+  line-height: 1;
+}

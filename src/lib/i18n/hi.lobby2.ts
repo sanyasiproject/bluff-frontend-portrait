@@ -118,6 +118,9 @@ export const P: Pattern[] = [
   [/^⏳ Waiting for (.+) to tap I'm ready$/, '⏳ $1 के तैयार दबाने का इंतज़ार'],
   [/^Add @(\S+) as a friend$/, '@$1 को दोस्त बनाएँ'],
   [/^Friend request sent to @(\S+)$/, '@$1 को दोस्ती का अनुरोध भेजा'],
+  // the star on a home game tile and its confirm popup (before the general Remove lines; the game's name stays as is)
+  [/^Add (.+) to favourites(\??)$/, (m) => `${m[1]} को पसंदीदा में जोड़ें${m[2]}`],
+  [/^Remove (.+) from favourites(\??)$/, (m) => `${m[1]} को पसंदीदा से हटाएँ${m[2]}`],
   [/^Remove (.+) from the room\?$/, '$1 को कमरे से हटाएँ?'],
   [/^Remove (.+)\?$/, '$1 को हटाएँ?'],
   [/^Remove (.+)$/, '$1 को हटाएँ'],

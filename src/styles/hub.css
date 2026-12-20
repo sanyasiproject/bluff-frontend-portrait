@@ -215,3 +215,51 @@
     animation: none;
   }
 }
+
+/* a tile and its favourite star: the star sits over the art's top-left corner */
+.hub-cell {
+  position: relative;
+  display: grid;
+  min-width: 0;
+}
+
+.fav-game {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 2;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 999px;
+  background: rgba(10, 6, 24, 0.55);
+  color: #fff;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+}
+
+/* a bigger tap area than the drawn circle */
+.fav-game::after {
+  content: '';
+  position: absolute;
+  inset: -5px;
+}
+
+.fav-game.on {
+  color: #f6c453;
+  background: rgba(10, 6, 24, 0.7);
+  box-shadow: 0 0 0 1.5px rgba(246, 196, 83, 0.7);
+}
+
+/* the star rides with its tile when the tile lifts */
+.fav-game {
+  transition: transform 0.15s ease;
+}
+
+.nt-home .hub-cell:has(> .hub-tile:hover) > .fav-game {
+  transform: translateY(-2px);
+}

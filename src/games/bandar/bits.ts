@@ -1,9 +1,10 @@
-// Bandar Aaya! helpers shared by both apps: seat colours, the move preview, the next monkey, the reveal log and the lock-in clock
+// Bandar Aaya! helpers shared by both apps: seat colours, the move preview, the next monkey, the reveal log, the lock-in clock and 2v2 bits
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BANDAR_BANANA_RADIUS, BANDAR_BANANA_ROUNDS, BANDAR_GROW_EVERY, BANDAR_MOVES, PARTY_COLORS, bandarKidStep, bandarPreview, gridKing,
-  type BandarView, type LockStep,
+  type BandarView, type ContestTable, type LockStep,
 } from '../../types';
+import { TEAM_COLOR_NAMES, TEAM_COLORS, TEAM_MARKS, TEAM_NAMES } from '../mindkit/sides';
 
 /** five seat colours: the party four, then purple */
 export const BANDAR_COLORS: readonly string[] = [...PARTY_COLORS, '#c58cff'];
@@ -39,10 +40,12 @@ export interface BandarPlan {
   mango: boolean;
   /** monkeys whose nearest kid would be me */
   chasers: number;
+  /** 2v2: a monkey would land on my partner (they stay put) */
+  mateCaught: boolean;
 }
 
-/** what a move does if everyone else stays where they stand (the server's steps 1–6 with bandarPreview) */
-export function bandarPlan(v: BandarView, seat: number, move: number, banana: boolean): BandarPlan | null {
+/** what a move does if everyone else stays where they stand (the server's steps 1–6 with bandarPreview); mate: my partner's seat in 2v2 */
+export function bandarPlan(v: BandarView, seat: number, move: number, banana: boolean, mate = -1): BandarPlan | null {
   const kid = v.kids[seat];
   if (!kid || kid.cell < 0) return null;
   const dest = bandarKidStep(v.size, v.trees, kid.cell, move);
@@ -64,13 +67,16 @@ export function bandarPlan(v: BandarView, seat: number, move: number, banana: bo
   const others = kids.filter((k, i) => i !== seat && k.cell === dest).length;
   const mango = !caught && others === 0 && v.mangoes.includes(dest);
   const chasers = v.monkeys.filter((m, j) => m.pinned === 0 && !pinned.has(j) && gridKing(v.size, next[j], dest) < gridKing(v.size, m.cell, dest)).length;
-  return { dest, next, pinned, caught, mango, chasers };
+  const mc = mate >= 0 ? (v.kids[mate]?.cell ?? -1) : -1;
+  const mateCaught = mc >= 0 && (next.includes(mc) || v.monkeys.some((m) => m.cell === mc));
+  return { dest, next, pinned, caught, mango, chasers, mateCaught };
 }
 
 /** the short line for a planned move */
 export function planHint(p: BandarPlan | null): string {
   if (!p) return '';
   if (p.caught) return 'A monkey would catch you there';
+  if (p.mateCaught) return 'A monkey would catch your partner';
   if (p.mango) return 'Grab the mango 🥭';
   if (p.chasers > 0) return 'Safe this round, but monkeys come closer';
   return 'Safe if the others stay put';
@@ -152,3 +158,41 @@ export function usePrevKids(v: BandarView): number[] {
   cur.current = v.kids.map((k) => k.cell);
   return prev.current;
 }
+
+/** 2v2 (v.teams set): each player's team, colour and mark, my partner, the team banner and the end line; solo: nulls */
+export function duoOf(v: Pick<ContestTable, 'teams' | 'teamScores' | 'ownScores' | 'over' | 'winnerIds'>, meId: string) {
+  const teams = v.teams ?? null;
+  const teamOf = (id: string | null | undefined): 0 | 1 | null => (!teams || !id ? null : teams[0].includes(id) ? 0 : teams[1].includes(id) ? 1 : null);
+  const myTeam = teamOf(meId);
+  const ts = v.teamScores ?? null;
+  const won = v.winnerIds;
+  const wonTeam = teams && won.length ? (teams.every((t) => t.some((id) => won.includes(id))) ? 'tie' : teamOf(won[0])) : null;
+  return {
+    on: teams !== null,
+    teamOf,
+    myTeam,
+    partner: myTeam === null ? null : (teams![myTeam].find((x) => x !== meId) ?? null),
+    /** a seat's colour: its team's in 2v2, else `solo` */
+    paint: (id: string | null | undefined, solo: string): string => {
+      const t = teamOf(id);
+      return t === null ? solo : TEAM_COLORS[t];
+    },
+    mark: (id: string): string => {
+      const t = teamOf(id);
+      return t === null ? '' : TEAM_MARKS[t];
+    },
+    /** the colour chip's name: "🔵 Blue" */
+    chip: (id: string): string | null => {
+      const t = teamOf(id);
+      return t === null ? null : `${TEAM_MARKS[t]} ${TEAM_COLOR_NAMES[t]}`;
+    },
+    /** what a player earned themselves (null solo) */
+    own: (id: string): number | null => v.ownScores?.[id] ?? null,
+    /** "🔵 14 · 🟠 9" */
+    banner: teams && ts ? `${TEAM_MARKS[0]} ${ts[0]} · ${TEAM_MARKS[1]} ${ts[1]}` : null,
+    /** once over: "🔵 Team blue wins" or "🤝 Tie" */
+    endLine: !v.over || wonTeam === null ? null : wonTeam === 'tie' ? '🤝 Tie' : `${TEAM_MARKS[wonTeam]} ${TEAM_NAMES[wonTeam]} wins`,
+  };
+}
+
+export type Duo = ReturnType<typeof duoOf>;

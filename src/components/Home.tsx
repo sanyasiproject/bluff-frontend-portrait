@@ -372,9 +372,9 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
           {settings && maint && <MaintenanceCard settings={settings} />}
 
           {/* the featured game's big Play picks it and opens the create card */}
-          <FeaturedGame kind={featured} settings={settings} onPlay={pickGame} />
+          <FeaturedGame kind={featured} settings={settings} user={auth.user} onPlay={pickGame} />
 
-          <GameHub picked={picked} settings={settings} onPick={pickGame} />
+          <GameHub picked={picked} settings={settings} auth={auth} onPick={pickGame} />
 
           <section ref={createRef} key={picked ?? 'none'} className={cx('panel stack play-card', picked && 'create-picked')}>
             <h2 className="section-title play-card-title">Play with friends</h2>

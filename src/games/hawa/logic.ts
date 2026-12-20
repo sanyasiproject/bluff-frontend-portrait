@@ -1,11 +1,28 @@
 // Hawa Ka Rukh helpers shared by both apps: seat colours, landing ghosts, village previews, the reveal log and the lock-in clock
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { HAWA_REACH, hawaHolders, hawaStep, PARTY_COLORS, type HawaBalloon, type HawaView, type LockStep } from '../../types';
+import { contestTeamIndex, HAWA_REACH, hawaHolders, hawaStep, PARTY_COLORS, type HawaBalloon, type HawaView, type LockStep } from '../../types';
+import { TEAM_COLORS, TEAM_MARKS, TEAM_NAMES } from '../mindkit/sides';
 
 /** five seat colours: the party four, then purple */
 export const HAWA_COLORS: readonly string[] = [...PARTY_COLORS, '#c58cff'];
 export const HAWA_COLOR_NAMES = ['Red', 'Blue', 'Green', 'Yellow', 'Purple'];
 export const hawaColor = (seat: number): string => HAWA_COLORS[Math.max(0, seat) % HAWA_COLORS.length];
+
+/** 2v2 (v.teams): each seat index's team, the hawaHolders team argument the server uses; null solo */
+export const hawaTeam = (v: HawaView): number[] | null => contestTeamIndex(!!v.teams, v.seats.length);
+/** 2v2: a seat's team (0: seats 0 & 2), else null */
+export const hawaTeamOf = (v: HawaView, seat: number): 0 | 1 | null => (v.teams && seat >= 0 ? (seat % 2 === 0 ? 0 : 1) : null);
+/** a seat's colour on the strip: its team's in 2v2, else its own */
+export function hawaSeatColor(v: HawaView, seat: number): string {
+  const t = hawaTeamOf(v, seat);
+  return t === null ? hawaColor(seat) : TEAM_COLORS[t];
+}
+/** 2v2 once over: "🔵 Team blue wins" or "🤝 Tie" (both teams among the winners); null solo or with no winner */
+export function hawaTeamResult(v: HawaView): string | null {
+  if (!v.teams || v.winnerIds.length === 0) return null;
+  const won = [0, 1].filter((t) => v.teams![t].some((id) => v.winnerIds.includes(id)));
+  return won.length > 1 ? '🤝 Tie' : `${TEAM_MARKS[won[0]]} ${TEAM_NAMES[won[0]]} wins`;
+}
 
 /** the three choices, top to bottom as the buttons show them */
 export const HAWA_CHOICES = [1, 0, -1] as const;
@@ -41,10 +58,12 @@ export function movedBalloons(v: HawaView, seat: number, mine: readonly number[]
   });
 }
 
-/** what my seat would score next reveal with these choices if every rival held (hawaHolders on the moved balloons) */
+/** what my seat would score next reveal with these choices if every rival held (hawaHolders on the moved balloons); 2v2: what my team would, partners never jamming */
 export function previewGain(v: HawaView, seat: number, mine: readonly number[]): number {
-  const held = hawaHolders(v.villages, movedBalloons(v, seat, mine), v.cols);
-  return held.reduce((sum, h, i) => sum + (h === seat ? v.villages[i].value : 0), 0);
+  const team = hawaTeam(v);
+  const held = hawaHolders(v.villages, movedBalloons(v, seat, mine), v.cols, team);
+  const ours = (h: number) => (team ? h >= 0 && team[h] === team[seat] : h === seat);
+  return held.reduce((sum, h, i) => sum + (ours(h) ? v.villages[i].value : 0), 0);
 }
 
 /** village points within reach of a cell (king distance, wrapping east-west) */

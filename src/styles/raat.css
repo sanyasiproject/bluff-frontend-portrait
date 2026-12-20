@@ -418,3 +418,48 @@
 .rb-log-empty {
   font-style: italic;
 }
+
+/* ---------- 2v2: each chip's team mark and own money, the team banner under the chips (two slim lines more: the market gives up a little height) ---------- */
+
+.ld-table.rb-utable.rb-duo {
+  --rb-chrome: 486px;
+}
+
+@media (max-height: 700px) {
+  .ld-table.rb-utable.rb-duo {
+    --rb-chrome: 432px;
+  }
+}
+
+.rb-uteams {
+  flex: none;
+  margin: 4px auto 0;
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.38);
+  color: #fff3c4;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 18px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.rb-own {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  max-width: 100%;
+  color: rgba(246, 233, 200, 0.78);
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+
+.rb-over-team {
+  color: #fff3c4;
+  font-weight: 900;
+}

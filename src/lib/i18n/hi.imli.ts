@@ -82,6 +82,19 @@ export const D: Dict = {
   // server errors
   'Pick a pit on the ring': 'घेरे पर एक गड्ढा चुनें',
   'Imli Daana needs 2 to 5 players': 'इमली दाना के लिए 2 से 5 खिलाड़ी चाहिए',
+  // 2v2
+  'Your team pools its seeds: a capture by your partner counts for you too': 'आपकी टीम के दाने साझे हैं: आपके साथी की जीत आपकी भी है',
+  'Turns go 🔵, 🟠, 🔵, 🟠: a rival sows right after you': 'बारी 🔵, 🟠, 🔵, 🟠 चलती है: आपके ठीक बाद विरोधी बोता है',
+  'Leave no pit holding 1 to 4 seeds where a rival can land': 'ऐसा कोई 1 से 4 दानों वाला गड्ढा मत छोड़ो जहाँ विरोधी का आख़िरी दाना गिर सके',
+  'Your banked seeds stay with your team; your partner sows on alone': 'आपके बैंक के दाने टीम में रहेंगे; आपका साथी अकेले बोएगा',
+  'Their banked seeds stay with their team; their partner sows on alone': 'उनके बैंक के दाने उनकी टीम में रहेंगे; उनका साथी अकेले बोएगा',
+  Tie: 'बराबरी',
+  'Your team wins! 🫘': 'आपकी टीम जीती! 🫘',
+  'Team blue wins': 'नीली टीम जीती',
+  'Team orange wins': 'नारंगी टीम जीती',
+  '🏆 Team blue wins': '🏆 नीली टीम जीती',
+  '🏆 Team orange wins': '🏆 नारंगी टीम जीती',
+  'Game stopped, a team lost its players. No coins moved': 'गेम रुक गया, एक टीम के सारे खिलाड़ी चले गए। कोई सिक्का नहीं गया',
 };
 
 export const P: Pattern[] = [
@@ -128,4 +141,13 @@ export const P: Pattern[] = [
   [/^Pit (\d+), (\d+) seeds?, full: pays a toll$/, (m) => `गड्ढा ${m[1]}, ${seeds(m[2])}, भरा: टोल देता है`],
   [/^Pit (\d+), (\d+) seeds?$/, (m) => `गड्ढा ${m[1]}, ${seeds(m[2])}`],
   [/^(\d) players: (\d+) pits, (\d+) seeds$/, '$1 खिलाड़ी: $2 गड्ढे, $3 दाने'],
+  // 2v2: banks pool by team
+  [/^🫘 \+(\d+) for your team$/, '🫘 आपकी टीम को +$1'],
+  [/^Your partner captured (\d+)$/, 'आपके साथी ने $1 जीते'],
+  [/^Your team has (\d+) seeds?$/, (m) => `आपकी टीम के पास ${seeds(m[1])}`],
+  [/^🏦 You banked (\d+) seeds?$/, (m) => `🏦 आपके बैंक में ${seeds(m[1])}`],
+  [/^own (\d+)$/, 'अपना $1'],
+  [/^Game (\d+) done\. Both teams banked (\d+) seeds?$/, (m) => `गेम ${m[1]} ख़त्म। दोनों टीमों के बैंक में ${seeds(m[2])}`],
+  [/^Game over\. Both teams tie with (\d+) seeds? 🤝$/, (m) => `गेम ख़त्म। दोनों टीमें ${seeds(m[1])} पर बराबर 🤝`],
+  [/^Game over\. (.+) win with (\d+) seeds? 🎉$/, (m) => `गेम ख़त्म। ${and(m[1])} ${seeds(m[2])} के साथ जीते 🎉`],
 ];

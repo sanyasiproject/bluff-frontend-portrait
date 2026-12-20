@@ -12,7 +12,8 @@ import { PartyPodium } from '../dots/PartyPodium';
 import { DhoopBoard } from './Board';
 import { useLockDeadline } from './clock';
 import { DhoopDock } from './Dock';
-import { dayOf, phaseName, pts, seatColor, seatColorName } from './logic';
+import { TEAM_COLOR_NAMES, TEAM_COLORS, TEAM_MARKS } from '../mindkit/sides';
+import { dayOf, dhoopTeam, dhoopTeamResult, phaseName, pieceColor, pts, seatColorName } from './logic';
 import { dhoopSfx } from './sounds';
 import { useDhoop, type DhoopFx } from './useDhoop';
 import { sfx } from '../../lib/sounds';
@@ -33,7 +34,10 @@ function DhoopInner({ view, actions, bubbles, auth, dv }: PluggedTableProps & { 
   const later = useTimeouts();
   const t = usePartyTable(view);
   const order = dv.seats;
-  const colorOf = (id: string | null | undefined) => seatColor(order.indexOf(id ?? ''));
+  // 2v2: seats and pieces in their team's colour
+  const colorOf = (id: string | null | undefined) => pieceColor(dv, order.indexOf(id ?? ''));
+  const teamOf = (seat: number): 0 | 1 | null => (dv.teams && seat >= 0 ? (seat % 2 === 0 ? 0 : 1) : null);
+  const colourName = (seat: number) => (teamOf(seat) !== null ? TEAM_COLOR_NAMES[teamOf(seat)!] : seatColorName(seat));
   const isOut = (id: string) => dv.out.includes(id) || view.leftPlayers.some((p) => p.id === id);
   const name = (id: string) => (id === view.meId ? 'You' : t.plainName(id));
   const nameOfSeat = (s: number) => name(order[s] ?? '');
@@ -103,7 +107,7 @@ function DhoopInner({ view, actions, bubbles, auth, dv }: PluggedTableProps & { 
       <PartyTopbar t={t} view={view} actions={actions} chip={<span>{chip}</span>} />
 
       <div className="pg-chips dh-chips" data-n={ids.length}>
-        {mySeat >= 0 && !t.watching && <YouAreBanner color={colorOf(view.meId)} name={seatColorName(mySeat)} icon={<i className="dh-dot" style={{ '--pc': colorOf(view.meId) } as CSSProperties} />} playing={t.playing} />}
+        {mySeat >= 0 && !t.watching && <YouAreBanner color={colorOf(view.meId)} name={colourName(mySeat)} icon={<i className="dh-dot" style={{ '--pc': colorOf(view.meId) } as CSSProperties} />} playing={t.playing} />}
         {ids.map((id) => {
           const seat = order.indexOf(id);
           const sold = last?.sold[id] ?? 0;
@@ -120,7 +124,7 @@ function DhoopInner({ view, actions, bubbles, auth, dv }: PluggedTableProps & { 
               turn={false}
               turnEndsAt={endsAt}
               extra={cx('pg-chip', id === view.meId && 'pg-me', isOut(id) && 'dh-out')}
-              name={seatColorName(seat)}
+              name={colourName(seat)}
               icon={<i className="dh-dot" style={{ '--pc': colorOf(id) } as CSSProperties} />}
               tag={
                 <>
@@ -128,12 +132,24 @@ function DhoopInner({ view, actions, bubbles, auth, dv }: PluggedTableProps & { 
                   <i className="dh-sunc">{`☀️${dv.sun[id] ?? 0}`}</i>
                   {choosing && <i className={cx('dh-tick', lockedNow && 'on')} aria-label={lockedNow ? 'Locked' : 'Choosing'}>{lockedNow ? '✓' : '…'}</i>}
                   {sold > 0 && <i key={`g${last?.phase}`} className="dh-got">{`+${sold}`}</i>}
+                  {teamOf(seat) !== null && dv.ownScores && <small className="dh-own">{`${TEAM_MARKS[teamOf(seat)!]} own ${dv.ownScores[id] ?? 0}`}</small>}
                 </>
               }
             />
           );
         })}
       </div>
+
+      {dv.teams && dv.teamScores && (
+        <p className="dh-teambar">
+          {([0, 1] as const).map((k) => (
+            <span key={k} className={cx('dh-tb', dv.teamScores![k] > dv.teamScores![1 - k] && 'lead')} style={{ '--tc': TEAM_COLORS[k] } as CSSProperties}>
+              <i aria-hidden>{TEAM_MARKS[k]}</i>
+              <b>{dv.teamScores![k]}</b>
+            </span>
+          ))}
+        </p>
+      )}
 
       <PartyStrip toast={toast} status={status} mine={st.canLock} live={st.canLock && !st.busy} />
 
@@ -152,12 +168,14 @@ function DhoopInner({ view, actions, bubbles, auth, dv }: PluggedTableProps & { 
           can={st.can}
           onTap={st.tap}
           label="The solar park: tap a cell to plan"
+          team={dhoopTeam(dv)}
+          colorOf={(s) => pieceColor(dv, s)}
         />
       </div>
 
       <DhoopDock dv={dv} st={st} endsAt={endsAt} className="dh-up-dock" />
 
-      <PartyEnd t={t} view={view} actions={actions} auth={auth} anim={st.pops.length > 0} podium={<PartyPodium view={view} ranking={ranking} colorOf={(id) => colorOf(id)} sub={sub} onDone={() => t.setPodiumDone(true)} recap={null} />} />
+      <PartyEnd t={t} view={view} actions={actions} auth={auth} anim={st.pops.length > 0} podium={<PartyPodium view={view} ranking={ranking} colorOf={(id) => colorOf(id)} sub={sub} onDone={() => t.setPodiumDone(true)} recap={dhoopTeamResult(dv) ? <p className="dh-over-team">{dhoopTeamResult(dv)}</p> : null} />} />
     </main>
   );
 }

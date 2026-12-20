@@ -1,9 +1,14 @@
 // Mela Maidan helpers shared by both apps (byte-identical): seat colours, grid size, open plots and what a stall would close
-import { MELA_SHAPE, PARTY_COLORS, melaLegal, melaNeighbours, type MelaPlot, type MelaRule, type MelaView } from '../../types';
+import { MELA_SHAPE, PARTY_COLORS, contestMate, melaLegal, melaNeighbours, type MelaPlot, type MelaRule, type MelaView } from '../../types';
+import { TEAM_COLORS } from '../mindkit/sides';
 
 /** seat colours: the four party colours, then purple for a fifth seat */
 export const MELA_COLORS: readonly string[] = [...PARTY_COLORS, '#c58cff'];
 export const melaColor = (seat: number): string => MELA_COLORS[Math.max(0, seat) % MELA_COLORS.length];
+/** a seat's colour on this table: 2v2 paints both partners in their team's colour */
+export const melaPaint = (duo: boolean, seat: number): string => (duo && seat >= 0 ? TEAM_COLORS[seat % 2] : melaColor(seat));
+/** 2v2: a seat's partner (the server's mate argument); -1 solo */
+export const melaMate = (duo: boolean, seat: number): number => (duo && seat >= 0 ? contestMate(seat) : -1);
 /** the fifth colour has no party name */
 export const melaColorName = (seat: number): string | undefined => (seat === 4 ? 'Purple' : undefined);
 
@@ -32,10 +37,10 @@ export interface MelaBoardInfo {
 }
 
 /** neighbours, and which empty plots anyone still in play could take */
-export function melaBoard(av: Pick<MelaView, 'plots' | 'edges' | 'rule'>, inPlay: number[]): MelaBoardInfo {
+export function melaBoard(av: Pick<MelaView, 'plots' | 'edges' | 'rule' | 'teams'>, inPlay: number[]): MelaBoardInfo {
   const nb = melaNeighbours(av.plots.length, av.edges);
   const open = av.plots.map(() => false);
-  for (const s of inPlay) for (const i of melaLegal(av.plots, nb, s, av.rule)) open[i] = true;
+  for (const s of inPlay) for (const i of melaLegal(av.plots, nb, s, av.rule, melaMate(!!av.teams, s))) open[i] = true;
   return { nb, open };
 }
 
@@ -50,16 +55,16 @@ export interface MelaPlan {
   toMe: number;
 }
 
-/** what opening a stall on `plot` would do: the coins, and the plots it closes to rivals or to me */
-export function melaPlan(plots: readonly MelaPlot[], nb: number[][], rule: MelaRule, me: number, inPlay: number[], plot: number): MelaPlan {
+/** what opening a stall on `plot` would do: the coins, and the plots it closes to rivals or to me (2v2: duo, partners never close plots to each other) */
+export function melaPlan(plots: readonly MelaPlot[], nb: number[][], rule: MelaRule, me: number, inPlay: number[], plot: number, duo = false): MelaPlan {
   const after = plots.map((p, i) => (i === plot ? { ...p, owner: me } : p));
   const lost = (seat: number) => {
-    const before = new Set(melaLegal(plots, nb, seat, rule));
-    const now = new Set(melaLegal(after, nb, seat, rule));
+    const before = new Set(melaLegal(plots, nb, seat, rule, melaMate(duo, seat)));
+    const now = new Set(melaLegal(after, nb, seat, rule, melaMate(duo, seat)));
     return nb[plot].filter((j) => before.has(j) && !now.has(j));
   };
   const mine = new Set(lost(me));
-  const theirs = new Set(inPlay.filter((s) => s !== me).flatMap(lost));
+  const theirs = new Set(inPlay.filter((s) => s !== me && s !== melaMate(duo, me)).flatMap(lost));
   const closes = new Map<number, CloseFor>();
   for (const j of nb[plot]) {
     if (mine.has(j) && theirs.has(j)) closes.set(j, 'all');

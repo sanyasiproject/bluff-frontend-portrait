@@ -11,8 +11,9 @@ import type { PluggedTableProps } from '../registry';
 import { PartyEnd, PartyStrip, PartyTopbar, usePartyTable, type PartyTable, type PartyToast } from '../dots/party';
 import { PartyPodium } from '../dots/PartyPodium';
 import { HawaBoard } from './HawaBoard';
-import { ghostOf, hawaColor, HAWA_COLOR_NAMES, HAWA_CHOICES, initialOf, LAYER_NAME, myBalloons, perSeat, useHawaDraft, useHawaLog, useLockLeft } from './logic';
-import { HawaDock, HawaMini, HawaTimeline, LayerPick } from './parts';
+import { TEAM_COLOR_NAMES, TEAM_MARKS } from '../mindkit/sides';
+import { ghostOf, HAWA_COLOR_NAMES, HAWA_CHOICES, hawaSeatColor, hawaTeamOf, hawaTeamResult, initialOf, LAYER_NAME, myBalloons, perSeat, useHawaDraft, useHawaLog, useLockLeft } from './logic';
+import { HawaDock, HawaMini, HawaTeamBar, HawaTimeline, LayerPick } from './parts';
 import { hawaSfx } from './sounds';
 import '../../styles/ludo.css';
 import '../../styles/pgames.css';
@@ -36,6 +37,8 @@ function HawaInner({ view, actions, bubbles, auth, hv }: PluggedTableProps & { h
   const t = usePartyTable(view);
   const order = hv.seats;
   const meId = view.meId;
+  // 2v2: seats in their team's colour
+  const hawaColor = (seat: number) => hawaSeatColor(hv, seat);
   const colorOf = (id: string | null | undefined) => hawaColor(order.indexOf(id ?? ''));
   const nameOf = (s: number) => t.name(order[s]);
   const mySeat = order.indexOf(meId);
@@ -166,6 +169,7 @@ function HawaInner({ view, actions, bubbles, auth, hv }: PluggedTableProps & { h
     <main className={cx('table ld-table pg-table hw-utable', live && 'hw-my-turn')} style={{ '--turn-col': seated ? colorOf(meId) : '#f6c453' } as CSSProperties}>
       <PartyTopbar t={t} view={view} actions={actions} chip={<>🎈<span>{hv.over ? ' Hawa Ka Rukh' : ` Hawa · ${hv.round}/${hv.rounds}`}</span></>} />
       <HawaChips t={t} view={view} bubbles={bubbles} hv={hv} marks={marks} open={open} />
+      <HawaTeamBar v={hv} className="hw-uteams" />
       <PartyStrip toast={toast} status={status} mine={live || myLocked} live={live} />
       <div ref={boardRef} className="hw-ustage">
         <div className="hw-frame">
@@ -223,7 +227,12 @@ function HawaInner({ view, actions, bubbles, auth, hv }: PluggedTableProps & { h
             colorOf={colorOf}
             sub={(id) => (gone(id) ? '🚪 Left the game' : `${scoreOf(id)} points`)}
             onDone={() => t.setPodiumDone(true)}
-            recap={<p className="label">{`🎈 ${hv.cols}-column strip · ${hv.rounds} rounds`}</p>}
+            recap={
+              <>
+                {hawaTeamResult(hv) && <p className="hw-over-team">{hawaTeamResult(hv)}</p>}
+                <p className="label">{`🎈 ${hv.cols}-column strip · ${hv.rounds} rounds`}</p>
+              </>
+            }
           />
         }
       />
@@ -235,7 +244,15 @@ function HawaInner({ view, actions, bubbles, auth, hv }: PluggedTableProps & { h
 function HawaChips({ t, view, bubbles, hv, marks, open }: { t: PartyTable; view: RoomView; bubbles: ChatBubble[]; hv: HawaView; marks: string[]; open: boolean }) {
   const ids = hv.seats;
   const mySeat = ids.indexOf(view.meId);
+  // 2v2: seats in their team's colour, each chip with its team mark and own points
+  const hawaColor = (s: number) => hawaSeatColor(hv, s);
   const mine = mySeat >= 0 && !t.watching ? hawaColor(mySeat) : null;
+  const myTeam = hawaTeamOf(hv, mySeat);
+  const ownLine = (id: string) => {
+    const team = hawaTeamOf(hv, ids.indexOf(id));
+    const own = hv.ownScores?.[id];
+    return team === null || own === undefined ? null : <small className="hw-own">{`${TEAM_MARKS[team]} own ${own}`}</small>;
+  };
   const token = (s: number) => (
     <i className="hw-token" style={{ '--pc': hawaColor(s) } as CSSProperties}>
       {marks[s]}
@@ -243,7 +260,7 @@ function HawaChips({ t, view, bubbles, hv, marks, open }: { t: PartyTable; view:
   );
   return (
     <div className={cx('hw-uchips', ids.length > 4 && 'many')} data-n={ids.length}>
-      {mine && <YouAreBanner color={mine} name={HAWA_COLOR_NAMES[mySeat % HAWA_COLOR_NAMES.length]} icon={token(mySeat)} playing={t.playing} />}
+      {mine && <YouAreBanner color={mine} name={myTeam !== null ? TEAM_COLOR_NAMES[myTeam] : HAWA_COLOR_NAMES[mySeat % HAWA_COLOR_NAMES.length]} icon={token(mySeat)} playing={t.playing} />}
       {ids.map((id, s) => {
         const p = view.players.find((x) => x.id === id);
         const out = hv.out.includes(id);
@@ -259,6 +276,7 @@ function HawaChips({ t, view, bubbles, hv, marks, open }: { t: PartyTable; view:
               <span className="hw-chip-tag">
                 <b className="hw-pts">{pts}</b>
               </span>
+              {ownLine(id)}
             </div>
           );
         }
@@ -285,6 +303,7 @@ function HawaChips({ t, view, bubbles, hv, marks, open }: { t: PartyTable; view:
                     {done ? '✓' : '…'}
                   </i>
                 )}
+                {ownLine(id)}
               </span>
             }
             seatRef={(el) => {

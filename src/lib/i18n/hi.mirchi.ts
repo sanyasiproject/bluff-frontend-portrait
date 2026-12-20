@@ -88,6 +88,8 @@ export const D: Dict = {
   'One sniff a game': 'एक गेम में एक बार सूँघना',
   'Plant your chillies first': 'पहले अपनी मिर्चियाँ छिपाओ',
   'Already locked': 'पहले ही पक्का कर दिया',
+  // 2v2
+  team: 'टीम',
 };
 
 const who = (n: string) => (n === 'You' ? 'आप' : n);
@@ -120,6 +122,7 @@ const CELL: [RegExp, string][] = [
   [/^burnt chilli$/, 'जली मिर्ची'],
   [/^burnt wild chilli$/, 'जली जंगली मिर्ची'],
   [/^your chilli$/, 'आपकी मिर्ची'],
+  [/^your partner's chilli$/, 'आपके साथी की मिर्ची'],
   [/^sniffed: chilli$/, 'सूँघा: मिर्ची'],
   [/^sniffed: safe$/, 'सूँघा: सुरक्षित'],
   [/^(\d+) baskets dropped$/, '$1 टोकरी गिरी पड़ी'],
@@ -130,7 +133,7 @@ const cellPart = (p: string) => {
   for (const [re, to] of CELL) if (re.test(p)) return p.replace(re, to);
   return p;
 };
-const CELL_ALT = '(?:closed|gold|1 chilli around|\\d+ chillies around|burnt chilli|burnt wild chilli|your chilli|sniffed: chilli|sniffed: safe|\\d+ baskets dropped|your digger \\d|a digger)';
+const CELL_ALT = '(?:closed|gold|1 chilli around|\\d+ chillies around|burnt chilli|burnt wild chilli|your chilli|your partner\'s chilli|sniffed: chilli|sniffed: safe|\\d+ baskets dropped|your digger \\d|a digger)';
 
 export const P: Pattern[] = [
   // the round log and the announcer: "Round 3: Ravi burnt on Asha's chilli · Asha banked 2 baskets"
@@ -158,4 +161,8 @@ export const P: Pattern[] = [
   [/^(\d+) hidden$/, '$1 छिपी'],
   [/^🌶️ (\d+) spare$/, '🌶️ $1 अतिरिक्त'],
   [/^(\d+) carried$/, '$1 ढो रहे'],
+  // 2v2: my partner's chillies, each player's own points
+  [/^(\d+) hidden by partner$/, 'साथी की $1 छिपी'],
+  [/^own (\d+)$/, 'अपने $1'],
+  [/^own (\d+) points?$/, 'अपने $1 अंक'],
 ];

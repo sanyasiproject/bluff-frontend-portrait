@@ -12,6 +12,8 @@ export interface CoinLook {
   /** one of my dealt coins; mine: the one I forged */
   dealt?: boolean;
   mine?: boolean;
+  /** 2v2: my partner's fake, ringed in our team colour */
+  mate?: string;
   /** picked for a forge or a claim */
   sel?: boolean;
   /** my private note */
@@ -30,8 +32,8 @@ export function Tray({ looks, cols, onTap, label }: { looks: CoinLook[]; cols: n
           <button
             key={l.coin}
             type="button"
-            className={cx('ks-coin', l.pan !== undefined && `p${l.pan}`, l.fake && 'fake', l.fake?.caught && 'caught', l.dealt && 'dealt', l.mine && 'mine', l.sel && 'sel')}
-            style={l.fake ? ({ '--fc': l.fake.color } as CSSProperties) : undefined}
+            className={cx('ks-coin', l.pan !== undefined && `p${l.pan}`, l.fake && 'fake', l.fake?.caught && 'caught', l.dealt && 'dealt', l.mine && 'mine', l.mate && 'mate', l.sel && 'sel')}
+            style={l.fake ? ({ '--fc': l.fake.color } as CSSProperties) : l.mate ? ({ '--mc': l.mate } as CSSProperties) : undefined}
             disabled={l.off}
             aria-label={l.aria}
             aria-pressed={l.sel || l.pan !== undefined ? true : undefined}

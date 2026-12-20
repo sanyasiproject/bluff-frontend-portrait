@@ -34,13 +34,17 @@ interface Props {
   onTap?: (i: number) => void;
   label: string;
   className?: string;
+  /** 2v2: each seat's team (partners never shade each other), as dhoopTeam */
+  team?: readonly number[] | null;
+  /** a seat's piece colour (2v2: its team's); default the seat colour */
+  colorOf?: (seat: number) => string;
 }
 
 /** the sun sits opposite the shadows: east in the morning, south at noon, west in the evening */
 const SUN_SIDE = ['e', 's', 'w'] as const;
 
-export function DhoopBoard({ size, shown, real, phase, names, mySeat, badges, bumped, bumpKey, pops = [], can, onTap, label, className }: Props) {
-  const from = shadeFrom(shown, size, phase);
+export function DhoopBoard({ size, shown, real, phase, names, mySeat, badges, bumped, bumpKey, pops = [], can, onTap, label, className, team = null, colorOf = seatColor }: Props) {
+  const from = shadeFrom(shown, size, phase, team);
   const cover = shadowCover(shown, size, phase);
   const whose = (seat: number) => (seat === mySeat ? 'your' : `${names(seat)}'s`);
   return (
@@ -77,7 +81,7 @@ export function DhoopBoard({ size, shown, real, phase, names, mySeat, badges, bu
                   <i
                     key={bumped?.has(i) ? `b${bumpKey}` : 'p'}
                     className={cx('dh-pc', `h${h}`, shaded && 'shade', bumped?.has(i) && 'bump', planned && 'ghost')}
-                    style={{ '--pc': seatColor(o) } as CSSProperties}
+                    style={{ '--pc': colorOf(o) } as CSSProperties}
                     aria-hidden
                   >
                     <b>{h}</b>

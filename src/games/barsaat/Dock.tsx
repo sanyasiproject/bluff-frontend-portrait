@@ -2,7 +2,9 @@
 import { cx } from '../../lib/cards';
 import type { BarsaatView } from '../../types';
 import { LockClock } from './clock';
-import { ACT_SIGN, cellName, monsoonAfter } from './logic';
+import type { CSSProperties } from 'react';
+import { TEAM_COLORS, TEAM_MARKS } from '../mindkit/sides';
+import { ACT_SIGN, cellName, fmt, monsoonAfter } from './logic';
 import type { BarsaatState } from './useBarsaat';
 
 const ACTS = [
@@ -32,10 +34,22 @@ export function BarsaatDock({ bv, st, endsAt, className }: { bv: BarsaatView; st
   const roundText = bv.phase === 'over' ? 'Final' : draft ? 'Field draft' : `Round ${bv.round} of ${bv.rounds}`;
   const mine = st.canLock || st.draftTurn;
   const locked = bv.myLock && bv.phase === 'build' ? (bv.myLock.action ? `You locked: ${VERB[bv.myLock.action.act]} ${cellName(bv.size, bv.myLock.action.cell)}` : bv.myLock.blocks.length === 1 ? 'You locked 1 block' : `You locked ${bv.myLock.blocks.length} blocks`) : '';
+  // 2v2: the team scores beside the round
+  const teams = bv.teamScores;
   return (
     <div className={cx('bs-dock', mine && 'mine', className)}>
-      <div className="bs-round">
+      <div className={cx('bs-round', teams && 'duo')}>
         <b>{roundText}</b>
+        {teams && (
+          <span className="bs-teams">
+            {teams.map((x, k) => (
+              <em key={k} style={{ '--tc': TEAM_COLORS[k] } as CSSProperties}>
+                <i>{TEAM_MARKS[k]}</i>
+                {fmt(x)}
+              </em>
+            ))}
+          </span>
+        )}
         {st.playing && <LockClock endsAt={endsAt} />}
       </div>
       <Rounds bv={bv} />

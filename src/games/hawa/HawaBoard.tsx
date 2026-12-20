@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, type CSSProperties } from 'react';
 import { cx } from '../../lib/cards';
 import { reducedMotion } from '../../lib/motion';
 import { hawaWind, HAWA_REACH, type HawaView } from '../../types';
-import { CHOICE_ARROW, hawaColor, LAYER_LETTER, type HawaGhost } from './logic';
+import { CHOICE_ARROW, hawaSeatColor, LAYER_LETTER, type HawaGhost } from './logic';
 
 /** one cell is U units; EDGE above and below holds the north and south edge marks */
 const U = 10;
@@ -38,6 +38,8 @@ export function HawaBoard({ v, me, layer, ghosts, draft, sel, win, onTap, label 
   // copies of an x for the doubled strip, plus one each side so squares and lines wrap
   const offs = win ? [-1, 0, 1, 2] : [-1, 0, 1];
   const instant = reducedMotion();
+  // 2v2: everything in a seat colour is drawn in its team's colour
+  const hawaColor = (seat: number) => hawaSeatColor(v, seat);
 
   // balloons jumping across the seam skip the drift
   const prev = useRef(new Map<string, number>());

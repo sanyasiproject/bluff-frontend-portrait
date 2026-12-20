@@ -1,6 +1,7 @@
-// Khota Sikka's shared pieces (byte-identical in both apps): seat colours, reading words, pan loading and the claim clock
+// Khota Sikka's shared pieces (byte-identical in both apps): seat colours, reading words, pan loading, the claim clock and 2v2 bits
 import { useEffect, useRef, useState } from 'react';
-import { KHOTA_PAN_MAX, PARTY_COLORS, type KhotaSikkaView, type KhotaWeighing, type LockStep } from '../../types';
+import { KHOTA_PAN_MAX, PARTY_COLORS, type ContestTable, type KhotaSikkaView, type KhotaWeighing, type LockStep } from '../../types';
+import { TEAM_COLOR_NAMES, TEAM_COLORS, TEAM_MARKS, TEAM_NAMES } from '../mindkit/sides';
 
 /** seat colours by seat index: the party colours, then purple for a fifth seat */
 export const KS_COLORS: readonly string[] = [...PARTY_COLORS, '#c58cff'];
@@ -98,3 +99,41 @@ export function useLockLeft(lock: LockStep): number | null {
 export type NoteMark = '' | 'ok' | 'up' | 'down';
 export const NEXT_MARK: Record<NoteMark, NoteMark> = { '': 'ok', ok: 'up', up: 'down', down: '' };
 export const MARK_ICON: Record<NoteMark, string> = { '': '', ok: '✓', up: '▲', down: '▼' };
+
+/** 2v2 (v.teams set): each player's team, colour and mark, my partner, the team banner and the end line; solo: nulls */
+export function duoOf(v: Pick<ContestTable, 'teams' | 'teamScores' | 'ownScores' | 'over' | 'winnerIds'>, meId: string) {
+  const teams = v.teams ?? null;
+  const teamOf = (id: string | null | undefined): 0 | 1 | null => (!teams || !id ? null : teams[0].includes(id) ? 0 : teams[1].includes(id) ? 1 : null);
+  const myTeam = teamOf(meId);
+  const ts = v.teamScores ?? null;
+  const won = v.winnerIds;
+  const wonTeam = teams && won.length ? (teams.every((t) => t.some((id) => won.includes(id))) ? 'tie' : teamOf(won[0])) : null;
+  return {
+    on: teams !== null,
+    teamOf,
+    myTeam,
+    partner: myTeam === null ? null : (teams![myTeam].find((x) => x !== meId) ?? null),
+    /** a seat's colour: its team's in 2v2, else `solo` */
+    paint: (id: string | null | undefined, solo: string): string => {
+      const t = teamOf(id);
+      return t === null ? solo : TEAM_COLORS[t];
+    },
+    mark: (id: string): string => {
+      const t = teamOf(id);
+      return t === null ? '' : TEAM_MARKS[t];
+    },
+    /** the colour chip's name: "🔵 Blue" */
+    chip: (id: string): string | null => {
+      const t = teamOf(id);
+      return t === null ? null : `${TEAM_MARKS[t]} ${TEAM_COLOR_NAMES[t]}`;
+    },
+    /** what a player earned themselves (null solo) */
+    own: (id: string): number | null => v.ownScores?.[id] ?? null,
+    /** "🔵 14 · 🟠 9" */
+    banner: teams && ts ? `${TEAM_MARKS[0]} ${ts[0]} · ${TEAM_MARKS[1]} ${ts[1]}` : null,
+    /** once over: "🔵 Team blue wins" or "🤝 Tie" */
+    endLine: !v.over || wonTeam === null ? null : wonTeam === 'tie' ? '🤝 Tie' : `${TEAM_MARKS[wonTeam]} ${TEAM_NAMES[wonTeam]} wins`,
+  };
+}
+
+export type Duo = ReturnType<typeof duoOf>;

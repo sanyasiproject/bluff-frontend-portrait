@@ -13,7 +13,8 @@ import type { PluggedTableProps } from '../registry';
 import { PartyEnd, PartySeat, PartyStrip, PartyTopbar, usePartyTable, type PartyTable, type PartyToast } from '../dots/party';
 import { PartyPodium } from '../dots/PartyPodium';
 import { useImliHints } from './hints';
-import { IMLI_COLOR_NAMES, imliColor, imliTrace, pitBadge, planLine, seedsOf, sowLine } from './logic';
+import { TEAM_COLOR_NAMES, TEAM_MARKS, TEAM_NAMES } from '../mindkit/sides';
+import { IMLI_COLOR_NAMES, imliSeatColor, imliTeamLine, imliTrace, pitBadge, planLine, seedsOf, sowLine } from './logic';
 import { ImliRing, type ImliPop, type ImliReplay } from './Ring';
 import { imliSfx } from './sounds';
 import '../../styles/ludo.css';
@@ -35,7 +36,14 @@ function ImliInner({ view, actions, bubbles, auth, iv }: PluggedTableProps & { i
   const later = useTimeouts();
   const t = usePartyTable(view);
   const order = iv.seats;
-  const colorOf = (id: string | null | undefined) => imliColor(order.indexOf(id ?? ''));
+  // 2v2 (iv.teams set): partners sit opposite and wear their team's colour; banks pool by team
+  const teams = !!iv.teams;
+  const colorOf = (id: string | null | undefined) => imliSeatColor(iv, order.indexOf(id ?? ''));
+  const teamOf = (id: string | null | undefined) => (teams ? Math.max(0, order.indexOf(id ?? '')) % 2 : -1);
+  const partnerOf = (id: string) => (teams ? (iv.teams!.find((tm) => tm.includes(id))?.find((x) => x !== id) ?? null) : null);
+  const teamLine = imliTeamLine(iv);
+  // 2v2: the winning team, or 2 for a tie
+  const winTeam = teams && view.winnerIds.length ? (iv.teams!.every((tm) => tm.some((id) => view.winnerIds.includes(id))) ? 2 : teamOf(view.winnerIds[0])) : -1;
   const turnEndsAt = useTurnEndsAt(view);
   const playing = t.playing && !iv.over;
   const isOut = (id: string) => iv.out.includes(id) || view.leftPlayers.some((p) => p.id === id);
@@ -102,6 +110,7 @@ function ImliInner({ view, actions, bubbles, auth, iv }: PluggedTableProps & { i
     }, landAt);
     later(() => setPops((p) => p.filter((x) => x.key !== key)), landAt + 1300);
     if (who === view.meId && last.capture) say(`🫘 +${last.capture + last.kittyWon + last.toll} for you`, 'gold', landAt);
+    else if (last.capture && who === partnerOf(view.meId)) say(`🫘 +${last.capture + last.kittyWon + last.toll} for your team`, 'good', landAt);
     else if (two && last.stray && who !== view.meId) say(`🫘 +1 for you: ${t.plainName(who)}'s last seed strayed`, 'good', landAt);
     if (last.auto && who === view.meId) say("⏰ Time's up: a pit was sown for you", 'bad');
   }, [iv.last?.seq]);
@@ -157,10 +166,10 @@ function ImliInner({ view, actions, bubbles, auth, iv }: PluggedTableProps & { i
   const score = (id: string) => iv.scores[id] ?? 0;
   const place = (id: string) => iv.places[id] ?? (isOut(id) ? 99 : 1 + order.filter((x) => score(x) > score(id)).length);
   const ranking = [...order].sort((a, b) => place(a) - place(b) || score(b) - score(a) || order.indexOf(a) - order.indexOf(b));
-  const sub = (id: string) => (isOut(id) ? `👋 Left · ${seedsOf(score(id))}` : `🫘 ${seedsOf(score(id))}`);
+  const sub = (id: string) => (isOut(id) ? `👋 Left · ${seedsOf(score(id))}` : teams ? `🫘 own ${iv.ownScores?.[id] ?? 0}` : `🫘 ${seedsOf(score(id))}`);
 
   return (
-    <main className={cx('table ld-table pg-table im-table', myTurn && 'im-my-turn')} style={{ '--turn-col': iv.turnId ? colorOf(iv.turnId) : '#f6c453' } as CSSProperties}>
+    <main className={cx('table ld-table pg-table im-table', teams && 'im-duo', myTurn && 'im-my-turn')} style={{ '--turn-col': iv.turnId ? colorOf(iv.turnId) : '#f6c453' } as CSSProperties}>
       <i className="im-hall" aria-hidden />
       <PartyTopbar t={t} view={view} actions={actions} chip={<>🫘<span>{iv.games > 1 ? ` Game ${iv.game} of ${iv.games}` : ' Imli Daana'}</span></>} />
 
@@ -181,7 +190,7 @@ function ImliInner({ view, actions, bubbles, auth, iv }: PluggedTableProps & { i
           pops={pops}
           badges={badges}
           centerBig={two ? String(onRing) : `🏺 ${iv.kitty}`}
-          centerSmall={two ? 'seeds on the ring' : `kitty · ${onRing} on the ring`}
+          centerSmall={teamLine ?? (two ? 'seeds on the ring' : `kitty · ${onRing} on the ring`)}
           onPick={onPick}
         />
       </div>
@@ -203,7 +212,30 @@ function ImliInner({ view, actions, bubbles, auth, iv }: PluggedTableProps & { i
         </button>
       </div>
 
-      <PartyEnd t={t} view={view} actions={actions} auth={auth} anim={!!replay} podium={<PartyPodium view={view} ranking={ranking} colorOf={(id) => colorOf(id)} sub={sub} recap={null} onDone={() => t.setPodiumDone(true)} />} />
+      <PartyEnd
+        t={t}
+        view={view}
+        actions={actions}
+        auth={auth}
+        anim={!!replay}
+        podium={
+          <PartyPodium
+            view={view}
+            ranking={ranking}
+            colorOf={(id) => colorOf(id)}
+            sub={sub}
+            recap={
+              !view.stopped && winTeam >= 0 && teamLine ? (
+                <>
+                  <p className="im-over-team">{winTeam === 2 ? '🤝 Tie' : `🏆 ${TEAM_NAMES[winTeam]} wins`}</p>
+                  <p className="im-over-team">{teamLine}</p>
+                </>
+              ) : null
+            }
+            onDone={() => t.setPodiumDone(true)}
+          />
+        }
+      />
     </main>
   );
 }
@@ -223,7 +255,8 @@ function ImliChips({ t, view, bubbles, iv, colorOf, turnId, turnEndsAt, out }: {
   const all = [...view.players, ...view.leftPlayers];
   const here = view.players.some((p) => p.id === view.meId) && order.includes(view.meId);
   const mine = here ? colorOf(view.meId) : null;
-  const nameOf = (id: string) => IMLI_COLOR_NAMES[Math.max(0, order.indexOf(id)) % IMLI_COLOR_NAMES.length];
+  // 2v2: team colour names, and each chip's team mark and own seeds on a line of its own
+  const nameOf = (id: string) => (iv.teams ? TEAM_COLOR_NAMES[Math.max(0, order.indexOf(id)) % 2] : IMLI_COLOR_NAMES[Math.max(0, order.indexOf(id)) % IMLI_COLOR_NAMES.length]);
   const tag = (id: string) => {
     const score = iv.scores[id] ?? 0;
     const bank = iv.banks[id] ?? 0;
@@ -234,9 +267,16 @@ function ImliChips({ t, view, bubbles, iv, colorOf, turnId, turnEndsAt, out }: {
       </>
     );
   };
+  const own = (id: string) =>
+    iv.teams ? (
+      <small className="im-own">
+        <span aria-hidden>{TEAM_MARKS[Math.max(0, order.indexOf(id)) % 2]}</span>
+        <span>{` own ${iv.ownScores?.[id] ?? 0}`}</span>
+      </small>
+    ) : null;
   return (
     <div className="pg-chips im-chips" data-n={order.length}>
-      {mine && <YouAreBanner color={mine} name={nameOf(view.meId)} icon={<ColorDot color={mine} />} playing={t.playing} />}
+      {mine && <YouAreBanner color={mine} name={iv.teams ? TEAM_NAMES[Math.max(0, order.indexOf(view.meId)) % 2] : nameOf(view.meId)} icon={<ColorDot color={mine} />} playing={t.playing} />}
       {order.map((id) =>
         view.players.some((p) => p.id === id) ? (
           <PartySeat
@@ -249,7 +289,12 @@ function ImliChips({ t, view, bubbles, iv, colorOf, turnId, turnEndsAt, out }: {
             turn={id === turnId && t.playing}
             turnEndsAt={turnEndsAt}
             extra={cx('pg-chip', id === view.meId && 'pg-me', out(id) && 'im-out')}
-            tag={tag(id)}
+            tag={
+              <>
+                {tag(id)}
+                {own(id)}
+              </>
+            }
             name={nameOf(id)}
           />
         ) : (
@@ -261,6 +306,7 @@ function ImliChips({ t, view, bubbles, iv, colorOf, turnId, turnEndsAt, out }: {
               {all.find((p) => p.id === id)?.name ?? '?'}
             </span>
             <span className="ld-chip-stats pg-chip-stats">{tag(id)}</span>
+            {own(id)}
           </div>
         ),
       )}

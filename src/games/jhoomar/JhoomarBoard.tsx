@@ -24,6 +24,8 @@ interface Props {
   /** the last snip, for the snap and the fall */
   last?: { thread: number; fell: number[]; key: string } | null;
   nameOfSeat?: (seat: number) => string;
+  /** a bead owner's paint (2v2: the team's colour); default the seat colour */
+  colorOf?: (owner: number) => string;
   onTap?: (thread: number) => void;
   label?: string;
 }
@@ -41,7 +43,7 @@ function Mark({ mark, x, y }: { mark: BeadMark; x: number; y: number }) {
   return null;
 }
 
-export function JhoomarBoard({ cols, rows, beads, threads, mySeat = -1, legal, sel = null, ghost, last, nameOfSeat = (s) => `Seat ${s + 1}`, onTap, label = 'Chandelier' }: Props) {
+export function JhoomarBoard({ cols, rows, beads, threads, mySeat = -1, legal, sel = null, ghost, last, nameOfSeat = (s) => `Seat ${s + 1}`, colorOf = seatColor, onTap, label = 'Chandelier' }: Props) {
   const w = PAD * 2 + (cols - 1) * GAP;
   const h = TOP + (rows - 1) * GAP + PAD;
   const at = (i: number) => ({ x: px(beads[i].cell % cols), y: py(Math.floor(beads[i].cell / cols)) });
@@ -83,7 +85,7 @@ export function JhoomarBoard({ cols, rows, beads, threads, mySeat = -1, legal, s
           <rect x={x - 2.2} y={y - 2.2} width={4.4} height={4.4} rx={0.5} transform={`rotate(45 ${x} ${y})`} fill="#f6c453" stroke="#fff3c4" strokeWidth={0.5} />
         ) : (
           <>
-            <circle cx={x} cy={y} r={R} fill={seatColor(b.owner)} stroke="#10131a" strokeWidth={0.5} />
+            <circle cx={x} cy={y} r={R} fill={colorOf(b.owner)} stroke="#10131a" strokeWidth={0.5} />
             <circle cx={x - 0.8} cy={y - 0.9} r={0.8} fill="rgba(255,255,255,0.45)" />
             <Mark mark={SEAT_MARKS[b.owner] ?? 'none'} x={x} y={y} />
           </>

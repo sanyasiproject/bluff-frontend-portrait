@@ -13,6 +13,8 @@ export const D: Dict = {
   'Remove friend': 'दोस्त हटाएँ',
   '⭐ Add to favourites': '⭐ पसंदीदा में जोड़ें',
   '☆ Remove from favourites': '☆ पसंदीदा से हटाएँ',
+  'Favourite games come first on your home page.': 'पसंदीदा गेम आपके होम पेज पर सबसे पहले आते हैं।',
+  'It goes back to its usual place in the list.': 'यह सूची में अपनी पुरानी जगह पर लौट जाएगा।',
   Favourite: 'पसंदीदा',
   'Search by username or name': 'यूज़रनेम या नाम से खोजें',
   'Search players': 'खिलाड़ी खोजें',

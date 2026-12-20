@@ -3,7 +3,7 @@ import { cx } from '../../lib/cards';
 import type { KhotaSikkaView } from '../../types';
 import type { KhotaState } from './useKhota';
 
-/** heavy / light for a forge or a claim, with the control line beside */
+/** heavy / light for a forge or a claim, with the control line beside (2v2: my partner's fake under mine) */
 export function DirRow({ s, mine }: { s: KhotaState; mine: string }) {
   const on = s.forging || s.claiming;
   return (
@@ -17,6 +17,7 @@ export function DirRow({ s, mine }: { s: KhotaState; mine: string }) {
       <div className="ks-ctl">
         <span className="ks-ctl-main">{s.line}</span>
         {mine && <span className="ks-ctl-mine">{mine}</span>}
+        {s.mateLine && <span className="ks-ctl-mate">{s.mateLine}</span>}
       </div>
     </div>
   );

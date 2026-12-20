@@ -190,3 +190,34 @@
     transition: none;
   }
 }
+
+/* ---------- 2v2: each chip's team mark and own seeds on a second line (the ring gives up a little height), the winning team on the podium ---------- */
+
+.im-duo .pg-chip .pg-chip-stats {
+  flex-wrap: wrap;
+  row-gap: 1px;
+}
+
+.im-own {
+  display: flex;
+  flex-basis: 100%;
+  justify-content: center;
+  gap: 2px;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.1;
+  opacity: 0.85;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.im-duo .im-stage {
+  width: min(calc(100% - 16px), calc(100dvh - 414px));
+}
+
+.im-over-team {
+  margin: 4px 0 8px;
+  color: #fff3c4;
+  font-weight: 900;
+  text-align: center;
+}

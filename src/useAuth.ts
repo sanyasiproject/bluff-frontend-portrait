@@ -190,6 +190,11 @@ export function useAuth() {
       const res = await api<{ user: PublicUser }>('/me/featured-cups', { body: { keys }, token });
       setUser(res.user);
     },
+    /** star or unstar a game for this account: favourites lead the home list; throws with the server's reason */
+    setFavGame: async (game: GameKind, on: boolean) => {
+      const res = await api<{ user: PublicUser }>('/me/favourite-game', { body: { game, on }, token });
+      setUser(res.user);
+    },
     /** this account finished or skipped a practice lesson; a local copy covers a failed request */
     markTutorial: async (game: GameKind) => {
       if (!token) return;

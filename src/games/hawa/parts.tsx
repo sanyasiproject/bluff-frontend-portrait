@@ -2,7 +2,8 @@
 import type { CSSProperties, MouseEvent } from 'react';
 import { cx } from '../../lib/cards';
 import type { HawaView } from '../../types';
-import { CHOICE_NAME, ghostOf, HAWA_CHOICES, hawaColor, LAYER_NAME, myBalloons, previewGain } from './logic';
+import { TEAM_COLORS, TEAM_MARKS } from '../mindkit/sides';
+import { CHOICE_NAME, ghostOf, HAWA_CHOICES, hawaSeatColor, LAYER_NAME, myBalloons, previewGain } from './logic';
 
 /** round ticks 1..rounds; the shift round on is marked with the west wind */
 export function HawaTimeline({ v }: { v: HawaView }) {
@@ -37,6 +38,7 @@ export function LayerPick({ layer, auto, onPick }: { layer: number; auto: boolea
 /** the whole strip small, with the window the big map shows; a tap moves the window there */
 export function HawaMini({ v, me, start, width, onPick }: { v: HawaView; me: number; start: number; width: number; onPick: (col: number) => void }) {
   const { cols, rows } = v;
+  const hawaColor = (seat: number) => hawaSeatColor(v, seat);
   const tap = (e: MouseEvent<SVGSVGElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     onPick(Math.floor(((e.clientX - r.left) / r.width) * cols));
@@ -78,6 +80,7 @@ interface DockProps {
 /** a chip per balloon (layer and choice), then Up / Hold / Down for the picked one with where it lands */
 export function HawaDock({ v, seat, draft, sel, onSel, onChoose, live }: DockProps) {
   const mine = myBalloons(v, seat);
+  const hawaColor = (s: number) => hawaSeatColor(v, s);
   const b = mine.find((x) => x.k === sel) ?? mine[0];
   return (
     <div className="hw-dock">
@@ -106,5 +109,21 @@ export function HawaDock({ v, seat, draft, sel, onSel, onChoose, live }: DockPro
         })}
       </div>
     </div>
+  );
+}
+
+/** 2v2: both teams' pooled points ("🔵 40 · 🟠 37"), the leader lit; nothing solo */
+export function HawaTeamBar({ v, className }: { v: HawaView; className?: string }) {
+  const s = v.teamScores;
+  if (!v.teams || !s) return null;
+  return (
+    <p className={cx('hw-teambar', className)}>
+      {([0, 1] as const).map((t) => (
+        <span key={t} className={cx('hw-tb', s[t] > s[1 - t] && 'lead')} style={{ '--tc': TEAM_COLORS[t] } as CSSProperties}>
+          <i aria-hidden>{TEAM_MARKS[t]}</i>
+          <b key={s[t]}>{s[t]}</b>
+        </span>
+      ))}
+    </p>
   );
 }

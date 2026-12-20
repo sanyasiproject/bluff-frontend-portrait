@@ -171,3 +171,63 @@
 .pg-podium .ml-recap-map {
   height: 140px;
 }
+
+/* ---------- 2v2: team marks and own coins on the chips, my own stalls, the team result ---------- */
+
+.ml-tmark {
+  font-size: 11px;
+  font-style: normal;
+  line-height: 1;
+}
+
+.ml-ownlbl {
+  color: rgba(246, 233, 200, 0.65);
+  font-size: 9.5px;
+  font-weight: 800;
+}
+
+/* narrow phones: the bonus ticket makes room for the team mark */
+@media (max-width: 360px) {
+  .ml-chips.duo .ml-got {
+    display: none;
+  }
+}
+
+/* 2v2: my stalls carry a white dot, my partner's don't */
+.ml-plot.me .ml-stall::after {
+  content: '';
+  position: absolute;
+  top: 44%;
+  left: 9%;
+  width: 20%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.45);
+}
+
+.ml-teamwin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin: 0 0 6px;
+  color: #fff3c4;
+}
+
+.ml-teamwin b {
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.ml-teamwin span {
+  font-size: 13px;
+  font-weight: 800;
+  opacity: 0.85;
+}
+
+/* 2v2: the top chip carries the team scores, so it keeps its words on narrow phones too */
+.ml-table.ml-duo .c7-chip span {
+  display: inline;
+  font-variant-numeric: tabular-nums;
+}

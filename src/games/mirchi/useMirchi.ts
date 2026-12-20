@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { sfx } from '../../lib/sounds';
 import type { MirchiMoveInput, MirchiOrder, MirchiView, RoomView } from '../../types';
-import { diggerName, isHome, myDiggers, orderCell, plantable, plantCount, targetsOf, useLockLeft } from './logic';
+import { diggerName, isHome, mateSeatOf, myDiggers, orderCell, plantable, plantCount, targetsOf, useLockLeft } from './logic';
 
 export interface MirchiToast {
   key: number;
@@ -84,7 +84,9 @@ export function useMirchi(view: RoomView, v: MirchiView, send: (m: MirchiMoveInp
     setFresh(new Set(l.burns.map((b) => b.cell)));
     const t = window.setTimeout(() => setFresh(new Set()), 1400);
     const mineBurnt = l.burns.filter((b) => b.seat === seat);
-    const onMine = l.burns.filter((b) => b.planter === seat && b.seat !== seat);
+    // burn pay comes only from a rival (2v2: the other team)
+    const mate = mateSeatOf(v, seat);
+    const onMine = l.burns.filter((b) => b.planter === seat && b.seat !== seat && b.seat !== mate);
     const banked = l.banked[meId] ?? 0;
     if (mineBurnt.length) {
       sfx.caught();

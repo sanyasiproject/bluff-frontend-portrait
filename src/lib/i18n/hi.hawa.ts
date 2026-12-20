@@ -91,6 +91,13 @@ export const D: Dict = {
   'Pick one of your balloons': 'अपना कोई गुब्बारा चुनो',
   'Hawa Ka Rukh needs 2 to 5 players': 'हवा का रुख़ के लिए 2 से 5 खिलाड़ी चाहिए',
   'Already locked': 'पहले ही लॉक हो चुका',
+  // 2v2
+  Tie: 'बराबरी',
+  'Team blue wins': 'नीली टीम जीती',
+  'Team orange wins': 'नारंगी टीम जीती',
+  '🔵 Team blue wins': '🔵 नीली टीम जीती',
+  '🟠 Team orange wins': '🟠 नारंगी टीम जीती',
+  'Game stopped, a team lost its players. No coins moved': 'गेम रुक गया, एक टीम के सारे खिलाड़ी चले गए। कोई सिक्का नहीं गया',
 };
 
 export const P: Pattern[] = [
@@ -118,4 +125,8 @@ export const P: Pattern[] = [
   [/^B(\d) · relaunching$/, 'B$1 · फिर उड़ेगा'],
   [/^B(\d) · (High|Mid|Low) · (Up|Hold|Down)$/, (m) => `B${m[1]} · ${LAYER[m[2]]} · ${CHOICE[m[3]]}`],
   [/^(Up|Hold|Down) for balloon (\d)$/, (m) => `गुब्बारा ${m[2]}: ${CHOICE[m[1]]}`],
+  // 2v2: the team lines and each player's own points
+  [/^Game over\. (.+) win with (\d+) points? 🎉$/, (m) => `गेम ख़त्म। ${names(m[1])} ${m[2]} ${pts(m[2])} के साथ जीते 🎉`],
+  [/^Game over\. Both teams tie with (\d+) points? 🤝$/, (m) => `गेम ख़त्म। दोनों टीमें ${m[1]} ${pts(m[1])} के साथ बराबर 🤝`],
+  [/^own (\d+)$/, 'अपने $1'],
 ];

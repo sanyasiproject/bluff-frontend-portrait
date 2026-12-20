@@ -2,7 +2,7 @@
 import type { CSSProperties } from 'react';
 import { cx } from '../../lib/cards';
 import type { MelaPlot } from '../../types';
-import { melaColor, type CloseFor } from './geom';
+import { melaPaint, type CloseFor } from './geom';
 
 export interface MelaFresh {
   plot: number;
@@ -33,11 +33,16 @@ interface Props {
   whose?: (seat: number) => string;
   mini?: boolean;
   label: string;
+  /** 2v2: stalls in team colours, partners' touching stalls joined like your own */
+  duo?: boolean;
+  /** my seat index: 2v2 marks my own stalls apart from my partner's */
+  me?: number;
 }
 
 const coinWord = (n: number) => (n === 1 ? '1 coin' : `${n} coins`);
 
-export function MelaMap({ plots, edges, cols, rows, upright, open, legal, live, pick, closes, fresh, onTap, whose, mini, label }: Props) {
+export function MelaMap({ plots, edges, cols, rows, upright, open, legal, live, pick, closes, fresh, onTap, whose, mini, label, duo = false, me = -1 }: Props) {
+  const melaColor = (seat: number) => melaPaint(duo, seat);
   const W = upright ? rows : cols;
   const H = upright ? cols : rows;
   const at = (p: MelaPlot): [number, number] => (upright ? [p.y * rows, p.x * cols] : [p.x * cols, p.y * rows]);
@@ -53,7 +58,7 @@ export function MelaMap({ plots, edges, cols, rows, upright, open, legal, live, 
               if (!A || !B) return null;
               const [x1, y1] = at(A);
               const [x2, y2] = at(B);
-              const same = A.owner >= 0 && A.owner === B.owner;
+              const same = A.owner >= 0 && (A.owner === B.owner || (duo && B.owner >= 0 && A.owner % 2 === B.owner % 2));
               return <line key={`${a}-${b}`} className={cx('ml-path', same && 'own')} x1={x1} y1={y1} x2={x2} y2={y2} style={same ? ({ '--pc': melaColor(A.owner) } as CSSProperties) : undefined} />;
             })}
           </svg>
@@ -69,7 +74,7 @@ export function MelaMap({ plots, edges, cols, rows, upright, open, legal, live, 
             else if (dead) state = 'closed to everyone';
             else if (mineTurn) state = ok ? 'open for you' : 'closed to you';
             const style = { left: `${(x / W) * 100}%`, top: `${(y / H) * 100}%`, '--pc': owned ? melaColor(p.owner) : undefined } as CSSProperties;
-            const cls = cx('ml-plot', owned ? 'owned' : dead ? 'dead' : mineTurn && (ok ? 'ok' : 'no'), pick === i && 'picked', isFresh && 'fresh', shut && `shut-${shut}`);
+            const cls = cx('ml-plot', owned ? 'owned' : dead ? 'dead' : mineTurn && (ok ? 'ok' : 'no'), duo && owned && p.owner === me && 'me', pick === i && 'picked', isFresh && 'fresh', shut && `shut-${shut}`);
             const body = owned ? (
               <span key={isFresh ? `f${fresh?.seq}` : 's'} className={cx('ml-stall', isFresh && (fresh?.swap ? 'swapped' : 'dropped'))}>
                 <i className="ml-awning" aria-hidden />

@@ -94,6 +94,12 @@ export const D: Dict = {
   'Mela Maidan (Ek Rang): place stalls; most coins wins': 'मेला मैदान (एक रंग): दुकानें लगाओ; सबसे ज़्यादा सिक्के वाला जीतेगा',
   'Game stopped, not enough players left. No coins moved': 'गेम रुक गया, खिलाड़ी कम रह गए। कोई सिक्का नहीं गया',
   'Game over. Only bots are left playing': 'गेम ख़त्म। अब सिर्फ़ बॉट खेल रहे हैं',
+  // 2v2
+  'Team blue wins': 'नीली टीम जीती',
+  'Team orange wins': 'नारंगी टीम जीती',
+  Tie: 'बराबरी',
+  own: 'अपने',
+  'Game stopped, a team lost its players. No coins moved': 'गेम रुक गया, एक टीम के सारे खिलाड़ी चले गए। कोई सिक्का नहीं गया',
   // server refusals
   'Pick a plot on the fairground': 'मेले के मैदान में कोई प्लॉट चुनो',
   'A rival\'s stall is next to that plot': 'उस प्लॉट के बगल में विरोधी की दुकान है',
@@ -105,6 +111,8 @@ export const D: Dict = {
 
 const nm = (s: string) => (s === 'You' ? 'आप' : s);
 const and = (s: string) => s.replace(/ and /g, ' और ');
+/** 2v2 winners: "Ravi and Priya" → "Ravi और Priya" */
+const pair = (s: string) => s.split(' and ').map(nm).join(' और ');
 /** "1 सिक्का", "6.5 सिक्के" */
 const coins = (k: string) => `${k} ${k === '1' ? 'सिक्का' : 'सिक्के'}`;
 const RULE: Record<string, string> = { Mela: 'मेला', Bikhre: 'बिखरे', 'Ek Rang': 'एक रंग' };
@@ -121,6 +129,11 @@ export const P: Pattern[] = [
   [new RegExp(`^(?:Game over\\. )?(.+) wins with ${N} coins? 🎉$`), (m) => `गेम ख़त्म। ${nm(m[1])} ${coins(m[2])} के साथ जीते 🎉`],
   [new RegExp(`^(?:Game over\\. )?(.+) share first with ${N} coins? 🎉$`), (m) => `गेम ख़त्म। ${and(m[1])} ${coins(m[2])} के साथ बराबर पहले नंबर पर 🎉`],
   [/^Game over\. (.+) wins 🎉$/, (m) => `गेम ख़त्म। ${nm(m[1])} जीते 🎉`],
+  // 2v2: the end lines and own coins
+  [new RegExp(`^Game over\\. (.+) win with ${N} coins? 🎉$`), (m) => `गेम ख़त्म। ${pair(m[1])} ${coins(m[2])} के साथ जीते 🎉`],
+  [new RegExp(`^Game over\\. Both teams tie with ${N} coins? 🤝$`), (m) => `गेम ख़त्म। दोनों टीमें ${coins(m[1])} के साथ बराबर 🤝`],
+  [/^Game over\. (.+) win 🎉$/, (m) => `गेम ख़त्म। ${pair(m[1])} जीते 🎉`],
+  [new RegExp(`^own ${N}$`), 'अपने $1'],
   // banners and toasts
   [/^(.+) is choosing a plot$/, '$1 प्लॉट चुन रहे हैं'],
   [/^(.+) swapped!$/, '$1 ने अदला-बदली की!'],

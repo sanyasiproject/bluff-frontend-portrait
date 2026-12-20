@@ -87,6 +87,19 @@ export const D: Dict = {
   'Pick one of your runners': 'अपना कोई धावक चुनो',
   'Pick a junction on the map': 'नक़्शे पर कोई चौराहा चुनो',
   'That stall is already open': 'वह दुकान पहले ही खुल चुकी है',
+  // 2v2
+  'Your team pools its money: four runners, one purse': 'आपकी टीम की कमाई साझी है: चार धावक, एक बटुआ',
+  'Partners opening a stall together keep it all; two teams split it': 'साथी मिलकर दुकान खोलें तो पूरी कमाई उनकी; दो टीमें खोलें तो बँटती है',
+  'Count lanes: leave a stall your partner reaches first': 'गलियाँ गिनो: जिस दुकान पर आपका साथी पहले पहुँचे, वह उसी के लिए छोड़ दो',
+  'Your partner cannot see your orders: spread out': 'आपका साथी आपके आदेश नहीं देख सकता: अलग-अलग राह जाओ',
+  'Your runners leave the market; your money stays with your team and your partner plays on alone': 'आपके धावक बाज़ार छोड़ देंगे; आपकी कमाई टीम में रहेगी और आपका साथी अकेले खेलेगा',
+  'Their runners leave the market; their money stays with their team': 'उनके धावक बाज़ार छोड़ देंगे; उनकी कमाई उनकी टीम में रहेगी',
+  Tie: 'बराबरी',
+  'Team blue wins': 'नीली टीम जीती',
+  'Team orange wins': 'नारंगी टीम जीती',
+  '🏆 Team blue wins': '🏆 नीली टीम जीती',
+  '🏆 Team orange wins': '🏆 नारंगी टीम जीती',
+  'Game stopped, a team lost its players. No coins moved': 'गेम रुक गया, एक टीम के सारे खिलाड़ी चले गए। कोई सिक्का नहीं गया',
 };
 
 export const P: Pattern[] = [
@@ -125,4 +138,16 @@ export const P: Pattern[] = [
   [/^(.+)'s gate$/, '$1 का फाटक'],
   [/^Rate (\d) at minute (\d+) pays (\d) × (\d+) = (\d+)$/, 'दर $1, मिनट $2 पर: $3 × $4 = $5'],
   [/^Both open the (\d) at minute (\d+): (\d+) each$/, 'दोनों ने मिनट $2 पर $1 खोली: $3-$3'],
+  // 2v2: partners together keep a stall, teams split it; the team lines
+  [/^(?!.*\. )(.+) open the (\d) stall together: \+(\d+) 🏮$/, (m) => `${by(m[1])} मिलकर ${m[2]} की दुकान खोली: +${m[3]} 🏮`],
+  [/^(?!.*\. )(.+) opened the (\d) stall together: \+(\d+)$/, (m) => `${by(m[1])} मिलकर ${m[2]} की दुकान खोली: +${m[3]}`],
+  [/^(?!.*\. )(.+) split the (\d) stall: (\d+) a team$/, (m) => `${by(m[1])} ${m[2]} की दुकान बाँटी: हर टीम को ${m[3]}`],
+  [/^🤝 Split the (\d) stall: (\d+) a team$/, '🤝 $1 की दुकान बँटी: हर टीम को $2'],
+  [/^You and your partner opened the (\d) stall$/, 'आपने और आपके साथी ने $1 की दुकान खोली'],
+  [/^(\d+) a team$/, 'हर टीम को $1'],
+  [/^(\d+) each$/, '$1-$1'],
+  [/^your share (\d+)$/, 'आपका हिस्सा $1'],
+  [/^own (-?\d+)$/, 'अपना $1'],
+  [/^Game over\. Both teams tie with (\d+) 🤝$/, 'गेम ख़त्म। दोनों टीमें $1 पर बराबर 🤝'],
+  [/^Game over\. (.+) win with (\d+) 🎉$/, (m) => `गेम ख़त्म। ${names(m[1])} ${m[2]} के साथ जीते 🎉`],
 ];

@@ -10,7 +10,8 @@ import type { ChatBubble } from '../../useBluff';
 import type { PluggedTableProps } from '../registry';
 import { PartyEnd, PartyStrip, PartyTopbar, usePartyTable, type PartyTable, type PartyToast } from '../dots/party';
 import { PartyPodium } from '../dots/PartyPodium';
-import { anyStallAt, initialOf, myRunners, planText, raatColor, RAAT_COLOR_NAMES, raatPlanOf, routeOf, useLockLeft, useRaatDist, useRaatLog } from './logic';
+import { TEAM_MARKS, TEAM_NAMES } from '../mindkit/sides';
+import { anyStallAt, initialOf, myRunners, planText, RAAT_COLOR_NAMES, raatPlanOf, raatSeatColors, raatSides, routeOf, useLockLeft, useRaatDist, useRaatLog } from './logic';
 import { MarketBoard, type RaatFx, type RaatRoute } from './MarketBoard';
 import { raatSfx } from './sounds';
 import '../../styles/ludo.css';
@@ -31,7 +32,11 @@ function RaatInner({ view, actions, bubbles, auth, rv }: PluggedTableProps & { r
   const t = usePartyTable(view);
   const order = rv.seats;
   const meId = view.meId;
-  const colorOf = (id: string | null | undefined) => raatColor(order.indexOf(id ?? ''));
+  // 2v2 (rv.teams set): everything a seat owns wears its team's colour
+  const teams = !!rv.teams;
+  const colors = raatSeatColors(rv);
+  const seatColor = (seat: number) => colors[Math.max(0, seat)] ?? colors[0];
+  const colorOf = (id: string | null | undefined) => seatColor(order.indexOf(id ?? ''));
   const mySeat = order.indexOf(meId);
   const seated = !t.watching && mySeat >= 0;
   const mine = useMemo(() => (seated ? myRunners(rv, mySeat) : []), [rv.runners, mySeat, seated]);
@@ -86,7 +91,9 @@ function RaatInner({ view, actions, bubbles, auth, rv }: PluggedTableProps & { r
     }, 380);
     if (myOpen) {
       const rate = rv.stalls[myOpen.stall]?.rate ?? 0;
-      later(() => say(myOpen.seats.length > 1 ? `🤝 Split the ${rate} stall: ${myOpen.each} each` : `💰 +${myOpen.each} for the ${rate} stall`, myOpen.seats.length > 1 ? '' : 'gold'), 400);
+      // 2v2: a split is between teams; with only my partner it is all ours
+      const split = raatSides(rv, myOpen.seats) > 1;
+      later(() => say(split ? `🤝 Split the ${rate} stall: ${myOpen.each} ${teams ? 'a team' : 'each'}` : `💰 +${myOpen.each} for the ${rate} stall`, split ? '' : 'gold'), 400);
     }
   }, [lastKey]);
 
@@ -133,6 +140,10 @@ function RaatInner({ view, actions, bubbles, auth, rv }: PluggedTableProps & { r
   const fx: RaatFx[] = rv.last && rv.last.market === rv.market && rv.last.minute === rv.minute ? rv.last.opened.map((o) => ({ key: `${rv.last!.market}-${rv.last!.minute}-${o.stall}`, stall: o.stall, each: o.each })) : [];
   const waiting = order.filter((id) => !rv.out.includes(id) && !rv.lock.locked.includes(id)).length;
   const scoreOf = (id: string) => rv.scores[id] ?? 0;
+  // 2v2: the team banner and who won
+  const teamOf = (id: string) => (teams ? order.indexOf(id) % 2 : -1);
+  const banner = teams && rv.teamScores ? `${TEAM_MARKS[0]} ${rv.teamScores[0]} · ${TEAM_MARKS[1]} ${rv.teamScores[1]}` : null;
+  const winTeam = teams && rv.over && rv.winnerIds.length ? (rv.teams![0].some((id) => rv.winnerIds.includes(id)) && rv.teams![1].some((id) => rv.winnerIds.includes(id)) ? 2 : teamOf(rv.winnerIds[0])) : -1;
   const hasOrder = mine.some((r) => order1(r.k) !== null);
   const share = left === null ? 0 : Math.min(1, (left * 1000) / RAAT_LOCK_MS);
   const counting = left !== null && inPlay && !myLocked;
@@ -149,20 +160,25 @@ function RaatInner({ view, actions, bubbles, auth, rv }: PluggedTableProps & { r
   const ranking = [...order].sort((a, b) => place(a) - place(b) || order.indexOf(a) - order.indexOf(b));
   const gone = (id: string) => view.leftPlayers.some((p) => p.id === id);
   const token = (seat: number, k?: number): ReactNode => (
-    <i className="rb-chip-token" style={{ '--pc': raatColor(seat) } as CSSProperties}>
+    <i className="rb-chip-token" style={{ '--pc': seatColor(seat) } as CSSProperties}>
       {marks[seat] ?? '?'}
       {k !== undefined && <sub>{k + 1}</sub>}
     </i>
   );
 
   return (
-    <main className={cx('table ld-table pg-table rb-utable', live && !myLocked && 'rb-my-turn')} style={{ '--turn-col': seated ? colorOf(meId) : '#f6c453' } as CSSProperties}>
+    <main className={cx('table ld-table pg-table rb-utable', teams && 'rb-duo', live && !myLocked && 'rb-my-turn')} style={{ '--turn-col': seated ? colorOf(meId) : '#f6c453' } as CSSProperties}>
       <PartyTopbar t={t} view={view} actions={actions} chip={<>🏮<span>{rv.over ? ' Raat Bazaar' : ` ${rv.market}/${rv.markets} · ${rv.minute}/${rv.minutes}`}</span></>} />
-      <RaatChips t={t} view={view} bubbles={bubbles} rv={rv} token={token} open={open} />
+      <RaatChips t={t} view={view} bubbles={bubbles} rv={rv} token={token} open={open} colors={colors} />
+      {banner && (
+        <p className="rb-uteams" aria-label="Team scores">
+          {banner}
+        </p>
+      )}
       <PartyStrip toast={toast} status={status} mine={live && !myLocked} live={live && !myLocked} />
       <div ref={boardRef} className="rb-ustage">
         <div className="rb-frame">
-          <MarketBoard nodes={rv.nodes} lanes={rv.lanes} stalls={rv.stalls} gates={rv.gates} runners={rv.runners} marks={marks} names={names} me={seated ? mySeat : -1} orders={inPlay ? orders : null} routes={routes} steer={inPlay ? steer : null} fx={fx} onTap={live ? tap : undefined} label={`Market ${rv.market}`} />
+          <MarketBoard nodes={rv.nodes} lanes={rv.lanes} stalls={rv.stalls} gates={rv.gates} runners={rv.runners} marks={marks} colors={colors} names={names} me={seated ? mySeat : -1} orders={inPlay ? orders : null} routes={routes} steer={inPlay ? steer : null} fx={fx} onTap={live ? tap : undefined} label={`Market ${rv.market}`} />
         </div>
       </div>
       <section className="rb-panel">
@@ -209,7 +225,7 @@ function RaatInner({ view, actions, bubbles, auth, rv }: PluggedTableProps & { r
           {log.map((x) => (
             <li key={x.key} className={x.tone}>
               {x.seats.map((s, j) => (
-                <i key={j} className="rb-dot" style={{ '--pc': raatColor(s) } as CSSProperties} aria-hidden />
+                <i key={j} className="rb-dot" style={{ '--pc': seatColor(s) } as CSSProperties} aria-hidden />
               ))}
               <span>{x.text}</span>
             </li>
@@ -227,9 +243,15 @@ function RaatInner({ view, actions, bubbles, auth, rv }: PluggedTableProps & { r
             view={view}
             ranking={ranking}
             colorOf={colorOf}
-            sub={(id) => (gone(id) ? '🚪 Left the game' : `💰 ${scoreOf(id)}`)}
+            sub={(id) => (gone(id) ? '🚪 Left the game' : teams ? `💰 own ${rv.ownScores?.[id] ?? 0}` : `💰 ${scoreOf(id)}`)}
             onDone={() => t.setPodiumDone(true)}
-            recap={<p className="label">{`🏮 ${rv.markets === 1 ? '1 market' : `${rv.markets} markets`} played`}</p>}
+            recap={
+              <>
+                {!view.stopped && winTeam >= 0 && <p className="label rb-over-team">{winTeam === 2 ? '🤝 Tie' : `🏆 ${TEAM_NAMES[winTeam]} wins`}</p>}
+                {!view.stopped && banner && <p className="label rb-over-team">{banner}</p>}
+                <p className="label">{`🏮 ${rv.markets === 1 ? '1 market' : `${rv.markets} markets`} played`}</p>
+              </>
+            }
           />
         }
       />
@@ -238,13 +260,21 @@ function RaatInner({ view, actions, bubbles, auth, rv }: PluggedTableProps & { r
 }
 
 /** every player's chip in seat order (up to five): money, a locked tick */
-function RaatChips({ t, view, bubbles, rv, token, open }: { t: PartyTable; view: RoomView; bubbles: ChatBubble[]; rv: RaatBazaarView; token: (seat: number) => ReactNode; open: boolean }) {
+function RaatChips({ t, view, bubbles, rv, token, open, colors }: { t: PartyTable; view: RoomView; bubbles: ChatBubble[]; rv: RaatBazaarView; token: (seat: number) => ReactNode; open: boolean; colors: string[] }) {
   const ids = rv.seats;
   const mySeat = ids.indexOf(view.meId);
-  const mine = mySeat >= 0 && !t.watching ? raatColor(mySeat) : null;
+  const mine = mySeat >= 0 && !t.watching ? colors[mySeat] : null;
+  // 2v2: each chip's team mark and what that player earned themselves
+  const own = (id: string, s: number) =>
+    rv.teams ? (
+      <small className="rb-own">
+        <span aria-hidden>{TEAM_MARKS[s % 2]}</span>
+        <span>{` own ${rv.ownScores?.[id] ?? 0}`}</span>
+      </small>
+    ) : null;
   return (
     <div className={cx('rb-chips', ids.length > 4 && 'many')} data-n={ids.length}>
-      {mine && <YouAreBanner color={mine} name={RAAT_COLOR_NAMES[mySeat % RAAT_COLOR_NAMES.length]} icon={token(mySeat)} playing={t.playing} />}
+      {mine && <YouAreBanner color={mine} name={rv.teams ? TEAM_NAMES[mySeat % 2] : RAAT_COLOR_NAMES[mySeat % RAAT_COLOR_NAMES.length]} icon={token(mySeat)} playing={t.playing} />}
       {ids.map((id, s) => {
         const p = view.players.find((x) => x.id === id);
         const out = rv.out.includes(id);
@@ -252,7 +282,7 @@ function RaatChips({ t, view, bubbles, rv, token, open }: { t: PartyTable; view:
         const pts = rv.scores[id] ?? 0;
         if (!p) {
           return (
-            <div key={id} className="seat rb-chip gone" style={{ '--pc': raatColor(s) } as CSSProperties}>
+            <div key={id} className="seat rb-chip gone" style={{ '--pc': colors[s] } as CSSProperties}>
               <span className="avatar">👋</span>
               <span className="seat-name" data-no-translate>
                 {t.plainName(id)}
@@ -260,6 +290,7 @@ function RaatChips({ t, view, bubbles, rv, token, open }: { t: PartyTable; view:
               <span className="rb-chip-tag">
                 <b className="rb-pts">{pts}</b>
               </span>
+              {own(id, s)}
             </div>
           );
         }
@@ -274,8 +305,9 @@ function RaatChips({ t, view, bubbles, rv, token, open }: { t: PartyTable; view:
             onClick={id === view.meId ? undefined : () => t.setTarget(id)}
             label={`Throw an emoji at ${p.name}`}
             extra={cx('rb-chip', id === view.meId && 'me', done && open && 'locked', out && !rv.over && 'out')}
-            style={{ '--pc': raatColor(s) } as CSSProperties}
+            style={{ '--pc': colors[s] } as CSSProperties}
             tag={
+              <>
               <span className="rb-chip-tag">
                 {token(s)}
                 <b key={pts} className="rb-pts bump">
@@ -287,6 +319,8 @@ function RaatChips({ t, view, bubbles, rv, token, open }: { t: PartyTable; view:
                   </i>
                 )}
               </span>
+              {own(id, s)}
+              </>
             }
             seatRef={(el) => {
               if (el) t.seatEls.current.set(id, el);

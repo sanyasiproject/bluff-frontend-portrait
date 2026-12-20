@@ -11,7 +11,7 @@ import type { ChatBubble } from '../../useBluff';
 import type { PluggedTableProps } from '../registry';
 import { PartyEnd, PartyStrip, PartyTopbar, usePartyTable, type PartyTable, type PartyToast } from '../dots/party';
 import { PartyPodium } from '../dots/PartyPodium';
-import { BANDAR_COLOR_NAMES, BANDAR_COLORS, bandarColor, bandarPlan, initialOf, MOVE_ARROWS, MOVE_NAMES, moveTargets, nextMonkeyAfter, planHint, useBandarLog, useLockLeft, usePrevKids } from './bits';
+import { BANDAR_COLOR_NAMES, bandarColor, bandarPlan, duoOf, initialOf, type Duo, MOVE_ARROWS, MOVE_NAMES, moveTargets, nextMonkeyAfter, planHint, useBandarLog, useLockLeft, usePrevKids } from './bits';
 import { BandarYard, type BandarPop } from './BandarYard';
 import { bandarSfx } from './sounds';
 import '../../styles/ludo.css';
@@ -33,9 +33,13 @@ function BandarInner({ view, actions, bubbles, auth, bv }: PluggedTableProps & {
   const t = usePartyTable(view);
   const order = bv.seats;
   const meId = view.meId;
-  const colorOf = (id: string | null | undefined) => bandarColor(order.indexOf(id ?? ''));
+  // 2v2: kids, gates and chips take their team's colour
+  const duo = duoOf(bv, meId);
+  const colorOf = (id: string | null | undefined) => duo.paint(id, bandarColor(order.indexOf(id ?? '')));
+  const seatColors = order.map((id) => colorOf(id));
   const nameOf = (s: number) => t.name(order[s]);
   const mySeat = order.indexOf(meId);
+  const mateSeat = duo.partner ? order.indexOf(duo.partner) : -1;
   const seated = !t.watching && mySeat >= 0;
   const myKid = seated ? bv.kids[mySeat] : null;
   const inPlay = seated && !!myKid && myKid.cell >= 0 && !bv.out.includes(meId) && !bv.over;
@@ -97,6 +101,7 @@ function BandarInner({ view, actions, bubbles, auth, bv }: PluggedTableProps & {
     }, 420);
     if (seated && meId in l.caught) later(() => say(l.caught[meId] > 0 ? `🐒 Caught! A monkey snatched ${l.caught[meId]}` : '🐒 Caught! Back to your gate', 'bad'), 450);
     else if (seated && l.picked[meId]) later(() => say('You picked a mango 🥭', 'good'), 450);
+    else if (seated && duo.partner && duo.partner in l.caught) later(() => say('Your partner got caught 🐒', ''), 450);
     else if (l.newMonkey) later(() => say('One more monkey joins 🐒', ''), 450);
   }, [bv.last?.round]);
 
@@ -131,8 +136,8 @@ function BandarInner({ view, actions, bubbles, auth, bv }: PluggedTableProps & {
     pick(k);
   };
 
-  const plan = live && move !== null ? bandarPlan(bv, mySeat, move, banana) : null;
-  const lockedPlan = open && bv.myLock && mySeat >= 0 ? bandarPlan(bv, mySeat, bv.myLock.move, bv.myLock.banana) : null;
+  const plan = live && move !== null ? bandarPlan(bv, mySeat, move, banana, mateSeat) : null;
+  const lockedPlan = open && bv.myLock && mySeat >= 0 ? bandarPlan(bv, mySeat, bv.myLock.move, bv.myLock.banana, mateSeat) : null;
   const shown = plan ?? lockedPlan;
   const hint = plan ? planHint(plan) : null;
   const marks = order.map((id) => initialOf(t.plainName(id)));
@@ -158,7 +163,7 @@ function BandarInner({ view, actions, bubbles, auth, bv }: PluggedTableProps & {
   return (
     <main className={cx('table ld-table pg-table bn-utable', live && 'bn-my-turn')} style={{ '--turn-col': seated ? colorOf(meId) : '#f6c453' } as CSSProperties}>
       <PartyTopbar t={t} view={view} actions={actions} chip={<>🐒<span>{bv.over ? ' Bandar Aaya!' : ` Bandar · ${bv.round}/${bv.rounds}`}</span></>} />
-      <BandarChips t={t} view={view} bubbles={bubbles} bv={bv} marks={marks} open={open} />
+      <BandarChips t={t} view={view} bubbles={bubbles} bv={bv} marks={marks} open={open} duo={duo} colors={seatColors} />
       <PartyStrip toast={toast} status={status} mine={live || myLocked} live={live} />
       <div ref={boardRef} className="bn-ustage">
         <div className={cx('bn-frame', live && plan?.caught && 'warn')}>
@@ -170,7 +175,7 @@ function BandarInner({ view, actions, bubbles, auth, bv }: PluggedTableProps & {
             mangoes={bv.mangoes}
             kids={bv.kids}
             monkeys={bv.monkeys}
-            colors={BANDAR_COLORS}
+            colors={seatColors}
             marks={marks}
             me={seated ? mySeat : -1}
             targets={live ? targets : undefined}
@@ -215,6 +220,7 @@ function BandarInner({ view, actions, bubbles, auth, bv }: PluggedTableProps & {
                 </button>
               </div>
             )}
+            {duo.banner && <p className="bn-teams">{duo.banner}</p>}
             {!bv.over && <p className="bn-grow">{grow !== null ? `🐒 ${bv.monkeys.length} monkeys · one more after round ${grow}` : `🐒 ${bv.monkeys.length} monkeys`}</p>}
           </div>
         </div>
@@ -227,7 +233,7 @@ function BandarInner({ view, actions, bubbles, auth, bv }: PluggedTableProps & {
             <li key={r.round}>
               <b>{`Round ${r.round}`}</b>
               {r.items.map((x, i) => (
-                <span key={i} style={{ '--pc': bandarColor(x.seat) } as CSSProperties}>
+                <span key={i} style={{ '--pc': seatColors[x.seat] } as CSSProperties}>
                   {x.text}
                 </span>
               ))}
@@ -251,9 +257,14 @@ function BandarInner({ view, actions, bubbles, auth, bv }: PluggedTableProps & {
             view={view}
             ranking={ranking}
             colorOf={colorOf}
-            sub={(id) => (gone(id) ? '🚪 Left the game' : mangoText(scoreOf(id)))}
+            sub={(id) => (gone(id) ? '🚪 Left the game' : duo.on ? `${duo.mark(id)} own ${mangoText(duo.own(id) ?? 0)}` : mangoText(scoreOf(id)))}
             onDone={() => t.setPodiumDone(true)}
-            recap={<p className="label">{`🐒 ${bv.monkeys.length} monkeys · ${bv.rounds} rounds`}</p>}
+            recap={
+              <>
+                {duo.endLine && <p className="label bn-endteam">{`${duo.endLine} · ${duo.banner}`}</p>}
+                <p className="label">{`🐒 ${bv.monkeys.length} monkeys · ${bv.rounds} rounds`}</p>
+              </>
+            }
           />
         }
       />
@@ -261,19 +272,19 @@ function BandarInner({ view, actions, bubbles, auth, bv }: PluggedTableProps & {
   );
 }
 
-/** every player's chip in seat order (up to five): mangoes, the banana, a locked tick */
-function BandarChips({ t, view, bubbles, bv, marks, open }: { t: PartyTable; view: RoomView; bubbles: ChatBubble[]; bv: BandarView; marks: string[]; open: boolean }) {
+/** every player's chip in seat order (up to five): mangoes (2v2: the team's, and my own under them), the banana, a locked tick */
+function BandarChips({ t, view, bubbles, bv, marks, open, duo, colors }: { t: PartyTable; view: RoomView; bubbles: ChatBubble[]; bv: BandarView; marks: string[]; open: boolean; duo: Duo; colors: string[] }) {
   const ids = bv.seats;
   const mySeat = ids.indexOf(view.meId);
-  const mine = mySeat >= 0 && !t.watching ? bandarColor(mySeat) : null;
+  const mine = mySeat >= 0 && !t.watching ? colors[mySeat] : null;
   const token = (s: number) => (
-    <i className="bn-chip-token" style={{ '--pc': bandarColor(s) } as CSSProperties}>
+    <i className="bn-chip-token" style={{ '--pc': colors[s] } as CSSProperties}>
       {marks[s]}
     </i>
   );
   return (
-    <div className={cx('bn-chips', ids.length > 4 && 'many')} data-n={ids.length}>
-      {mine && <YouAreBanner color={mine} name={BANDAR_COLOR_NAMES[mySeat % BANDAR_COLOR_NAMES.length]} icon={token(mySeat)} playing={t.playing} />}
+    <div className={cx('bn-chips', ids.length > 4 && 'many', duo.on && 'duo')} data-n={ids.length}>
+      {mine && <YouAreBanner color={mine} name={duo.chip(view.meId) ?? BANDAR_COLOR_NAMES[mySeat % BANDAR_COLOR_NAMES.length]} icon={token(mySeat)} playing={t.playing} />}
       {ids.map((id, s) => {
         const p = view.players.find((x) => x.id === id);
         const out = bv.kids[s].cell < 0 || bv.out.includes(id);
@@ -281,7 +292,7 @@ function BandarChips({ t, view, bubbles, bv, marks, open }: { t: PartyTable; vie
         const pts = bv.scores[id] ?? 0;
         if (!p) {
           return (
-            <div key={id} className="seat bn-chip gone" style={{ '--pc': bandarColor(s) } as CSSProperties}>
+            <div key={id} className="seat bn-chip gone" style={{ '--pc': colors[s] } as CSSProperties}>
               <span className="avatar">👋</span>
               <span className="seat-name" data-no-translate>
                 {t.plainName(id)}
@@ -303,7 +314,7 @@ function BandarChips({ t, view, bubbles, bv, marks, open }: { t: PartyTable; vie
             onClick={id === view.meId ? undefined : () => t.setTarget(id)}
             label={`Throw an emoji at ${p.name}`}
             extra={cx('bn-chip', id === view.meId && 'me', done && open && 'locked', out && !bv.over && 'out')}
-            style={{ '--pc': bandarColor(s) } as CSSProperties}
+            style={{ '--pc': colors[s] } as CSSProperties}
             tag={
               <span className="bn-chip-tag" title={`${pts} ${pts === 1 ? 'mango' : 'mangoes'}`}>
                 {token(s)}
@@ -316,6 +327,7 @@ function BandarChips({ t, view, bubbles, bv, marks, open }: { t: PartyTable; vie
                     {done ? '✓' : '…'}
                   </i>
                 )}
+                {duo.on && <small className="bn-own">{`${duo.mark(id)} own ${duo.own(id) ?? 0}`}</small>}
               </span>
             }
             seatRef={(el) => {

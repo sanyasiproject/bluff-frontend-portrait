@@ -166,3 +166,50 @@
 .hd-gainline.lockd {
   color: #ffe9a8;
 }
+
+/* ---------- 2v2: team marks and own points on the chips, the team result on the podium ---------- */
+
+.hd-tmark {
+  font-size: 12px;
+  font-style: normal;
+  line-height: 1;
+}
+
+.hd-ownlbl {
+  color: rgba(246, 233, 200, 0.65);
+  font-size: 9.5px;
+  font-weight: 800;
+}
+
+/* narrow phones: the chip's box shows the lock, so the tick makes room */
+@media (max-width: 360px) {
+  .hd-chips.duo .hd-ltick {
+    display: none;
+  }
+}
+
+.hd-teamwin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin: 0 0 6px;
+  color: #fff3c4;
+}
+
+.hd-teamwin b {
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.hd-teamwin span {
+  font-size: 13px;
+  font-weight: 800;
+  opacity: 0.85;
+}
+
+/* 2v2: the top chip carries the team scores, so it keeps its words on narrow phones too */
+.hd-utable.hd-duo .c7-chip span {
+  display: inline;
+  font-variant-numeric: tabular-nums;
+}

@@ -2,7 +2,7 @@
 import type { CSSProperties } from 'react';
 import { cx } from '../../lib/cards';
 import { HADD_MAX_LEVEL, type HaddResult } from '../../types';
-import { haddColor } from './bits';
+import { haddColor as seatColor } from './bits';
 
 /** one reveal by seat index, for the hop and the marks */
 export interface HaddFx {
@@ -31,13 +31,16 @@ interface Props {
   onTap?: (cell: number) => void;
   label?: string;
   small?: boolean;
+  /** colours by seat index (2v2: team colours); haddColor by default */
+  colors?: readonly string[];
 }
 
 const FX_MARK: Partial<Record<HaddResult, string>> = { claim: '+', fortify: '+1', move: '', chip: '−1', capture: '⚑', bounce: '💥', blocked: '🛡️' };
 const MOVES = new Set<HaddResult>(['claim', 'fortify', 'move', 'capture']);
 
-export function HaddBoard({ size, value, owner, level, pos, marks, names, reach, sel, locked, me = -1, fx, onTap, label, small }: Props) {
+export function HaddBoard({ size, value, owner, level, pos, marks, names, reach, sel, locked, me = -1, fx, onTap, label, small, colors }: Props) {
   const n = size * size;
+  const haddColor = (s: number) => colors?.[s] ?? seatColor(s);
   const nameOf = (s: number) => names?.[s] ?? `Player ${s + 1}`;
   // the marks a reveal leaves, by cell
   const fxAt = new Map<number, { seat: number; r: HaddResult }[]>();

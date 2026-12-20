@@ -1,7 +1,7 @@
 // The table logic both apps share: my turn, the picked thread and what would fall, the status line, the log, banners and sounds
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { JhoomarMoveInput, JhoomarView, RoomView } from '../../types';
-import { previewLine, snipPreview } from './logic';
+import { myBeadColour, previewLine, snipPreview } from './logic';
 
 export interface JhoomarHooks {
   view: RoomView;
@@ -24,12 +24,14 @@ export function useJhoomar({ view, jv, name, again, send, banner, toast, sounds 
   const mySeat = jv.seats.indexOf(meId);
   const seated = mySeat >= 0 && view.players.some((p) => p.id === meId) && !jv.out.includes(meId);
   const lastcut = jv.duel === 'lastcut';
+  // the bead colour I snip by and lose (2v2: my team's)
+  const myColour = myBeadColour(jv, mySeat);
   const [busy, setBusy] = useState(false);
   const myTurn = view.phase === 'playing' && seated && !jv.over && jv.turnId === meId;
   const [sel, setSel] = useState<number | null>(null);
   const legalSet = useMemo(() => new Set(myTurn ? jv.legal : []), [myTurn, jv.legal.join(',')]);
   const pick = sel !== null && legalSet.has(sel) ? sel : null;
-  const preview = useMemo(() => (pick === null ? null : snipPreview(jv.beads, jv.threads, mySeat, pick, lastcut)), [pick, jv.moves, mySeat]);
+  const preview = useMemo(() => (pick === null ? null : snipPreview(jv.beads, jv.threads, myColour, pick, lastcut)), [pick, jv.moves, myColour]);
   const ghost = useMemo(() => new Set(preview?.fell ?? []), [preview]);
   const previewText = preview ? previewLine(preview, lastcut) : '';
 
@@ -53,9 +55,11 @@ export function useJhoomar({ view, jv, name, again, send, banner, toast, sounds 
     if (!lastcut && l.gained > 0) text += `, +${l.gained}`;
     if (!lastcut && l.lost > 0) text += `, lost ${l.lost}`;
     setLog((old) => [{ key: l.seq, text }, ...old].slice(0, 3));
-    const mineFell = l.fell.filter((i) => jv.beads[i]?.owner === mySeat).length;
+    const mineFell = l.fell.filter((i) => jv.beads[i]?.owner === myColour).length;
+    // 2v2: my partner dropping our own beads is their loss, not a rival's raid
+    const rival = !jv.teams || jv.seats.indexOf(l.playerId) % 2 !== mySeat % 2;
     if (mine && !lastcut && l.gained > 0) banner(`+${l.gained} to your basket`, l.lost > 0 ? `You lost ${beadsWord(l.lost)}` : undefined, 'gold');
-    else if (!mine && mySeat >= 0 && mineFell > 0 && !lastcut) banner(`${name(l.playerId)} dropped ${beadsWord(mineFell)} of yours`, `+${l.gained} to their basket`, 'red');
+    else if (!mine && rival && mySeat >= 0 && mineFell > 0 && !lastcut) banner(`${name(l.playerId)} dropped ${beadsWord(mineFell)} of yours`, `+${l.gained} to their basket`, 'red');
     if (l.auto && mine) toast("Time's up: a snip was made for you");
   }, [jv.last?.seq]);
 
@@ -84,5 +88,5 @@ export function useJhoomar({ view, jv, name, again, send, banner, toast, sounds 
     if (myTurn) status = pick !== null ? previewText : lastcut ? 'Your cut: tap a glowing thread' : snipsLine(jv.snipsLeft?.[meId] ?? 0);
     else status = `${name(jv.turnId)} is choosing a thread`;
   }
-  return { meId, mySeat, seated, myTurn, lastcut, busy, sel: pick, preview, previewText, ghost, legalSet, log, status, tap, snipSel };
+  return { meId, mySeat, myColour, seated, myTurn, lastcut, busy, sel: pick, preview, previewText, ghost, legalSet, log, status, tap, snipSel };
 }

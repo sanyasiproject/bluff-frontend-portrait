@@ -12,7 +12,8 @@ import { PartyPodium } from '../dots/PartyPodium';
 import { BarsaatBoard } from './Board';
 import { useLockDeadline } from './clock';
 import { BarsaatDock } from './Dock';
-import { fmt, plus, pts, seatColor, seatColorName } from './logic';
+import { TEAM_COLOR_NAMES, TEAM_MARKS, TEAM_NAMES } from '../mindkit/sides';
+import { fmt, paintOf, plus, pts, seatColorName } from './logic';
 import { useBarsaat, type BarsaatFx } from './useBarsaat';
 import '../../styles/ludo.css';
 import '../../styles/pgames.css';
@@ -31,7 +32,14 @@ function BarsaatInner({ view, actions, bubbles, auth, bv }: PluggedTableProps & 
   const later = useTimeouts();
   const t = usePartyTable(view);
   const order = bv.seats;
-  const colorOf = (id: string | null | undefined) => seatColor(order.indexOf(id ?? ''));
+  const colorOf = (id: string | null | undefined) => paintOf(bv, order.indexOf(id ?? ''));
+  // 2v2: teams, each player's own points, the team result
+  const teamOf = (id: string): 0 | 1 | null => (bv.teams ? (bv.teams[0].includes(id) ? 0 : 1) : null);
+  const ownOf = (id: string) => bv.ownScores?.[id] ?? bv.scores[id] ?? 0;
+  const teamLine = bv.teamScores ? `${TEAM_MARKS[0]} ${fmt(bv.teamScores[0])} · ${TEAM_MARKS[1]} ${fmt(bv.teamScores[1])}` : '';
+  const tie = !!bv.teams && bv.teams.every((x) => x.some((id) => bv.winnerIds.includes(id)));
+  const wonTeam = bv.winnerIds.length ? teamOf(bv.winnerIds[0]) : null;
+  const teamResult = !bv.teams || !bv.winnerIds.length ? '' : tie ? 'Tie' : wonTeam !== null ? `${TEAM_NAMES[wonTeam]} wins` : '';
   const isOut = (id: string) => bv.out.includes(id) || view.leftPlayers.some((p) => p.id === id);
   const name = (id: string) => (id === view.meId ? 'You' : t.plainName(id));
   const nameOfSeat = (s: number) => name(order[s] ?? '');
@@ -96,15 +104,16 @@ function BarsaatInner({ view, actions, bubbles, auth, bv }: PluggedTableProps & 
   const score = (id: string) => bv.scores[id] ?? 0;
   const place = (id: string) => bv.places[id] ?? (isOut(id) ? 99 : 1 + order.filter((x) => score(x) > score(id)).length);
   const ranking = [...order].sort((a, b) => place(a) - place(b) || score(b) - score(a) || order.indexOf(a) - order.indexOf(b));
-  const sub = (id: string) => (isOut(id) ? `👋 Left · ${pts(score(id))}` : `💧 ${pts(score(id))}`);
+  const sub = (id: string) => (isOut(id) ? `👋 Left · ${pts(ownOf(id))}` : `💧 ${pts(ownOf(id))}`);
+  const duo = !!bv.teams;
 
   return (
     <main className={cx('table ld-table pg-table bs-table', mine && 'bs-my-turn')} style={{ '--turn-col': turnCol } as CSSProperties}>
       <i className="bs-hall" aria-hidden />
       <PartyTopbar t={t} view={view} actions={actions} chip={<span>{chip}</span>} />
 
-      <div className="pg-chips bs-chips" data-n={ids.length}>
-        {mySeat >= 0 && !t.watching && <YouAreBanner color={colorOf(view.meId)} name={seatColorName(mySeat)} icon={<i className="bs-dot" style={{ '--pc': colorOf(view.meId) } as CSSProperties} />} playing={t.playing} />}
+      <div className={cx('pg-chips bs-chips', duo && 'duo')} data-n={ids.length}>
+        {mySeat >= 0 && !t.watching && <YouAreBanner color={colorOf(view.meId)} name={duo ? TEAM_COLOR_NAMES[mySeat % 2] : seatColorName(mySeat)} icon={<i className="bs-dot" style={{ '--pc': colorOf(view.meId) } as CSSProperties} />} playing={t.playing} />}
         {ids.map((id) => {
           const seat = order.indexOf(id);
           const got = last?.gained[id] ?? 0;
@@ -121,11 +130,13 @@ function BarsaatInner({ view, actions, bubbles, auth, bv }: PluggedTableProps & 
               turn={st.playing && bv.phase === 'draft' && id === bv.turnId}
               turnEndsAt={endsAt}
               extra={cx('pg-chip', id === view.meId && 'pg-me', isOut(id) && 'bs-out')}
-              name={seatColorName(seat)}
+              name={duo ? TEAM_COLOR_NAMES[seat % 2] : seatColorName(seat)}
               icon={<i className="bs-dot" style={{ '--pc': colorOf(id) } as CSSProperties} />}
               tag={
                 <>
-                  <b key={fmt(score(id))} className="pg-num bump">{fmt(score(id))}</b>
+                  {duo && <i className="bs-tmark">{TEAM_MARKS[seat % 2]}</i>}
+                  {duo && <small className="bs-ownlbl">own</small>}
+                  <b key={fmt(ownOf(id))} className="pg-num bump">{fmt(ownOf(id))}</b>
                   {choosing && <i className={cx('bs-tick', lockedNow && 'on')} aria-label={lockedNow ? 'Locked' : 'Choosing'}>{lockedNow ? '✓' : '…'}</i>}
                   {!choosing && got > 0 && <i key={`g${last?.round}`} className="bs-got">{plus(got)}</i>}
                 </>
@@ -138,12 +149,35 @@ function BarsaatInner({ view, actions, bubbles, auth, bv }: PluggedTableProps & 
       <PartyStrip toast={toast} status={status} mine={mine} live={mine && !st.busy} />
 
       <div className="bs-up-stage">
-        <BarsaatBoard bv={bv} shown={st.shown} real={bv.height} names={nameOfSeat} sel={st.sel} flips={st.flips} badges={st.badges} rings={st.rings} pops={st.pops} can={st.can} onTap={st.tap} label={label} />
+        <BarsaatBoard bv={bv} shown={st.shown} real={bv.height} names={nameOfSeat} sel={st.sel} flips={st.flips} badges={st.badges} rings={st.rings} pops={st.pops} can={st.can} onTap={st.tap} label={label} me={mySeat} />
       </div>
 
       <BarsaatDock bv={bv} st={st} endsAt={endsAt} className="bs-up-dock" />
 
-      <PartyEnd t={t} view={view} actions={actions} auth={auth} anim={st.pops.length > 0} podium={<PartyPodium view={view} ranking={ranking} colorOf={(id) => colorOf(id)} sub={sub} onDone={() => t.setPodiumDone(true)} recap={null} />} />
+      <PartyEnd
+        t={t}
+        view={view}
+        actions={actions}
+        auth={auth}
+        anim={st.pops.length > 0}
+        podium={
+          <PartyPodium
+            view={view}
+            ranking={ranking}
+            colorOf={(id) => colorOf(id)}
+            sub={sub}
+            onDone={() => t.setPodiumDone(true)}
+            recap={
+              teamResult && !view.stopped ? (
+                <p className="bs-teamwin">
+                  <b>{teamResult}</b>
+                  <span>{teamLine}</span>
+                </p>
+              ) : null
+            }
+          />
+        }
+      />
     </main>
   );
 }

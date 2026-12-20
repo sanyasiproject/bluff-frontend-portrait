@@ -1,11 +1,18 @@
 // Raat Bazaar helpers shared by both apps: seat colours, lane counts, routes, what a stall pays on arrival, the log, the lock-in clock
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PARTY_COLORS, RAAT_MINUTES, RAAT_SETUP_MINUTES, raatDistances, raatNextHop, raatPay, type LockStep, type RaatBazaarView, type RaatRunner } from '../../types';
+import { TEAM_COLORS } from '../mindkit/sides';
 
 /** five seat colours: the party four, then purple */
 export const RAAT_COLORS: readonly string[] = [...PARTY_COLORS, '#c58cff'];
 export const RAAT_COLOR_NAMES = ['Red', 'Blue', 'Green', 'Yellow', 'Purple'];
 export const raatColor = (seat: number): string => RAAT_COLORS[Math.max(0, seat) % RAAT_COLORS.length];
+
+/** every seat's colour: 2v2 (v.teams set) its team's, seats 0 & 2 blue and 1 & 3 orange; solo its own */
+export const raatSeatColors = (v: Pick<RaatBazaarView, 'seats' | 'teams'>): string[] => v.seats.map((_, s) => (v.teams ? TEAM_COLORS[s % 2] : raatColor(s)));
+
+/** the sides sharing an opening: 2v2 counts teams (partners together keep the whole pay), solo counts seats */
+export const raatSides = (v: Pick<RaatBazaarView, 'seats' | 'teams'>, ids: readonly string[]): number => (v.teams ? new Set(ids.map((id) => v.seats.indexOf(id) % 2)).size : ids.length);
 
 /** a seat's plain initial for its runners */
 export const initialOf = (name: string): string => (Array.from(name.trim())[0] ?? '?').toUpperCase();
@@ -81,8 +88,10 @@ export function useRaatLog(v: RaatBazaarView, nameOf: (id: string) => string, ke
       const seats = o.seats.map((id) => v.seats.indexOf(id));
       const names = o.seats.map(nameOf);
       const who = names.length <= 1 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
-      const text = o.seats.length > 1 ? `${who} split the ${rate} stall: ${o.each} each` : `${who} opened the ${rate} stall: +${o.each}`;
-      return { key: `${l.market}-${l.minute}-${o.stall}`, text, seats, tone: o.seats.length > 1 ? 'split' : 'open' };
+      // 2v2: partners opening together keep it all; two teams split it
+      const sides = raatSides(v, o.seats);
+      const text = sides > 1 ? `${who} split the ${rate} stall: ${o.each} ${v.teams ? 'a team' : 'each'}` : o.seats.length > 1 ? `${who} opened the ${rate} stall together: +${o.each}` : `${who} opened the ${rate} stall: +${o.each}`;
+      return { key: `${l.market}-${l.minute}-${o.stall}`, text, seats, tone: sides > 1 ? 'split' : 'open' };
     });
   };
   const [log, setLog] = useState<RaatLogItem[]>(() => build().slice(0, keep));

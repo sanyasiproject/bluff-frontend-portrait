@@ -1,6 +1,7 @@
-// Mirchi Maidan helpers for both apps: seat colours, what each digger may do, order words and countdowns
+// Mirchi Maidan helpers for both apps: seat colours, what each digger may do, order words, countdowns and 2v2 bits
 import { useEffect, useRef, useState } from 'react';
-import { gridNear8, mirchiReach, MIRCHI_CLOSED, MIRCHI_PLANT, PARTY_COLORS, type MirchiDigger, type MirchiOrder, type MirchiView } from '../../types';
+import { gridNear8, mirchiReach, MIRCHI_CLOSED, MIRCHI_PLANT, PARTY_COLORS, type ContestTable, type MirchiDigger, type MirchiOrder, type MirchiView } from '../../types';
+import { TEAM_COLOR_NAMES, TEAM_COLORS, TEAM_MARKS, TEAM_NAMES } from '../mindkit/sides';
 
 /** five seat colours (the party four and a violet) */
 export const MIRCHI_COLORS = [...PARTY_COLORS, '#c58cff'];
@@ -82,3 +83,48 @@ export function useLockLeft(v: MirchiView): number | null {
 const COLOR_NAMES = ['Red', 'Blue', 'Green', 'Yellow', 'Violet'];
 /** a seat colour's name ("You are Violet") */
 export const seatColorName = (seat: number): string => COLOR_NAMES[Math.max(0, seat) % COLOR_NAMES.length];
+
+/** 2v2 (v.teams set): each player's team, colour and mark, my partner, the team banner and the end line; solo: nulls */
+export function duoOf(v: Pick<ContestTable, 'teams' | 'teamScores' | 'ownScores' | 'over' | 'winnerIds'>, meId: string) {
+  const teams = v.teams ?? null;
+  const teamOf = (id: string | null | undefined): 0 | 1 | null => (!teams || !id ? null : teams[0].includes(id) ? 0 : teams[1].includes(id) ? 1 : null);
+  const myTeam = teamOf(meId);
+  const ts = v.teamScores ?? null;
+  const won = v.winnerIds;
+  const wonTeam = teams && won.length ? (teams.every((t) => t.some((id) => won.includes(id))) ? 'tie' : teamOf(won[0])) : null;
+  return {
+    on: teams !== null,
+    teamOf,
+    myTeam,
+    partner: myTeam === null ? null : (teams![myTeam].find((x) => x !== meId) ?? null),
+    /** a seat's colour: its team's in 2v2, else `solo` */
+    paint: (id: string | null | undefined, solo: string): string => {
+      const t = teamOf(id);
+      return t === null ? solo : TEAM_COLORS[t];
+    },
+    mark: (id: string): string => {
+      const t = teamOf(id);
+      return t === null ? '' : TEAM_MARKS[t];
+    },
+    /** the colour chip's name: "🔵 Blue" */
+    chip: (id: string): string | null => {
+      const t = teamOf(id);
+      return t === null ? null : `${TEAM_MARKS[t]} ${TEAM_COLOR_NAMES[t]}`;
+    },
+    /** what a player earned themselves (null solo) */
+    own: (id: string): number | null => v.ownScores?.[id] ?? null,
+    /** "🔵 14 · 🟠 9" */
+    banner: teams && ts ? `${TEAM_MARKS[0]} ${ts[0]} · ${TEAM_MARKS[1]} ${ts[1]}` : null,
+    /** once over: "🔵 Team blue wins" or "🤝 Tie" */
+    endLine: !v.over || wonTeam === null ? null : wonTeam === 'tie' ? '🤝 Tie' : `${TEAM_MARKS[wonTeam]} ${TEAM_NAMES[wonTeam]} wins`,
+  };
+}
+
+export type Duo = ReturnType<typeof duoOf>;
+
+/** 2v2: my partner's seat index, -1 otherwise */
+export const mateSeatOf = (v: MirchiView, seat: number): number => {
+  const me = v.seats[seat];
+  const mate = me ? v.teams?.find((t) => t.includes(me))?.find((x) => x !== me) : undefined;
+  return mate ? v.seats.indexOf(mate) : -1;
+};

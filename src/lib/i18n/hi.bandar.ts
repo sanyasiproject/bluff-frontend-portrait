@@ -118,6 +118,10 @@ export const D: Dict = {
   'Your banana is already thrown': 'आपका केला पहले ही फेंका जा चुका है',
   'Bandar Aaya! needs 2 to 5 players': 'बंदर आया! के लिए 2 से 5 खिलाड़ी चाहिए',
   'Already locked': 'पहले ही लॉक हो चुका है',
+  // 2v2
+  team: 'टीम',
+  'A monkey would catch your partner': 'बंदर आपके साथी को पकड़ लेगा',
+  'Your partner got caught': 'आपका साथी पकड़ा गया',
 };
 
 export const P: Pattern[] = [
@@ -125,7 +129,8 @@ export const P: Pattern[] = [
   [/^Bandar aaya! (\d+) kids got caught 🐒$/, 'बंदर आया! $1 बच्चे पकड़े गए 🐒'],
   [/^Bandar aaya! (.+) got caught 🐒$/, (m) => `बंदर आया! ${who(m[1])} पकड़े गए 🐒`],
   [/^(?!.*\. )(.+) threw the banana 🍌$/, (m) => `${by(m[1])} केला फेंका 🍌`],
-  [/^(?!Game over\. )(.+) wins? with (\d+) mangoe?s? 🥭$/, (m) => `${who(m[1])} ${m[2]} आम के साथ जीते 🥭`],
+  [/^(?!Game over\. )(.+) wins? with (\d+) mangoe?s? 🥭$/, (m) => `${m[1].split(' and ').map(who).join(' और ')} ${m[2]} आम के साथ जीते 🥭`],
+  [/^Game over\. Both teams tie with (\d+) mangoe?s? 🤝$/, 'गेम ख़त्म। दोनों टीमें $1 आम के साथ बराबर 🤝'],
   // the table
   [/^A monkey snatched (\d+) · back to your gate$/, 'बंदर ने $1 आम छीने · वापस अपने फाटक पर'],
   [/^🐒 Caught! A monkey snatched (\d+)$/, '🐒 पकड़े गए! बंदर ने $1 आम छीने'],
@@ -149,4 +154,7 @@ export const P: Pattern[] = [
   [/^(?!.*\. )(.+) got caught$/, (m) => `${who(m[1])} पकड़े गए`],
   [/^(?!.*\. )(.+) picked a mango$/, (m) => `${by(m[1])} एक आम उठाया`],
   [/^Monkeys squabbled (\d+) times$/, 'बंदर $1 बार झगड़े'],
+  // 2v2: each kid's own mangoes
+  [/^own (\d+)$/, 'अपने $1'],
+  [/^own (\d+) mangoe?s?$/, 'अपने $1 आम'],
 ];

@@ -11,7 +11,8 @@ import { PartyEnd, PartySeat, PartyStrip, PartyTopbar, usePartyTable, type Party
 import { PartyPodium } from '../dots/PartyPodium';
 import { BeadIcon } from './bits';
 import { JhoomarBoard } from './JhoomarBoard';
-import { seatColor, seatColorName } from './logic';
+import { TEAM_COLOR_NAMES, TEAM_COLORS, TEAM_MARKS } from '../mindkit/sides';
+import { beadColor, jhoomarTeamResult, seatColor, seatColorName } from './logic';
 import { useJhoomar } from './useJhoomar';
 import '../../styles/ludo.css';
 import '../../styles/pgames.css';
@@ -29,7 +30,13 @@ export function JhoomarTable(props: PluggedTableProps) {
 function JhoomarInner({ view, actions, bubbles, auth, jv }: PluggedTableProps & { jv: JhoomarView }) {
   const t = usePartyTable(view);
   const order = jv.seats;
-  const colorOf = (id: string | null | undefined) => seatColor(Math.max(0, order.indexOf(id ?? '')));
+  // 2v2: seats and beads in their team's colour
+  const teams = !!jv.teams;
+  const colorOf = (id: string | null | undefined) => {
+    const s = Math.max(0, order.indexOf(id ?? ''));
+    return teams ? TEAM_COLORS[s % 2] : seatColor(s);
+  };
+  const paint = (owner: number) => beadColor(owner, teams);
   const turnEndsAt = useTurnEndsAt(view);
   const [again] = useTapAgainToPlace();
   const [toast, setToast] = useState<PartyToast | null>(null);
@@ -80,11 +87,11 @@ function JhoomarInner({ view, actions, bubbles, auth, jv }: PluggedTableProps & 
         {preview ? (
           <div className="jm-pick">
             <span className="jm-pick-row">
-              <BeadIcon seat={j.mySeat === 0 ? 1 : 0} size={15} />
+              <BeadIcon seat={teams ? 1 - j.myColour : j.mySeat === 0 ? 1 : 0} size={15} color={teams ? paint(1 - j.myColour) : undefined} />
               <b>{preview.rival}</b>
               <BeadIcon seat={-1} size={15} />
               <b>{preview.gold}</b>
-              <BeadIcon seat={j.mySeat} size={15} mine />
+              <BeadIcon seat={j.myColour} size={15} mine color={teams ? paint(j.myColour) : undefined} />
               <b>{preview.own}</b>
             </span>
             <small>{again ? 'Tap it again or press Snip' : 'Press Snip to cut it'}</small>
@@ -102,12 +109,22 @@ function JhoomarInner({ view, actions, bubbles, auth, jv }: PluggedTableProps & 
   const place = (id: string) => jv.places[id] ?? order.length;
   const ranking = [...order].sort((a, b) => place(a) - place(b) || order.indexOf(a) - order.indexOf(b));
   const sub = (id: string) =>
-    jv.out.includes(id) ? '🚪 Left the game' : lastcut ? (jv.winnerIds.includes(id) ? '✂️ Made the last cut' : 'No thread left to cut') : `🧺 ${jv.basket[id] ?? 0} + 📿 ${jv.hanging[id] ?? 0} = ${jv.scores[id] ?? 0}`;
+    jv.out.includes(id) ? '🚪 Left the game' : lastcut ? (jv.winnerIds.includes(id) ? '✂️ Made the last cut' : 'No thread left to cut') : teams ? `🧺 own ${jv.basket[id] ?? 0} · ${jv.scores[id] ?? 0} ${jv.scores[id] === 1 ? 'point' : 'points'}` : `🧺 ${jv.basket[id] ?? 0} + 📿 ${jv.hanging[id] ?? 0} = ${jv.scores[id] ?? 0}`;
 
   return (
     <main className={cx('table ld-table pg-table jm-utable', myTurn && 'jm-my-turn')} style={{ '--turn-col': jv.turnId ? colorOf(jv.turnId) : '#f6c453' } as CSSProperties}>
       <PartyTopbar t={t} view={view} actions={actions} chip={<>📿<span> Jhoomar</span></>} />
       <JhoomarChips t={t} view={view} bubbles={bubbles} jv={jv} colorOf={colorOf} turnEndsAt={turnEndsAt} />
+      {jv.teams && jv.teamScores && (
+        <p className="jm-teambar">
+          {([0, 1] as const).map((k) => (
+            <span key={k} className={cx('jm-tb', jv.teamScores![k] > jv.teamScores![1 - k] && 'lead')} style={{ '--tc': TEAM_COLORS[k] } as CSSProperties}>
+              <i aria-hidden>{TEAM_MARKS[k]}</i>
+              <b>{jv.teamScores![k]}</b>
+            </span>
+          ))}
+        </p>
+      )}
       <PartyStrip toast={toast} status={j.status} mine={myTurn} live={live} />
       <div className="jm-ustage">
         <JhoomarBoard
@@ -115,12 +132,13 @@ function JhoomarInner({ view, actions, bubbles, auth, jv }: PluggedTableProps & 
           rows={jv.rows}
           beads={jv.beads}
           threads={jv.threads}
-          mySeat={j.seated ? j.mySeat : -1}
+          mySeat={j.seated ? j.myColour : -1}
           legal={j.legalSet}
           sel={sel}
           ghost={j.ghost}
           last={jv.last ? { thread: jv.last.thread, fell: jv.last.fell, key: String(jv.last.seq) } : null}
-          nameOfSeat={(s) => (s === j.mySeat ? 'your' : `${plain(order[s])}'s`)}
+          nameOfSeat={(s) => (teams ? (s === j.myColour ? 'your' : `${TEAM_MARKS[s % 2]}'s`) : s === j.mySeat ? 'your' : `${plain(order[s])}'s`)}
+          colorOf={paint}
           onTap={myTurn ? j.tap : undefined}
           label="Chandelier"
         />
@@ -152,7 +170,12 @@ function JhoomarInner({ view, actions, bubbles, auth, jv }: PluggedTableProps & 
             colorOf={colorOf}
             sub={sub}
             onDone={() => t.setPodiumDone(true)}
-            recap={<p className="label jm-recap">{`✂️ ${jv.moves} snips · 📿 ${alive} beads still hanging`}</p>}
+            recap={
+              <>
+                {jhoomarTeamResult(jv) && <p className="jm-over-team">{jhoomarTeamResult(jv)}</p>}
+                <p className="label jm-recap">{`✂️ ${jv.moves} snips · 📿 ${alive} beads still hanging`}</p>
+              </>
+            }
           />
         }
       />
@@ -165,17 +188,22 @@ function JhoomarChips({ t, view, bubbles, jv, colorOf, turnEndsAt }: { t: PartyT
   const order = jv.seats;
   const all = [...view.players, ...view.leftPlayers];
   const here = view.players.some((p) => p.id === view.meId) && order.includes(view.meId);
+  // 2v2: team-coloured beads and names, each chip with its team mark and own basket
+  const teams = !!jv.teams;
+  const icon = (s: number) => <BeadIcon seat={teams ? s % 2 : s} size={18} color={teams ? beadColor(s % 2, true) : undefined} />;
+  const colourName = (s: number) => (teams ? TEAM_COLOR_NAMES[s % 2] : seatColorName(s));
   const tag = (id: string) => (
     <>
       <b key={jv.scores[id]} className="pg-num bump">
         {jv.scores[id] ?? 0}
       </b>
       {jv.snipsLeft && !jv.over && <i className="jm-snips">{`✂️${jv.snipsLeft[id] ?? 0}`}</i>}
+      {teams && <small className="jm-own">{`${TEAM_MARKS[order.indexOf(id) % 2]} own ${jv.basket[id] ?? 0}`}</small>}
     </>
   );
   return (
     <div className="pg-chips jm-chips" data-n={order.length}>
-      {here && <YouAreBanner color={colorOf(view.meId)} name={seatColorName(order.indexOf(view.meId))} icon={<BeadIcon seat={order.indexOf(view.meId)} size={18} />} playing={t.playing} />}
+      {here && <YouAreBanner color={colorOf(view.meId)} name={colourName(order.indexOf(view.meId))} icon={icon(order.indexOf(view.meId))} playing={t.playing} />}
       {order.map((id) =>
         view.players.some((p) => p.id === id) ? (
           <PartySeat
@@ -189,8 +217,8 @@ function JhoomarChips({ t, view, bubbles, jv, colorOf, turnEndsAt }: { t: PartyT
             turnEndsAt={turnEndsAt}
             extra={cx('pg-chip', id === view.meId && 'pg-me', jv.out.includes(id) && 'jm-out')}
             tag={tag(id)}
-            icon={<BeadIcon seat={order.indexOf(id)} size={18} />}
-            name={seatColorName(order.indexOf(id))}
+            icon={icon(order.indexOf(id))}
+            name={colourName(order.indexOf(id))}
           />
         ) : (
           <div key={id} className="seat pg-seat pg-chip jm-gone" style={{ '--pc': colorOf(id) } as CSSProperties}>

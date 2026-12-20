@@ -77,6 +77,12 @@ export const D: Dict = {
   // server lines and errors
   'Game stopped, not enough players left. No coins moved': 'गेम रुक गया, खिलाड़ी कम रह गए। कोई सिक्का नहीं गया',
   'Game over. Only bots are left playing': 'गेम ख़त्म। अब सिर्फ़ बॉट खेल रहे हैं',
+  // 2v2
+  'Team blue wins': 'नीली टीम जीती',
+  'Team orange wins': 'नारंगी टीम जीती',
+  Tie: 'बराबरी',
+  own: 'अपने',
+  'Game stopped, a team lost its players. No coins moved': 'गेम रुक गया, एक टीम के सारे खिलाड़ी चले गए। कोई सिक्का नहीं गया',
   'Already locked': 'पहले ही लॉक हो चुका',
   // rules
   'Two modes: Nadi Chor (the usual one) and Baandh. The host picks one in the lobby.': 'दो मोड: नदी चोर (आम वाला) और बाँध। होस्ट लॉबी में एक चुनता है।',
@@ -120,6 +126,8 @@ const gains = (s: string) => s.split(', ').map((g) => g.replace(/^(.+) (\+[\d.]+
 const VERB: Record<string, string> = { dug: 'खोदा', piled: 'पर मिट्टी डाली', dammed: 'पर बाँध बनाया' };
 const ACT: Record<string, string> = { Dig: 'खोदो', Pile: 'मिट्टी डालो', Dam: 'बाँध बनाओ', Khodo: 'खोदो', Mitti: 'मिट्टी', Baandh: 'बाँध' };
 const unit = (n: string) => (n === '1' ? 'अंक' : 'अंकों');
+/** 2v2 winners: "Ravi and Priya" → "Ravi और Priya" */
+const pair = (s: string) => s.split(' and ').map(nm).join(' और ');
 const CELL = '([A-N]\\d{1,2})';
 /** the square's spoken parts: "lake", "rock", "field of Asha", "drains to Asha" */
 const part = (p: string, tr: Tr) => {
@@ -137,6 +145,15 @@ export const P: Pattern[] = [
   [/^Game over\. (.+) wins with ([\d.]+) points? 🎉$/, (m) => `गेम ख़त्म। ${nm(m[1])} ${m[2]} ${unit(m[2])} के साथ जीते 🎉`],
   [/^Game over\. (.+) share first with ([\d.]+) points? 🎉$/, (m) => `गेम ख़त्म। ${and(m[1])} ${m[2]} ${unit(m[2])} के साथ बराबर पहले नंबर पर 🎉`],
   [/^Game over\. (.+) wins 🎉$/, (m) => `गेम ख़त्म। ${nm(m[1])} जीते 🎉`],
+  // 2v2: the end lines, own points and the team previews
+  [/^Game over\. (.+) win with ([\d.]+) points? 🎉$/, (m) => `गेम ख़त्म। ${pair(m[1])} ${m[2]} ${unit(m[2])} के साथ जीते 🎉`],
+  [/^Game over\. Both teams tie with ([\d.]+) points? 🤝$/, (m) => `गेम ख़त्म। दोनों टीमें ${m[1]} ${unit(m[1])} के साथ बराबर 🤝`],
+  [/^Game over\. (.+) win 🎉$/, (m) => `गेम ख़त्म। ${pair(m[1])} जीते 🎉`],
+  [/^own ([\d.]+)$/, 'अपने $1'],
+  [/^Alone your team would drain ([\d.]+) \(now ([\d.]+)\)$/, 'अकेले आपकी टीम की ओर $1 बहेगा (अभी $2)'],
+  [/^Your team drains ([\d.]+) now$/, 'अभी आपकी टीम की ओर $1 बहता है'],
+  [/^Your team's fields would hold ([\d.]+) \(now ([\d.]+)\)$/, 'आपकी टीम के खेतों में $1 पानी रुकेगा (अभी $2)'],
+  [/^Your team's fields hold ([\d.]+) now$/, 'अभी आपकी टीम के खेतों में $1 पानी है'],
   [/^Rain after round (\d+): (.+)$/, (m) => `राउंड ${m[1]} के बाद बारिश: ${gains(m[2])}`],
   [/^Monsoon ×(\d) after round (\d+): (.+)$/, (m) => `राउंड ${m[2]} के बाद मानसून ×${m[1]}: ${gains(m[3])}`],
   [/^(.+) takes a field$/, (m) => `${by(m[1])} एक खेत लिया`],

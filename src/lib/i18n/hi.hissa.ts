@@ -89,6 +89,21 @@ export const D: Dict = {
   '⏱️ A cutter has 45 seconds. When time runs out, a simple cut is made for them.': '⏱️ काटने वाले के पास 45 सेकंड हैं। समय ख़त्म होने पर उनकी जगह एक सीधी कटाई कर दी जाती है।',
   '🎉 After the last round the most points wins. Equal points share the place.': '🎉 आख़िरी राउंड के बाद सबसे ज़्यादा अंक वाला जीतता है। बराबर अंक वाले स्थान बाँटते हैं।',
   '👋 A player who leaves keeps their baskets but takes no more pieces.': '👋 जो खिलाड़ी चला जाए, उसकी टोकरियाँ रहती हैं, पर वो और टुकड़े नहीं लेता।',
+  // 2v2
+  'Your team pools its baskets: majorities count you both': 'आपकी टीम की टोकरियाँ साझी हैं: बढ़त में आप दोनों गिने जाते हो',
+  'A good your partner already leads needs no more baskets': 'जिस सामान में आपका साथी पहले से आगे है, उसमें और टोकरियाँ नहीं चाहिए',
+  'Cut so the last piece still helps your team': 'ऐसे काटो कि आख़िरी टुकड़ा भी आपकी टीम के काम आए',
+  'A spoiled tile costs your team 2': 'सड़ी टाइल पर आपकी टीम के 2 अंक कटते हैं',
+  'Your baskets stay with your team; your partner plays on alone': 'आपकी टोकरियाँ टीम में रहेंगी; आपका साथी अकेले खेलेगा',
+  'Their baskets stay with their team; their partner plays on alone': 'उनकी टोकरियाँ उनकी टीम में रहेंगी; उनका साथी अकेले खेलेगा',
+  'Baskets each team holds': 'हर टीम की टोकरियाँ',
+  Tie: 'बराबरी',
+  'Your team wins! 🧺': 'आपकी टीम जीती! 🧺',
+  'Team blue wins': 'नीली टीम जीती',
+  'Team orange wins': 'नारंगी टीम जीती',
+  '🏆 Team blue wins': '🏆 नीली टीम जीती',
+  '🏆 Team orange wins': '🏆 नारंगी टीम जीती',
+  'Game stopped, a team lost its players. No coins moved': 'गेम रुक गया, एक टीम के सारे खिलाड़ी चले गए। कोई सिक्का नहीं गया',
 };
 
 const by = (n: string) => (n === 'You' ? 'आपने' : `${n} ने`);
@@ -165,4 +180,12 @@ export const P: Pattern[] = [
   [/^Knife between tiles (\d+) and (\d+), tap to lift it$/, 'टाइल $1 और $2 के बीच चाकू, उठाने के लिए टैप करो'],
   [/^Knife between tiles (\d+) and (\d+)$/, 'टाइल $1 और $2 के बीच चाकू'],
   [/^Gap between tiles (\d+) and (\d+)$/, 'टाइल $1 और $2 के बीच खाली जगह'],
+  // 2v2: one score per team
+  [/^(🧺 )?([+−-]\d+) for your team$/, (m) => `${m[1] ?? ''}आपकी टीम के लिए ${m[2]}`],
+  [/^([^A-Za-z]*) · ([+−-]\d+) for your team$/, 'आपकी टीम के लिए $2 · $1'],
+  [/^(-?\d+) for your team$/, 'आपकी टीम के लिए $1'],
+  [/^Your team has (-?\d+) points?$/, 'आपकी टीम के $1 अंक'],
+  [/^team points?$/, 'टीम के अंक'],
+  [/^Game over\. Both teams tie with (-?\d+) points? 🤝$/, 'गेम ख़त्म। दोनों टीमें $1 अंक पर बराबर 🤝'],
+  [/^Game over\. (.+) win with (-?\d+) points? 🎉$/, (m) => `गेम ख़त्म। ${m[1].split(' and ').map((x) => (x === 'You' ? 'आप' : x)).join(' और ')} ${pts(m[2])} के साथ जीते 🎉`],
 ];

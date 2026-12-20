@@ -145,6 +145,12 @@ Object.assign(D, {
   'Ask for the heaviest or the middle pan': 'सबसे भारी या बीच वाला पलड़ा पूछो',
   'Khota Sikka needs 2 to 5 players': 'खोटा सिक्का के लिए 2 से 5 खिलाड़ी चाहिए',
   'Khota Sikka is for 2 to 5 players': 'खोटा सिक्का 2 से 5 खिलाड़ियों के लिए है',
+  // 2v2
+  team: 'टीम',
+  "Your partner's fake was caught": 'आपके साथी का खोटा सिक्का पकड़ा गया',
+  "That's your partner's coin": 'यह आपके साथी का सिक्का है',
+  armed: 'तैयार',
+  used: 'हो चुका',
 } satisfies Dict);
 
 export const P: Pattern[] = [
@@ -183,4 +189,8 @@ export const P: Pattern[] = [
   [/^(\d+) weighings$/, '$1 तौल'],
   [/^(\d+) of (\d+) fakes caught$/, '$2 में से $1 खोटे पकड़े गए'],
   [/^(-?\d+) points?$/, '$1 अंक'],
+  // 2v2: my partner's fake, each player's own points
+  [/^(.+)'s fake: coin (\d+), (heavy|light)( \(caught\))?$/, (m) => `${who(m[1])} का खोटा सिक्का: ${m[2]}, ${DIR[m[3]]}${m[4] ? ' (पकड़ा गया)' : ''}`],
+  [/^own (-?\d+)$/, 'अपने $1'],
+  [/^own (-?\d+) points?$/, 'अपने $1 अंक'],
 ];

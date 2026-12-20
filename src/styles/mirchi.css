@@ -199,6 +199,29 @@
   background: linear-gradient(160deg, #2f6f8f 0%, #245a75 100%);
 }
 
+/* 2v2: my partner's chillies (only partners see them): a dotted cream outline and a cream pod */
+.mz-cell.mate {
+  outline: 2px dotted rgba(255, 243, 196, 0.9);
+  outline-offset: -3px;
+}
+
+.mz-cell.mate .mz-mate-ic {
+  inset: 0;
+  width: auto;
+  height: auto;
+}
+
+.mz-cell.mate .mz-mate-ic .mz-chilli-ic {
+  width: 60%;
+  height: 60%;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6));
+}
+
+/* 2v2: partners share a colour, so my own diggers wear a white ring */
+.mz-digger.you:not(.sel) {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5), 0 0 0 2px #fff;
+}
+
 .mz-mine-ic {
   position: absolute;
   right: 6%;
@@ -553,6 +576,34 @@
 
 @media (prefers-reduced-motion: reduce) {
   .mz-toast { animation: none; }
+}
+
+/* 2v2: the chip's number is the team's; each player's own points on a line under it; the team banner */
+.pg-chips.mz-duo .pg-chip .pg-chip-stats {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+
+.mz-own {
+  flex-basis: 100%;
+  color: #fff3c4;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.mz-teams {
+  margin: 0;
+  color: #fff3c4;
+  font-size: 14px;
+  font-weight: 900;
+  text-align: center;
+}
+
+.mz-endteam {
+  font-weight: 900;
 }
 
 /* seat chips: locked tick and what they carry */

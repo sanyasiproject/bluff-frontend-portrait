@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { reducedMotion } from '../../lib/motion';
 import type { BarsaatAction, BarsaatMoveInput, BarsaatView, RoomView } from '../../types';
 import type { BoardPop } from './Board';
-import { ACT_PAST, ACT_SIGN, baandhPlan, boardNow, canTap, cellName, countBlocks, flipsBetween, fmt, monsoonAfter, nadiPlan, plus, seatColor, type BarsaatBoardState } from './logic';
+import { ACT_PAST, ACT_SIGN, baandhPlan, boardNow, canTap, cellName, countBlocks, flipsBetween, fmt, forMe, monsoonAfter, nadiPlan, paintOf, plus, type BarsaatBoardState } from './logic';
 
 const ACT_VERB: Record<BarsaatAction['act'], string> = { dig: 'Dig', pile: 'Pile', dam: 'Dam' };
 
@@ -137,6 +137,7 @@ export function useBarsaat(view: RoomView, bv: BarsaatView, send: (move: Barsaat
     if (!last || lastKey === seenKey.current) return;
     seenKey.current = lastKey;
     const still = reducedMotion();
+    const seatColor = (s: number) => paintOf(bv, s);
     const ring = new Map<number, string[]>();
     const pop: BoardPop[] = [];
     bv.seats.forEach((id, s) => {
@@ -209,6 +210,10 @@ export function useBarsaat(view: RoomView, bv: BarsaatView, send: (move: Barsaat
   const waitFor = bv.seats.filter((id) => !bv.out.includes(id) && !bv.lock.locked.includes(id));
   const waiting = waitFor.length ? `Waiting for ${joinNames(waitFor.map(name))}` : 'The rain is coming';
   const myNow = mySeat >= 0 ? (bv.draining[mySeat] ?? now.score[mySeat] ?? 0) : 0;
+  // 2v2: the previews add up my team (contestTeamSums), as the server pools them
+  const duo = !!bv.teams;
+  const teamNow = mySeat >= 0 ? forMe(bv, bv.draining.length ? bv.draining : now.score, mySeat) : 0;
+  const teamPlan = plan && mySeat >= 0 ? forMe(bv, plan.score, mySeat) : 0;
   let status = '';
   let preview = '';
   if (bv.phase === 'draft' && playing) {
@@ -221,7 +226,10 @@ export function useBarsaat(view: RoomView, bv: BarsaatView, send: (move: Barsaat
     else if (iLocked) status = `Locked ✓ ${waiting}`;
     else if (nadi) status = sel === null ? 'Tap a land square: dig, pile or dam' : `${ACT_VERB[useAct]} ${cellName(bv.size, sel)}, then Lock in`;
     else status = blocks.length < myBlocks ? (myBlocks - blocks.length === 1 ? 'Drop 1 more block: tap a square' : `Drop ${myBlocks - blocks.length} blocks: tap squares`) : 'Lock in your blocks';
-    if (mySeat >= 0) {
+    if (mySeat >= 0 && duo) {
+      if (nadi) preview = plan ? `Alone your team would drain ${fmt(teamPlan)} (now ${fmt(teamNow)})` : `Your team drains ${fmt(teamNow)} now`;
+      else preview = plan ? `Your team's fields would hold ${fmt(teamPlan)} (now ${fmt(teamNow)})` : `Your team's fields hold ${fmt(teamNow)} now`;
+    } else if (mySeat >= 0) {
       if (nadi) preview = plan ? `Alone you'd drain ${fmt(plan.score[mySeat])} (now ${fmt(myNow)})` : `You drain ${fmt(myNow)} now`;
       else preview = plan ? `Your fields would hold ${fmt(plan.score[mySeat])} (now ${fmt(myNow)})` : `Your fields hold ${fmt(myNow)} now`;
     }

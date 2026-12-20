@@ -8,13 +8,13 @@ const ARM = 112;
 /** degrees per notch (the beam tips 3 notches at most) */
 const STEP = 6;
 
-function Coins({ coins, x, y, mine }: { coins: number[]; x: number; y: number; mine?: number | null }) {
+function Coins({ coins, x, y, mine, mate }: { coins: number[]; x: number; y: number; mine?: number | null; mate?: number | null }) {
   const gap = 18;
   const start = x - ((coins.length - 1) * gap) / 2;
   return (
     <g className="ks-pan-coins">
       {coins.map((c, i) => (
-        <g key={c} className={cx('ks-pcoin', c === mine && 'mine')} transform={`translate(${start + i * gap} ${y})`}>
+        <g key={c} className={cx('ks-pcoin', c === mine && 'mine', c === mate && 'mate')} transform={`translate(${start + i * gap} ${y})`}>
           <circle r={8.5} />
           <text y={3.5} textAnchor="middle">
             {c}
@@ -26,13 +26,13 @@ function Coins({ coins, x, y, mine }: { coins: number[]; x: number; y: number; m
 }
 
 /** one pan hanging from (hx, hy): strings, a bowl and its coins */
-function Pan({ coins, hx, hy, tone, mine, letter }: { coins: number[]; hx: number; hy: number; tone: string; mine?: number | null; letter?: string }) {
+function Pan({ coins, hx, hy, tone, mine, mate, letter }: { coins: number[]; hx: number; hy: number; tone: string; mine?: number | null; mate?: number | null; letter?: string }) {
   const half = Math.max(30, 9 + coins.length * 9);
   return (
     <g className={cx('ks-pan', tone)}>
       <path className="ks-string" d={`M${hx} ${hy} L${hx - half + 6} ${hy + 52} M${hx} ${hy} L${hx + half - 6} ${hy + 52}`} />
       <path className="ks-bowl" d={`M${hx - half} ${hy + 52} Q${hx} ${hy + 80} ${hx + half} ${hy + 52} Z`} />
-      <Coins coins={coins} x={hx} y={hy + 60} mine={mine} />
+      <Coins coins={coins} x={hx} y={hy + 60} mine={mine} mate={mate} />
       {letter && (
         <text className="ks-pan-letter" x={hx} y={hy + 92} textAnchor="middle">
           {letter}
@@ -54,11 +54,13 @@ interface Props {
   label: string;
   /** my own forgery's coin, ringed on the pans */
   mine?: number | null;
+  /** 2v2: my partner's forgery's coin, ringed dashed */
+  mate?: number | null;
   /** re-keys the weighing so a new reading swings in */
   swing?: string | number;
 }
 
-export function Balance({ pans, ask, reading, result, label, mine, swing }: Props) {
+export function Balance({ pans, ask, reading, result, label, mine, mate, swing }: Props) {
   const three = pans.length === 3;
   const notch = reading === null ? 0 : Math.max(-3, Math.min(3, reading));
   const deg = -notch * STEP;
@@ -84,7 +86,7 @@ export function Balance({ pans, ask, reading, result, label, mine, swing }: Prop
             {pans.map((p, i) => {
               const hx = 56 + i * 104;
               const named = result?.includes(i) ?? false;
-              return <Pan key={i} coins={p} hx={hx} hy={PIVOT.y} tone={cx(`p${i}`, named && 'named')} mine={mine} letter={PAN_NAMES[i]} />;
+              return <Pan key={i} coins={p} hx={hx} hy={PIVOT.y} tone={cx(`p${i}`, named && 'named')} mine={mine} mate={mate} letter={PAN_NAMES[i]} />;
             })}
           </>
         ) : (
@@ -100,10 +102,10 @@ export function Balance({ pans, ask, reading, result, label, mine, swing }: Prop
               <path className="ks-needle" d={`M${PIVOT.x - 2} ${PIVOT.y} L${PIVOT.x} ${PIVOT.y - 34} L${PIVOT.x + 2} ${PIVOT.y} Z`} />
             </g>
             <g key={`l${swing}`} className="ks-hang" style={{ transform: `translate(${lx}px, ${ly}px)` }}>
-              <Pan coins={pans[0] ?? []} hx={PIVOT.x - ARM} hy={PIVOT.y} tone="left" mine={mine} />
+              <Pan coins={pans[0] ?? []} hx={PIVOT.x - ARM} hy={PIVOT.y} tone="left" mine={mine} mate={mate} />
             </g>
             <g key={`r${swing}`} className="ks-hang" style={{ transform: `translate(${-lx}px, ${-ly}px)` }}>
-              <Pan coins={pans[1] ?? []} hx={PIVOT.x + ARM} hy={PIVOT.y} tone="right" mine={mine} />
+              <Pan coins={pans[1] ?? []} hx={PIVOT.x + ARM} hy={PIVOT.y} tone="right" mine={mine} mate={mate} />
             </g>
           </>
         )}

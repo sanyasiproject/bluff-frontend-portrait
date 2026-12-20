@@ -73,6 +73,12 @@ export function MirchiMine({ v, meId }: { v: MirchiView; meId: string }) {
         <ChilliIcon size={14} color="#40c4ff" />
         {`${v.myChillies.length} hidden`}
       </span>
+      {v.partnerChillies && (
+        <span className="mz-mate-line">
+          <ChilliIcon size={14} color="#fff3c4" />
+          {`🤝 ${v.partnerChillies.length} hidden by partner`}
+        </span>
+      )}
       <span>{`🌶️ ${v.mySpares} spare`}</span>
       <span>{v.sniffLeft.includes(meId) ? '👃 Sniff ready' : '👃 Sniff used'}</span>
       <span>

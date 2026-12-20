@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { reducedMotion } from '../../lib/motion';
 import { DHOOP_ACTIONS, dhoopCost, type DhoopAction, type DhoopMoveInput, type DhoopView, type RoomView } from '../../types';
 import { badgeText, type BoardBadge, type BoardPop } from './Board';
-import { KIND_NAME, cellName, checkDraft, kindAt, dayOf, fallWord, joinNames, phaseName, planLine, saleValue, seatColor, sunPreview, tapDraft, type DhoopBoardNow } from './logic';
+import { KIND_NAME, cellName, checkDraft, dhoopTeam, kindAt, dayOf, fallWord, joinNames, phaseName, pieceColor, planLine, saleValue, sunPreview, tapDraft, type DhoopBoardNow } from './logic';
 
 export type DhoopTone = 'good' | 'bad' | 'gold' | 'info';
 
@@ -43,7 +43,7 @@ export function useDhoop(view: RoomView, dv: DhoopView, send: (move: DhoopMoveIn
   const plan = canLock ? draft : (dv.myLock ?? []);
   const check = useMemo(() => checkDraft(dv, mySeat, mySun, plan), [real, plan, mySeat, mySun]);
   const shown = check.list.length ? check.board : real;
-  const sun = mySeat >= 0 && !dv.over ? sunPreview(shown, dv.size, dv.phase, mySeat) : null;
+  const sun = mySeat >= 0 && !dv.over ? sunPreview(shown, dv.size, dv.phase, mySeat, dhoopTeam(dv)) : null;
 
   const badges = new Map<number, BoardBadge>();
   check.list.forEach((a, k) => {
@@ -79,7 +79,7 @@ export function useDhoop(view: RoomView, dv: DhoopView, send: (move: DhoopMoveIn
       const seat = dv.seats.indexOf(id);
       for (const a of acts) {
         if (a.done) changed.add(a.cell);
-        if (a.done && a.kind === 'sell') fresh.push({ key: `${last.phase}.${a.cell}`, cell: a.cell, text: `+${last.sold[id] ?? ''}`, color: seatColor(seat) });
+        if (a.done && a.kind === 'sell') fresh.push({ key: `${last.phase}.${a.cell}`, cell: a.cell, text: `+${last.sold[id] ?? ''}`, color: pieceColor(dv, seat) });
       }
       if (!dv.out.includes(id) && last.actions[id]) {
         const done = acts.filter((a) => a.done).map((a) => `${PAST[a.kind]} ${cellName(dv.size, a.cell)}`);

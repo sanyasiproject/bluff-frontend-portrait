@@ -7,7 +7,10 @@ import { cx } from '../lib/cards';
 import { FEATURE_ROTATE_MS, useFeatureRotation, useFeatureSwipe } from '../lib/featureRotation';
 import { loadLastPlayed } from '../lib/gamePick';
 import { gameListed, isNewGame, listedGames } from '../lib/appSettings';
-import { byPopularity, GAME_CATEGORIES, gameInfo, type GameCategory, type GameKind, type PublicSettings } from '../types';
+import { homeOrder } from '../lib/favGames';
+import { GAME_CATEGORIES, gameInfo, type GameCategory, type GameKind, type PublicSettings, type PublicUser } from '../types';
+import type { Auth } from '../useAuth';
+import { FavGameButton } from './FavGameButton';
 
 /** "2–4 players" / "2–5 players" */
 export const playersText = (min: number, max: number) => (min === max ? `${min} players` : `${min}–${max} players`);
@@ -20,8 +23,9 @@ export function featuredKind(s: PublicSettings | null = null): GameKind {
 }
 
 /** Home: one big card for the featured game with a gold Play button; it starts on the usual pick and moves through every game on Home every few seconds */
-export function FeaturedGame({ kind: start, settings = null, onPlay }: { kind: GameKind; settings?: PublicSettings | null; onPlay: (kind: GameKind) => void }) {
-  const list = useMemo(() => byPopularity(listedGames(settings), settings?.popular, (g) => isNewGame(g, settings)).map((x) => x.kind), [settings]);
+export function FeaturedGame({ kind: start, settings = null, user = null, onPlay }: { kind: GameKind; settings?: PublicSettings | null; user?: PublicUser | null; onPlay: (kind: GameKind) => void }) {
+  // the same order as the game list: my favourites, then NEW, then most played
+  const list = useMemo(() => homeOrder(listedGames(settings), settings, (g) => isNewGame(g, settings), user).map((x) => x.kind), [settings, user]);
   // a finger or the mouse on the card keeps this game
   const [held, setHeld] = useState(false);
   const { kind, step } = useFeatureRotation(start, list, held);
@@ -81,13 +85,15 @@ export function FeaturedGame({ kind: start, settings = null, onPlay }: { kind: G
 }
 
 /** Home: every game as a tile; tapping one picks it for the next room */
-export function GameHub({ picked, settings = null, onPick }: { picked: GameKind | null; settings?: PublicSettings | null; onPick: (kind: GameKind) => void }) {
+export function GameHub({ picked, settings = null, auth, onPick }: { picked: GameKind | null; settings?: PublicSettings | null; auth?: Auth; onPick: (kind: GameKind) => void }) {
   const [cat, setCat] = useState<GameCategory | 'all'>('all');
   // read once per visit to Home; hidden or switched-off games left out
   const lastPlayed = useMemo(loadLastPlayed, []);
   const recent = lastPlayed.filter((k) => gameListed(k, settings));
-  // NEW games first, then most played by everyone (the server's last 30 days)
-  const listed = byPopularity(listedGames(settings), settings?.popular, (g) => isNewGame(g, settings));
+  // my favourite games first (most played by me first), then NEW games, then most played by everyone (the server's last 30 days)
+  const user = auth?.user ?? null;
+  const favs = new Set(user?.favGames ?? []);
+  const listed = homeOrder(listedGames(settings), settings, (g) => isNewGame(g, settings), user);
   const games = listed.filter((g) => cat === 'all' || g.category === cat);
 
   return (
@@ -121,8 +127,9 @@ export function GameHub({ picked, settings = null, onPick }: { picked: GameKind 
 
       <div className="hub-grid">
         {games.map((g, i) => (
+          // the tile and, for logged-in players, its favourite star (a separate button over the art)
+          <div key={g.kind} className={cx('hub-cell', favs.has(g.kind) && 'fav')}>
           <button
-            key={g.kind}
             type="button"
             className={cx('hub-tile', picked === g.kind && 'on')}
             aria-pressed={picked === g.kind}
@@ -145,6 +152,8 @@ export function GameHub({ picked, settings = null, onPick }: { picked: GameKind 
               </span>
             </span>
           </button>
+          {user && auth && <FavGameButton name={g.name} on={favs.has(g.kind)} onSet={(on) => auth.setFavGame(g.kind, on)} />}
+          </div>
         ))}
       </div>
     </section>

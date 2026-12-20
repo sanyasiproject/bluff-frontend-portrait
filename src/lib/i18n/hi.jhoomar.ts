@@ -92,9 +92,19 @@ export const D: Dict = {
   'That thread is already cut': 'वो धागा पहले ही कट चुका है',
   'Jhoomar needs 2 to 5 players': 'झूमर के लिए 2 से 5 खिलाड़ी चाहिए',
   'Jhoomar is for 2 to 5 players': 'झूमर 2 से 5 खिलाड़ियों के लिए है',
+  // 2v2
+  Tie: 'बराबरी',
+  'Team blue wins': 'नीली टीम जीती',
+  'Team orange wins': 'नारंगी टीम जीती',
+  '🔵 Team blue wins': '🔵 नीली टीम जीती',
+  '🟠 Team orange wins': '🟠 नारंगी टीम जीती',
+  'Game stopped, a team lost its players. No coins moved': 'गेम रुक गया, एक टीम के सारे खिलाड़ी चले गए। कोई सिक्का नहीं गया',
 };
 
 const nm = (s: string) => (s === 'You' ? 'आप' : s);
+/** "Ravi and You" → "Ravi और आप" */
+const both = (s: string) => s.split(/, | and /).map(nm).join(', ').replace(/, ([^,]+)$/, ' और $1');
+const pts = (n: string) => (n === '1' ? 'अंक' : 'अंकों');
 const by = (s: string) => (s === 'You' ? 'आपने' : `${s} ने`);
 /** "a gold bead", "your bead", "Ravi's bead" */
 const bead = (s: string) => (s === 'a gold bead' ? 'सुनहरा मोती' : s === 'your bead' ? 'आपका मोती' : s.replace(/^(.+)'s bead$/, '$1 का मोती'));
@@ -128,4 +138,8 @@ export const P: Pattern[] = [
   [/^✂️ (\d+) snips played$/, '✂️ $1 कट हो चुके'],
   [/^Gold = 2 · rival bead = 1 · 📿 (\d+)$/, 'सुनहरा = 2 · विरोधी का मोती = 1 · 📿 $1'],
   [/^✂️ (\d+) snips · 📿 (\d+) beads still hanging$/, '✂️ $1 कट · 📿 $2 मोती अब भी टँगे'],
+  // 2v2: the team lines and each player's own basket
+  [/^Game over\. (.+) win with (\d+) points? 🎉$/, (m) => `गेम ख़त्म। ${both(m[1])} ${m[2]} ${pts(m[2])} के साथ जीते 🎉`],
+  [/^Game over\. Both teams tie with (\d+) points? 🤝$/, (m) => `गेम ख़त्म। दोनों टीमें ${m[1]} ${pts(m[1])} के साथ बराबर 🤝`],
+  [/^own (\d+)$/, 'अपने $1'],
 ];

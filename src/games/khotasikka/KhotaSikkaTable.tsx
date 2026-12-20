@@ -9,7 +9,7 @@ import { PartyEnd, PartySeat, PartyStrip, PartyTopbar, usePartyTable, type Party
 import { PartyPodium } from '../dots/PartyPodium';
 import { Balance } from './Balance';
 import { DirRow, JugaadButton, LockClock, MainButtons, PanChoice } from './Controls';
-import { dirWord, plus, pts, seatColor, seatColorName } from './logic';
+import { dirWord, duoOf, plus, pts, seatColor, seatColorName } from './logic';
 import { Notebook } from './Notebook';
 import { Tray } from './Tray';
 import { useKhota } from './useKhota';
@@ -29,7 +29,9 @@ export function KhotaSikkaTable(props: PluggedTableProps) {
 function KhotaInner({ view, actions, bubbles, auth, kv }: PluggedTableProps & { kv: KhotaSikkaView }) {
   const t = usePartyTable(view);
   const order = kv.seats;
-  const colorOf = (id: string | null | undefined) => seatColor(order.indexOf(id ?? ''));
+  // 2v2: everything in a seat colour takes its team's colour
+  const duo = duoOf(kv, view.meId);
+  const colorOf = (id: string | null | undefined) => duo.paint(id, seatColor(order.indexOf(id ?? '')));
   const turnEndsAt = useTurnEndsAt(view);
   const meId = view.meId;
   const seated = !t.watching && order.includes(meId);
@@ -86,7 +88,9 @@ function KhotaInner({ view, actions, bubbles, auth, kv }: PluggedTableProps & { 
     const f = kv.forgeries?.[id];
     return f ? `coin ${f.coin} ${dirWord(f.dir)}${kv.caught.some((c) => c.owner === id) ? ' · caught' : ' · never caught'}` : '';
   };
-  const sub = (id: string) => (isOut(id) ? `👋 Left the game · ${pts(score(id))}` : `🪙 ${pts(score(id))}`);
+  // 2v2: each player's own points (the team's are in the end line)
+  const ownPts = (id: string) => (duo.on ? `${duo.mark(id)} own ${pts(duo.own(id) ?? 0)}` : pts(score(id)));
+  const sub = (id: string) => (isOut(id) ? `👋 Left the game · ${ownPts(id)}` : duo.on ? ownPts(id) : `🪙 ${ownPts(id)}`);
   const status = t.watching && s.status ? `👀 Watching · ${s.status}` : s.status;
   const turnCol = kv.phase === 'weigh' && kv.turnId ? colorOf(kv.turnId) : mySeat >= 0 ? colorOf(meId) : '#f6c453';
   const cols = kv.coins === 12 ? 4 : 5;
@@ -95,8 +99,8 @@ function KhotaInner({ view, actions, bubbles, auth, kv }: PluggedTableProps & { 
   return (
     <main className={cx('table ld-table pg-table ks-utable', (myTurn || s.claiming || s.forging) && 'ks-my-turn')} style={{ '--turn-col': turnCol } as CSSProperties}>
       <PartyTopbar t={t} view={view} actions={actions} chip={<>⚖️<span> Khota Sikka</span></>} />
-      <div className="pg-chips ks-chips" data-n={ids.length}>
-        {mySeat >= 0 && seated && <YouAreBanner color={colorOf(meId)} name={seatColorName(mySeat)} icon={<i className="ks-cdot" style={{ '--pc': colorOf(meId) } as CSSProperties} />} playing={t.playing} />}
+      <div className={cx('pg-chips ks-chips', duo.on && 'duo')} data-n={ids.length}>
+        {mySeat >= 0 && seated && <YouAreBanner color={colorOf(meId)} name={duo.chip(meId) ?? seatColorName(mySeat)} icon={<i className="ks-cdot" style={{ '--pc': colorOf(meId) } as CSSProperties} />} playing={t.playing} />}
         {ids.map((id) => {
           const lockedNow = kv.lock.locked.includes(id);
           return (
@@ -110,11 +114,12 @@ function KhotaInner({ view, actions, bubbles, auth, kv }: PluggedTableProps & { 
               turn={t.playing && kv.phase === 'weigh' && kv.turnId === id}
               turnEndsAt={turnEndsAt}
               extra={cx('pg-chip', id === meId && 'pg-me', isOut(id) && 'ks-out')}
-              name={seatColorName(order.indexOf(id))}
+              name={duo.chip(id) ?? seatColorName(order.indexOf(id))}
               icon={<i className="ks-cdot" style={{ '--pc': colorOf(id) } as CSSProperties} />}
               tag={
                 <>
                   <b key={score(id)} className="pg-num bump">{plus(score(id))}</b>
+                  {duo.on && <small className="ks-own">{`${duo.mark(id)} own ${duo.own(id) ?? 0}`}</small>}
                   {lockStep && !isOut(id) && <i className={cx('ks-tick', lockedNow && 'on')} aria-label={lockedNow ? 'Locked' : 'Choosing'}>{lockedNow ? '✓' : '…'}</i>}
                   {kv.caught.some((c) => c.owner === id) && <i className="ks-tick caught" aria-label="Fake caught">🚨</i>}
                 </>
@@ -126,10 +131,11 @@ function KhotaInner({ view, actions, bubbles, auth, kv }: PluggedTableProps & { 
       <PartyStrip toast={toast} status={status} mine={myTurn || s.claiming || s.forging} live={myTurn || s.claiming || s.forging} />
       <div className="ks-ustage">
         <div className="ks-utop">
+          {duo.banner && <span className="ks-teams">{duo.banner}</span>}
           <LockClock s={s} kv={kv} />
           <JugaadButton s={s} kv={kv} />
         </div>
-        <Balance {...s.balance} mine={kv.myForgery?.coin ?? null} />
+        <Balance {...s.balance} mine={kv.myForgery?.coin ?? null} mate={s.mateCoin} />
         <Tray looks={s.looks} cols={cols} onTap={s.tap} label={s.noting ? 'Coins: tap to mark your notes' : 'Coins'} />
         <DirRow s={s} mine={s.mineLine} />
         <PanChoice s={s} />
@@ -151,6 +157,7 @@ function KhotaInner({ view, actions, bubbles, auth, kv }: PluggedTableProps & { 
             onDone={() => t.setPodiumDone(true)}
             recap={
               <div className="ks-recap">
+                {duo.endLine && <p className="label ks-endteam">{`${duo.endLine} · ${duo.banner}`}</p>}
                 <p className="label">{`⚖️ ${kv.history.length} weighings · 🚨 ${kv.caught.length} of ${kv.seats.length} fakes caught`}</p>
                 {order.map((id) => (
                   <p key={id} className="ks-endfake" style={{ '--pc': colorOf(id) } as CSSProperties}>

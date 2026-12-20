@@ -25,6 +25,8 @@ interface Props {
   runners: RaatRunner[];
   /** each seat's initial on its runners */
   marks: string[];
+  /** each seat's colour (2v2: its team's); seat colours when left out */
+  colors?: readonly string[];
   /** each seat's name, for the labels */
   names?: string[];
   /** my seat (-1 watching) */
@@ -45,7 +47,8 @@ const pct = (v: number) => `${(v * 100).toFixed(2)}%`;
 // runners sharing a junction sit round it (px)
 const SPOTS: [number, number][] = [[-11, 11], [11, 11], [-11, -11], [11, -11], [0, 15], [0, -15], [-15, 0], [15, 0], [0, 0], [-6, 18]];
 
-export function MarketBoard({ nodes, lanes, stalls, gates, runners, marks, names, me = -1, orders, routes = [], steer = null, fx = [], onTap, label, small }: Props) {
+export function MarketBoard({ nodes, lanes, stalls, gates, runners, marks, colors, names, me = -1, orders, routes = [], steer = null, fx = [], onTap, label, small }: Props) {
+  const colorOf = (s: number) => colors?.[s] ?? raatColor(s);
   const nameOf = (s: number) => names?.[s] ?? `Player ${s + 1}`;
   const stallOf = new Map(stalls.map((s, i) => [s.node, i]));
   const gateOf = new Map(gates.map((g, s) => [g, s]));
@@ -76,7 +79,7 @@ export function MarketBoard({ nodes, lanes, stalls, gates, runners, marks, names
     });
     if (best >= 0) onTap(best);
   };
-  const myCol = me >= 0 ? raatColor(me) : '#f6c453';
+  const myCol = me >= 0 ? colorOf(me) : '#f6c453';
   return (
     <div className={cx('rb-board', small && 'small', onTap && 'live')} role="group" aria-label={label ?? 'Night market'} onClick={felt}>
       <svg className="rb-lanes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
@@ -102,7 +105,8 @@ export function MarketBoard({ nodes, lanes, stalls, gates, runners, marks, names
         if (si !== undefined) {
           const s = stalls[si];
           const open = s.openedBy.length > 0;
-          const cols = s.openedBy.map(raatColor);
+          // partners share a colour: one slice each colour
+          const cols = [...new Set(s.openedBy.map(colorOf))];
           const bg = cols.length > 1 ? `conic-gradient(${cols.map((c, j) => `${c} ${(j * 360) / cols.length}deg ${((j + 1) * 360) / cols.length}deg`).join(', ')})` : (cols[0] ?? undefined);
           const by = s.openedBy.map(nameOf).join(' and ');
           const aria = open ? `Stall rate ${s.rate}, opened by ${by} for ${s.paid}` : `Stall rate ${s.rate}${s.setup ? ', setup stall' : ''}`;
@@ -120,7 +124,7 @@ export function MarketBoard({ nodes, lanes, stalls, gates, runners, marks, names
             </button>
           );
         } else if (gate !== undefined) {
-          el = <button type="button" className={cx('rb-gate', flag && 'target')} style={{ ...pos, '--pc': raatColor(gate) } as CSSProperties} disabled={!onTap} aria-label={`${nameOf(gate) === 'You' ? 'Your' : `${nameOf(gate)}'s`} gate`} onClick={tap} />;
+          el = <button type="button" className={cx('rb-gate', flag && 'target')} style={{ ...pos, '--pc': colorOf(gate) } as CSSProperties} disabled={!onTap} aria-label={`${nameOf(gate) === 'You' ? 'Your' : `${nameOf(gate)}'s`} gate`} onClick={tap} />;
         } else {
           el = <button type="button" className={cx('rb-node', flag && 'target')} style={pos} disabled={!onTap} aria-label="Junction" onClick={tap} />;
         }
@@ -140,7 +144,7 @@ export function MarketBoard({ nodes, lanes, stalls, gates, runners, marks, names
         const [dx, dy] = spotOf[i];
         return (
           <span key={`${r.seat}-${r.k}`} className="rb-run" style={{ transform: `translate(${pct(n.x)}, ${pct(n.y)})` }} aria-hidden>
-            <i className={cx('rb-runner', r.seat === me && 'mine', r.seat === me && steer === r.k && 'steer', r.work > 0 && 'working')} style={{ '--pc': raatColor(r.seat), '--dx': `${dx}px`, '--dy': `${dy}px` } as CSSProperties}>
+            <i className={cx('rb-runner', r.seat === me && 'mine', r.seat === me && steer === r.k && 'steer', r.work > 0 && 'working')} style={{ '--pc': colorOf(r.seat), '--dx': `${dx}px`, '--dy': `${dy}px` } as CSSProperties}>
               {marks[r.seat] ?? '?'}
               <sub>{r.k + 1}</sub>
             </i>

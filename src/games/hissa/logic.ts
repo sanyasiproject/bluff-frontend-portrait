@@ -1,5 +1,5 @@
 // Hissa helpers both layouts share: tile looks, pieces, what a piece adds for me, the log lines
-import { HISSA_GOODS, hissaAdd, hissaScores, type HissaTile, type HissaView } from '../../types';
+import { HISSA_GOODS, hissaAdd, hissaPool, hissaScores, type HissaTile, type HissaView } from '../../types';
 
 /** each good's tile colour (spoiled last) */
 export const GOOD_BG = ['#ffb74d', '#ef5350', '#ce93d8', '#bcaaa4', '#fff176'];
@@ -37,11 +37,15 @@ export function pieceShort(tiles: readonly HissaTile[]): string {
   return parts.join(' ') || '–';
 }
 
-/** my score now and after taking these tiles (everyone's holdings decide the majorities) */
+/** my score now and after taking these tiles (everyone's holdings decide the majorities); 2v2: my team's, on pooled baskets as the server scores it */
 export function scoreWith(v: HissaView, me: string, tiles: readonly HissaTile[]): { now: number; after: number } {
   const i = v.seats.indexOf(me);
   if (i < 0) return { now: 0, after: 0 };
   const have = v.seats.map((id) => v.have[id] ?? [0, 0, 0, 0, 0, 0]);
+  if (v.teams) {
+    const next = have.map((h, j) => (j === i ? hissaAdd(h, tiles) : h));
+    return { now: hissaScores(hissaPool(have))[i % 2] || 0, after: hissaScores(hissaPool(next))[i % 2] || 0 };
+  }
   const now = hissaScores(have)[i] || 0;
   const after = hissaScores(have.map((h, j) => (j === i ? hissaAdd(h, tiles) : h)))[i] || 0;
   return { now, after };
@@ -64,8 +68,8 @@ export function knifePieces(tiles: number, knives: readonly number[]): number[][
   return out;
 }
 
-/** "+3 for you", "+0 for you", "−2 for you" */
-export const forYou = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : '+'}${Math.abs(n)} for you`;
+/** "+3 for you", "+0 for you", "−2 for you" (2v2: "for your team") */
+export const forYou = (n: number, team = false) => `${n > 0 ? '+' : n < 0 ? '−' : '+'}${Math.abs(n)} for ${team ? 'your team' : 'you'}`;
 
 /** what changed between two views, as log lines (takes come one by one or several at once) */
 export function logLines(prev: HissaView | null, v: HissaView, name: (id: string) => string): string[] {

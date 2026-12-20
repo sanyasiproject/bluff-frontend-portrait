@@ -1,9 +1,9 @@
 // The Mirchi Maidan field for both apps: felt cells on a walnut frame, numbers, gold, burnt chillies, dropped baskets,
-// diggers with what they carry, my secret chillies and sniffs, and the selected digger's targets
+// diggers with what they carry, my secret chillies and sniffs (2v2: my partner's chillies too), and the selected digger's targets
 import type { CSSProperties, ReactNode } from 'react';
 import { cx } from '../../lib/cards';
 import { MIRCHI_BURNT, MIRCHI_CLOSED, type MirchiOrder, type MirchiView } from '../../types';
-import { cellName, centreOf, diggerName, isHome, orderCell } from './logic';
+import { cellName, centreOf, diggerName, isHome, mateSeatOf, orderCell } from './logic';
 
 /** a chilli pod */
 export function ChilliIcon({ color = '#e53935', size = 18 }: { color?: string; size?: number }) {
@@ -28,10 +28,10 @@ export function BasketIcon({ size = 16 }: { size?: number }) {
   );
 }
 
-/** a digger token: seat colour, its number, baskets carried as dots */
-export function DiggerToken({ color, k, carry, holding, sel, size = 22 }: { color: string; k: number; carry: number; holding?: boolean; sel?: boolean; size?: number }) {
+/** a digger token: seat colour, its number, baskets carried as dots; you: mine in 2v2, where partners share a colour */
+export function DiggerToken({ color, k, carry, holding, sel, you, size = 22 }: { color: string; k: number; carry: number; holding?: boolean; sel?: boolean; you?: boolean; size?: number }) {
   return (
-    <span className={cx('mz-digger', sel && 'sel')} style={{ '--pc': color, '--ds': `${size}px` } as CSSProperties}>
+    <span className={cx('mz-digger', sel && 'sel', you && 'you')} style={{ '--pc': color, '--ds': `${size}px` } as CSSProperties}>
       <b>{diggerName(k)}</b>
       {carry > 0 && <i className="mz-carry" data-n={carry} />}
       {holding && <em className="mz-holding">🌶️</em>}
@@ -63,6 +63,9 @@ export interface FieldProps {
 
 export function Field({ v, colorOf, mySeat, picks, sel, hot, plantMode, orders, fresh, allowed, onCell, label }: FieldProps) {
   const mine = new Set(v.myChillies);
+  // 2v2: my partner's live chillies (partners see both plantings)
+  const mates = new Set(v.partnerChillies ?? []);
+  const mateSeat = mySeat >= 0 ? mateSeatOf(v, mySeat) : -1;
   const sniff = new Map(v.mySniffed.map((s) => [s.cell, s.chilli]));
   const centre = new Set(centreOf(v));
   const burntBy = new Map(v.burnt.map((b) => [b.cell, b.planter]));
@@ -86,6 +89,7 @@ export function Field({ v, colorOf, mySeat, picks, sel, hot, plantMode, orders, 
     else if (closed) parts.push(v.gold[i] ? 'gold, closed' : 'closed');
     else parts.push(o === 1 ? '1 chilli around' : `${o} chillies around`);
     if (closed && mine.has(i)) parts.push('your chilli');
+    if (closed && mates.has(i)) parts.push("your partner's chilli");
     if (picked) parts.push('your chilli');
     if (sniff.has(i) && closed) parts.push(sniff.get(i) ? 'sniffed: chilli' : 'sniffed: safe');
     if (dropped.has(i)) parts.push(`${dropped.get(i)} baskets dropped`);
@@ -101,6 +105,7 @@ export function Field({ v, colorOf, mySeat, picks, sel, hot, plantMode, orders, 
           isHome(v, i) && 'home',
           centre.has(i) && 'centre',
           closed && mine.has(i) && 'mine',
+          closed && mates.has(i) && 'mate',
           picked && 'picked',
           target && (plantMode ? 'hot-plant' : hot?.dig.has(i) ? 'hot-dig' : 'hot-walk'),
           allowed && !allowed.has(i) && !picked && 'dim',
@@ -116,6 +121,7 @@ export function Field({ v, colorOf, mySeat, picks, sel, hot, plantMode, orders, 
         {!closed && !burnt && v.gold[i] && <span className="mz-gold dug" aria-hidden />}
         {burnt && <ChilliIcon color={burntBy.get(i)! < 0 ? '#e57373' : colorOf(burntBy.get(i)!)} />}
         {((closed && mine.has(i)) || picked) && <span className="mz-mine-ic"><ChilliIcon size={14} color="#40c4ff" /></span>}
+        {closed && mates.has(i) && <span className="mz-mine-ic mz-mate-ic"><ChilliIcon size={14} color="#fff3c4" /></span>}
         {closed && sniff.has(i) && <span className={cx('mz-sniff', sniff.get(i) ? 'hot' : 'safe')} aria-hidden>{sniff.get(i) ? '!' : '✓'}</span>}
         {dropped.has(i) && (
           <span className="mz-drop">
@@ -126,7 +132,7 @@ export function Field({ v, colorOf, mySeat, picks, sel, hot, plantMode, orders, 
         {here.length > 0 && (
           <span className="mz-diggers" data-n={here.length}>
             {here.map((d) => (
-              <DiggerToken key={`${d.seat}-${d.k}`} color={colorOf(d.seat)} k={d.k} carry={d.carry} holding={d.seat === mySeat && !!v.myHolding[d.k]} sel={d.seat === mySeat && sel === d.k} />
+              <DiggerToken key={`${d.seat}-${d.k}`} color={colorOf(d.seat)} k={d.k} carry={d.carry} holding={d.seat === mySeat && !!v.myHolding[d.k]} sel={d.seat === mySeat && sel === d.k} you={mateSeat >= 0 && d.seat === mySeat} />
             ))}
           </span>
         )}

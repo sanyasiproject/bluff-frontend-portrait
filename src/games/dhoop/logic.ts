@@ -1,14 +1,26 @@
 // Dhoop Chhaon's shared pieces (byte-identical in Upright): seat colours, words, the draft checks and the sunshine preview, from the shared helpers in types.ts
 import {
-  DHOOP_ACTIONS, DHOOP_CENTRE_BONUS, DHOOP_PHASE_NAMES, DHOOP_SHADOW, PARTY_COLORS, dhoopApply, dhoopCentre, dhoopCost,
+  DHOOP_ACTIONS, DHOOP_CENTRE_BONUS, DHOOP_PHASE_NAMES, DHOOP_SHADOW, PARTY_COLORS, contestTeamIndex, dhoopApply, dhoopCentre, dhoopCost,
   type DhoopAction, type DhoopView,
 } from '../../types';
+import { TEAM_COLORS, TEAM_MARKS, TEAM_NAMES } from '../mindkit/sides';
 
 /** seat colours by seat index: the party colours, then purple for a fifth seat */
 export const DHOOP_COLORS: readonly string[] = [...PARTY_COLORS, '#c58cff'];
 const COLOR_NAMES = ['Red', 'Blue', 'Green', 'Yellow', 'Purple'];
 export const seatColor = (seat: number): string => DHOOP_COLORS[seat] ?? '#cfcfcf';
 export const seatColorName = (seat: number): string => COLOR_NAMES[seat] ?? 'Colour';
+
+/** 2v2 (dv.teams): each seat index's team, the team argument of dhoopShaded and dhoopIncome; null solo */
+export const dhoopTeam = (dv: DhoopView): number[] | null => contestTeamIndex(!!dv.teams, dv.seats.length);
+/** a seat's colour on the park: its team's in 2v2, else its own */
+export const pieceColor = (dv: DhoopView, seat: number): string => (dv.teams && seat >= 0 ? TEAM_COLORS[seat % 2] : seatColor(seat));
+/** 2v2 once over: "🔵 Team blue wins" or "🤝 Tie" (both teams among the winners); null solo or with no winner */
+export function dhoopTeamResult(dv: DhoopView): string | null {
+  if (!dv.teams || dv.winnerIds.length === 0) return null;
+  const won = [0, 1].filter((t) => dv.teams![t].some((id) => dv.winnerIds.includes(id)));
+  return won.length > 1 ? '🤝 Tie' : `${TEAM_MARKS[won[0]]} ${TEAM_NAMES[won[0]]} wins`;
+}
 
 /** heights 0..3 */
 export const KIND_NAME = ['pole', 'panel', 'array', 'tower'] as const;
@@ -78,8 +90,8 @@ export function tapDraft(dv: DhoopView, seat: number, sun: number, draft: readon
   return { draft: [...now.list.map(({ kind: k, cell: c }) => ({ kind: k, cell: c })), { kind, cell }] };
 }
 
-/** for each cell, the cell of the piece shading it this phase (-1: in the sun); same rule as dhoopShaded */
-export function shadeFrom(b: DhoopBoardNow, size: number, phase: number): number[] {
+/** for each cell, the cell of the piece shading it this phase (-1: in the sun); same rule as dhoopShaded (2v2: team, a partner's piece is passed over) */
+export function shadeFrom(b: DhoopBoardNow, size: number, phase: number, team: readonly number[] | null = null): number[] {
   const [dr, dc] = DHOOP_SHADOW[phase % 3];
   const from = b.owner.map(() => -1);
   b.owner.forEach((o, i) => {
@@ -91,7 +103,8 @@ export function shadeFrom(b: DhoopBoardNow, size: number, phase: number): number
       const cc = c + k * dc;
       if (rr < 0 || cc < 0 || rr >= size || cc >= size) break;
       const t = rr * size + cc;
-      if (b.owner[t] >= 0 && b.height[t] <= b.height[i] && from[t] < 0) from[t] = i;
+      const mate = team !== null && b.owner[t] >= 0 && b.owner[t] !== o && team[b.owner[t]] === team[o];
+      if (b.owner[t] >= 0 && b.height[t] <= b.height[i] && from[t] < 0 && !mate) from[t] = i;
     }
   });
   return from;
@@ -122,9 +135,9 @@ export interface SunPreview {
   shaded: { cell: number; by: number; byHeight: number }[];
 }
 
-/** my sunshine this phase on a board: unshaded pieces earn their height */
-export function sunPreview(b: DhoopBoardNow, size: number, phase: number, seat: number): SunPreview {
-  const from = shadeFrom(b, size, phase);
+/** my sunshine this phase on a board: unshaded pieces earn their height (2v2: team, as the server) */
+export function sunPreview(b: DhoopBoardNow, size: number, phase: number, seat: number, team: readonly number[] | null = null): SunPreview {
+  const from = shadeFrom(b, size, phase, team);
   let earn = 0;
   const shaded: SunPreview['shaded'] = [];
   b.owner.forEach((o, i) => {

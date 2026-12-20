@@ -71,6 +71,13 @@ export const D: Dict = {
   'Evening: the red tower (3) shades the two blue pieces east of it. They earn nothing this phase.': 'शाम: लाल टावर (3) अपने पूर्व के दो नीले टुकड़ों पर छाँव डालता है। इस पहर वो कुछ नहीं कमाते।',
   'Evening: the red tower shades the blue panel and array east of it': 'शाम: लाल टावर अपने पूर्व के नीले पैनल और ऐरे पर छाँव डालता है',
   Controls: 'कंट्रोल',
+  // 2v2
+  Tie: 'बराबरी',
+  'Team blue wins': 'नीली टीम जीती',
+  'Team orange wins': 'नारंगी टीम जीती',
+  '🔵 Team blue wins': '🔵 नीली टीम जीती',
+  '🟠 Team orange wins': '🟠 नारंगी टीम जीती',
+  'Game stopped, a team lost its players. No coins moved': 'गेम रुक गया, एक टीम के सारे खिलाड़ी चले गए। कोई सिक्का नहीं गया',
 };
 
 const nm = (s: string) => (s === 'You' ? 'आप' : s);
@@ -141,6 +148,11 @@ export const P: Pattern[] = [
   [/^The tariff is now (\d+) ☀️$/, 'अब टैरिफ़ $1 है ☀️'],
   [/^Day (\d): (Morning|Noon|Evening) ☀️$/, (m) => `दिन ${m[1]}: ${PHASE[m[2]]} ☀️`],
   [/^Game over\. (.+) wins 🎉$/, (m) => `गेम ख़त्म। ${nm(m[1])} जीते 🎉`],
+  // 2v2: the team lines and each player's own points
+  [/^Game over\. (.+) win with (\d+) points? 🎉$/, (m) => `गेम ख़त्म। ${and(m[1])} ${m[2]} ${unit(m[2])} के साथ जीते 🎉`],
+  [/^Game over\. Both teams tie with (\d+) points? 🤝$/, (m) => `गेम ख़त्म। दोनों टीमें ${m[1]} ${unit(m[1])} के साथ बराबर 🤝`],
+  [/^Game over\. (.+) win 🎉$/, (m) => `गेम ख़त्म। ${and(m[1])} जीते 🎉`],
+  [/^own (\d+)$/, 'अपने $1'],
   // table and dock
   [/^Day (\d) · (Morning|Noon|Evening)$/, (m) => `दिन ${m[1]} · ${PHASE[m[2]]}`],
   [/^You have (\d+) points?$/, (m) => `आपके ${m[1]} अंक`],
