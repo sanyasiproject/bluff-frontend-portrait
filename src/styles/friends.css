@@ -147,3 +147,14 @@
     animation: none;
   }
 }
+
+/* favourites: a gold star before the name and a thin gold edge, so they stand out at the top */
+.friend-row.fav {
+  box-shadow: inset 0 0 0 1px rgba(246, 196, 83, 0.45);
+}
+
+.friend-row .fav-star {
+  color: #f6c453;
+  font-size: 14px;
+  line-height: 1;
+}

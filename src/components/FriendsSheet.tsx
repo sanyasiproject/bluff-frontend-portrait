@@ -116,6 +116,18 @@ export function FriendsSheet({ auth, roomCode, onInvite, onJoin, onClose }: Prop
     };
   }, [load]);
 
+  /** star or unstar a friend: the list moves at once, then the server saves it */
+  const toggleFavourite = async (f: FriendView) => {
+    const on = !f.favourite;
+    setData((d) => (d ? { ...d, friends: d.friends.map((x) => (x.id === f.id ? { ...x, favourite: on } : x)) } : d));
+    try {
+      await api(`/friends/${f.id}/favourite`, { method: 'POST', token: auth.token, body: { on } });
+    } catch (err) {
+      setError(errorText(err));
+      void load();
+    }
+  };
+
   const act = async (fn: () => Promise<unknown>, done?: string) => {
     setBusy(true);
     setError('');
@@ -221,6 +233,15 @@ export function FriendsSheet({ auth, roomCode, onInvite, onJoin, onClose }: Prop
           {/* a tap anywhere else closes it */}
           <div className="friend-menu-catch" onClick={() => setMenuFor(null)} />
           <div className="friend-menu" role="menu">
+            <button
+              role="menuitem"
+              onClick={() => {
+                setMenuFor(null);
+                void toggleFavourite(f);
+              }}
+            >
+              {f.favourite ? '☆ Remove from favourites' : '⭐ Add to favourites'}
+            </button>
             {canAsk(f) && f.roomPhase !== 'playing' && !asked.has(f.id) && (
               <button
                 role="menuitem"
@@ -259,7 +280,7 @@ export function FriendsSheet({ auth, roomCode, onInvite, onJoin, onClose }: Prop
   );
 
   const person = (f: Person, actions: React.ReactNode, showOnline = true) => (
-    <li key={f.id} className="friend-row">
+    <li key={f.id} className={cx('friend-row', f.favourite && 'fav')}>
       <button type="button" className="row-open" aria-label={`${f.displayName}'s profile`} onClick={() => setViewing(f)}>
         <Avatar name={f.displayName} avatar={f.avatar} size="sm">
           {showOnline && f.online !== null && <i className={cx('presence', f.online && 'on')} />}
@@ -267,6 +288,11 @@ export function FriendsSheet({ auth, roomCode, onInvite, onJoin, onClose }: Prop
         <div className="grow">
           {/* name and level on one line; a long name ends in … */}
           <span className="friend-name">
+            {f.favourite && (
+              <span className="fav-star" role="img" aria-label="Favourite">
+                ★
+              </span>
+            )}
             <b data-no-translate>{f.displayName}</b> <LevelBadge level={f.level} />
           </span>
           <p className="muted small">@{f.username}</p>
@@ -283,8 +309,13 @@ export function FriendsSheet({ auth, roomCode, onInvite, onJoin, onClose }: Prop
     </li>
   );
 
-  // online friends at the top; otherwise the server's order (stable sort)
-  const friendsOnlineFirst = data ? [...data.friends].sort((a, b) => Number(b.online) - Number(a.online)) : [];
+  // favourites at the top, then online friends, each part by name (as the server sends it)
+  const friendsOnlineFirst = data
+    ? [...data.friends].sort(
+        (a, b) => Number(!!b.favourite) - Number(!!a.favourite) || Number(b.online) - Number(a.online) || a.displayName.localeCompare(b.displayName),
+      )
+    : [];
+  const favCount = friendsOnlineFirst.filter((f) => f.favourite).length;
   const onlineCount = friendsOnlineFirst.filter((f) => f.online).length;
 
   return (
@@ -342,6 +373,7 @@ export function FriendsSheet({ auth, roomCode, onInvite, onJoin, onClose }: Prop
 
       <p className="label">
         Your friends {data ? `(${data.friends.length})` : ''}
+        {favCount > 0 && <span className="online-note"> · ⭐ {favCount}</span>}
         {onlineCount > 0 && <span className="online-note"> · 🟢 {onlineCount} online</span>}
       </p>
       {roomCode && (
