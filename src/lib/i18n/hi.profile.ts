@@ -125,5 +125,8 @@ export const P: Pattern[] = [
   [/^(\d+) h ago$/, '$1 घंटे पहले'],
   [/^(\d+) days? ago$/, '$1 दिन पहले'],
   [/^(seen|last online) (.+)$/, (m, tr) => `${m[1] === 'seen' ? 'देखे गए' : 'आख़िरी बार ऑनलाइन'} ${tr(m[2])}`],
+  // admin user list and page: online now, or when the app was last open
+  [/^🟢 online now$/i, () => '🟢 अभी ऑनलाइन'],
+  [/^👀 Last seen (.+)$/, (m, tr) => `👀 आख़िरी बार देखे गए ${tr(m[1])}`],
   [/^in (\w+ \d{4})$/, '$1 में'],
 ];

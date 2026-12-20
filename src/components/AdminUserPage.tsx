@@ -213,6 +213,8 @@ export function AdminUserPage({ auth, userId, onBack }: { auth: Auth; userId: st
           <p className="muted small">@{u.username}</p>
           <div className="chip-row">
             <span>📅 Joined {dateTime(u.createdAt)}</span>
+            {/* online now, else when the app was last open; older servers send neither */}
+            {u.online ? <span className="admin-online">🟢 Online now</span> : u.lastSeen ? <span>👀 Last seen {timeAgo(u.lastSeen)}</span> : null}
             <span>🕒 Last login {u.lastLoginAt ? timeAgo(u.lastLoginAt) : 'never'}</span>
             <span>📱 {data.activeSessions} device{data.activeSessions === 1 ? '' : 's'} logged in</span>
             <span>👥 {data.friends} friend{data.friends === 1 ? '' : 's'}</span>

@@ -408,9 +408,8 @@ export function AdminPanel({
                     )}
                     <span className="muted small admin-user-sub">
                       @{u.username} · {u.stats.gamesPlayed} games ·{" "}
-                      {u.lastLoginAt
-                        ? `last login ${timeAgo(u.lastLoginAt)}`
-                        : "never logged in"}
+                      {/* online now, else when the app was last open (older servers: the last sign-in) */}
+                      {u.online ? '🟢 online now' : u.lastSeen ? `seen ${timeAgo(u.lastSeen)}` : u.lastLoginAt ? `last login ${timeAgo(u.lastLoginAt)}` : 'never logged in'}
                     </span>
                   </span>
                   <span className="coin-chip">🪙 {compactCoins(u.coins)}</span>
