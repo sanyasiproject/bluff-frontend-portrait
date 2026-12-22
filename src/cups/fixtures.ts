@@ -22,6 +22,7 @@ import type {
   RoomView,
 } from '../types';
 import { CUP_TEAM_LOOKS } from '../types';
+import { cupWinners, prizeSides } from './engine';
 import type { CupMe } from './kit';
 import type { CupsSource } from './source';
 
@@ -560,6 +561,8 @@ export const RESTS: CupView = view('c-rests', 'RESTS', P('priya'), baseSettings(
 });
 
 /** every fake cup by its preview name */
+for (const c of [DONE, RESTS]) c.prizes = cupWinners(c).map((p) => ({ ...p, state: 'paid' as const }));
+
 export const FIXTURES: Record<string, CupView> = { lobby: LOBBY, teams: TEAMS, ko: KO, ko4: KO4, league: LEAGUE, groups: GROUPS, ipl: IPL, done: DONE, tiebreak: TIEBREAK, rests: RESTS };
 
 export const MY_TROPHIES: CupTrophy[] = [
@@ -608,6 +611,8 @@ export function cardOf(cup: CupView): CupCard {
     championName: champion,
     mine: mineOf(cup),
     next: nextOf(cup),
+    prizeSides: cup.status === 'lobby' ? Math.floor(cup.entrants.filter((e) => !e.left).length / (cup.settings.teams ? 2 : 1)) : prizeSides(cup),
+    ...(cup.prizes?.some((p) => p.id === ME.id) ? { won: cup.prizes.find((p) => p.id === ME.id)!.coins } : {}),
     updatedAt: cup.feed[0]?.at ?? cup.createdAt,
   };
 }
@@ -662,7 +667,7 @@ export function fakeSource(say: (text: string) => void = (t) => console.info('cu
     mine: async () => {
       await wait();
       const cards = [...cups.values()].map(cardOf).filter((c) => c.mine !== null);
-      return { cups: cards.sort((a, b) => Number(b.mine === 'ready') - Number(a.mine === 'ready') || b.updatedAt - a.updatedAt), trophies: MY_TROPHIES } satisfies MyCupsResponse;
+      return { cups: cards.sort((a, b) => Number(b.mine === 'ready') - Number(a.mine === 'ready') || b.updatedAt - a.updatedAt), trophies: MY_TROPHIES, prizesToday: 1 } satisfies MyCupsResponse;
     },
     card: async (code) => {
       await wait();

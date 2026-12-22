@@ -4,12 +4,14 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { cx } from '../../lib/cards';
 import { fireworks } from '../../lib/celebrate';
 import { confettiAt, reducedMotion } from '../../lib/motion';
+import { formatCoins } from '../../lib/coins';
 import { APP_NAME, type CupView } from '../../types';
 import { SideAvatars, sideLabel, teamOf } from '../bits';
 import { ordinal, sideStatus } from '../engine';
 import { cupLink, cupToast, sfx } from '../kit';
 import { primeCup } from '../live';
 import { openCup } from '../nav';
+import { MyPrize, PodiumCoins } from '../prize/PrizePot';
 import { Trophy } from '../Trophy';
 import { cupArt, tierCupText } from '../trophyArt';
 import { WhatsAppGlyph } from './InviteFriends';
@@ -67,6 +69,7 @@ function Podium({ cup }: { cup: CupView }) {
                 <b data-no-translate>{sideLabel(cup, s)}</b>
               </span>
             ))}
+            <PodiumCoins cup={cup} place={cup.podium.slice(0, i).reduce((n, g) => n + g.length, 1)} />
           </span>
           <span className="cup-podium-block" aria-label={`${MEDAL[i]} ${i + 1}`}>
             {i + 1}
@@ -152,7 +155,8 @@ function DoneBar({ cup, mine, source }: Pick<HubViewProps, 'cup' | 'mine' | 'sou
   const champ = cup.championId;
   const won = !!champ && mine.side === champ;
   const line = won ? 'You won the cup! 🏆' : place ? `You came ${ordinal(place)}${place <= 3 ? ` ${MEDAL[place - 1]}` : ''}` : mine.member ? 'Thanks for playing' : 'You watched this cup';
-  const brag = won ? `I won ${cup.settings.name} 🏆 on ${APP_NAME}!` : champ ? `${sideLabel(cup, champ)} won ${cup.settings.name} 🏆 on ${APP_NAME}` : null;
+  const coins = cup.prizes?.find((p) => p.id === mine.id && (p.state === 'paid' || p.state === 'due'))?.coins ?? 0;
+  const brag = won ? (coins ? `I won ${cup.settings.name} 🏆 and ${formatCoins(coins)} coins on ${APP_NAME}!` : `I won ${cup.settings.name} 🏆 on ${APP_NAME}!`) : champ ? `${sideLabel(cup, champ)} won ${cup.settings.name} 🏆 on ${APP_NAME}` : null;
   const again = async () => {
     setBusy(true);
     try {
@@ -225,6 +229,7 @@ export function Done(props: HubViewProps) {
     <>
       <div className="cups-pane cup-hub-left">{cup.championId ? <Ceremony cup={cup} mine={mine} /> : <Ended cup={cup} />}</div>
       <div className="cups-pane cup-hub-right">
+        <MyPrize cup={cup} meId={mine.id} />
         <DoneBar cup={cup} mine={mine} source={source} />
         <HubTabs cup={cup} mine={mine} source={source} onOpen={setOpen} />
       </div>

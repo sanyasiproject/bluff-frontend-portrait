@@ -6,6 +6,7 @@ import { gameInfo, type CupFeedItem, type CupMatchView, type CupView } from '../
 import { StatusPill } from '../bits';
 import { liveSides } from '../engine';
 import { useServerNow } from '../kit';
+import { PrizeBar } from '../prize/PrizePot';
 import type { CupsSource } from '../source';
 import { devOpen } from './dev';
 import { FirstRun } from './FirstRun';
@@ -118,6 +119,7 @@ export function Live(props: HubViewProps) {
     <>
       <div className="cups-pane cup-hub-left">
         <Hero {...props} onBracket={() => setTab('bracket')} />
+        <PrizeBar cup={cup} />
         {mine.host && <HostNudge cup={cup} mine={mine} source={source} />}
         {inCup && <RoadStrip cup={cup} side={mine.side!} />}
         <LiveNow cup={cup} mine={mine} source={source} onOpen={setOpen} onAll={() => setTab('matches')} />

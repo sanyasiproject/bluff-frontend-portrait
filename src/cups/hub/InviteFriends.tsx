@@ -5,6 +5,7 @@ import { cx } from '../../lib/cards';
 import type { CupView, FriendView } from '../../types';
 import { EmptyArt, Loading } from '../bits';
 import { CupModal, CupShareRow, cupToast, cupWhatsappUrl, type CupMe } from '../kit';
+import { topOf } from '../prize/money';
 import type { CupsSource } from '../source';
 import { agoText } from './util';
 
@@ -36,7 +37,7 @@ export function InviteCard({ cup, me, onFriends, className }: { cup: CupView; me
         </div>
       </div>
       <div className="cup-invite-row">
-        <CupShareRow code={cup.code} name={cup.settings.name} by={me?.name} />
+        <CupShareRow code={cup.code} name={cup.settings.name} by={me?.name} top={topOf(cup.settings)} />
         <button type="button" className="share-btn cup-invite-friends" onClick={onFriends}>
           <span aria-hidden>👥</span>Friends
         </button>
@@ -91,7 +92,7 @@ export function InviteSheet({ cup, source, onClose }: { cup: CupView; source: Cu
           error ? <p className="cup-friends-error">{error}</p> : <Loading />
         ) : friends.length === 0 ? (
           <EmptyArt art="list" title="No friends yet" line="Share the code on WhatsApp instead">
-            <a className="cup-act is-wa" href={cupWhatsappUrl(cup.code, cup.settings.name)} target="_blank" rel="noopener noreferrer">
+            <a className="cup-act is-wa" href={cupWhatsappUrl(cup.code, cup.settings.name, undefined, topOf(cup.settings))} target="_blank" rel="noopener noreferrer">
               <WhatsAppGlyph />
               WhatsApp
             </a>

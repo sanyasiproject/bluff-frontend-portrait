@@ -8,6 +8,7 @@ import { Section } from '../bits';
 import { cupSettingsProblems, cupSideRange, planShape } from '../engine';
 import { cupToast } from '../kit';
 import { primeCup } from '../live';
+import { PrizePot } from '../prize/PrizePot';
 import { Trophy } from '../Trophy';
 import { cupArt } from '../trophyArt';
 import { devOpen } from './dev';
@@ -211,6 +212,7 @@ export function Lobby(props: HubViewProps & { onEdit: (cup: CupView) => void }) 
     <>
       <div className="cups-pane cup-hub-left">
         <LobbyCard {...props} onLeave={() => setLeaving(true)} />
+        <PrizePot cup={cup} onInvite={mine.member ? () => setSheet(true) : undefined} onGrow={mine.host ? () => onEdit(cup) : undefined} />
         {mine.member && <InviteCard cup={cup} me={me} onFriends={() => setSheet(true)} />}
         <Section className="cup-lobby-plan" icon="🗺️" title="The plan">
           <RulesSummary settings={cup.settings} sides={Math.max(startState(cup).n, 2)} />

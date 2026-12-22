@@ -8,6 +8,9 @@ import { CUP_TIER_NAMES, gameInfo, type CupCard, type CupFormat, type CupMatchVi
 import { Countdown, SideAvatars, isMySide } from '../bits';
 import { cupToast, prefetchGame, type CupMe } from '../kit';
 import { useCupView } from '../live';
+import { formatCoins } from '../../lib/coins';
+import { PrizeChip } from '../prize/bits';
+import { cardPrize } from '../prize/money';
 import type { CupsSource } from '../source';
 import { shelfCups } from '../shelf';
 import { Trophy } from '../Trophy';
@@ -35,6 +38,7 @@ export function cardStatus(c: CupCard): { tone: Tone; text: string } {
 export function MyCupCard({ card, onOpen, style }: { card: CupCard; onOpen: (code: string) => void; style?: CSSProperties }) {
   const st = cardStatus(card);
   const deadline = st.tone === 'ready' ? card.next?.deadline : null;
+  const prize = card.won ? null : card.status === 'lobby' || card.status === 'running' ? cardPrize(card) : null;
   return (
     <button type="button" className={cx('cch-card', `is-${st.tone}`)} style={style} onClick={() => onOpen(card.code)}>
       <span className="cch-card-trophy" aria-hidden>
@@ -55,6 +59,7 @@ export function MyCupCard({ card, onOpen, style }: { card: CupCard; onOpen: (cod
             {card.games.length > 3 && <em>+{card.games.length - 3}</em>}
           </span>
           <span className="cch-card-count">👥 {`${card.sides}/${card.maxSides}${card.teams ? ' teams' : ''}`}</span>
+          {card.won ? <PrizeChip className="is-won">{`+${formatCoins(card.won)}`}</PrizeChip> : prize ? <PrizeChip>{formatCoins(prize)}</PrizeChip> : null}
         </span>
         <span className="cch-card-status">
           <i className="cch-dot" aria-hidden />

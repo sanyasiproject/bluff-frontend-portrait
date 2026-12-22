@@ -36,6 +36,8 @@ import { CupHomeStrip } from '../cups/CupAlerts';
 import { cupsSource } from '../cups/kit';
 import { useCupBadge } from '../cups/live';
 import { openCup } from '../cups/nav';
+import { TOP_PRIZE } from '../cups/prize/money';
+import { formatCoins } from '../lib/coins';
 import { Trophy } from '../cups/Trophy';
 
 interface HomeProps {
@@ -66,7 +68,7 @@ function CupsButton({ onOpen }: { onOpen: () => void }) {
       </span>
       <span className="cups-tile-text">
         <b className="cups-tile-name">Cups</b>
-        <small className="cups-tile-line">{ready > 0 ? `▶ ${ready} ready to play` : 'Tournaments with friends'}</small>
+        <small className="cups-tile-line">{ready > 0 ? `▶ ${ready} ready to play` : `Win up to ${formatCoins(TOP_PRIZE)} coins`}</small>
       </span>
       <span className="cups-tile-badge">{ready > 0 ? ready : 'NEW'}</span>
     </button>
@@ -82,7 +84,7 @@ function CupsGuestButton({ onLogin }: { onLogin: () => void }) {
       </span>
       <span className="cups-tile-text">
         <b className="cups-tile-name">Cups</b>
-        <small className="cups-tile-line">🔒 Log in to play</small>
+        <small className="cups-tile-line">{`🔒 Win up to ${formatCoins(TOP_PRIZE)} coins`}</small>
       </span>
       <span className="cups-tile-badge">NEW</span>
     </button>
@@ -289,7 +291,7 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
 
       {guestHint}
       {/* cups that need me: a ready match (▶ with its countdown), a lobby filling up, or a guest's cup link */}
-      <CupHomeStrip onLogin={() => setAccountSheet('login')} />
+      <CupHomeStrip onLogin={() => setAccountSheet('login')} onBanner={auth.user ? onCups : auth.accountsOn === true && !auth.checking ? () => (setCupsAfterLogin(true), setAccountSheet('login')) : undefined} />
 
       {pendingWatch ? (
         <section className="panel stack invite-card">

@@ -5,6 +5,7 @@ import { cx } from '../../lib/cards';
 import type { CupView } from '../../types';
 import { HowItWorks } from '../HowItWorks';
 import { cupToast, shareCup, type CupMe } from '../kit';
+import { topOf } from '../prize/money';
 import type { CupsSource } from '../source';
 import { devOpen } from './dev';
 import type { MeInCup } from './util';
@@ -12,7 +13,7 @@ import type { MeInCup } from './util';
 /** the cup's code; a tap shares the link (or copies it) */
 export function CodeChip({ cup, me }: { cup: CupView; me: CupMe | null }) {
   return (
-    <button type="button" className="cup-code-chip" aria-label={`Share the cup code ${cup.code}`} onClick={() => void shareCup(cup.code, cup.settings.name, me?.name)}>
+    <button type="button" className="cup-code-chip" aria-label={`Share the cup code ${cup.code}`} onClick={() => void shareCup(cup.code, cup.settings.name, me?.name, topOf(cup.settings))}>
       <b data-no-translate>{cup.code}</b>
       <span className="cup-code-share" aria-hidden>
         <svg viewBox="0 0 20 20" width="15" height="15">

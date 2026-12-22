@@ -2,7 +2,7 @@
 // Wide: the rail holds Create and Join, the main pane my cups; a cup that needs me takes the top and Create moves to the header
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { cx } from '../lib/cards';
-import { CUPS, type CupCard, type MyCupsResponse } from '../types';
+import { CUP_PRIZE_DAILY, CUPS, type CupCard, type MyCupsResponse } from '../types';
 import { EmptyArt } from './bits';
 import { CodeBox } from './create/CodeBox';
 import { HomeSkeleton, MyCupCard, ReadyHero, TrophyStrip } from './create/HomeCards';
@@ -14,6 +14,9 @@ import { CupFullPage, CupModal, useCupGames, useCupMe } from './kit';
 import { useMyCups, type MyCupsState } from './live';
 import { openCreate } from './nav';
 import { SampleCup } from './SampleCup';
+import { Coins } from './prize/bits';
+import { TOP_PRIZE } from './prize/money';
+import { PrizeCalc } from './prize/PrizeCalc';
 import type { CupsSource } from './source';
 import { Trophy } from './Trophy';
 import '../styles/cups-create.css';
@@ -58,6 +61,7 @@ export function CupsHome({ source, onOpen, onCreate, onClose }: CupsHomeProps) {
   const { data, error, loading } = devState(live);
   const [showDone, setShowDone] = useState(false);
   const [how, setHow] = useState(DEV_HOME === 'how');
+  const [calc, setCalc] = useState(DEV_HOME === 'calc');
   // dev previews: &at=<selector> scrolls that part into view
   useEffect(() => {
     const at = import.meta.env.DEV ? new URLSearchParams(location.search).get('at') : null;
@@ -92,7 +96,10 @@ export function CupsHome({ source, onOpen, onCreate, onClose }: CupsHomeProps) {
             </span>
             <span className="cch-make-text">
               <b>Make a cup</b>
-              <small>Knockout, points table or groups. Play with friends</small>
+              <small className="cpz-make-sum">
+                Win up to <Coins n={TOP_PRIZE} size={15} />
+              </small>
+              <small>Free entry. More players, bigger prize</small>
             </span>
             <button type="button" className="btn primary block cch-make-go" disabled={full} onClick={onCreate}>
               🏆 Create a cup
@@ -104,6 +111,10 @@ export function CupsHome({ source, onOpen, onCreate, onClose }: CupsHomeProps) {
           <CodeBox check={(code) => source.card(code)} onOpen={onOpen} disabled={offline} />
         </section>
         {full && <p className="cch-limit">{`You're in ${inCups} cups · finish one first`}</p>}
+        <button type="button" className="cch-how cpz-how" onClick={() => setCalc(true)}>
+          🧮 Prize calculator
+          {!!data?.prizesToday && <small>{`${data.prizesToday}/${CUP_PRIZE_DAILY} prizes won today`}</small>}
+        </button>
         <button type="button" className="cch-how" onClick={() => setHow(true)}>
           ⓘ How cups work
         </button>
@@ -158,6 +169,7 @@ export function CupsHome({ source, onOpen, onCreate, onClose }: CupsHomeProps) {
         {me && data && !hero && <TrophyStrip trophies={data.trophies} />}
       </section>
       {how && <HowCups onClose={() => setHow(false)} />}
+      {calc && <PrizeCalc onClose={() => setCalc(false)} />}
     </CupFullPage>
   );
 }

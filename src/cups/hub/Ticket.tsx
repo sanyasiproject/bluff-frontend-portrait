@@ -5,7 +5,10 @@ import { cx } from '../../lib/cards';
 import { reducedMotion } from '../../lib/motion';
 import { gameInfo, type CupMatchView, type CupView, type GameKind } from '../../types';
 import { Countdown, SideAvatars, sideLabel } from '../bits';
+import { prizeSides } from '../engine';
 import { prefetchGame } from '../kit';
+import { Coins } from '../prize/bits';
+import { firstPrize } from '../prize/money';
 import type { CupsSource } from '../source';
 import { gameOf, markSeen, matchName, namesText, othersIn, seriesText, wasSeen, type MeInCup } from './util';
 
@@ -43,6 +46,8 @@ export function Ticket({ cup, m, mine, source, offline }: { cup: CupView; m: Cup
   const others = othersIn(cup, m, mine.side);
   const score = mine.side ? seriesText(m, [mine.side, ...others]) : null;
   const series = m.bestOf > 1 ? (m.games.length ? `Game ${m.games.length + 1} of ${m.bestOf} · ${score}` : `Best of ${m.bestOf}`) : null;
+  // the final says what it's worth
+  const stake = m.phase === 'final' && m.label !== 'Third place' ? firstPrize(prizeSides(cup), cup.settings.teams) : 0;
   const play = async () => {
     setBusy(true);
     const ok = await source.play(cup.id, m.id);
@@ -83,6 +88,12 @@ export function Ticket({ cup, m, mine, source, offline }: { cup: CupView; m: Cup
               <b data-no-translate>{others.length > 2 ? `${sideLabel(cup, others[0])} +${others.length - 1}` : namesText(others.map((s) => sideLabel(cup, s)))}</b>
             </span>
           </div>
+          {stake > 0 && (
+            <span className="cpz-stake">
+              <small>Winner takes</small>
+              <Coins n={stake} size={16} />
+            </span>
+          )}
           {series && <small className="cup-ticket-series">{series}</small>}
           <button type="button" className="btn primary block shine cup-ticket-play" disabled={busy || offline || !!m.hold} onClick={() => void play()}>
             {busy ? 'Opening table…' : '▶ Play'}

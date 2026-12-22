@@ -3,11 +3,14 @@
 import { useEffect, useState } from 'react';
 import { ConfirmBox } from '../components/ConfirmBox';
 import { cx } from '../lib/cards';
+import { formatCoins } from '../lib/coins';
 import type { CupCard, CupInviteEvent, CupReadyEvent, CupTrophyLook, GameKind } from '../types';
 import { Countdown, GameBadge } from './bits';
 import { CupModal, cupsSource, cupToast, useCupMe, useCupPing, useRoomBits, useServerNow } from './kit';
 import { peekMyCups, primeCup, readyAlerts, useCupAlerts, useCupPlay, useMyCups, type CupAlert, type CupReadyAlert } from './live';
 import { openCup, openCups, useCupNav } from './nav';
+import { PrizeBanner, PrizeChip } from './prize/bits';
+import { cardPrize } from './prize/money';
 import type { CupsSource } from './source';
 import { Trophy } from './Trophy';
 import { linkArt } from './trophyArt';
@@ -190,6 +193,8 @@ interface StripItem {
   trophy: CupTrophyLook;
   ready: boolean;
   line: string;
+  /** the 1st prize right now */
+  prize: number | null;
   deadline: number | null;
   /** known from a cup:ready: ▶ plays it at once; else the cup's page opens */
   matchId: string | null;
@@ -206,13 +211,14 @@ function stripItems(cards: CupCard[], alerts: CupReadyAlert[]): StripItem[] {
     trophy: cards.find((c) => c.id === ready.cupId)?.trophy ?? 'gold',
     ready: true,
     line: `${ready.match.label} ready`,
+    prize: null,
     deadline: ready.deadline,
     matchId: ready.match.id,
     game: ready.match.game,
   }));
   for (const c of cards) {
     if (items.some((x) => x.cupId === c.id)) continue;
-    const base = { key: c.id, cupId: c.id, code: c.code, name: c.name, trophy: c.trophy, matchId: null, game: null };
+    const base = { key: c.id, cupId: c.id, code: c.code, name: c.name, trophy: c.trophy, matchId: null, game: null, prize: cardPrize(c) };
     if (c.mine === 'ready') items.push({ ...base, ready: true, line: `${c.next?.label ?? 'Your match'} ready`, deadline: c.next?.deadline ?? null });
     else if (c.status === 'lobby' && c.mine === 'lobby') items.push({ ...base, ready: false, line: `Lobby ${c.sides}/${c.maxSides}`, deadline: null });
   }
@@ -248,17 +254,23 @@ function GuestStrip({ source, onLogin, className }: { source: CupsSource; onLogi
 }
 
 /** Home: "🏆 Diwali Cup · Final ready ⏱ 4:12 ▶" (or "Lobby 5/8 ›"), the most urgent first and +N for the rest */
-export function CupHomeStrip({ onLogin, className }: { onLogin?: () => void; className?: string }) {
+export function CupHomeStrip({ onLogin, onBanner, className }: {
+  onLogin?: () => void;
+  /** the prize banner while no cup needs me: opens Cups, or Log in for guests (missing: no banner) */
+  onBanner?: () => void;
+  className?: string;
+}) {
   const source = cupsSource();
   const me = useCupMe();
   const { data } = useMyCups(me ? source : null);
   const { alerts } = useCupAlerts(source);
   const { play, isOpening, opening } = useCupPlay(source);
   const now = useServerNow(5000);
-  if (!me) return <GuestStrip source={source} onLogin={onLogin} className={className} />;
+  const nav = useCupNav();
+  if (!me) return nav.open && nav.fromLink && nav.code ? <GuestStrip source={source} onLogin={onLogin} className={className} /> : onBanner ? <PrizeBanner guest onOpen={onBanner} className={className} /> : null;
   const items = stripItems(data?.cups ?? [], readyAlerts(alerts, now));
   const top = items[0];
-  if (!top) return null;
+  if (!top) return onBanner ? <PrizeBanner onOpen={onBanner} className={className} /> : null;
   const go = () => (top.matchId ? void play(top.cupId, top.matchId, top.game) : openCup(top.code));
   return (
     <div className={cx('cup-strip', className)} role="region" aria-label="Your cups">
@@ -268,6 +280,7 @@ export function CupHomeStrip({ onLogin, className }: { onLogin?: () => void; cla
           <b data-no-translate>{top.name}</b>
           <small>{top.matchId && isOpening(top.cupId, top.matchId) ? 'Opening table…' : top.line}</small>
         </span>
+        {!top.deadline && !!top.prize && <PrizeChip>{formatCoins(top.prize)}</PrizeChip>}
         {top.deadline && <Countdown to={top.deadline} className="cup-strip-time" />}
         <span className="cup-strip-go" aria-hidden>
           {top.ready ? '▶' : '›'}

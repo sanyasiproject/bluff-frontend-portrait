@@ -1,7 +1,12 @@
 // Step 3, Ready: name, the named cup you play for, "When do you play?", what needs fixing (with a jump to it), the cup as a summary, and the folded More rules
+import { useState } from 'react';
 import { cx } from '../../lib/cards';
+import { formatCoins } from '../../lib/coins';
 import { CUPS, CUP_TIER_NAMES, type CupSettings } from '../../types';
 import { cupKindName } from '../engine';
+import { PrizeMedals } from '../prize/bits';
+import { biggerSize, cupPrizes, firstPrize } from '../prize/money';
+import { PrizeCalc } from '../prize/PrizeCalc';
 import { Trophy } from '../Trophy';
 import { settingsArt } from '../trophyArt';
 import { MoreRules, type RuleKey } from './MoreRules';
@@ -42,6 +47,30 @@ function PlayingFor({ s }: { s: CupSettings }) {
   );
 }
 
+/** the coins for the top three when the cup is full, and how much a bigger cup would give */
+function PrizeCard({ s, onGrow }: { s: CupSettings; onGrow: (sides: number) => void }) {
+  const [calc, setCalc] = useState(false);
+  const bigger = biggerSize(s);
+  return (
+    <section className="cpz-ready" aria-label="Prizes">
+      <header>
+        <b>{s.teams ? `Prizes with ${s.maxSides} teams` : `Prizes with ${s.maxSides} players`}</b>
+        <button type="button" className="ccw-link" onClick={() => setCalc(true)}>
+          🧮 Calculator
+        </button>
+      </header>
+      <PrizeMedals prizes={cupPrizes(s.maxSides, s.teams)} teams={s.teams} />
+      {bigger && (
+        <button type="button" className="cpz-grow" onClick={() => onGrow(bigger)}>
+          <span>{s.teams ? `Make room for ${bigger} teams` : `Make room for ${bigger} players`}</span>
+          <b>{`1st wins up to ${formatCoins(firstPrize(bigger, s.teams))}`}</b>
+        </button>
+      )}
+      {calc && <PrizeCalc teams={s.teams} sides={s.maxSides} onClose={() => setCalc(false)} />}
+    </section>
+  );
+}
+
 export function ReadyStep({ s, set, problems, onFix, rule, setRule, edit, onHow }: ReadyStepProps) {
   return (
     <div className="ccw-step-body ccr">
@@ -78,6 +107,7 @@ export function ReadyStep({ s, set, problems, onFix, rule, setRule, edit, onHow 
         </label>
         <PlayingFor s={s} />
       </div>
+      <PrizeCard s={s} onGrow={(maxSides) => set({ ...s, maxSides })} />
       <section className="ccr-when" aria-label="When do you play?">
         <b className="ccr-when-title">When do you play?</b>
         <div className="ccr-when-row" role="radiogroup" aria-label="When do you play?">

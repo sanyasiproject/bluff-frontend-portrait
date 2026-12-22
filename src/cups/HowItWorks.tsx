@@ -1,11 +1,13 @@
 // How a cup runs, in plain words with its picture: the steps for its format, then the rules worth knowing; also the 3-step intro to cups
 import { useState, type CSSProperties } from 'react';
 import { cx } from '../lib/cards';
+import { formatCoins } from '../lib/coins';
 import type { CupSettings } from '../types';
 import { MODE_INFO, joinText, roundsText, styleOf } from './create/presets';
 import { StyleArt } from './create/StyleArt';
 import { StyleFlow } from './create/StyleStep';
 import { CupModal } from './kit';
+import { TOP_PRIZE, topOf } from './prize/money';
 import { SampleCup, type SampleTab } from './SampleCup';
 import '../styles/cups-create.css';
 
@@ -93,6 +95,7 @@ function stepsOf(s: CupSettings): Line[] {
 /** the rules worth knowing besides the steps */
 function goodToKnow(s: CupSettings): Line[] {
   const out: Line[] = [{ icon: '⏱', text: s.turnUpMin > 0 ? `${joinText(s.turnUpMin)} a ready match` : 'No time limit to join a match' }];
+  out.push({ icon: '🪙', text: `Free entry. 1st wins up to ${formatCoins(topOf(s))} coins` });
   if (s.teams) out.push({ icon: '👥', text: 'Teams of 2: partners win together' });
   if (s.teams && s.pairs) out.push({ icon: '🪑', text: 'Pair up: each team shares one seat; either partner can play. Real-time games play the usual way.' });
   if (s.games.list.length > 1) out.push({ icon: MODE_INFO[s.games.mode].icon, text: `${MODE_INFO[s.games.mode].name}: ${MODE_INFO[s.games.mode].hint.toLowerCase()}` });
@@ -168,7 +171,7 @@ export function HowItWorks({ settings, onClose, className }: HowItWorksProps) {
 const INTRO: Line[] = [
   { icon: '🏆', text: 'Make a cup. Friends join with a code' },
   { icon: '▶', text: 'Your match glows when it is ready' },
-  { icon: '⬆️', text: 'Win to go on and lift the trophy' },
+  { icon: '🪙', text: `The top 3 win coins, up to ${formatCoins(TOP_PRIZE)}` },
 ];
 
 /** cups in three picture steps (an empty Cups home) */

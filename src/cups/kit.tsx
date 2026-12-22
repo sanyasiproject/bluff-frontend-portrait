@@ -18,7 +18,8 @@ import { request, socket } from '../lib/socket';
 import { sfx as sounds } from '../lib/sounds';
 import { isMuted, onMuteChange } from '../lib/mute';
 import { loadPref, savePref } from '../lib/storage';
-import { APP_NAME, levelOf, type GameInfo, type GameKind, type PublicUser, type RoomView } from '../types';
+import { formatCoins } from '../lib/coins';
+import { APP_NAME, levelOf, type CupPrizeEvent, type GameInfo, type GameKind, type PublicUser, type RoomView } from '../types';
 import type { Auth } from '../useAuth';
 import type { Actions, Note } from '../useBluff';
 import { liveSource, type CupsSource } from './source';
@@ -177,19 +178,19 @@ export function cupLink(code: string, by?: string | null): string {
   return `${location.origin}/?${q.toString()}`;
 }
 
-/** "Join my cup 🏆 Diwali Cup on Game Baithak · Code: DIWAL" */
-export const cupShareText = (code: string, name: string) => `Join my cup 🏆 ${name} on ${APP_NAME} · Code: ${code}`;
+/** "Join my cup 🏆 Diwali Cup on Game Baithak · Code: DIWAL", and what 1st place can win (top) */
+export const cupShareText = (code: string, name: string, top?: number) => `Join my cup 🏆 ${name} on ${APP_NAME} · Code: ${code}${top ? `\n🪙 Free entry, win up to ${formatCoins(top)} coins. More players, bigger prize!` : ''}`;
 
-const cupMessage = (code: string, name: string, by?: string | null) => `${cupShareText(code, name)}\n${cupLink(code, by)}`;
+const cupMessage = (code: string, name: string, by?: string | null, top?: number) => `${cupShareText(code, name, top)}\n${cupLink(code, by)}`;
 
 /** WhatsApp with the invite already written */
-export const cupWhatsappUrl = (code: string, name: string, by?: string | null) => `https://wa.me/?text=${encodeURIComponent(cupMessage(code, name, by))}`;
+export const cupWhatsappUrl = (code: string, name: string, by?: string | null, top?: number) => `https://wa.me/?text=${encodeURIComponent(cupMessage(code, name, by, top))}`;
 
 /** the phone's share sheet; false when there is none (a closed sheet counts as done) */
-async function shareSheet(code: string, name: string, by?: string | null): Promise<boolean> {
+async function shareSheet(code: string, name: string, by?: string | null, top?: number): Promise<boolean> {
   if (typeof navigator.share !== 'function') return false;
   try {
-    await navigator.share({ title: APP_NAME, text: cupShareText(code, name), url: cupLink(code, by) });
+    await navigator.share({ title: APP_NAME, text: cupShareText(code, name, top), url: cupLink(code, by) });
   } catch (err) {
     return err instanceof DOMException && err.name === 'AbortError';
   }
@@ -197,44 +198,44 @@ async function shareSheet(code: string, name: string, by?: string | null): Promi
 }
 
 /** the invite to the clipboard (or a box to copy it by hand) */
-async function copyCup(code: string, name: string, by?: string | null): Promise<void> {
+async function copyCup(code: string, name: string, by?: string | null, top?: number): Promise<void> {
   try {
-    await navigator.clipboard.writeText(cupMessage(code, name, by));
+    await navigator.clipboard.writeText(cupMessage(code, name, by, top));
     cupToast('Invite copied, paste it anywhere');
   } catch {
-    window.prompt('Copy this invite', cupMessage(code, name, by));
+    window.prompt('Copy this invite', cupMessage(code, name, by, top));
   }
 }
 
 /** one tap to invite: WhatsApp first, else the share sheet, else copy */
-export async function shareCup(code: string, name: string, by?: string | null): Promise<'whatsapp' | 'shared' | 'copied'> {
-  const tab = window.open(cupWhatsappUrl(code, name, by), '_blank');
+export async function shareCup(code: string, name: string, by?: string | null, top?: number): Promise<'whatsapp' | 'shared' | 'copied'> {
+  const tab = window.open(cupWhatsappUrl(code, name, by, top), '_blank');
   if (tab) {
     tab.opener = null;
     return 'whatsapp';
   }
-  if (await shareSheet(code, name, by)) return 'shared';
-  await copyCup(code, name, by);
+  if (await shareSheet(code, name, by, top)) return 'shared';
+  await copyCup(code, name, by, top);
   return 'copied';
 }
 
 /** WhatsApp · Share · Copy for a cup (by: my name for "Ravi invited you") */
-export function CupShareRow({ code, name, by, className }: { code: string; name: string; by?: string | null; className?: string }) {
+export function CupShareRow({ code, name, by, top, className }: { code: string; name: string; by?: string | null; top?: number; className?: string }) {
   const canShare = typeof navigator.share === 'function';
   return (
     <div className={cx('share-row cup-share', className)}>
-      <a className="share-btn whatsapp" href={cupWhatsappUrl(code, name, by)} target="_blank" rel="noopener noreferrer">
+      <a className="share-btn whatsapp" href={cupWhatsappUrl(code, name, by, top)} target="_blank" rel="noopener noreferrer">
         <span>
           <WhatsAppIcon />
         </span>
         WhatsApp
       </a>
       {canShare && (
-        <button type="button" className="share-btn" onClick={() => void shareSheet(code, name, by)}>
+        <button type="button" className="share-btn" onClick={() => void shareSheet(code, name, by, top)}>
           <span>📤</span>Share
         </button>
       )}
-      <button type="button" className="share-btn" onClick={() => void copyCup(code, name, by)}>
+      <button type="button" className="share-btn" onClick={() => void copyCup(code, name, by, top)}>
         <span>🔗</span>Copy
       </button>
     </div>
@@ -313,6 +314,20 @@ export function useCupPing(): CupPingOffer | null {
   return { state, busy, error, turnOn, close };
 }
 
+/** a cup prize was settled: my coins are read again, and a line says what I won */
+function useCupPrize(auth: Auth): void {
+  const { refresh } = auth;
+  useEffect(
+    () =>
+      onCupEvent<CupPrizeEvent>('cup:prize', (e) => {
+        if (!e.paid) return cupToast("You've reached today's cup prizes. Come back tomorrow");
+        void refresh();
+        cupToast(`🪙 +${formatCoins(e.coins)} coins · ${['1st', '2nd', '3rd'][e.place - 1] ?? 'Prize'} in ${e.name}`);
+      }),
+    [refresh],
+  );
+}
+
 /** App, every render: hands the login and room actions to the cups code */
 export function useLiveCups(auth: Auth, actions: Actions): CupsSource {
   app.auth = auth;
@@ -322,6 +337,7 @@ export function useLiveCups(auth: Auth, actions: Actions): CupsSource {
     meUser = auth.user;
     takeMe(meOf(auth.user));
   }
+  useCupPrize(auth);
   return cupsSource();
 }
 
