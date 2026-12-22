@@ -1,3 +1,4 @@
+import { useKept } from '../../lib/useKept';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { sfx } from '../../lib/sounds';
 import { reducedMotion } from '../../lib/motion';
@@ -33,7 +34,8 @@ export function useChessTable(view: RoomView, cv: ChessView, actions: Actions) {
   const [flip, setFlip] = useState(false);
   // offline with "Turn the board" off: the board stays on the first person's side
   const fixed = useOffline()?.orientSeat;
-  const base: Color = fixed ? (cv.players.b === fixed ? 'b' : 'w') : (me ?? 'w');
+  const facing = useKept(me) ?? 'w';
+  const base: Color = fixed ? (cv.players.b === fixed ? 'b' : 'w') : facing;
   const orient: Color = flip ? other(base) : base;
   const real = useMemo(() => safePosition(cv.fen, cv.variant), [cv.fen, cv.variant]);
   const [shown, setShown] = useState<{ fen: string; pos: Position; last: { from: Square; to: Square } } | null>(null);

@@ -5,12 +5,16 @@ import { confettiAt } from '../../lib/motion';
 import { gameName } from '../../lib/tutorial';
 import '../../styles/tutorial.css';
 import '../../styles/games-info.css';
-import { gameInfo, isPlugged, RANKS, type GameKind, type Rank } from '../../types';
+import { gameInfo, isPlugged, RANKS, type GameConfig, type GameKind, type Rank } from '../../types';
 import { GAME_UI } from '../../games/registry';
 import { BackButton } from '../BackButton';
 import { Hand } from '../Hand';
+import { HowToPlay } from '../HowToPlay';
 import { BluffBoard, Crazy7Board } from './Boards';
 import { LESSONS, START, type ButtonId, type TableState } from './lessons';
+
+/** Rang has no practice round: its rules with the usual settings */
+const RANG_RULES = { game: 'rang' } as GameConfig;
 
 interface Props {
   game: GameKind;
@@ -22,6 +26,7 @@ interface Props {
 
 /** a practice lesson, or a registry game's illustrated rules sheet when it has no lesson */
 export function TutorialPage(props: Props) {
+  if (props.game === 'rang') return <HowToPlay config={RANG_RULES} onClose={props.onDone} />;
   return isPlugged(props.game) && LESSONS[props.game].length === 0 ? <RulesSheet {...props} /> : <LessonPage {...props} />;
 }
 

@@ -51,6 +51,18 @@ export function useLocalRoom(room: LocalRoom, hooks: LocalHooks) {
     return () => window.clearInterval(t);
   }, [room, changed, note]);
 
+  // going to the background or closing saves again: a chess clock runs between moves
+  useEffect(() => {
+    const save = () => hooksRef.current.onChanged(room);
+    const hide = () => document.visibilityState === 'hidden' && save();
+    window.addEventListener('pagehide', save);
+    document.addEventListener('visibilitychange', hide);
+    return () => {
+      window.removeEventListener('pagehide', save);
+      document.removeEventListener('visibilitychange', hide);
+    };
+  }, [room]);
+
   // old toasts fade on their own in Toasts; drop them from the list after a while
   useEffect(() => {
     if (!notes.length) return;

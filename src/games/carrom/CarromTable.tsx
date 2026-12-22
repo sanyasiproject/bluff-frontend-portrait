@@ -1,3 +1,4 @@
+import { useKept } from '../../lib/useKept';
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { cx } from '../../lib/cards';
 import { gameLookOf } from '../../lib/gameLooks';
@@ -54,7 +55,7 @@ function CarromInner({ view, actions, bubbles, auth, cv }: PluggedTableProps & {
   const turnEndsAt = useMemo(() => (cv.deadline ? Date.now() + (cv.deadline - cv.now) : roomEndsAt), [cv.deadline, cv.now, roomEndsAt]);
   const myTurn = t.playing && cv.turnId === view.meId;
   // watchers see the board from the first player's side
-  const mySide: CarromSide = cv.sides[view.meId] ?? cv.sides[order[0]] ?? 0;
+  const mySide: CarromSide = useKept(cv.sides[view.meId]) ?? cv.sides[order[0]] ?? 0;
   const [toast, setToast] = useState<PartyToast | null>(null);
   const [sent, setSent] = useState<number | null>(null);
   const seq = useRef(0);
@@ -82,7 +83,11 @@ function CarromInner({ view, actions, bubbles, auth, cv }: PluggedTableProps & {
       setSent(next.seq);
       // play my own shot at once; the server's copy of it is then skipped
       anim.play(next);
-      void t.act(() => actions.gameMove({ kind: 'carrom', move: { type: 'shot', x, dx: du, dy: df, power } }));
+      void t.act(async () => {
+        const ok = await actions.gameMove({ kind: 'carrom', move: { type: 'shot', x, dx: du, dy: df, power } });
+        // refused: the striker is free again at once
+        if (!ok) setSent(null);
+      });
     },
   });
   const { aim } = shot;
@@ -95,7 +100,7 @@ function CarromInner({ view, actions, bubbles, auth, cv }: PluggedTableProps & {
       if (navigator.userActivation?.hasBeenActive) navigator.vibrate?.(60);
     }
   });
-  // a refused or lost shot frees the striker again
+  // a lost shot (no answer) frees the striker again
   useEffect(() => {
     if (sent === null) return;
     const id = window.setTimeout(() => setSent(null), 15000);

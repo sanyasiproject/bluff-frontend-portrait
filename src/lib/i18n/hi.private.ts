@@ -40,6 +40,7 @@ export const D: Dict = {
   'Only players can vote': 'सिर्फ़ खिलाड़ी वोट दे सकते हैं',
   'The host can be voted out only when 3 or more people are playing': 'होस्ट को वोट से तभी हटाया जा सकता है जब 3 या ज़्यादा लोग खेल रहे हों',
   'No vote is waiting for you': 'आपके लिए कोई वोट इंतज़ार में नहीं है',
+  'Their last cards are still in play. Call them or let them stand first': 'उनके आख़िरी पत्ते अभी खेल में हैं। पहले उन पर Bluff बोलें या उन्हें टिकने दें',
   "On staked and ranked tables the host can't remove a player mid-game": 'दांव वाली और रैंक्ड टेबल पर होस्ट गेम के बीच किसी खिलाड़ी को नहीं हटा सकता',
   '🗣️ Watchers can talk': '🗣️ देखने वाले बात कर सकते हैं',
   'Watchers can talk': 'देखने वाले बात कर सकते हैं',

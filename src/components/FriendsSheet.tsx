@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, errorText } from '../lib/api';
 import { cx } from '../lib/cards';
 import { presenceText } from '../lib/dates';
@@ -73,10 +73,14 @@ export function FriendsSheet({ auth, roomCode, onInvite, onJoin, onClose }: Prop
     }
   }, [auth.token]);
 
+  // only the newest search may show: a slow older reply is dropped
+  const searchSeq = useRef(0);
   const search = useCallback(
     async (q: string) => {
+      const seq = ++searchSeq.current;
       if (q.trim().length < 2) {
         setFound(null);
+        setSearching(false);
         return;
       }
       setSearching(true);
@@ -84,11 +88,11 @@ export function FriendsSheet({ auth, roomCode, onInvite, onJoin, onClose }: Prop
         const res = await api<{ players: PlayerSearchResult[] }>(`/friends/search?q=${encodeURIComponent(q.trim())}`, {
           token: auth.token,
         });
-        setFound(res.players);
+        if (seq === searchSeq.current) setFound(res.players);
       } catch (err) {
-        setError(errorText(err));
+        if (seq === searchSeq.current) setError(errorText(err));
       } finally {
-        setSearching(false);
+        if (seq === searchSeq.current) setSearching(false);
       }
     },
     [auth.token],

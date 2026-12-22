@@ -1,3 +1,4 @@
+import { useKept } from '../../lib/useKept';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useTimeouts } from '../../lib/useTimeouts';
 import { serverNow } from '../../lib/serverClock';
@@ -94,7 +95,7 @@ function LudoInner({ view, actions, bubbles, auth, ld }: PluggedTableProps & { l
   // each player's own look as the room shows it; mine from this phone until the server has it
   const lookFor = (id: string | null | undefined) => (id === view.meId && !me?.ludoLook ? look : lookOf(view, id));
   const mySeat = ld.seats.find((s) => s.playerId === view.meId);
-  const k = turnsFor(mySeat?.color ?? ld.seats[0]?.color);
+  const k = turnsFor(useKept(mySeat?.color) ?? ld.seats[0]?.color);
   const myTurn = playing && ld.turnId === view.meId;
   const turnEndsAt = useTurnEndsAt(view);
   const name = (id: string | null | undefined) => (id === view.meId ? 'You' : ([...view.players, ...view.leftPlayers].find((p) => p.id === id)?.name ?? 'Someone'));

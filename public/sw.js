@@ -7,14 +7,19 @@ const MAX_ENTRIES = 40;
 const PRECACHE = [];
 const PRE = `bluff-pre-${VERSION}`;
 
-// one file at a time, so a file that fails doesn't stop the rest
+// one file at a time, so a file that fails doesn't stop the rest; only what's missing is downloaded
+let precached = false;
 async function precache() {
+  if (precached) return;
   const cache = await caches.open(PRE);
-  await Promise.all(PRECACHE.map((url) => cache.add(new Request(url, { cache: 'reload' })).catch(() => undefined)));
+  const have = new Set((await cache.keys()).map((r) => new URL(r.url).pathname));
+  const done = await Promise.allSettled(PRECACHE.filter((url) => !have.has(url)).map((url) => cache.add(new Request(url, { cache: 'reload' }))));
+  precached = done.every((d) => d.status === 'fulfilled');
 }
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(precache().then(() => self.skipWaiting()));
+  // a second go for files that failed
+  event.waitUntil(precache().then(precache).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (event) => {
@@ -39,6 +44,8 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin) return;
+  // opening the app downloads any offline files still missing
+  if (request.mode === 'navigate') event.waitUntil(precache().catch(() => {}));
   // avatar pictures use the browser's own cache, so they never push the app's files out of this one
   if (url.pathname.startsWith('/avatars/')) return;
   // built files have a hash in their name and never change: the cached copy is used at once

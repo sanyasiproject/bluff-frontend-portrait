@@ -497,8 +497,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
   /** the host's game list folds away to the game picked; the arrow opens every game */
   const [gamesOpen, setGamesOpen] = useState(false);
   const [, setSeenTick] = useState(0);
-  // Rang has no practice lesson yet
-  const offerLesson = !auth.checking && !lesson && view.config.game !== 'rang' && !tutorialSeen(auth, view.config.game);
+  const offerLesson = !auth.checking && !lesson && !tutorialSeen(auth, view.config.game);
   const lessonSeen = (game: GameKind) => {
     markTutorialSeen(auth, game);
     setSeenTick((n) => n + 1);

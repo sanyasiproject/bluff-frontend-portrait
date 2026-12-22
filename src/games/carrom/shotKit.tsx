@@ -250,6 +250,8 @@ export function useShotControls({ enabled, coins, side, toPoint, onShoot, onBloc
       if (el && (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable)) return;
       const a = live.current;
       const set = a.phase === 'set' && a.dir;
+      // Enter/Space on a focused button press that button, they don't shoot
+      if ((e.key === 'Enter' || e.key === ' ') && el?.closest?.('button, a, summary, [role="button"]')) return;
       if (e.key === 'Escape' && a.phase !== 'idle') return reset(a.x);
       if ((e.key === 'Enter' || e.key === ' ') && set) {
         e.preventDefault();

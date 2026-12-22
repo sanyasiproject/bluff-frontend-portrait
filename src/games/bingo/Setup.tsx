@@ -42,6 +42,8 @@ export function BingoSetup({
   const timer = useRef<number | null>(null);
   const inflight = useRef(0);
   const sent = useRef(server.join(','));
+  /** the last save's answer, so Ready waits for one still on its way */
+  const saving = useRef<Promise<boolean>>(Promise.resolve(true));
   const serverKey = server.join(',');
 
   // the server's grid wins whenever nothing of mine is waiting to go
@@ -57,10 +59,11 @@ export function BingoSetup({
     timer.current = null;
     const grid = draftRef.current;
     const key = grid.join(',');
-    if (key === sent.current) return true;
+    if (key === sent.current) return saving.current;
     sent.current = key;
     inflight.current++;
-    const ok = await onGrid([...grid]);
+    saving.current = onGrid([...grid]);
+    const ok = await saving.current;
     inflight.current--;
     if (!ok && timer.current === null && inflight.current === 0) {
       sent.current = serverRef.current.join(',');
@@ -106,7 +109,8 @@ export function BingoSetup({
   const lock = async () => {
     if (locked || busy) return;
     unlockAudio();
-    await flush();
+    // Ready locks what the server has: not before my grid is saved
+    if (!(await flush())) return;
     if (await onReady()) sfx.utttBoard();
   };
 

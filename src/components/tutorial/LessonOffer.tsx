@@ -6,6 +6,8 @@ import { listedGames, useAppSettings } from '../../lib/appSettings';
 
 /** lobby: the first time someone plays this game, the practice lesson is offered once */
 export function LessonOffer({ game, onPractice, onSkip }: { game: GameKind; onPractice: () => void; onSkip: () => void }) {
+  // Rang and registry games have a rules sheet, not a practice game
+  const sheetOnly = game === 'rang' || isPlugged(game);
   return (
     <Backdrop center onClose={onSkip}>
       <div className="confirm-box tut-offer">
@@ -14,7 +16,7 @@ export function LessonOffer({ game, onPractice, onSkip }: { game: GameKind; onPr
         </span>
         <h3>First time playing {gameName(game)}?</h3>
         <p className="muted">
-          {isPlugged(game)
+          {sheetOnly
             ? 'Read the rules in 1 minute. You can open them again any time from 📘 How to play.'
             : 'Learn it in 1 minute with a practice game against Raju 🤖. You can open it again any time from 📘 How to play.'}
         </p>
@@ -23,7 +25,7 @@ export function LessonOffer({ game, onPractice, onSkip }: { game: GameKind; onPr
             Skip
           </button>
           <button className="btn primary" onClick={onPractice}>
-            {isPlugged(game) ? 'Show rules' : 'Practice now'}
+            {sheetOnly ? 'Show rules' : 'Practice now'}
           </button>
         </div>
       </div>
@@ -34,8 +36,7 @@ export function LessonOffer({ game, onPractice, onSkip }: { game: GameKind; onPr
 /** Home: pick which lesson to open; every listed game, the card games and Ludo (practice rounds) first */
 export function LessonChooser({ onPick, onClose }: { onPick: (game: GameKind) => void; onClose: () => void }) {
   const settings = useAppSettings();
-  // Rang has no lesson or rules sheet yet
-  const games = listedGames(settings).filter((g) => g.kind !== 'rang');
+  const games = listedGames(settings);
   const first: GameKind[] = ['bluff', 'crazy7', 'ludo'];
   const ordered = [...first.flatMap((k) => games.filter((g) => g.kind === k)), ...games.filter((g) => !first.includes(g.kind))];
   return (
