@@ -62,11 +62,11 @@ export function PrizeBanner({ guest = false, onOpen, className }: { guest?: bool
         <Trophy look="gold" size={34} glow />
       </span>
       <span className="cpz-banner-text">
-        <small>Play a cup, win up to</small>
+        <small>Free cup, win up to</small>
         <span className="cpz-banner-sum">
           <Coins n={TOP_PRIZE} size={20} />
         </span>
-        <small className="cpz-banner-free">Free entry · top 3 win coins</small>
+        <small className="cpz-banner-free">More players, bigger prize</small>
       </span>
       <span className="cpz-banner-go">{guest ? 'Log in' : 'Play'}</span>
     </button>

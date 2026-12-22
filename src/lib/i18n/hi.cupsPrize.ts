@@ -38,8 +38,8 @@ export const D: Dict = {
   'Players who share a place split its prize. Partners split theirs': 'एक ही नंबर पर आए खिलाड़ी इनाम बाँटते हैं। पार्टनर भी अपना इनाम बाँटते हैं',
   'A cup that ends early gives no coins': 'बीच में ख़त्म हुए कप में सिक्के नहीं मिलते',
   // Home, Cups home, How it works
-  'Play a cup, win up to': 'कप खेलें, यहाँ तक जीतें',
-  'Free entry · top 3 win coins': 'एंट्री मुफ़्त · टॉप 3 को सिक्के',
+  'Free cup, win up to': 'मुफ़्त कप, यहाँ तक जीतें',
+  'More players, bigger prize': 'ज़्यादा खिलाड़ी, बड़ा इनाम',
   'Win up to': 'यहाँ तक जीतें',
   'Free entry. More players, bigger prize': 'एंट्री मुफ़्त। ज़्यादा खिलाड़ी, बड़ा इनाम',
   'Cup prizes': 'कप के इनाम',
@@ -64,7 +64,7 @@ export const P: Pattern[] = [
   [/^Make room for (\d+) (teams|players)$/, (m) => `${m[1]} ${who(m[2])} की जगह बनाएँ`],
   [/^1st wins up to ([\d,]+)$/, 'पहले को $1 तक'],
   [/^Free entry\. 1st wins up to ([\d,]+) coins$/, 'एंट्री मुफ़्त। पहले को $1 तक सिक्के'],
-  [/^The top 3 win coins, up to ([\d,]+)$/, 'टॉप 3 को सिक्के मिलते हैं, $1 तक'],
+  [/^More players, bigger prize: up to ([\d,]+) coins$/, 'ज़्यादा खिलाड़ी, बड़ा इनाम: $1 तक सिक्के'],
   [/^(🔒 )?Win up to ([\d,]+) coins$/, (m) => `${m[1] ?? ''}${m[2]} तक सिक्के जीतें`],
   [/^🪙 \+([\d,]+) coins · (1st|2nd|3rd|Prize) in (.+)$/, (m) => `🪙 +${m[1]} सिक्के · ${m[3]} में ${PLACE[m[2]]}${m[2] === 'Prize' ? '' : ' नंबर'}`],
 ];

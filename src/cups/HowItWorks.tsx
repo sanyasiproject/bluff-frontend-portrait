@@ -171,7 +171,7 @@ export function HowItWorks({ settings, onClose, className }: HowItWorksProps) {
 const INTRO: Line[] = [
   { icon: '🏆', text: 'Make a cup. Friends join with a code' },
   { icon: '▶', text: 'Your match glows when it is ready' },
-  { icon: '🪙', text: `The top 3 win coins, up to ${formatCoins(TOP_PRIZE)}` },
+  { icon: '🪙', text: `More players, bigger prize: up to ${formatCoins(TOP_PRIZE)} coins` },
 ];
 
 /** cups in three picture steps (an empty Cups home) */
