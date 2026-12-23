@@ -129,7 +129,7 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
   // remote switches: hidden games, NEW badges, the banner and maintenance
   const settings = useAppSettings();
   const maint = settings?.maintenance.on === true;
-  // the banner's first game: a favourite, else the most played
+  // the banner's first game: a favourite, else a new game
   const featured = useMemo(() => featuredKind(settings, auth.user), [settings, auth.user]);
   const online = status === 'online';
   const netOnline = useNetOnline();

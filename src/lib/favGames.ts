@@ -1,30 +1,19 @@
-import { byPopularity, type GameKind, type PublicSettings, type PublicUser } from '../types';
+import { byPopularity, gameInfo, type GameKind, type PublicSettings, type PublicUser } from '../types';
 
 /** how many games this account has played of one kind (its own stats) */
 export const myPlays = (user: PublicUser | null | undefined, kind: GameKind): number => user?.stats.perGame?.[kind]?.played ?? 0;
 
 /**
- * Home order: my favourite games first (the ones I play most first), then most played by everyone.
- * Guests and accounts with no favourites get the usual order. NEW games have their own chip and every other turn in the banner.
+ * Home order: my favourite games first (the ones I play most first), then NEW games, then the rest; both most played by everyone first.
+ * Guests and accounts with no favourites start with the NEW games. The big banner moves through the same order.
  */
 export function homeOrder<T extends { kind: GameKind }>(games: T[], settings: PublicSettings | null | undefined, user: PublicUser | null | undefined): T[] {
-  const base = byPopularity(games, settings?.popular);
+  const played = byPopularity(games, settings?.popular);
+  const isNew = (g: T) => settings?.games[g.kind]?.isNew ?? gameInfo(g.kind).isNew ?? false;
+  const base = [...played.filter(isNew), ...played.filter((g) => !isNew(g))];
   const favs = new Set(user?.favGames ?? []);
   if (favs.size === 0) return base;
   const at = new Map(base.map((g, i) => [g.kind, i]));
   const mine = base.filter((g) => favs.has(g.kind)).sort((a, b) => myPlays(user, b.kind) - myPlays(user, a.kind) || (at.get(a.kind) ?? 0) - (at.get(b.kind) ?? 0));
   return [...mine, ...base.filter((g) => !favs.has(g.kind))];
-}
-
-/** the big banner's turns: Home's order with a NEW game after each one, so new games are seen without hiding the popular ones */
-export function bannerOrder<T extends { kind: GameKind }>(games: T[], settings: PublicSettings | null | undefined, isNew: (g: T) => boolean, user: PublicUser | null | undefined): GameKind[] {
-  const list = homeOrder(games, settings, user);
-  const fresh = list.filter(isNew);
-  const out = new Set<GameKind>();
-  for (const g of list) {
-    out.add(g.kind);
-    const next = fresh.find((n) => !out.has(n.kind));
-    if (next) out.add(next.kind);
-  }
-  return [...out];
 }

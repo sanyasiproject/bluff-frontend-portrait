@@ -10,7 +10,7 @@ import { cx } from '../lib/cards';
 import { FEATURE_ROTATE_MS, useFeatureRotation, useFeatureSwipe } from '../lib/featureRotation';
 import { loadLastPlayed } from '../lib/gamePick';
 import { gameListed, isNewGame, listedGames } from '../lib/appSettings';
-import { bannerOrder, homeOrder } from '../lib/favGames';
+import { homeOrder } from '../lib/favGames';
 import { GAME_CATEGORIES, gameInfo, type GameCategory, type GameKind, type PublicSettings, type PublicUser } from '../types';
 import type { Auth } from '../useAuth';
 import { FavGameButton } from './FavGameButton';
@@ -18,8 +18,8 @@ import { FavGameButton } from './FavGameButton';
 /** "2–4 players" / "2–5 players" */
 export const playersText = (min: number, max: number) => (min === max ? `${min} players` : `${min}–${max} players`);
 
-/** the banner's games in turn (only games on Home): my favourites and the most played, with a NEW one after each */
-const bannerGames = (s: PublicSettings | null, user: PublicUser | null): GameKind[] => bannerOrder(listedGames(s), s, (g) => isNewGame(g, s), user);
+/** the banner's games in turn (only games on Home): Home's order */
+const bannerGames = (s: PublicSettings | null, user: PublicUser | null): GameKind[] => homeOrder(listedGames(s), s, user).map((g) => g.kind);
 
 /** the banner's first game */
 export const featuredKind = (s: PublicSettings | null, user: PublicUser | null): GameKind => bannerGames(s, user)[0] ?? listedGames(null)[0].kind;
@@ -95,7 +95,7 @@ export function GameHub({ picked, settings = null, auth, onPick }: { picked: Gam
   // read once per visit to Home; hidden or switched-off games left out
   const lastPlayed = useMemo(loadLastPlayed, []);
   const recent = lastPlayed.filter((k) => gameListed(k, settings));
-  // my favourite games first (most played by me first), then most played by everyone (the server's last 30 days); NEW games have a chip
+  // my favourite games first (most played by me first), then NEW games, then most played by everyone (the server's last 30 days)
   const user = auth?.user ?? null;
   const favs = new Set(user?.favGames ?? []);
   const listed = homeOrder(listedGames(settings), settings, user);

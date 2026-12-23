@@ -181,7 +181,7 @@ Game Baithak is a Progressive Web App: friends install it from the website, free
 | `src/components/Table.tsx` | Game screen: seats, pile, bluff button, action bar (loaded lazily; shared seat and menu pieces are in `tableParts.tsx`) |
 | `src/components/Crazy7Table.tsx` | Crazy 7 game screen: seats, deck, pile, penalty banner, playable glow, Pick / Pass / Last card |
 | `src/components/Lobby.tsx` | Game picker (from `GAME_CATALOG`), settings for each game (registry games: drawn from their catalog options), players, bots, teams |
-| `src/components/GameHub.tsx`, `src/lib/gamePick.ts` | Home game grid: a tile per catalog game, my favourites then the most played first, category chips, last played on this phone; a tapped tile picks the game for the next room |
+| `src/components/GameHub.tsx`, `src/lib/gamePick.ts` | Home game grid: a tile per catalog game, my favourites, then new games, then the most played, category chips, last played on this phone; a tapped tile picks the game for the next room |
 | `src/games/registry.tsx` | Registry games: kind → lazy `Table` and `Rules` |
 | `src/games/ludo/` | Ludo: `LudoTable` (board, gotis, dice, seats, game over), `looks.ts` + `LookPicker.tsx` (board themes, goti styles per phone), `Rules.tsx`. Paired gotis under Joda get a colour plate (`GotiSpot.joda` from `layout`, `.ld-joda-ring` in `styles/ludo.css`); `Rules.tsx` explains the Joda option; Hindi is in `hi.ludo.ts` |
 | `src/games/snakes/` | Saanp Seedhi: `SnakesTable` (seats, floating dice, banners), `Board` (SVG board, snakes, ladders), `Tokens` (move animation), `geometry.ts`, `Podium`, `Rules`, `Preview` (dev) |

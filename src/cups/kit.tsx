@@ -69,7 +69,7 @@ export function CupModal({ onClose, children, wide }: { onClose?: () => void; ch
 /** games a cup may play: listed and switched on by the admin */
 export function useCupGames(): GameInfo[] {
   const settings = useAppSettings();
-  // Home's order: my favourites, then most played by everyone; a new cup starts with the first that fits
+  // Home's order: my favourites, then new games, then most played by everyone; a new cup starts with the first that fits
   const user = app.auth?.user ?? null;
   return useMemo(() => homeOrder(listedGames(settings), settings, user), [settings, user]);
 }
