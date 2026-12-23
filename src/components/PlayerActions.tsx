@@ -1,16 +1,23 @@
 import { useState } from 'react';
+import type { TalkCost } from '../coins/prices';
+import { COIN_UI } from '../coins/text';
+import { cx } from '../lib/cards';
 import { sendGift, type GiftTarget } from '../lib/gifts';
 import { DAILY_GIFT_LIMIT, GIFT_STEPS, THROWS } from '../types';
 import type { Auth } from '../useAuth';
+import '../styles/coin-prices.css';
 
-/** emoji to throw at someone; everyone in the room sees it fly */
-export function ThrowRow({ onThrow }: { onThrow: (index: number) => void }) {
+/** emoji to throw at someone; everyone in the room sees it fly. cost: what one costs me (missing: free) */
+export function ThrowRow({ onThrow, cost }: { onThrow: (index: number) => void; cost?: TalkCost }) {
+  // too few coins, or a guest who must log in
+  const cant = !!cost && (cost.short || cost.login);
   return (
     <div className="throw-box">
-      <p className="label">Throw an emoji</p>
-      <div className="throw-row">
+      <p className="label">{cost && cost.price > 0 ? COIN_UI.throw(cost.price) : 'Throw an emoji'}</p>
+      {cost && cant && <p className="cn-have warn">{cost.login ? COIN_UI.talkLogin : COIN_UI.talkNeed(cost.price)}</p>}
+      <div className={cx('throw-row', cant && 'cn-off')}>
         {THROWS.map((emoji, i) => (
-          <button key={emoji} className="throw-btn" aria-label={`Throw ${emoji}`} onClick={() => onThrow(i)}>
+          <button key={emoji} className="throw-btn" aria-label={`Throw ${emoji}`} disabled={cant} onClick={() => onThrow(i)}>
             {emoji}
           </button>
         ))}

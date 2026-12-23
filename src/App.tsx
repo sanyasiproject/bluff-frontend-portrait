@@ -23,6 +23,7 @@ import { GAME_UI } from './games/registry';
 import { prefetchGame, useIdlePrefetch } from './games/prefetch';
 import { isPlugged } from './types';
 import { pairTagOf, rememberNames, seatedIn, selfLevelOf, tableViewOf } from './lib/seats';
+import { startCost } from './coins/prices';
 import { useAuth } from './useAuth';
 import { useBluff } from './useBluff';
 import { useSendLudoLook } from './games/ludo/looks';
@@ -165,6 +166,13 @@ export default function App() {
   useEffect(() => {
     if (settled) void refresh();
   }, [settled, refresh]);
+  // a game's price and stake leave the account as it starts; a stopped one can give them back, once the server saved it
+  const paidGame = view?.phase === 'playing' && startCost(view) > 0;
+  useEffect(() => {
+    if (!paidGame) return;
+    void refresh();
+    return () => void window.setTimeout(() => void refresh(), 2500);
+  }, [paidGame, refresh]);
 
   // the home grid remembers the games played on this phone
   const playingGame = view?.phase === 'playing' ? view.config.game : null;
@@ -307,7 +315,7 @@ export default function App() {
       </main>
     );
   } else if (lost && !view) {
-    screen = <LostGameCard onHome={actions.clearLost} />;
+    screen = <LostGameCard priced={lost.priced} onHome={actions.clearLost} />;
   } else if (offline && !view) {
     screen = (
       <OfflineApp

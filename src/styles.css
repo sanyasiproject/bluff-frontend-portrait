@@ -412,26 +412,6 @@ p {
   min-height: 38px;
 }
 
-/* in a room: log in waits until the player leaves */
-.login-pill.off {
-  opacity: 0.55;
-}
-
-.login-hint {
-  padding: 6px 10px;
-  border-radius: 10px;
-  background: rgba(0, 0, 0, 0.6);
-  color: var(--ink);
-  font-size: 13px;
-  white-space: nowrap;
-  animation: login-hint-fade 2.4s ease forwards;
-}
-
-@keyframes login-hint-fade {
-  0%, 80% { opacity: 1; }
-  100% { opacity: 0; }
-}
-
 .guest-hint {
   padding: 10px 14px;
   border: 1px dashed var(--faint);
@@ -2143,11 +2123,10 @@ button.seat {
   font-weight: 800;
 }
 
+/* by the seat, on top of the page: SeatBubble.tsx puts it there, under the trays and pages */
 .seat-bubble {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 50%;
-  z-index: 30;
+  position: fixed;
+  z-index: 42;
   width: max-content;
   max-width: 150px;
   padding: 6px 10px;
@@ -2168,11 +2147,16 @@ button.seat {
   content: '';
   position: absolute;
   top: -5px;
-  left: 50%;
+  left: var(--arrow, 50%);
   width: 10px;
   height: 10px;
   background: var(--card-face);
   transform: translateX(-50%) rotate(45deg);
+}
+
+.seat-bubble.up::before {
+  top: auto;
+  bottom: -5px;
 }
 
 .chat-line {
@@ -2518,11 +2502,11 @@ button.seat {
 @keyframes bubble-life {
   0% {
     opacity: 0;
-    transform: translateX(-50%) translateY(-4px) scale(0.9);
+    transform: translateY(-4px) scale(0.9);
   }
   8% {
     opacity: 1;
-    transform: translateX(-50%) translateY(0) scale(1);
+    transform: translateY(0) scale(1);
   }
   85% {
     opacity: 1;

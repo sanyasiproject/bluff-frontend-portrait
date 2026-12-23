@@ -7,6 +7,7 @@ import type {
   CupHow,
   CupMatchLink,
   CupMatchView,
+  CupPrize,
   CupRow,
   CupSettings,
   CupSlot,
@@ -21,8 +22,10 @@ import type {
   PublicPlayer,
   RoomView,
 } from '../types';
+import { formatCoins } from '../lib/coins';
 import { CUP_TEAM_LOOKS } from '../types';
-import { cupFinishers, cupWinners, prizeSides } from './engine';
+import { cupFinishers, cupWinners, potWinners, prizeSides } from './engine';
+import { dueOf, entryOf, entryOnLeave, potOf, withEntry } from './entry/amounts';
 import type { CupMe } from './kit';
 import type { CupsSource } from './source';
 
@@ -628,7 +631,41 @@ export const OPEN_DONE: CupView = view('c-opend', 'RAATK', P('ravi'), { ...OPEN.
   feed: feed([[18 * MIN, 'champion', '🏆 Priya wins the Saturday Night Open!'], [20 * MIN, 'time', '🔔 Time is up: games on now still count']]),
 });
 
-// ---------- friends' cups I'm not in: Kabir's open evening (he wants a game) and Meera's lobby with a start time ----------
+// ---------- cups with an entry ----------
+
+/** what a finished cup gave: the prizes, and the winners' parts of the entries */
+function prizesOf(cup: CupView): CupPrize[] {
+  const parts = potWinners(cup, [], potOf(cup));
+  const won = [...cupWinners(cup), ...cupFinishers(cup)].map((p): CupPrize => {
+    const part = parts.find((w) => w.id === p.id);
+    return { ...p, state: 'paid', ...(part && { pot: part.coins }) };
+  });
+  const only = parts.filter((w) => !won.some((p) => p.id === w.id));
+  return [...won, ...only.map((w): CupPrize => ({ id: w.id, place: w.place, coins: 0, state: 'paid', pot: w.coins }))];
+}
+
+/** this cup with an entry that everyone in it has paid; a finished one shared them out too */
+export function withPaid(cup: CupView, entry: number): CupView {
+  const paid: CupView = { ...cup, settings: withEntry(cup.settings, entry), pot: entry * cup.entrants.length, entrants: cup.entrants.map((e) => ({ ...e, paid: true })) };
+  return cup.prizes ? { ...paid, prizes: prizesOf(paid) } : paid;
+}
+
+/** a lobby I've paid 500 to join */
+export const ENTRY: CupView = withPaid({ ...LOBBY, id: 'c-entry', code: 'SIKKA', settings: { ...LOBBY.settings, name: 'Friday Coin Cup' } }, 500);
+
+/** a friend's lobby I'm not in: 1,000 to join */
+const ENTRY_JOIN: CupView = withPaid(
+  view('c-fr3', 'VIKRM', P('vikram'), baseSettings({ name: 'Vikram Masters', trophy: 'diamond', games: { mode: 'one', list: [carrom] } }), {
+    status: 'lobby',
+    startedAt: null,
+    createdAt: NOW - 50 * MIN,
+    entrants: entrants(['vikram', 'priya', 'sana', 'neha'], ['neha']),
+    feed: feed([[50 * MIN, 'start', 'Vikram made the cup']]),
+  }),
+  1_000,
+);
+
+// ---------- friends' cups I'm not in: Kabir's open evening (he wants a game), Meera's lobby with a start time and Vikram's with an entry ----------
 const FRIEND_CUPS: CupView[] = [
   view('c-fr1', 'KABIR', P('kabir'), { ...OPEN.settings, name: 'Kabir ki Shaam', trophy: 'kalash', closeAt: NOW + 130 * MIN, startAt: undefined, games: { mode: 'one', list: [ludo] } }, {
     sides: ['kabir', 'zoya', 'diya'].map(P),
@@ -645,16 +682,23 @@ const FRIEND_CUPS: CupView[] = [
     entrants: entrants(['meera', 'priya', 'vikram', 'anaya', 'tara']),
     feed: feed([[40 * MIN, 'start', 'Meera made the cup']]),
   }),
+  ENTRY_JOIN,
 ];
 
 /** every fake cup by its preview name */
-for (const c of [DONE, RESTS, OPEN_DONE]) c.prizes = [...cupWinners(c), ...cupFinishers(c)].map((p) => ({ ...p, state: 'paid' as const }));
+for (const c of [DONE, RESTS, OPEN_DONE]) c.prizes = prizesOf(c);
+
+/** a finished league everyone paid 500 to join: I'm 3rd, with a part of the entries */
+const ENTRY_DONE: CupView = withPaid({ ...RESTS, id: 'c-entryd', code: 'JEETA', settings: { ...RESTS.settings, name: 'Coin League' } }, 500);
 
 export const FIXTURES: Record<string, CupView> = {
   open: OPEN,
   opendone: OPEN_DONE,
   timed: TIMED,
   visit: FRIEND_CUPS[0],
+  entry: ENTRY,
+  entryjoin: ENTRY_JOIN,
+  entrydone: ENTRY_DONE,
    lobby: LOBBY, teams: TEAMS, ko: KO, ko4: KO4, league: LEAGUE, groups: GROUPS, ipl: IPL, done: DONE, tiebreak: TIEBREAK, rests: RESTS };
 
 export const MY_TROPHIES: CupTrophy[] = [
@@ -689,6 +733,9 @@ function mineOf(cup: CupView): CupCard['mine'] {
 export function cardOf(cup: CupView): CupCard {
   const games = [...new Set(cup.settings.games.list.map((p) => p.game))];
   const champion = cup.championId ? (cup.teams.find((t) => t.id === cup.championId)?.name ?? cup.entrants.find((e) => e.id === cup.championId)?.name ?? null) : null;
+  const prize = cup.prizes?.find((p) => p.id === ME.id);
+  // over the day's limit only the part of the entries is paid
+  const won = prize ? (prize.state === 'limit' ? 0 : prize.coins) + potOf(prize) : 0;
   return {
     id: cup.id,
     code: cup.code,
@@ -705,7 +752,9 @@ export function cardOf(cup: CupView): CupCard {
     mine: mineOf(cup),
     next: nextOf(cup),
     prizeSides: cup.status === 'lobby' ? Math.floor(cup.entrants.filter((e) => !e.left).length / (cup.settings.teams ? 2 : 1)) : prizeSides(cup),
-    ...(cup.prizes?.some((p) => p.id === ME.id) ? { won: cup.prizes.find((p) => p.id === ME.id)!.coins } : {}),
+    ...(won ? { won } : {}),
+    ...(entryOf(cup.settings) ? { entry: entryOf(cup.settings) } : {}),
+    ...(potOf(cup) ? { pot: potOf(cup) } : {}),
     startAt: cup.settings.startAt,
     closeAt: cup.settings.closeAt,
     ...(cup.waiting ? { waiting: cup.waiting.length } : {}),
@@ -737,8 +786,8 @@ const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 const newCode = () => Array.from({ length: 5 }, () => LETTERS[Math.floor(Math.random() * LETTERS.length)]).join('');
 const wait = (ms = 250) => new Promise<void>((done) => window.setTimeout(done, ms));
 
-/** an in-memory CupsSource over the fixtures (dev previews); say(text) shows what the server would do; extra cups replace those with their code */
-export function fakeSource(say: (text: string) => void = (t) => console.info('cups preview:', t), extra: CupView[] = []): CupsSource {
+/** an in-memory CupsSource over the fixtures (dev previews); say(text) shows what the server would do; extra cups replace those with their code; pay(coins): an entry of mine went in (minus: it came back) */
+export function fakeSource(say: (text: string) => void = (t) => console.info('cups preview:', t), extra: CupView[] = [], pay: (coins: number) => void = () => undefined): CupsSource {
   const cups = new Map<string, CupView>([...FRIEND_CUPS, ...Object.values(FIXTURES), ...extra].map((c) => [c.code, structuredClone(c)]));
   /** the friends' cups I haven't joined */
   const friendCups = () => FRIEND_CUPS.map((c) => cups.get(c.code)!).filter((c) => mineOf(c) === null).map((c) => ({ ...cardOf(c), friend: { name: cardOf(c).hostName, avatar: c.entrants[0]?.avatar ?? null } }));
@@ -748,18 +797,26 @@ export function fakeSource(say: (text: string) => void = (t) => console.info('cu
     if (!cup) throw new Error('That cup has ended');
     return cup;
   };
+  /** my entry in this cup's pot */
+  const mineIn = (cup: CupView | undefined) => (cup?.entrants.some((e) => e.id === ME.id && e.paid) ? entryOf(cup.settings) : 0);
   const put = (cup: CupView) => {
-    const next = { ...cup, now: Date.now() };
+    // the pot is what the people in it paid, and my coins follow my entry
+    const pot = entryOf(cup.settings) * cup.entrants.filter((e) => e.paid).length;
+    const next = { ...cup, pot: pot || undefined, now: Date.now() };
+    const paid = mineIn(next) - mineIn(cups.get(next.code));
     cups.set(next.code, next);
+    if (paid) pay(paid);
     listeners.forEach((l) => l(next));
     return next;
   };
+  /** me coming into a cup, with my entry */
+  const meIn = (entry: number): CupEntrant => ({ id: ME.id, name: ME.name, username: 'aarav', avatar: ME.avatar, level: ME.level, joinedAt: Date.now(), team: null, left: false, online: true, ...(entry > 0 && { paid: true }) });
   const lobbyNew = (settings: CupSettings): CupView =>
     view(`c-${newCode().toLowerCase()}`, newCode(), ME.id, settings, {
       status: 'lobby',
       startedAt: null,
       createdAt: Date.now(),
-      entrants: [{ id: ME.id, name: ME.name, username: 'aarav', avatar: ME.avatar, level: ME.level, joinedAt: Date.now(), team: null, left: false, online: true }],
+      entrants: [meIn(entryOf(settings))],
     });
   return {
     me: () => ({ id: ME.id, name: ME.name, avatar: ME.avatar }),
@@ -791,18 +848,23 @@ export function fakeSource(say: (text: string) => void = (t) => console.info('cu
       await wait();
       return put(lobbyNew(settings));
     },
-    join: async (code) => {
+    join: async (code, entry = 0) => {
       await wait();
       const cup = cups.get(code.toUpperCase());
       if (!cup) throw new Error('No cup with that code');
       const open = cup.settings.format === 'open' && cup.status === 'running';
       if (cup.status !== 'lobby' && !open) throw new Error('This cup has already started');
-      if (cup.entrants.some((e) => e.id === ME.id)) return cup;
-      return put({ ...cup, ...(open && { sides: [...cup.sides, ME.id] }), entrants: [...cup.entrants, { id: ME.id, name: ME.name, username: 'aarav', avatar: ME.avatar, level: ME.level, joinedAt: Date.now(), team: null, left: false, online: true }] });
+      const back = cup.entrants.find((e) => e.id === ME.id);
+      if (back && !back.left) return cup;
+      const due = dueOf(cup, ME.id);
+      if (due > entry) throw new Error(`This cup costs ${formatCoins(due)} coins to join. Reload the app and join again`);
+      if (back) return put({ ...cup, gone: cup.gone.filter((s) => s !== ME.id), entrants: cup.entrants.map((e) => (e.id === ME.id ? { ...e, left: false, paid: e.paid || due > 0 } : e)) });
+      return put({ ...cup, ...(open && { sides: [...cup.sides, ME.id] }), entrants: [...cup.entrants, meIn(due)] });
     },
     leave: async (id) => {
       const cup = byId(id);
-      put(cup.status === 'lobby' ? { ...cup, entrants: cup.entrants.filter((e) => e.id !== ME.id) } : { ...cup, entrants: cup.entrants.map((e) => (e.id === ME.id ? { ...e, left: true } : e)), gone: [...cup.gone, mySide(cup) ?? ME.id] });
+      const stays = entryOnLeave(cup, ME.id) === 'stays';
+      put(cup.status === 'lobby' ? { ...cup, entrants: cup.entrants.filter((e) => e.id !== ME.id) } : { ...cup, entrants: cup.entrants.map((e) => (e.id === ME.id ? { ...e, left: true, paid: stays } : e)), gone: [...cup.gone, mySide(cup) ?? ME.id] });
     },
     setSettings: async (id, settings) => void put({ ...byId(id), settings }),
     setTeams: async (id, pairs) => {
@@ -822,7 +884,8 @@ export function fakeSource(say: (text: string) => void = (t) => console.info('cu
     play: async (_id, match) => (say(`Opening the room for match ${match} (preview)`), true),
     watch: async (_id, match) => (say(`Watching match ${match} (preview)`), true),
     host: async (_id, match, action) => say(`Host: ${action} on ${match} (preview)`),
-    end: async (id) => void put({ ...byId(id), status: 'ended', endedWhy: 'host', endedAt: Date.now() }),
+    // no winner: every entry goes back
+    end: async (id) => void put({ ...byId(id), status: 'ended', endedWhy: 'host', endedAt: Date.now(), entrants: byId(id).entrants.map((e) => ({ ...e, paid: false })) }),
     again: async (id) => {
       const old = byId(id);
       const next = put(lobbyNew(old.settings));

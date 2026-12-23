@@ -29,6 +29,7 @@ import { setPendingGame } from '../lib/gamePick';
 import { reducedMotion } from '../lib/motion';
 import { loadGame } from '../offline/save';
 import { activeBanner, gameOpen, useAppSettings } from '../lib/appSettings';
+import { PriceBox } from '../coins/PriceTag';
 import { AppBannerBar, MaintenanceCard } from './HomeNotices';
 import { BannerSpotlight } from './BannerSpotlight';
 import { SeasonStrip } from './SeasonStrip';
@@ -415,6 +416,7 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
                 </button>
               </p>
             )}
+            {picked && <PriceBox s={settings} kind={picked} coins={auth.user ? auth.user.coins : null} />}
             {nameField}
             <button
               className="btn primary block shine"

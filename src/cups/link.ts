@@ -1,4 +1,4 @@
-// A cup's invite link. /i/cup/CODE is a page for chat apps (api/i.ts): its card shows the cup's name, game and top prize, all read from
+// A cup's invite link. /i/cup/CODE is a page for chat apps (api/i.ts): its card shows the cup's name, game, top prize and entry, all read from
 // the address (never from the server, which may be asleep), then it opens /?cup=CODE
 import type { CupInvite } from './invite';
 
@@ -21,6 +21,7 @@ export function cupInviteLink(i: CupInvite, { by, user }: CupSharer = {}): strin
   if (name) q.set('n', name);
   if (i.game) q.set('g', i.game);
   if (i.top) q.set('p', String(i.top));
+  if (i.entry) q.set('e', String(i.entry));
   const query = q.toString();
   return `${location.origin}/i/cup/${i.code}${query ? `?${query}` : ''}`;
 }

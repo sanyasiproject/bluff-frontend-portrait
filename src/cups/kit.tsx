@@ -19,9 +19,10 @@ import { isMuted, onMuteChange } from '../lib/mute';
 import { loadPref, savePref } from '../lib/storage';
 import { formatCoins } from '../lib/coins';
 import { homeOrder } from '../lib/favGames';
-import { APP_NAME, levelOf, type CupPrizeEvent, type GameInfo, type GameKind, type PublicUser, type RoomView } from '../types';
+import { APP_NAME, levelOf, type CupEntryEvent, type CupPrizeEvent, type GameInfo, type GameKind, type PublicUser, type RoomView } from '../types';
 import type { Auth } from '../useAuth';
 import type { Actions, Note } from '../useBluff';
+import { ENTRY_UI } from './entry/text';
 import type { CupInvite } from './invite';
 import { cupInviteLink } from './link';
 import { liveSource, type CupsSource } from './source';
@@ -72,6 +73,12 @@ export function useCupGames(): GameInfo[] {
   const user = app.auth?.user ?? null;
   return useMemo(() => homeOrder(listedGames(settings), settings, user), [settings, user]);
 }
+
+/** dev previews: &entryMax=10000 is what the admin allows, as no server says it there */
+const PREVIEW_ENTRY_MAX = import.meta.env.DEV ? Number(new URLSearchParams(location.search).get('entryMax')) || 0 : 0;
+
+/** the highest entry a host may ask from each player; 0: every cup is free (also with an older server) */
+export const useCupEntryMax = (): number => useAppSettings()?.coins?.cupEntryMax ?? PREVIEW_ENTRY_MAX;
 
 /** start downloading a game's table before its match */
 export function prefetchGame(kind: GameKind | null | undefined): void {
@@ -169,17 +176,18 @@ export function cupsSource(): CupsSource {
     me: () => me,
     play: (id, match) => app.actions?.cupPlay(id, match) ?? Promise.resolve(false),
     watch: (id, match, board) => app.actions?.cupWatch(id, match, board) ?? Promise.resolve(false),
+    paid: () => void app.auth?.refresh(),
   }));
 }
 
 // ---------- sharing a cup: WhatsApp first, then the phone's share sheet, then copy ----------
 
-/** the invite link (link.ts): /i/cup/CODE shows the cup's name, game and prize as a picture in chats, then opens the cup */
+/** the invite link (link.ts): /i/cup/CODE shows the cup's name, game, prize and entry as a picture in chats, then opens the cup */
 export const cupLink = (i: CupInvite): string => cupInviteLink(i, { by: me?.name, user: app.auth?.user?.username });
 
-/** "Join my cup 🏆 Diwali Cup on Game Baithak · Code: DIWAL", when to come, and what 1st place can win */
+/** "Join my cup 🏆 Diwali Cup on Game Baithak · Code: DIWAL", when to come, what it costs and what 1st place can win */
 export const cupShareText = (i: CupInvite) =>
-  [`Join my cup 🏆 ${i.name} on ${APP_NAME} · Code: ${i.code}`, i.when && `⏰ ${i.when}`, i.top ? `🪙 Free entry, win up to ${formatCoins(i.top)} coins. More players, bigger prize!` : null].filter(Boolean).join('\n');
+  [`Join my cup 🏆 ${i.name} on ${APP_NAME} · Code: ${i.code}`, i.when && `⏰ ${i.when}`, i.top ? `🪙 ${ENTRY_UI.share(i.entry)}, win up to ${formatCoins(i.top)} coins. More players, bigger prize!` : null].filter(Boolean).join('\n');
 
 const cupMessage = (i: CupInvite) => `${cupShareText(i)}\n${cupLink(i)}`;
 
@@ -320,10 +328,28 @@ function useCupPrize(auth: Auth): void {
   useEffect(
     () =>
       onCupEvent<CupPrizeEvent>('cup:prize', (e) => {
+        // a part of the entries always comes, also when the day's prizes are used up
+        if (e.pot) {
+          void refresh();
+          return cupToast(ENTRY_UI.won(e));
+        }
         // the finish prize has its own small daily limit: nothing to say when it's reached
         if (!e.paid) return e.place === 0 ? undefined : cupToast("You've reached today's cup prizes. Come back tomorrow");
         void refresh();
         cupToast(e.place === 0 ? `🪙 +${formatCoins(e.coins)} coins for playing to the end of ${e.name}` : `🪙 +${formatCoins(e.coins)} coins · ${['1st', '2nd', '3rd'][e.place - 1] ?? 'Prize'} in ${e.name}`);
+      }),
+    [refresh],
+  );
+}
+
+/** a cup's entry came back: my coins are read again, and a line says which cup and why */
+function useCupEntry(auth: Auth): void {
+  const { refresh } = auth;
+  useEffect(
+    () =>
+      onCupEvent<CupEntryEvent>('cup:entry', (e) => {
+        void refresh();
+        cupToast(ENTRY_UI.cameBack(e));
       }),
     [refresh],
   );
@@ -339,6 +365,7 @@ export function useLiveCups(auth: Auth, actions: Actions): CupsSource {
     takeMe(meOf(auth.user));
   }
   useCupPrize(auth);
+  useCupEntry(auth);
   return cupsSource();
 }
 

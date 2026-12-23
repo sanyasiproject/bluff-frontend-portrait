@@ -1,3 +1,4 @@
+import { COIN_UI } from '../coins/text';
 import type { RoomView } from '../types';
 import { formatCoins } from './coins';
 
@@ -7,7 +8,7 @@ export function stopWords(view: RoomView): { title: string; body: string; action
   if (view.stopEndsAll)
     return {
       title: 'End the game for everyone?',
-      body: `If you end now, ${formatCoins(view.config.stake)} coins are deducted from all players, you too. Nobody has won yet, so nobody gets them.`,
+      body: `If you end now, ${formatCoins(view.config.stake)} coins are deducted from all players, you too. Nobody has won yet, so nobody gets them.${view.fee ? ` ${COIN_UI.priceBack}` : ''}`,
       action: 'End for everyone',
     };
   return view.strict
@@ -16,5 +17,9 @@ export function stopWords(view: RoomView): { title: string; body: string; action
         body: 'On staked and ranked tables, stopping counts as your forfeit: you lose this game and the others play on.',
         action: 'Stop and forfeit',
       }
-    : { title: 'Stop this game for everyone?', body: 'Nobody wins or loses and no coins move. Everyone goes back to the lobby.', action: 'Stop game' };
+    : {
+        title: 'Stop this game for everyone?',
+        body: view.fee ? COIN_UI.stopBody : 'Nobody wins or loses and no coins move. Everyone goes back to the lobby.',
+        action: 'Stop game',
+      };
 }

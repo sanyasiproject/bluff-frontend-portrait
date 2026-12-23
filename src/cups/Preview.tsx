@@ -5,17 +5,20 @@
 // (tiebreak: a tie at a knockout cut being played again; rests: a finished 1v1 league ranked by points per game)
 // (timed: a lobby with a start time; open / opendone: an open evening; visit: a friend's open cup I'm not in)
 // match: &all=1 (everyone here), &teams=1 (2v2), &four=1 (a game of 4 I watch), &openCup=1 (an open cup's game), &hold=1 (the match is paused); match and over: &pairs=1 (the room plays Pair up)
+// entry / entryjoin / entrydone: a cup that costs coins to join, one of a friend I'm not in, and a finished one. Any cup, link too: &entry=500 (everyone in it paid that), &coins=1200 (my coins)
+// create: &entryMax=10000 (what the admin allows, so the entry box shows), with &entry= and &coins= too
 // over: &next=series|champion|play|wait|out|four|boards|decider|open (&decided=1 is champion)
 // busy: a game in progress with my ready match's pill over it (&confirm=1 taps it); strip: Home with the cups strip (&guest=1: a guest's cup link)
 // ping: my lobby cup's page with "Ping me" (&install=1: an iPhone without the app); any: &alert=ready|many|invite|soon|meet|call, &offline=1
 import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ApiError } from '../lib/api';
+import { setMyCoins } from '../coins/wallet';
 import type { CupCallEvent, CupInviteEvent, CupReadyEvent, CupSoonEvent, CupView, RoomView } from '../types';
 import type { Auth } from '../useAuth';
 import { CupAlerts } from './CupAlerts';
 import { CupLanding } from './CupLanding';
 import { CupMatchLobby } from './CupMatchLobby';
-import { FIXTURES, KO, KO_HELD, LEAGUE, ME, OPEN, TIMED, fakeSource, matchRoom, overCase, type OverCase } from './fixtures';
+import { FIXTURES, KO, KO_HELD, LEAGUE, ME, OPEN, TIMED, fakeSource, matchRoom, overCase, withPaid, type OverCase } from './fixtures';
 import { AppGameOver, CupPreviewHome, CupPreviewRoom, CupPreviewShell, CupPreviewTable, cupToast, useRoomBits } from './kit';
 import { openCreate, openCup, openCups } from './nav';
 import type { CupsSource } from './source';
@@ -32,15 +35,24 @@ const OVER: OverCase = q.has('decided') ? 'champion' : ((q.get('next') as OverCa
 
 const READY: CupReadyEvent = { cupId: KO.id, code: KO.code, name: KO.settings.name, match: { id: 'm5', label: 'Semi-final 1', game: 'carrom' }, deadline: Date.now() + 4 * 60_000 + 12_000 };
 const READY2: CupReadyEvent = { cupId: LEAGUE.id, code: LEAGUE.code, name: LEAGUE.settings.name, match: { id: 'm4', label: 'Matchday 4', game: 'ludo' }, deadline: Date.now() + 3 * 60_000 + 20_000 };
-const INVITE: CupInviteEvent = { cupId: FIXTURES.lobby.id, code: FIXTURES.lobby.code, name: FIXTURES.lobby.settings.name, fromId: 'u-priya', fromName: 'Priya' };
+/** &entry=: what the cup shown costs to join, as everyone in it paid */
+const ENTRY = Number(q.get('entry')) || 0;
+const ASKED = ENTRY ? FIXTURES.entryjoin : FIXTURES.lobby;
+const INVITE: CupInviteEvent = { cupId: ASKED.id, code: ASKED.code, name: ASKED.settings.name, fromId: 'u-priya', fromName: 'Priya', entry: ASKED.settings.entry };
 
 const SOON: CupSoonEvent = { cupId: TIMED.id, code: TIMED.code, name: TIMED.settings.name, at: Date.now() + 14 * 60_000 + 30_000, open: false };
 const MEET: CupSoonEvent = { cupId: OPEN.id, code: OPEN.code, name: OPEN.settings.name, at: Date.now(), open: true };
 const CALL: CupCallEvent = { cupId: OPEN.id, code: OPEN.code, name: OPEN.settings.name, fromId: 'u-ravi', fromName: 'Ravi' };
 
+/** my coins (&coins=): what I pay in goes off them; without it nothing is checked, as for a guest */
+let coins = q.has('coins') ? Number(q.get('coins')) || 0 : null;
+const pay = (n: number) => {
+  if (coins !== null) setMyCoins((coins -= n));
+};
+
 /** the fake source (with this preview's own cup), plus ready or invite popups a moment after opening (&alert=; busy: ready) */
 function previewSource(extra: CupView[]): CupsSource {
-  const source = fakeSource(cupToast, extra);
+  const source = fakeSource(cupToast, extra, pay);
   const alert = MODE === 'busy' ? 'ready' : q.get('alert');
   const later = <T,>(events: T[], cb: (e: T) => void) => {
     const t = window.setTimeout(() => events.forEach(cb), 700);
@@ -93,11 +105,13 @@ function TapPill() {
 
 export function CupsPreview() {
   const over = useMemo(() => (MODE === 'over' ? overCase(OVER) : null), []);
-  const extra = over ? [over.cup] : MODE === 'match' && q.has('hold') ? [KO_HELD] : [];
+  const shown = FIXTURES[MODE === 'link' ? LINK : MODE];
+  const extra = over ? [over.cup] : MODE === 'match' && q.has('hold') ? [KO_HELD] : ENTRY && shown ? [withPaid(shown, ENTRY)] : [];
   const source = useMemo(() => previewSource(extra), []);
   const linked = useMemo(() => linkSource(source), [source]);
   // the screens route from the nav store: point it at the fixture
   useState(() => {
+    pay(0);
     if (MODE === 'create') openCreate();
     else if (MODE === 'ping') openCup(FIXTURES.lobby.code);
     else if (MODE === 'strip' && q.has('guest')) openCup(KO.code, { login: true, by: 'Ravi' });

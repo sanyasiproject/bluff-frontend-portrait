@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { clearInviter, getInviter } from './bring/from';
+import { onMyCoins, setMyCoins } from './coins/wallet';
 import { api, ApiError, serverStatus } from './lib/api';
 import { asGamePage, gamePageQuery } from './lib/gamePage';
 import { disablePush } from './lib/push';
@@ -46,6 +47,10 @@ export function useAuth() {
   const [gifts, setGifts] = useState<GiftClaim[]>([]);
   /** friend requests waiting for me, shown as a red count */
   const [friendRequests, setFriendRequests] = useState(0);
+
+  // my coins for places far from here (the chat tray), and back: a balance that came with an answer
+  useEffect(() => setMyCoins(user?.coins ?? null), [user]);
+  useEffect(() => onMyCoins((n) => n !== null && setUser((u) => (u && u.coins !== n ? { ...u, coins: n } : u))), []);
 
   const refresh = useCallback(async () => {
     const saved = loadAuthToken();
@@ -102,6 +107,8 @@ export function useAuth() {
     socket.on('friends:changed', onFriends);
     // a friend sent me coins
     socket.on('gift:received', onFriends);
+    // the price of a game I'm not in any more came back
+    socket.on('coins:back', onFriends);
     // an admin turned guest play or invite notifications on or off
     // a new ranked season (the rank moves into it), or one booked or called off (the countdown): the account is read afresh
     let season: number | null = null;
@@ -128,6 +135,7 @@ export function useAuth() {
       socket.off('connect', onConnect);
       socket.off('friends:changed', onFriends);
       socket.off('gift:received', onFriends);
+      socket.off('coins:back', onFriends);
       socket.off('settings:changed', onSettings);
     };
   }, [refresh]);

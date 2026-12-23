@@ -8,13 +8,17 @@ import { formatCoins } from '../../lib/coins';
 import { APP_NAME, CUPS, type CupView } from '../../types';
 import { SideAvatars, sideLabel, teamOf } from '../bits';
 import { ordinal, sideStatus } from '../engine';
+import { entryOf } from '../entry/amounts';
+import { JoinPay } from '../entry/JoinPay';
+import { ENTRY_UI } from '../entry/text';
 import { inviteOf } from '../invite';
-import { cupLink, cupToast, sfx } from '../kit';
+import { cupLink, cupToast, sfx, useCupEntryMax } from '../kit';
 import { primeCup } from '../live';
 import { openCup } from '../nav';
 import { MyPrize, PodiumCoins } from '../prize/PrizePot';
 import { Trophy } from '../Trophy';
 import { cupArt, tierCupText } from '../trophyArt';
+import { devOpen } from './dev';
 import { WhatsAppGlyph } from './InviteFriends';
 import { MatchSheet } from './MatchSheet';
 import { HubTabs } from './Tabs';
@@ -149,6 +153,7 @@ function Ended({ cup }: { cup: CupView }) {
 /** my result, the cup's numbers, and the one button for me (new cup / join the new cup / brag) */
 function DoneBar({ cup, mine, source, onCopy }: Pick<HubViewProps, 'cup' | 'mine' | 'source'> & { onCopy: () => void }) {
   const [busy, setBusy] = useState(false);
+  const [asking, setAsking] = useState(() => devOpen('pay'));
   const open = cup.settings.format === 'open';
   const real = cup.matches.filter((m) => m.status === 'done' && m.slots.length > 1 && m.result?.how !== 'bye');
   // an open cup sends its latest games only: its last game's number says how many there were
@@ -158,14 +163,17 @@ function DoneBar({ cup, mine, source, onCopy }: Pick<HubViewProps, 'cup' | 'mine
   const champ = cup.championId;
   const won = !!champ && mine.side === champ;
   const line = won ? 'You won the cup! 🏆' : place ? `You came ${ordinal(place)}${place <= 3 ? ` ${MEDAL[place - 1]}` : ''}` : mine.member ? 'Thanks for playing' : 'You watched this cup';
-  const coins = cup.prizes?.find((p) => p.id === mine.id && (p.state === 'paid' || p.state === 'due'))?.coins ?? 0;
+  const prize = cup.prizes?.find((p) => p.id === mine.id);
+  const coins = (prize && (prize.state === 'paid' || prize.state === 'due') ? prize.coins : 0) + (prize?.pot ?? 0);
   const brag = won ? (coins ? `I won ${cup.settings.name} 🏆 and ${formatCoins(coins)} coins on ${APP_NAME}!` : `I won ${cup.settings.name} 🏆 on ${APP_NAME}!`) : champ ? `${sideLabel(cup, champ)} won ${cup.settings.name} 🏆 on ${APP_NAME}` : null;
+  // the host pays the new cup's entry too: the same one, or the most the admin allows by now
+  const price = Math.min(entryOf(cup.settings), useCupEntryMax());
   const again = async () => {
     // an open cup needs new times: the wizard asks for them
     if (open) return onCopy();
     setBusy(true);
     try {
-      const next = await source.again(cup.id);
+      const next = await source.again(cup.id, price);
       primeCup(source, next);
       openCup(next.code);
     } catch (err) {
@@ -174,6 +182,8 @@ function DoneBar({ cup, mine, source, onCopy }: Pick<HubViewProps, 'cup' | 'mine
     }
   };
   const joinNext = async (code: string) => {
+    // with an entry its page asks first
+    if (entryOf(cup.settings)) return openCup(code, { join: true });
     setBusy(true);
     try {
       primeCup(source, await source.join(code));
@@ -209,8 +219,8 @@ function DoneBar({ cup, mine, source, onCopy }: Pick<HubViewProps, 'cup' | 'mine
               🏆 Open the new cup
             </button>
           ) : (
-            <button type="button" className="btn primary shine" disabled={busy} onClick={() => void again()}>
-              {busy ? 'Making it…' : champ ? '🏆 New cup, same rules' : '🔁 Play again'}
+            <button type="button" className="btn primary shine" disabled={busy} onClick={() => (price && !open ? setAsking(true) : void again())}>
+              {busy ? 'Making it…' : price && !open ? ENTRY_UI.again(price) : champ ? '🏆 New cup, same rules' : '🔁 Play again'}
             </button>
           )
         ) : (
@@ -228,6 +238,7 @@ function DoneBar({ cup, mine, source, onCopy }: Pick<HubViewProps, 'cup' | 'mine
           </a>
         )}
       </div>
+      {asking && mine.host && !cup.nextCode && price > 0 && <JoinPay name={cup.settings.name} price={price} again onPay={again} onClose={() => setAsking(false)} />}
     </section>
   );
 }

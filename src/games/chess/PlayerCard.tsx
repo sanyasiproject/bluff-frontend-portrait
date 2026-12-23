@@ -92,8 +92,8 @@ export function PlayerCard(p: PlayerCardProps) {
       )}
       {p.offer && <span className="ch-offer-tag">{p.offer}</span>}
       {p.bubble && (
-        <span key={p.bubble.key} className="ch-bubble" data-no-translate>
-          {p.bubble.text}
+        <span key={p.bubble.key} className={cx('ch-bubble', p.bubble.typed && 'typed')} data-no-translate>
+          {p.bubble.typed ? <span className="typed-text">{p.bubble.text}</span> : p.bubble.text}
         </span>
       )}
     </div>

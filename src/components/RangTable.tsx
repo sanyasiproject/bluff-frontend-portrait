@@ -1045,7 +1045,10 @@ function RangTableInner({ view, actions, bubbles, auth }: TableProps) {
             <h3>Remove {confirmKick.name}?</h3>
             <p className="muted">
               {playing && view.players.some((p) => p.id === confirmKick.id)
-                ? "Their cards leave the game and they won't pay or win coins. With only one player left the game stops."
+                ? // a game's price is paid already, so nothing is said about coins
+                  view.fee
+                  ? 'Their cards leave the game. With only one player left the game stops.'
+                  : "Their cards leave the game and they won't pay or win coins. With only one player left the game stops."
                 : 'They leave the room.'}
             </p>
             <div className="confirm-actions">

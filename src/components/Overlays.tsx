@@ -31,7 +31,9 @@ import { SecretsReveal } from './SecretMissions';
 import { RankedLine } from './Ranked';
 import { useOffline } from '../offline/context';
 import { CupGameOverBar } from '../cups/CupGameOverBar';
-import { ownNameOf, payersOf, selfIdOf, sharesSeat } from '../lib/seats';
+import { startCost } from '../coins/prices';
+import { COIN_UI } from '../coins/text';
+import { ownNameOf, payersOf, selfIdOf, selfResultOf, sharesSeat } from '../lib/seats';
 
 /** open popups, newest last: Escape closes only the top one */
 const openPopups: object[] = [];
@@ -413,7 +415,7 @@ export function GameOver({ view, onLobby, onRematch, startLevel, onPickSaza, onS
           <>
             {onRematch ? (
               <button
-                className="btn primary block shine"
+                className={cx('btn primary block shine', !!view.fee && 'priced')}
                 disabled={busy}
                 onClick={async () => {
                   setBusy(true);
@@ -421,10 +423,13 @@ export function GameOver({ view, onLobby, onRematch, startLevel, onPickSaza, onS
                   setBusy(false);
                 }}
               >
-                🔁 Play again{view.config.stake > 0 ? ` · 🪙 ${formatCoins(view.config.stake)} each` : ''}
+                {view.fee ? COIN_UI.again(startCost(view)) : <>🔁 Play again{view.config.stake > 0 ? ` · 🪙 ${formatCoins(view.config.stake)} each` : ''}</>}
               </button>
             ) : (
-              <p className="muted small">Waiting for the host to play again…</p>
+              <>
+                <p className="muted small">Waiting for the host to play again…</p>
+                {!!view.fee && <p className="muted small">{COIN_UI.next(startCost(view))}</p>}
+              </>
             )}
             <button className="btn ghost block" onClick={onLobby}>
               {offline ? '👥 Change players' : 'Back to lobby'}
@@ -520,7 +525,7 @@ function DailyProgress({ result }: { result: CoinResult }) {
   const next = nextGameReward(games);
   return (
     <p className="daily-line">
-      🎯 {games} game{games === 1 ? '' : 's'} today ·{' '}
+      {`🎯 ${games} ${games === 1 ? 'game' : 'games'} today ·`}{' '}
       {next ? (
         <>
           {next.left} more for <b className="gold-text">+{formatCoins(next.coins)}</b>
@@ -532,12 +537,21 @@ function DailyProgress({ result }: { result: CoinResult }) {
   );
 }
 
+/** what this game cost me to play: paid at the start, or back because it was stopped early */
+function PriceLine({ result }: { result?: CoinResult }) {
+  if (result?.feeBack) return <p className="muted small">{COIN_UI.back(result.feeBack)}</p>;
+  return result?.fee ? <p className="muted small">{COIN_UI.paid(result.fee)}</p> : null;
+}
+
 /** who won or paid how many coins, daily game rewards, and your next daily target */
 function CoinSummary({ view, nameOf, startLevel }: { view: RoomView; nameOf: (id: string) => string; startLevel: number | null }) {
   const stake = view.config.stake;
   const everyone = [...view.players, ...view.leftPlayers];
   if (!everyone.some((p) => p.registered)) return null;
   if (view.stopped) {
+    // a game that costs coins: only what is known about mine
+    const priced = !!view.fee || !!view.coinResults?.some((r) => r.fee || r.feeBack);
+    if (priced) return <PriceLine result={selfResultOf(view)} />;
     return stake > 0 ? <p className="muted small">Stopped early · no coins moved</p> : null;
   }
   if (!view.coinResults) return <p className="muted small">Adding up coins…</p>;
@@ -558,6 +572,7 @@ function CoinSummary({ view, nameOf, startLevel }: { view: RoomView; nameOf: (id
           {view.players.some((p) => p.bot) && ' · bots win nothing, coins lost to them are gone'}
         </p>
       )}
+      <PriceLine result={mine} />
       {showRows &&
         rows.map((r) => (
           <div key={r.playerId} className="coin-row">

@@ -1,7 +1,7 @@
 // Dev previews only (?cupsPreview=…): look at the cup page as someone else or in states the fixtures don't have.
 // &as=priya (that entrant) or &as=guest (not in the cup); &hub=missing|ended|arrange|next|full|first|boards;
 // open cups: &hub=call|wait|seat|ready|playing|few|late|closing|most|new|left|full; a lobby with a start time: &hub=time;
-// &open=menu|how|leave|end|friends|start|tools|match: a sheet or confirm open at once; &tab=: the first tab; &trophy=: its look. A no-op in builds.
+// &open=menu|how|leave|end|friends|start|tools|match|pay: a sheet or confirm open at once (pay: the question before coins go out); &tab=: the first tab; &trophy=: its look. A no-op in builds.
 import type { CupMatchView, CupView } from '../../types';
 import { openRows } from '../engine';
 import type { CupMe } from '../kit';

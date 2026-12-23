@@ -1,0 +1,393 @@
+/* prices: the tag on a game's picture, the Play panel's box, the chat tray's heads. The same file in both apps. */
+
+.cn-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px 2px 3px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #fff0a8, #ffc531 45%, #f39b12);
+  color: #4a2c00;
+  font-size: 12px;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  font-weight: 900;
+  line-height: 1.35;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px rgba(5, 2, 20, 0.45);
+  animation: cn-pop 0.35s ease-out;
+}
+
+.cn-tag b {
+  font-weight: 900;
+}
+
+.cn-tag svg {
+  flex: none;
+}
+
+.cn-tag.is-free {
+  padding: 2px 8px;
+  background: rgba(10, 6, 32, 0.72);
+  color: #b9ff8f;
+  box-shadow: inset 0 0 0 1px rgba(157, 255, 90, 0.45), 0 2px 8px rgba(5, 2, 20, 0.35);
+  animation: none;
+}
+
+/* on a picture: bottom left, clear of the star, New and Last played */
+.hub-art > .cn-tag,
+.cn-on-art {
+  position: absolute;
+  bottom: 7px;
+  left: 7px;
+  z-index: 1;
+}
+
+@keyframes cn-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cn-tag {
+    animation: none;
+  }
+}
+
+/* the Play panel's price box */
+.cn-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 197, 49, 0.5);
+  border-radius: 14px;
+  background: rgba(255, 197, 49, 0.12);
+  text-align: left;
+}
+
+.cn-box b {
+  color: #ffd75e;
+  font-size: 14.5px;
+  font-weight: 900;
+}
+
+.cn-box small {
+  color: var(--nt-dim, rgba(255, 255, 255, 0.72));
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.cn-box.is-free {
+  border-color: rgba(157, 255, 90, 0.4);
+  background: rgba(157, 255, 90, 0.1);
+}
+
+.cn-box.is-free b {
+  color: #c8ff9d;
+}
+
+.cn-box.warn {
+  border-color: rgba(255, 122, 122, 0.6);
+  background: rgba(255, 90, 90, 0.12);
+}
+
+.cn-box.warn small:first-of-type {
+  color: #ffc2c2;
+}
+
+/* the chat tray */
+.cn-talk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 10px;
+  margin: 0;
+  color: var(--nt-dim, rgba(255, 255, 255, 0.72));
+  font-size: 12.5px;
+  font-weight: 800;
+  text-align: left;
+}
+
+.cn-talk small {
+  color: #ffc2c2;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.cn-have {
+  margin: 0;
+  color: #ffd75e;
+  font-size: 13px;
+  font-weight: 900;
+  text-align: left;
+}
+
+.cn-have.warn {
+  color: #ffc2c2;
+}
+
+/* what I can't pay for right now */
+.cn-off {
+  opacity: 0.45;
+}
+
+/* ---------- the admin's price editor (coins/AdminCoinPrices.tsx) ---------- */
+.cna :is(h3, h4, p) {
+  margin: 0;
+}
+
+.cna h3 {
+  font-size: 15px;
+}
+
+.cna h4 {
+  margin-top: 6px;
+  font-size: 14.5px;
+  font-weight: 900;
+}
+
+.cna-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+}
+
+.cna-chip {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--nt-gold);
+  color: var(--nt-gold-ink);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.cna-lead {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+/* a label with a switch or a box beside it; the control goes under it when there's no room */
+.cna-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  min-width: 0;
+  padding: 8px 10px 8px 12px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.cna-row > .cna-text {
+  flex: 1 1 130px;
+}
+
+.cna-row > .mini-seg,
+.cna-box {
+  flex: none;
+  margin-left: auto;
+}
+
+.cna-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cna-text b,
+.cna-text small {
+  display: block;
+  line-height: 1.25;
+}
+
+.cna-text b {
+  font-size: 14.5px;
+  font-weight: 800;
+}
+
+.cna-text small {
+  margin-top: 1px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.cna .mini-seg button {
+  min-height: 42px;
+  padding: 0 15px;
+  font-size: 14px;
+}
+
+/* all games free: first and biggest */
+.cna-row.big {
+  padding: 12px 12px 12px 14px;
+  border-color: rgba(255, 197, 49, 0.5);
+  background: rgba(255, 197, 49, 0.12);
+}
+
+.cna-row.big.on {
+  border-color: rgba(157, 255, 90, 0.55);
+  background: rgba(157, 255, 90, 0.13);
+}
+
+.cna-row.big > .cna-text {
+  flex-basis: 170px;
+}
+
+.cna-row.big b {
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.cna-row.big small {
+  font-size: 12.5px;
+}
+
+.cna-row.big .mini-seg button {
+  min-height: 46px;
+  padding: 0 19px;
+  font-size: 16px;
+}
+
+.cna-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+}
+
+.cna-box svg {
+  flex: none;
+}
+
+/* wide enough for 10,00,000 */
+.cna-box .input {
+  width: 114px;
+  height: 44px;
+  padding: 0 10px;
+  font-size: 16px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.cna .cna-row.bad .input {
+  border-color: #ff7a7a;
+}
+
+.cna-row.bad,
+.cna-game.bad {
+  border-color: rgba(255, 122, 122, 0.6);
+  background: rgba(255, 90, 90, 0.12);
+}
+
+.cna-bad {
+  flex: 1 1 100%;
+  color: #ffc2c2;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+/* a column only where a label and its box fit on one line */
+.cna-nums {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  gap: 8px;
+}
+
+.cna-sum {
+  color: #ffd75e;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.input.cna-search {
+  height: 46px;
+}
+
+/* as many columns as fit, read row by row */
+.cna-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr));
+  align-items: start;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cna-game {
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.cna-game.open:not(.bad) {
+  border-color: rgba(255, 197, 49, 0.6);
+}
+
+.cna-game-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 48px;
+  padding: 5px 7px 5px 4px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  text-align: left;
+}
+
+.cna-place {
+  flex: none;
+  width: 18px;
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.cna-game-btn > .cna-text {
+  flex: 1;
+}
+
+.cna-game-btn > .cn-tag {
+  flex: none;
+}
+
+/* automatic, own price, always free: the full width of the row */
+.cna-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 2px 8px 8px;
+}
+
+.cna-edit > .mini-seg {
+  display: flex;
+}
+
+.cna-edit > .mini-seg button {
+  flex: 1 1 0;
+  padding: 2px 6px;
+  font-size: 13px;
+  line-height: 1.15;
+}
+
+/* Upright's save bar: why it can't save yet, above the buttons */
+.cna-fix {
+  flex-wrap: wrap;
+}

@@ -4,6 +4,8 @@ import { GameArt } from '../../art/GameArt';
 import { cx } from '../../lib/cards';
 import { gameInfo, type CupSettings } from '../../types';
 import { cupShape } from '../engine';
+import { entryOf } from '../entry/amounts';
+import { ENTRY_UI } from '../entry/text';
 import { useServerNow } from '../kit';
 import { Trophy } from '../Trophy';
 import { settingsArt } from '../trophyArt';
@@ -53,6 +55,7 @@ export function CupSummary({ s, className }: { s: CupSettings; className?: strin
           </span>
           {list.length === 1 ? gameInfo(list[0].game).name : `${list.length} games · ${MODE_INFO[s.games.mode].name}`}
         </span>
+        {entryOf(s) > 0 && <span className="ccr-chip">{ENTRY_UI.chip(entryOf(s))}</span>}
         {!!s.startAt && <span className="ccr-chip">⏰ {open ? `Meet at ${whenText(s.startAt, now)}` : `Starts ${whenText(s.startAt, now)}`}</span>}
         <span className="ccr-chip">⏱ {joinText(s.turnUpMin)}</span>
         {(s.bestOf > 1 || s.finalBestOf > 1) && <span className="ccr-chip">🔁 {bestOfText(s)}</span>}

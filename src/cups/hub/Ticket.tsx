@@ -6,9 +6,9 @@ import { reducedMotion } from '../../lib/motion';
 import { gameInfo, type CupMatchView, type CupView, type GameKind } from '../../types';
 import { Countdown, SideAvatars, sideLabel } from '../bits';
 import { prizeSides } from '../engine';
+import { potOf, prizesWith } from '../entry/amounts';
 import { prefetchGame } from '../kit';
 import { Coins } from '../prize/bits';
-import { firstPrize } from '../prize/money';
 import type { CupsSource } from '../source';
 import { gameOf, markSeen, matchName, namesText, othersIn, seriesText, wasSeen, type MeInCup } from './util';
 
@@ -47,7 +47,7 @@ export function Ticket({ cup, m, mine, source, offline }: { cup: CupView; m: Cup
   const score = mine.side ? seriesText(m, [mine.side, ...others]) : null;
   const series = m.bestOf > 1 ? (m.games.length ? `Game ${m.games.length + 1} of ${m.bestOf} · ${score}` : `Best of ${m.bestOf}`) : null;
   // the final says what it's worth
-  const stake = m.phase === 'final' && m.label !== 'Third place' ? firstPrize(prizeSides(cup), cup.settings.teams) : 0;
+  const stake = m.phase === 'final' && m.label !== 'Third place' ? (prizesWith(prizeSides(cup), cup.settings.teams, potOf(cup))[0] ?? 0) : 0;
   const play = async () => {
     setBusy(true);
     const ok = await source.play(cup.id, m.id);

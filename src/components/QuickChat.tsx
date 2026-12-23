@@ -1,6 +1,11 @@
 import { useState } from 'react';
+import { TalkCoins, TalkHead } from '../coins/PriceTag';
+import { COIN_UI } from '../coins/text';
+import { useMyCoins } from '../coins/wallet';
 import { chatOn, useAppSettings } from '../lib/appSettings';
 import { useBack } from '../lib/back';
+import { cx } from '../lib/cards';
+import { cantPay, useTalkCost } from '../lib/talkCost';
 import { chatSetOf, type ChatKind, type RoomView } from '../types';
 import { RoomChatInput, RoomChatList, useRoomChat } from './RoomChat';
 import { useOffline } from '../offline/context';
@@ -15,10 +20,18 @@ export function QuickChat({ onSend, view }: { onSend: (kind: ChatKind, index: nu
   // each game has its own emoji and lines
   const set = chatSetOf(view?.config.game);
   // an admin switched quick chat off: no emoji or quick lines
-  const quickOn = chatOn('quick', useAppSettings());
+  const settings = useAppSettings();
+  const quickOn = chatOn('quick', settings);
   // a watcher while the host muted watchers: read only
   const muted = watcherMuted(view);
   const quick = quickOn && !muted;
+  const typing = !!view && !muted && chatOn('room', settings);
+  // what each kind of message costs me; what I can't pay is dimmed
+  const coins = useMyCoins();
+  const emojiCost = useTalkCost('emoji');
+  const readyCost = useTalkCost('ready');
+  const typedCost = useTalkCost('typed');
+  const costs = [...(typing ? [typedCost] : []), ...(quick ? [emojiCost, readyCost] : [])];
   // one phone, no server: no chat
   const offline = useOffline();
   if (offline) return null;
@@ -36,24 +49,28 @@ export function QuickChat({ onSend, view }: { onSend: (kind: ChatKind, index: nu
       </button>
       {open && (
         <div className="tray-backdrop" onClick={() => setOpen(false)}>
-          <div className={view ? 'chat-tray with-list' : 'chat-tray'} role="dialog" aria-label="Chat" onClick={(e) => e.stopPropagation()}>
+          <div className={cx('chat-tray', view && 'with-list', costs.some((c) => c.price > 0) && 'priced')} role="dialog" aria-label="Chat" onClick={(e) => e.stopPropagation()}>
             <div className="tray-handle" />
+            <TalkCoins coins={coins} costs={costs} />
             {view && <RoomChatList list={list} meId={selfIdOf(view)} />}
-            {view && <RoomChatInput mutedWatcher={muted} />}
+            {typing && <TalkHead cost={typedCost} line={COIN_UI.typed} />}
+            {view && <RoomChatInput mutedWatcher={muted} cost={typedCost} onSent={() => setOpen(false)} />}
             {!quickOn && <p className="muted small quick-chat-off">Quick chat is turned off for now</p>}
+            {quick && <TalkHead cost={emojiCost} line={COIN_UI.emoji} />}
             {quick && (
-              <div className="reaction-row">
+              <div className={cx('reaction-row', cantPay(emojiCost) && 'cn-off')}>
                 {set.reactions.map((emoji, i) => (
-                  <button key={i} className="reaction-btn" aria-label={`React ${emoji}`} onClick={() => send('reaction', i)}>
+                  <button key={i} className="reaction-btn" aria-label={`React ${emoji}`} disabled={cantPay(emojiCost)} onClick={() => send('reaction', i)}>
                     {emoji}
                   </button>
                 ))}
               </div>
             )}
+            {quick && <TalkHead cost={readyCost} line={COIN_UI.ready} />}
             {quick && (
-              <div className="message-pills" data-no-translate>
+              <div className={cx('message-pills', cantPay(readyCost) && 'cn-off')} data-no-translate>
                 {set.messages.map((text, i) => (
-                  <button key={i} className="message-pill" onClick={() => send('message', i)}>
+                  <button key={i} className="message-pill" disabled={cantPay(readyCost)} onClick={() => send('message', i)}>
                     {text}
                   </button>
                 ))}

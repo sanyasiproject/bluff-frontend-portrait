@@ -4,9 +4,12 @@ import { Avatar } from '../../components/Avatar';
 import { ConfirmBox } from '../../components/ConfirmBox';
 import { cx } from '../../lib/cards';
 import type { CupEntrant, CupView } from '../../types';
-import { Countdown, Section } from '../bits';
+import { Countdown, EntryChip, Section } from '../bits';
 import { cupSettingsProblems, cupSideRange, planShape } from '../engine';
 import { CalendarButton } from '../Calendar';
+import { dueOf, entryOf } from '../entry/amounts';
+import { JoinPay } from '../entry/JoinPay';
+import { ENTRY_UI } from '../entry/text';
 import { cupToast, useServerNow } from '../kit';
 import { primeCup } from '../live';
 import { PrizePot } from '../prize/PrizePot';
@@ -144,9 +147,11 @@ function StartsAt({ cup, reason }: { cup: CupView; reason: string | null }) {
 function LobbyCard({ cup, mine, me, source, offline, onLeave }: HubViewProps & { onLeave: () => void }) {
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState(() => devOpen('start'));
+  const [asking, setAsking] = useState(() => devOpen('pay'));
   const st = startState(cup);
   const host = cup.entrants.find((e) => e.id === cup.hostId);
   const visitor = !mine.member;
+  const due = dueOf(cup, me?.id);
   const start = async () => {
     setConfirm(false);
     setBusy(true);
@@ -162,7 +167,7 @@ function LobbyCard({ cup, mine, me, source, offline, onLeave }: HubViewProps & {
     if (!me) return cupToast('Log in to play cups');
     setBusy(true);
     try {
-      primeCup(source, await source.join(cup.code));
+      primeCup(source, await source.join(cup.code, due));
       cupToast(`You're in ${cup.settings.name}!`);
     } catch (err) {
       cupToast(err instanceof Error ? err.message : 'Could not join the cup');
@@ -179,7 +184,10 @@ function LobbyCard({ cup, mine, me, source, offline, onLeave }: HubViewProps & {
       <div className="cup-lobby-top">
         <Trophy {...cupArt(cup)} size={64} glow shine={!st.reason} />
         <div className="cup-lobby-text">
-          <FormatChip settings={cup.settings} />
+          <span className="cjp-tags">
+            <FormatChip settings={cup.settings} />
+            <EntryChip entry={cup.settings.entry} />
+          </span>
           <h3>{title}</h3>
           <p>{line}</p>
         </div>
@@ -189,8 +197,8 @@ function LobbyCard({ cup, mine, me, source, offline, onLeave }: HubViewProps & {
         st.full ? (
           <p className="cup-lobby-note">👀 You can watch it here once it starts</p>
         ) : (
-          <button type="button" className="btn primary block shine cup-go-btn" disabled={busy || offline} onClick={() => void join()}>
-            🏆 Join this cup
+          <button type="button" className="btn primary block shine cup-go-btn" disabled={busy || offline} onClick={() => (me && due ? setAsking(true) : void join())}>
+            {due ? ENTRY_UI.joinFor(due) : '🏆 Join this cup'}
           </button>
         )
       ) : mine.host ? (
@@ -224,6 +232,7 @@ function LobbyCard({ cup, mine, me, source, offline, onLeave }: HubViewProps & {
           onConfirm={() => void start()}
         />
       )}
+      {asking && visitor && !st.full && due > 0 && <JoinPay name={cup.settings.name} price={due} onPay={join} onClose={() => setAsking(false)} />}
     </section>
   );
 }
@@ -280,7 +289,7 @@ export function Lobby(props: HubViewProps & { onEdit: (cup: CupView) => void }) 
       {removing && (
         <ConfirmBox
           title={`Take ${removing.name} out of the cup?`}
-          body="They can join again with the code."
+          body={`They can join again with the code.${removing.paid ? ` ${ENTRY_UI.removeBack(entryOf(cup.settings))}` : ''}`}
           action="Remove"
           onCancel={() => setRemoving(null)}
           onConfirm={() => {

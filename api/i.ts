@@ -122,6 +122,12 @@ export interface LinkCard {
 /** 1st prizes a cup can give, each with its own picture /og/cup-<coins>.jpg (a test keeps them in step with CUP_PRIZE_FIRST) */
 export const CUP_TOPS: readonly number[] = [17_000, 20_000, 24_000, 30_000, 39_000, 50_000, 63_000, 78_000, 95_000, 115_000, 140_000, 170_000, 205_000, 250_000];
 
+/** entries a host picks with one tap, each with its own picture /og/cup-entry-<coins>.jpg; any other gets /og/cup-entry.jpg, which names no amount */
+export const CUP_ENTRIES: readonly number[] = [100, 500, 1_000, 5_000];
+
+/** the smallest and the biggest entry a cup can have, and the most people who pay it (a test keeps them in step with CUPS and COIN_RULES_MAX) */
+export const ENTRY_LIMITS = { min: 10, max: 1_000_000, people: 16 } as const;
+
 const coins = (n: number): string => n.toLocaleString('en-IN');
 
 /** /i/<kind>/<code>, or the rewrite's ?kind=&code= */
@@ -137,19 +143,26 @@ export const cleanCupName = (raw: string | null | undefined): string | null =>
 /** a username as accounts have them, else null */
 export const cleanUser = (raw: string | null | undefined): string | null => (raw && /^[a-z0-9_]{3,20}$/.test(raw) ? raw : null);
 
-/** a cup's card: who invites, its name, game and the most 1st place can win. All of it comes from the link, so a sleeping server never matters */
+/** a whole number of coins within these limits, else null */
+const amountOf = (raw: string | null, min: number, max: number): number | null => (raw && /^\d{1,9}$/.test(raw) && Number(raw) >= min && Number(raw) <= max ? Number(raw) : null);
+
+/** a cup's card: who invites, its name, game, entry and the most 1st place can win. All of it comes from the link, so a sleeping server never matters */
 function cupCard(u: URL, code: string, origin: string, gameName: (kind: string) => string | null): LinkCard {
   const by = cleanName(u.searchParams.get('by'));
   const user = cleanUser(u.searchParams.get('u'));
   const name = cleanCupName(u.searchParams.get('n'));
   const kind = (u.searchParams.get('g') ?? '').toLowerCase();
   const game = gameName(kind);
-  const top = CUP_TOPS.find((t) => String(t) === u.searchParams.get('p')) ?? null;
+  const entry = amountOf(u.searchParams.get('e'), ENTRY_LIMITS.min, ENTRY_LIMITS.max);
+  // the entries go to the winners too, so with one the top can be any amount
+  const prize = u.searchParams.get('p');
+  const top = entry ? amountOf(prize, entry, CUP_TOPS[CUP_TOPS.length - 1] + entry * ENTRY_LIMITS.people) : (CUP_TOPS.find((t) => String(t) === prize) ?? null);
   // the cup's own facts go on to the app and stay in og:url (some apps read the page again from there)
   const facts = new URLSearchParams();
   if (name) facts.set('n', name);
   if (game) facts.set('g', kind);
   if (top) facts.set('p', String(top));
+  if (entry) facts.set('e', String(entry));
   const go = new URLSearchParams({ cup: code });
   if (by) go.set('by', by);
   if (user) go.set('u', user);
@@ -159,8 +172,8 @@ function cupCard(u: URL, code: string, origin: string, gameName: (kind: string) 
   const query = facts.toString();
   return {
     title: `🏆 ${by ? `${by} invited you to ${what}` : `You're invited to ${what}`} · Game Baithak`,
-    description: `${win} Free entry. Tap to join, no download. Code ${code}.`,
-    image: `${origin}/og/${top ? `cup-${top}` : 'cup'}.jpg`,
+    description: `${win} ${entry ? `Entry ${coins(entry)} coins` : 'Free entry'}. Tap to join, no download. Code ${code}.`,
+    image: `${origin}/og/${entry ? `cup-entry${CUP_ENTRIES.includes(entry) ? `-${entry}` : ''}` : top ? `cup-${top}` : 'cup'}.jpg`,
     url: `${origin}/i/cup/${code}${query ? `?${query}` : ''}`,
     go: `/?${go.toString()}`,
     opening: name ?? 'the cup',

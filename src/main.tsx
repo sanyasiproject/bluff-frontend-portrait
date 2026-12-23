@@ -39,6 +39,7 @@ import './styles/night-pages.css';
 import './styles/polish6.css';
 import './styles/offline-home.css';
 import './styles/private-rooms.css';
+import './styles/priced-play.css';
 
 for (const type of ['click', 'touchend'] as const) {
   window.addEventListener(type, unlockSpeech, { once: true, capture: true });

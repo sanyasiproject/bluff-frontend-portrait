@@ -1,0 +1,96 @@
+/* prices on this app's play screens: Home's big card, the lobby, the chat tray, the pile and chess's end card (the pieces both apps share are in coin-prices.css) */
+
+/* the big Home card: what a game costs, beside the player count */
+.nt-feature-price {
+  color: #ffd75e;
+}
+
+.nt-feature-price.is-free {
+  color: #c8ff9d;
+}
+
+/* the lobby's small tiles style every line of theirs; the tag on the picture keeps its own look */
+.game-art-thumb > .cn-tag {
+  color: #4a2c00;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.game-art-thumb > .cn-tag.is-free {
+  color: #b9ff8f;
+}
+
+/* "No stake" in a chip made for "50" */
+.stake-chip.none {
+  padding: 0 4px;
+  font-size: 13px;
+  line-height: 1.15;
+}
+
+/* a button that names its price: two even lines on a narrow phone */
+.btn.priced {
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.gb-suggest.priced {
+  padding: 0 8px;
+}
+
+.gb-poor {
+  margin: 0;
+  text-align: center;
+}
+
+/* the chat tray: each price close over its own row; on a very short screen the whole tray scrolls */
+.chat-tray.priced {
+  gap: 12px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.chat-tray.priced .cn-talk {
+  margin-bottom: -7px;
+}
+
+.chat-tray.priced .message-pills {
+  min-height: 84px;
+}
+
+/* the whole box is dimmed already, so its button isn't dimmed twice */
+.room-chat-form.cn-off .btn:disabled {
+  opacity: 1;
+}
+
+/* the pile's five emoji, and under them what one costs or why I can't send it */
+.pile-tray.priced {
+  flex-wrap: wrap;
+  justify-content: center;
+  width: 238px;
+  border-radius: 26px;
+}
+
+.pile-price {
+  flex: 1 1 100%;
+  padding: 0 8px 4px;
+  color: #ffd75e;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.pile-price.warn {
+  color: #ffc2c2;
+}
+
+/* chess: Play again with its price takes a row of its own, on top */
+.ch-end-actions .priced {
+  grid-column: 1 / -1;
+  order: -1;
+}
+
+.ch-end-actions .priced:first-child ~ .btn {
+  grid-column: 1 / -1;
+}

@@ -6,6 +6,8 @@ import { CUP_FINISH_PRIZE, CUPS, type CupSettings } from '../types';
 import { MODE_INFO, joinText, roundsText, styleOf } from './create/presets';
 import { StyleArt } from './create/StyleArt';
 import { StyleFlow } from './create/StyleStep';
+import { entryOf, topWith } from './entry/amounts';
+import { ENTRY_UI } from './entry/text';
 import { CupModal } from './kit';
 import { Coin } from './prize/Coin';
 import { TOP_PRIZE, topOf } from './prize/money';
@@ -108,7 +110,9 @@ function stepsOf(s: CupSettings): Line[] {
 /** the rules worth knowing besides the steps */
 function goodToKnow(s: CupSettings): Line[] {
   const out: Line[] = [{ icon: '⏱', text: s.turnUpMin > 0 ? `${joinText(s.turnUpMin)} a ready match` : 'No time limit to join a match' }];
-  out.push({ icon: <Coin size={15} />, text: `Free entry. 1st wins up to ${formatCoins(topOf(s))} coins` });
+  const entry = entryOf(s);
+  out.push({ icon: <Coin size={15} />, text: entry > 0 ? ENTRY_UI.how(entry, topWith(s)) : `Free entry. 1st wins up to ${formatCoins(topOf(s))} coins` });
+  if (entry > 0) out.push({ icon: '↩️', text: s.format === 'open' ? ENTRY_UI.ruleLeaveOpen : ENTRY_UI.ruleLeave });
   if (s.format === 'open') {
     out.push({ icon: '🎁', text: `Play ${CUPS.openMin} games to win coins. Everyone else who does gets ${formatCoins(CUP_FINISH_PRIZE)}` });
     out.push({ icon: '🤝', text: 'Same points: more wins goes first' });

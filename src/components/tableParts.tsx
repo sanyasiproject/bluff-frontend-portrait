@@ -1,4 +1,5 @@
 import { useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { COIN_UI } from '../coins/text';
 import { api } from '../lib/api';
 import { cx, placeLabel, rankPlural } from '../lib/cards';
 import { formatCoins } from '../lib/coins';
@@ -11,6 +12,7 @@ import { Avatar } from './Avatar';
 import { LevelBadge } from './LevelBadge';
 import { LiveMark } from './LiveVoice';
 import { MuteButton, MuteMark } from './MuteButton';
+import { SeatBubble } from './SeatBubble';
 import { Backdrop } from './Overlays';
 import { GiftRow, ThrowRow } from './PlayerActions';
 import { HowToPlay } from './HowToPlay';
@@ -18,6 +20,7 @@ import { SeatRank } from './Ranked';
 import { RoomVoteContext, VoteRemoveButton } from './RemoveVote';
 import { WatchTalkMenuRow } from './WatchTalk';
 import { TapPlaceRow } from './TapPlaceRow';
+import { useTalkCost } from '../lib/talkCost';
 import { watcherMuted } from '../lib/watchTalk';
 import { pairTagOf, seatVoiceOf, watchersOnly } from '../lib/seats';
 import '../styles/pairs.css';
@@ -102,11 +105,7 @@ export function Seat({ player, turn, passed, viewing, action, bubble, onClick, l
       </span>
       {action && <span className="seat-action">{action}</span>}
       {tag}
-      {bubble && (
-        <span key={bubble.key} className="seat-bubble" data-no-translate>
-          {bubble.text}
-        </span>
-      )}
+      {bubble && <SeatBubble key={bubble.key} bubble={bubble} />}
     </>
   );
   return onClick ? (
@@ -139,6 +138,7 @@ export function SeatSheet({ player, auth, onThrow, onClose }: { player: PublicPl
   const offline = useOffline();
   // a watcher while the host muted watchers: no throws
   const muted = watcherMuted(useContext(RoomVoteContext)?.view);
+  const throwCost = useTalkCost('emoji');
   useEffect(() => {
     if (!auth.user || !player.username) return;
     api<FriendsResponse>('/friends', { token: auth.token })
@@ -154,6 +154,7 @@ export function SeatSheet({ player, auth, onThrow, onClose }: { player: PublicPl
       {offline && <p className="muted small">📴 Offline game on this phone</p>}
       {!offline && !muted && (
         <ThrowRow
+          cost={throwCost}
           onThrow={(i) => {
             onThrow(i);
             // close so the flight is visible
@@ -222,7 +223,11 @@ export function GameMenu({
           ? `Crazy 7 · ${c.handSize} cards each · up to ${c.maxPicks} pick${c.maxPicks > 1 ? 's' : ''}${c.stack7 ? ' · 7s stack' : ''}`
           : `${c.bluffRule === 'one' ? 'Pick one card' : 'Show all cards'}${view.kismat ? ` · 🍀 ${rankPlural(view.kismat)} wild` : c.kismat ? ' · 🍀 Kismat card' : ''}${c.seedhi ? ' · 🪜 Seedhi' : ''}`}{' '}
         ·{' '}
-        {c.stake > 0 ? `🪙 ${formatCoins(c.stake)} each` : 'Free game'}
+        {view.fee
+          ? [COIN_UI.gamePrice(view.fee), c.stake > 0 && COIN_UI.stakeEach(c.stake)].filter(Boolean).join(' · ')
+          : c.stake > 0
+            ? `🪙 ${formatCoins(c.stake)} each`
+            : 'Free game'}
         {!!view.sides?.length && ' · 👥 2 per side'}
         {watching > 0 && ` · 👀 ${watching} watching`}
       </p>

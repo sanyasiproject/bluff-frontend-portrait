@@ -4,6 +4,7 @@ import { GameArt } from '../art/GameArt';
 import { Avatar } from '../components/Avatar';
 import { cx } from '../lib/cards';
 import { gameInfo, type CupEntrant, type CupTeamView, type CupView, type GameKind } from '../types';
+import { ENTRY_UI } from './entry/text';
 import { useCupOnline, useServerNow } from './kit';
 
 /** what a side needs to be named and drawn */
@@ -141,6 +142,11 @@ export function StatusPill({ status, text, className }: { status: CupPillKind; t
       {text ?? PILL_TEXT[status]}
     </span>
   );
+}
+
+/** "Entry 🪙 500" on a cup that costs coins to join (a free one: nothing) */
+export function EntryChip({ entry, className }: { entry: number | undefined; className?: string }) {
+  return entry ? <span className={cx('cjp-chip', className)}>{ENTRY_UI.chip(entry)}</span> : null;
 }
 
 /** m:ss (or h:mm:ss) left */

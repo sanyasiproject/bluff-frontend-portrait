@@ -97,6 +97,7 @@ export const D: Dict = {
 };
 
 export const P: Pattern[] = [
+  [/^🎯 (\d+) games? today ·$/, '🎯 आज $1 गेम ·'],
   [/^(1st|2nd|3rd|4th|5th) · Winner$/, (m) => `${ORD[m[1]]} · विजेता`],
   [/^Lost · (\d+) left$/, 'हारे · $1 बचे'],
   [/^(1st|2nd|3rd|4th|5th) · (\d+) value$/, (m) => `${ORD[m[1]]} · वैल्यू ${m[2]}`],

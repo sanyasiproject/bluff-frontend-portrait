@@ -15,11 +15,13 @@ import { CUP_FINISH_PRIZE, FRIEND_REWARD, type CupCard } from '../types';
 import type { Auth } from '../useAuth';
 import { Countdown, GameBadge } from './bits';
 import { canJoinCard, FORMAT_CHIP, openText, startText, whoText } from './cardText';
+import { entryOf, topWith } from './entry/amounts';
+import { ENTRY_UI } from './entry/text';
 import { useServerNow } from './kit';
 import { askJoin, closeCups, holdCup, useCupNav } from './nav';
 import { Coins } from './prize/bits';
 import { Coin } from './prize/Coin';
-import { cardPrize, firstPrize } from './prize/money';
+import { cardPrize } from './prize/money';
 import type { CupsSource } from './source';
 import { Trophy } from './Trophy';
 import { linkArt } from './trophyArt';
@@ -90,9 +92,13 @@ export function CupLanding({ source, auth }: { source: CupsSource; auth: Auth })
     setSheet(mode);
   };
   const games = card?.games ?? (nav.hint?.game ? [nav.hint.game] : []);
+  // coins to come in (0: free); the account comes first, then the cup's page asks before it takes them
+  const entry = card ? entryOf(card) : (nav.hint?.entry ?? 0);
+  // a typed code says nothing about the cup until the server answers
+  const known = !!card || !!nav.hint;
   const has = card ? cardPrize(card) : null;
   // the most 1st place can win; once a cup without late joining is on, just what it gives
-  const top = card ? (has === null ? null : join || card.format === 'open' ? firstPrize(card.maxSides, card.teams) : has) : (nav.hint?.top ?? null);
+  const top = card ? (has === null ? null : join || card.format === 'open' ? topWith(card) : has) : (nav.hint?.top ?? null);
   const grows = !!has && !!top && has < top;
   const over = card?.status === 'done' || card?.status === 'ended';
   const who = card && whoText(card);
@@ -147,7 +153,7 @@ export function CupLanding({ source, auth }: { source: CupsSource; auth: Auth })
                   {card?.teams && <span className="cl-tag">👥 Teams of 2</span>}
                 </p>
               )}
-              <ul className={cx('cl-facts', !card && 'is-free')}>
+              <ul className={cx('cl-facts', entry ? 'has-entry' : !card && 'is-free')}>
                 {card && who && (
                   <li>
                     <span className="cl-faces" aria-hidden>
@@ -164,14 +170,14 @@ export function CupLanding({ source, auth }: { source: CupsSource; auth: Auth })
                     {soon && <Countdown to={soon} className="cl-count" />}
                   </li>
                 )}
-                {join && (
-                  <li className="cl-free">
+                {join && known && (
+                  <li className={entry ? undefined : 'cl-free'}>
                     <i aria-hidden>🎟️</i>
-                    <span>Free entry</span>
+                    <span>{entry ? ENTRY_UI.forWinners(entry) : 'Free entry'}</span>
                   </li>
                 )}
                 {join && card && !!top && card.maxSides > 3 && (
-                  <li>
+                  <li className="cl-finish">
                     <i aria-hidden>
                       <Coin size={20} />
                     </i>
@@ -192,8 +198,8 @@ export function CupLanding({ source, auth }: { source: CupsSource; auth: Auth })
               )}
             </section>
             <section className="cl-actions">
-              <button type="button" className={cx('btn primary block cl-join', join && 'shine')} onClick={() => open('register')}>
-                {join ? 'Join free' : 'Sign up free'}
+              <button type="button" className={cx('btn primary block cl-join', join && 'shine', join && !!entry && 'is-paid')} onClick={() => open('register')}>
+                {join ? (entry ? ENTRY_UI.joinFor(entry) : known ? 'Join free' : 'Join the cup') : 'Sign up free'}
               </button>
               <button type="button" className="btn ghost block cl-login" onClick={() => open('login')}>
                 I have an account

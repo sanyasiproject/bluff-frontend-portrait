@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { ConfirmBox } from '../../components/ConfirmBox';
 import { cx } from '../../lib/cards';
 import type { CupView } from '../../types';
+import { entryOf, entryOnLeave } from '../entry/amounts';
+import { ENTRY_UI } from '../entry/text';
 import { HowItWorks } from '../HowItWorks';
 import { inviteOf } from '../invite';
 import { cupToast, serverNow, shareCup } from '../kit';
@@ -24,8 +26,14 @@ export function CodeChip({ cup }: { cup: CupView }) {
   );
 }
 
-/** what leaving does, in one or two plain lines */
+/** what leaving does, in one or two plain lines, and where my entry goes */
 export function leaveText(cup: CupView, mine: MeInCup): string {
+  const entry = entryOnLeave(cup, mine.id);
+  const coins = entry ? ` ${entry === 'back' ? ENTRY_UI.leaveBack(entryOf(cup.settings)) : ENTRY_UI.leaveStays(entryOf(cup.settings))}` : '';
+  return `${leaveWhat(cup, mine)}${coins}`;
+}
+
+function leaveWhat(cup: CupView, mine: MeInCup): string {
   const others = cup.entrants.filter((e) => !e.left && e.id !== mine.id).sort((a, b) => a.joinedAt - b.joinedAt);
   if (cup.status === 'lobby') {
     if (mine.host) return others.length ? `${others[0].name} becomes the host. You can join again with the code.` : 'Nobody else is here, so the cup ends.';
@@ -129,7 +137,7 @@ export function HubDialogs({ cup, mine, source, dialog, onClose, onLeft }: { cup
     return (
       <ConfirmBox
         title="End the cup for everyone?"
-        body="Nobody wins it. Games now on won't count. Results so far stay."
+        body={`Nobody wins it. Games now on won't count. Results so far stay.${entryOf(cup.settings) ? ` ${ENTRY_UI.endBack(entryOf(cup.settings))}` : ''}`}
         action="End cup"
         cancel="Keep playing"
         onCancel={onClose}

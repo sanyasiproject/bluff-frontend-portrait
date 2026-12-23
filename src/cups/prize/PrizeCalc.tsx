@@ -4,34 +4,50 @@ import { cx } from '../../lib/cards';
 import { compactCoins, formatCoins } from '../../lib/coins';
 import { CUP_FINISH_DAILY, CUP_FINISH_PRIZE, CUP_PRIZE_DAILY, CUP_PRIZE_MIN } from '../../types';
 import { Seg, Stepper } from '../bits';
-import { CupModal } from '../kit';
-import { Coins, PrizeMedals } from './bits';
+import { potFor, prizesWith } from '../entry/amounts';
+import { ENTRY_UI } from '../entry/text';
+import { CupModal, useCupEntryMax } from '../kit';
+import { Coins, FromEntries, PrizeMedals } from './bits';
 import { CoinPile } from './Coin';
-import { cupPrizes, firstPrize, pileLevel, prizeRange, TOP_PRIZE } from './money';
+import { pileLevel, prizeRange } from './money';
 
-const RULES = [
-  'Free entry: coins are only added, never taken',
+/** entry: what each player of this cup pays (0: free); undefined: any cup, and some can have an entry (paidCups) */
+const rulesOf = (entry: number | undefined, open: boolean, paidCups: boolean): string[] => [
+  entry ? ENTRY_UI.rulePays(entry) : entry === undefined && paidCups ? ENTRY_UI.ruleBoth : 'Free entry: coins are only added, never taken',
   `Everyone else who plays to the end gets ${formatCoins(CUP_FINISH_PRIZE)} coins, up to ${CUP_FINISH_DAILY} times a day`,
   'Players count once they finish a game. No-shows lower the prize',
   'Players who share a place split its prize. Partners split theirs',
-  `You can win ${CUP_PRIZE_DAILY} cup prizes a day`,
-  'A cup that ends early gives no coins',
+  entry ? ENTRY_UI.ruleDay(CUP_PRIZE_DAILY) : `You can win ${CUP_PRIZE_DAILY} cup prizes a day`,
+  ...(entry ? [open ? ENTRY_UI.ruleLeaveOpen : ENTRY_UI.ruleLeave] : []),
+  entry ? ENTRY_UI.ruleEnds : 'A cup that ends early gives no coins',
+  entry ? ENTRY_UI.ruleSmall(CUP_PRIZE_MIN) : `At least ${CUP_PRIZE_MIN} people must play`,
 ];
 
-export function PrizeCalc({ teams: startTeams = false, sides, now, onClose }: {
+export function PrizeCalc({ teams: startTeams = false, sides, now, entry, pot, open = false, onClose }: {
   teams?: boolean;
   /** sides picked at first */
   sides?: number;
   /** sides in this cup right now, marked on the bars */
   now?: number;
+  /** coins each player of this cup pays (0: free); missing: not about one cup */
+  entry?: number;
+  /** the entries already in this cup's pot */
+  pot?: number;
+  /** an open cup: an entry comes back until its player's first game */
+  open?: boolean;
   onClose: () => void;
 }) {
   const [teams, setTeams] = useState(startTeams);
   const [picked, setPicked] = useState(sides ?? 8);
+  const paidCups = useCupEntryMax() > 0;
   const { min, max } = prizeRange(teams);
   const n = Math.min(max, Math.max(min, picked));
-  const prizes = cupPrizes(n, teams);
-  const more = n < max ? firstPrize(n + 1, teams) - prizes[0] : 0;
+  // entry × people, and never less than what this cup already has
+  const potAt = (k: number) => Math.max(potFor(k, { teams, entry }), teams === startTeams && k >= (now ?? Infinity) ? (pot ?? 0) : 0);
+  const firstAt = (k: number) => prizesWith(k, teams, potAt(k))[0];
+  const prizes = prizesWith(n, teams, potAt(n));
+  const top = firstAt(max);
+  const more = n < max ? firstAt(n + 1) - prizes[0] : 0;
   const noun = teams ? 'teams' : 'players';
   const switchTo = (t: boolean) => {
     setTeams(t);
@@ -70,9 +86,10 @@ export function PrizeCalc({ teams: startTeams = false, sides, now, onClose }: {
           </section>
           <section className="cpz-calc-show">
             <PrizeMedals prizes={prizes} teams={teams} />
+            <FromEntries pot={potAt(n)} />
             <div className="cpz-bars" role="group" aria-label={teams ? '1st prize by number of teams' : '1st prize by number of players'}>
               {Array.from({ length: max - min + 1 }, (_, i) => min + i).map((k) => {
-                const first = firstPrize(k, teams);
+                const first = firstAt(k);
                 return (
                   <button
                     key={k}
@@ -80,7 +97,7 @@ export function PrizeCalc({ teams: startTeams = false, sides, now, onClose }: {
                     className={cx('cpz-bar', k === n && 'on', k < n && 'under', k === now && 'now')}
                     aria-pressed={k === n}
                     aria-label={`${k} ${noun}: ${formatCoins(first)}`}
-                    style={{ '--h': `${Math.max(7, (first / TOP_PRIZE) * 100)}%` } as CSSProperties}
+                    style={{ '--h': `${Math.max(7, Math.min(100, (first / top) * 100))}%` } as CSSProperties}
                     onClick={() => setPicked(k)}
                   >
                     <i aria-hidden>{k === n && <em data-no-translate>{compactCoins(first)}</em>}</i>
@@ -89,14 +106,13 @@ export function PrizeCalc({ teams: startTeams = false, sides, now, onClose }: {
                 );
               })}
             </div>
-            <p className="cpz-calc-next">{more > 0 ? (teams ? `One more team adds ${formatCoins(more)} to 1st` : `One more player adds ${formatCoins(more)} to 1st`) : 'The biggest cup, the biggest prize!'}</p>
+            <p className="cpz-calc-next">{more > 0 ? (teams ? `One more team adds ${formatCoins(more)} to 1st` : `One more player adds ${formatCoins(more)} to 1st`) : n < max ? '' : 'The biggest cup, the biggest prize!'}</p>
           </section>
         </div>
         <ul className="cpz-rules" aria-label="Good to know">
-          {RULES.map((r) => (
+          {rulesOf(entry, open, paidCups).map((r) => (
             <li key={r}>{r}</li>
           ))}
-          <li>{`At least ${CUP_PRIZE_MIN} people must play`}</li>
         </ul>
       </div>
     </CupModal>

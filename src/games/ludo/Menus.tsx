@@ -82,10 +82,11 @@ export function LudoMenus({ view, actions, panel, setPanel, sound, onToggleSound
       {kick && (
         <Backdrop center onClose={() => setKick(null)}>
           <div className="confirm-box">
-            <h3>Remove {kick.name}?</h3>
+            <h3>{`Remove ${kick.name}?`}</h3>
             <p className="muted">
               {playing && view.players.some((p) => p.id === kick.id)
-                ? `${leaveLine(view.config.game, 'they')} and they won't pay or win coins. With only one player left the game stops.`
+                ? // a game's price is paid already, so nothing is said about coins
+                  `${leaveLine(view.config.game, 'they')}${view.fee ? '' : " and they won't pay or win coins"}. With only one player left the game stops.`
                 : 'They leave the room.'}
             </p>
             <div className="confirm-actions">

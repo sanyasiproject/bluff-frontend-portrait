@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
+import { AdminCoinPrices } from '../coins/AdminCoinPrices';
+import { addCoinsDiff, ADMIN_COINS, coinDraftOf, coinsReady } from '../coins/adminPrices';
 import { api, errorText } from '../lib/api';
+import { useAppSettings } from '../lib/appSettings';
 import { timeAgo } from '../lib/dates';
 import { GAME_CATALOG, type AdminAuditEntry, type AdminSettingsResponse, type AppMaintenance, type AppSettings, type GameKind, type GameSwitch, type SettingsPatch } from '../types';
 import type { Auth } from '../useAuth';
@@ -11,7 +14,7 @@ import { ConfirmBox } from './ConfirmBox';
 /** saves a patch of the remote switches; the answer is the whole saved state */
 export const saveSwitches = (token: string | null, patch: SettingsPatch) => api<AdminSettingsResponse>('/admin/settings', { method: 'PUT', body: patch, token });
 
-/** admin ⚙️ Switches: per game on/off, hidden, NEW and option defaults; the Home banner; maintenance; one Save with a confirm */
+/** admin ⚙️ Switches: per game on/off, hidden, NEW and option defaults; the Home banner; maintenance; coin prices; one Save with a confirm */
 export function AdminSwitches({ auth }: { auth: Auth }) {
   const [saved, setSaved] = useState<AppSettings | null>(null);
   const [audit, setAudit] = useState<AdminAuditEntry[]>([]);
@@ -20,11 +23,14 @@ export function AdminSwitches({ auth }: { auth: Auth }) {
   const [maint, setMaint] = useState<AppMaintenance>({ on: false });
   const [chat, setChat] = useState(chatOf(null));
   const [words, setWords] = useState('');
+  const [coins, setCoins] = useState(coinDraftOf(null));
   const [open, setOpen] = useState<GameKind | null>(null);
   const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [note, setNote] = useState('');
+  // games by plays, for the live price list
+  const popular = useAppSettings()?.popular;
 
   const take = useCallback((r: AdminSettingsResponse) => {
     setSaved(r.settings);
@@ -34,6 +40,7 @@ export function AdminSwitches({ auth }: { auth: Auth }) {
     setMaint(r.settings.maintenance ?? { on: false });
     setChat(chatOf(r.settings));
     setWords(blockedText(r.settings));
+    setCoins(coinDraftOf(r.settings));
   }, []);
 
   const load = useCallback(() => {
@@ -50,7 +57,9 @@ export function AdminSwitches({ auth }: { auth: Auth }) {
   const { patch, lines } = diffSwitches(saved, games, banner, maint);
   addChatDiff(saved, chat, patch, lines);
   addBlockedDiff(saved, words, patch, lines);
+  addCoinsDiff(saved, coins, patch, lines);
   const dirty = lines.length > 0;
+  const coinsOk = coinsReady(coins);
 
   const save = async () => {
     setAsking(false);
@@ -72,6 +81,7 @@ export function AdminSwitches({ auth }: { auth: Auth }) {
     setMaint(saved.maintenance);
     setChat(chatOf(saved));
     setWords(blockedText(saved));
+    setCoins(coinDraftOf(saved));
     setNote('');
   };
 
@@ -80,6 +90,7 @@ export function AdminSwitches({ auth }: { auth: Auth }) {
       <MaintenanceEditor m={maint} onChange={setMaint} />
       <BannerEditor d={banner} onChange={setBanner} />
       <ChatEditor chat={chat} onChange={setChat} />
+      {coins && <AdminCoinPrices className="as-panel" saved={saved} draft={coins} games={games} popular={popular} onChange={setCoins} />}
       <BlockedWordsEditor text={words} onChange={setWords} />
 
       <section className="panel as-panel">
@@ -116,11 +127,12 @@ export function AdminSwitches({ auth }: { auth: Auth }) {
       {note && !dirty && <p className="form-ok small">{note}</p>}
 
       {dirty && !open && !asking && (
-        <div className="sw-savebar">
+        <div className={coinsOk ? 'sw-savebar' : 'sw-savebar cna-fix'}>
+          {!coinsOk && <p className="cna-bad">{ADMIN_COINS.fix}</p>}
           <button type="button" className="btn ghost" disabled={busy} onClick={reset}>
             Undo
           </button>
-          <button type="button" className="btn primary grow" disabled={busy} onClick={() => setAsking(true)}>
+          <button type="button" className="btn primary grow" disabled={busy || !coinsOk} onClick={() => setAsking(true)}>
             {lines.length === 1 ? 'Save 1 change' : `Save ${lines.length} changes`}
           </button>
         </div>

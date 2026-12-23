@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
 import { GameArt } from '../art/GameArt';
+import { PriceTag } from '../coins/PriceTag';
+import { COIN_UI, tagCoins } from '../coins/text';
 import { chatOn, gameListed, isNewGame, useAppSettings } from '../lib/appSettings';
 import { cx } from '../lib/cards';
 import { getLang } from '../lib/i18n/lang';
 import { tr } from '../lib/i18n/translate';
 import { sayInRoom } from '../lib/roomChat';
+import { cantPay, useTalkCost } from '../lib/talkCost';
 import { watcherMuted } from '../lib/watchTalk';
 import { GAME_CATALOG, isPlugged, type GameInfo, type GameKind, type RoomView } from '../types';
 import '../styles/game-browse.css';
@@ -37,6 +40,9 @@ export function GameBrowse({ view }: { view: RoomView }) {
   const current: GameKind = isPlugged(game) || game === 'crazy7' || game === 'rang' ? game : 'bluff';
   // the same rule as the room chat box: admin switch on, and watchers only while the host lets them talk
   const canSuggest = chatOn('room', settings) && !watcherMuted(view);
+  // a suggestion is a line of my own in the room chat, so it costs the same
+  const cost = useTalkCost('typed');
+  const poor = cantPay(cost);
   useEffect(() => {
     if (!note) return;
     const t = window.setTimeout(() => setNote(null), 2600);
@@ -90,15 +96,17 @@ export function GameBrowse({ view }: { view: RoomView }) {
                 <span className="game-art-thumb">
                   <GameArt kind={g.kind} />
                   {isNewGame(g, settings) && <span className="nt-badge new gb-new">New</span>}
+                  <PriceTag s={settings} kind={g.kind} className="cn-on-art" />
                 </span>
                 <b>{g.name}</b>
                 <span>{GAME_DESC[g.kind] ?? g.tagline}</span>
               </button>
               {picked && canSuggest && (
-                <button type="button" className="btn primary small gb-suggest" disabled={busy} onClick={() => void suggest(g)}>
-                  💬 Suggest
+                <button type="button" className={cx('btn primary small gb-suggest', cost.price > 0 && 'priced', poor && 'cn-off')} disabled={busy || poor} onClick={() => void suggest(g)}>
+                  {cost.price > 0 ? `💬 Suggest · 🪙 ${tagCoins(cost.price)}` : '💬 Suggest'}
                 </button>
               )}
+              {picked && canSuggest && poor && <p className="muted small gb-poor">{cost.login ? COIN_UI.talkLogin : COIN_UI.talkNeed(cost.price)}</p>}
             </div>
           );
         })}

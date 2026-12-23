@@ -303,6 +303,12 @@
   font-size: 20px;
 }
 
+/* "Join for 🪙 10,000": longer than "Join free" */
+.cl-actions .cl-join.is-paid {
+  padding-inline: 8px;
+  line-height: 1.15;
+}
+
 .cl-actions .cl-login {
   min-height: 44px;
 }
@@ -370,7 +376,8 @@
     font-size: 13px;
   }
   .cl-facts .cl-free,
-  .cl-facts.is-free {
+  .cl-facts.is-free,
+  .cl-facts.has-entry .cl-finish {
     display: none;
   }
   .cl-body:not(.is-missing) .cl-actions {
@@ -381,6 +388,9 @@
   .cl-actions .cl-join {
     min-height: 50px;
     font-size: 18px;
+  }
+  .cl-actions .cl-join.is-paid {
+    font-size: 16.5px;
   }
   .cl-actions .cl-login {
     min-height: 50px;
@@ -492,7 +502,8 @@
     padding: 2px 0;
   }
   .cl-facts .cl-free,
-  .cl-facts.is-free {
+  .cl-facts.is-free,
+  .cl-facts.has-entry .cl-finish {
     display: none;
   }
 }
@@ -531,6 +542,9 @@
   }
   .cl-actions .cl-login {
     font-size: 14px;
+  }
+  .cl-actions .cl-join.is-paid {
+    font-size: 17px;
   }
   .cl-small,
   .cl-reward {

@@ -5,9 +5,12 @@ import { GameArt } from '../../art/GameArt';
 import { Avatar } from '../../components/Avatar';
 import { cx } from '../../lib/cards';
 import { CUP_FINISH_PRIZE, CUPS, gameInfo, type CupEntrant, type CupMatchView, type CupView } from '../../types';
-import { Countdown } from '../bits';
+import { Countdown, EntryChip } from '../bits';
 import { CalendarButton } from '../Calendar';
 import { openReady, openRows, openSizes, ordinal } from '../engine';
+import { dueOf, potOf, prizesWith } from '../entry/amounts';
+import { JoinPay } from '../entry/JoinPay';
+import { ENTRY_UI } from '../entry/text';
 import { inviteOf } from '../invite';
 import { cupToast, shareCup, useServerNow } from '../kit';
 import { primeCup, queueCup } from '../live';
@@ -90,6 +93,7 @@ function StateCard({ cup, cls, title, line, art, children }: { cup: CupView; cls
       <span className="cop-moon" aria-hidden />
       <div className="cop-kicker">
         <FormatChip settings={cup.settings} />
+        <EntryChip entry={cup.settings.entry} />
         <Closes cup={cup} />
       </div>
       <div className="cop-main">
@@ -112,6 +116,7 @@ function NowCard({ state, onInvite, ...props }: HubViewProps & { state: OpenStat
   const { cup, me, mine, source, offline } = props;
   const now = useServerNow(1000);
   const [busy, setBusy] = useState(false);
+  const [asking, setAsking] = useState(() => devOpen('pay'));
   const people = cup.entrants.filter((e) => !e.left);
   const others = people.filter((e) => e.id !== mine.id);
   const line = (cup.waiting ?? []).map((w) => cup.entrants.find((e) => e.id === w.id)).filter((e): e is CupEntrant => !!e && e.id !== mine.id);
@@ -214,30 +219,35 @@ function NowCard({ state, onInvite, ...props }: HubViewProps & { state: OpenStat
 
   // not in it yet (or left): join, and play at once unless everyone meets later
   const later = !!cup.settings.startAt && now < cup.settings.startAt - 5 * MIN && line.length === 0;
+  const due = dueOf(cup, me?.id);
   const join = async () => {
     if (!me) return cupToast('Log in to play cups');
-    const joined = await source.join(cup.code);
+    const joined = await source.join(cup.code, due);
     primeCup(source, joined);
     if (later) cupToast(`You're in ${cup.settings.name}!`);
     else await queueCup(source, cup.id, true);
   };
   const back = state.kind === 'left';
   return (
-    <StateCard
-      cup={cup}
-      cls="is-visitor"
-      title={state.kind === 'full' ? 'This cup is full' : back ? 'Come back and play!' : 'Come and play!'}
-      line={back ? 'Your points are still here' : people.length === 1 ? `${people[0].name} is waiting for friends` : `${people.length} people are in`}
-      art={<Faces people={others} max={4} />}
-    >
-      {state.kind === 'full' ? (
-        <p className="cup-lobby-note">👀 You can watch the games here</p>
-      ) : (
-        <button type="button" className="btn primary block shine cup-go-btn" disabled={busy || offline} onClick={() => void act(join)}>
-          {busy ? 'Joining…' : later ? '🏆 Join this cup' : '🏆 Join and play'}
-        </button>
-      )}
-    </StateCard>
+    <>
+      <StateCard
+        cup={cup}
+        cls="is-visitor"
+        title={state.kind === 'full' ? 'This cup is full' : back ? 'Come back and play!' : 'Come and play!'}
+        line={back ? 'Your points are still here' : people.length === 1 ? `${people[0].name} is waiting for friends` : `${people.length} people are in`}
+        art={<Faces people={others} max={4} />}
+      >
+        {state.kind === 'full' ? (
+          <p className="cup-lobby-note">👀 You can watch the games here</p>
+        ) : (
+          <button type="button" className="btn primary block shine cup-go-btn" disabled={busy || offline} onClick={() => (me && due ? setAsking(true) : void act(join))}>
+            {busy ? 'Joining…' : due ? ENTRY_UI.joinFor(due) : later ? '🏆 Join this cup' : '🏆 Join and play'}
+          </button>
+        )}
+      </StateCard>
+      {/* outside the card: its own layer would let the cards below cover the popup */}
+      {asking && due > 0 && state.kind !== 'full' && <JoinPay name={cup.settings.name} price={due} open onPay={() => act(join)} onClose={() => setAsking(false)} />}
+    </>
   );
 }
 
@@ -247,8 +257,9 @@ function MyEvening({ cup, mine, over }: { cup: CupView; mine: MeInCup; over: boo
   const real = row?.real ?? 0;
   const ready = openReady(cup);
   const at = mine.side ? ready.indexOf(mine.side) : -1;
-  const prizes = cupPrizes(ready.length, false);
-  const win = at < 0 || !prizes.length ? 0 : (prizes[at] ?? CUP_FINISH_PRIZE);
+  // the entries count too; it takes two people in the running to have a winner, and enough of them for a finish prize
+  const prizes = ready.length > 1 ? prizesWith(ready.length, false, potOf(cup)) : [];
+  const win = at < 0 ? 0 : (prizes[at] ?? (cupPrizes(ready.length, false).length ? CUP_FINISH_PRIZE : 0));
   const need = CUPS.openMin - real;
   return (
     <section className="cop-me" aria-label="Your evening">

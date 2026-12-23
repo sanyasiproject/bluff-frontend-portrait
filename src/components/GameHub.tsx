@@ -3,6 +3,9 @@ import '../styles/hub.css';
 import '../styles/feature-rotate.css';
 import { GameArt } from '../art/GameArt';
 import { Icon } from '../art/icons';
+import { anyPriced, priceOf } from '../coins/prices';
+import { PriceTag } from '../coins/PriceTag';
+import { COIN_UI } from '../coins/text';
 import { cx } from '../lib/cards';
 import { FEATURE_ROTATE_MS, useFeatureRotation, useFeatureSwipe } from '../lib/featureRotation';
 import { loadLastPlayed } from '../lib/gamePick';
@@ -33,6 +36,7 @@ export function FeaturedGame({ kind: start, settings = null, user = null, onPlay
   const isNew = isNewGame(g, settings);
   // its place among everyone's most played games (-1: not played yet)
   const rank = settings?.popular?.indexOf(kind) ?? -1;
+  const price = priceOf(settings, kind);
   return (
     <section
       className={cx('nt-feature', held && 'is-held')}
@@ -74,6 +78,7 @@ export function FeaturedGame({ kind: start, settings = null, user = null, onPlay
             <Icon name="friends" size={16} />
             {playersText(g.minPlayers, g.maxPlayers)}
           </span>
+          {anyPriced(settings) && <span className={cx('nt-feature-players nt-feature-price', price === 0 && 'is-free')}>{price > 0 ? COIN_UI.perGame(price) : COIN_UI.free}</span>}
           <button type="button" className="nt-btn big nt-feature-play" onClick={play}>
             <Icon name="play" size={22} />
             {`Play ${g.name}`}
@@ -86,7 +91,7 @@ export function FeaturedGame({ kind: start, settings = null, user = null, onPlay
 
 /** Home: every game as a tile; tapping one picks it for the next room */
 export function GameHub({ picked, settings = null, auth, onPick }: { picked: GameKind | null; settings?: PublicSettings | null; auth?: Auth; onPick: (kind: GameKind) => void }) {
-  const [picks, setCat] = useState<GameCategory | 'all' | 'new'>('all');
+  const [picks, setCat] = useState<GameCategory | 'all' | 'new' | 'free'>('all');
   // read once per visit to Home; hidden or switched-off games left out
   const lastPlayed = useMemo(loadLastPlayed, []);
   const recent = lastPlayed.filter((k) => gameListed(k, settings));
@@ -95,8 +100,11 @@ export function GameHub({ picked, settings = null, auth, onPick }: { picked: Gam
   const favs = new Set(user?.favGames ?? []);
   const listed = homeOrder(listedGames(settings), settings, user);
   const fresh = listed.filter((g) => isNewGame(g, settings));
-  const cat = picks === 'new' && fresh.length === 0 ? 'all' : picks;
-  const games = cat === 'new' ? fresh : listed.filter((g) => cat === 'all' || g.category === cat);
+  // some games cost coins: the free ones have a chip too
+  const priced = anyPriced(settings);
+  const free = priced ? listed.filter((g) => priceOf(settings, g.kind) === 0) : [];
+  const cat = (picks === 'new' && fresh.length === 0) || (picks === 'free' && free.length === 0) ? 'all' : picks;
+  const games = cat === 'new' ? fresh : cat === 'free' ? free : listed.filter((g) => cat === 'all' || g.category === cat);
 
   return (
     <section className="game-hub" aria-label="Games">
@@ -106,7 +114,12 @@ export function GameHub({ picked, settings = null, auth, onPick }: { picked: Gam
       </div>
 
       <div className="hub-chips" role="tablist" aria-label="Game type">
-        {[{ id: 'all' as const, name: 'All', emoji: '✨' }, ...(fresh.length > 0 ? [{ id: 'new' as const, name: 'New', emoji: '🆕' }] : []), ...GAME_CATEGORIES].map((c) => (
+        {[
+          { id: 'all' as const, name: 'All', emoji: '✨' },
+          ...(fresh.length > 0 ? [{ id: 'new' as const, name: 'New', emoji: '🆕' }] : []),
+          ...(free.length > 0 ? [{ id: 'free' as const, name: COIN_UI.free, emoji: '🆓' }] : []),
+          ...GAME_CATEGORIES,
+        ].map((c) => (
           <button key={c.id} type="button" role="tab" aria-selected={cat === c.id} className={cx('nt-chip hub-chip', cat === c.id && 'on')} onClick={() => setCat(c.id)}>
             {c.emoji} {c.name}
           </button>
@@ -144,6 +157,11 @@ export function GameHub({ picked, settings = null, auth, onPick }: { picked: Gam
               {isNewGame(g, settings) && <span className="nt-badge new hub-new">New</span>}
               {recent[0] === g.kind && !isNewGame(g, settings) && <span className="hub-last">Last played</span>}
               {picked === g.kind && <span className="hub-tick" aria-hidden>✓</span>}
+              {priced && (
+                <span aria-hidden>
+                  <PriceTag s={settings} kind={g.kind} className="cn-on-art" />
+                </span>
+              )}
             </span>
             <span className="hub-body">
               <b className="hub-name">{g.name}</b>
@@ -152,6 +170,8 @@ export function GameHub({ picked, settings = null, auth, onPick }: { picked: Gam
                 <Icon name="friends" size={14} />
                 {playersText(g.minPlayers, g.maxPlayers)}
               </span>
+              {/* the price as words for screen readers (the tag on the art is only a number) */}
+              {priced && <span className="sr-only">{COIN_UI.costs(priceOf(settings, g.kind))}</span>}
             </span>
           </button>
           {user && auth && <FavGameButton name={g.name} on={favs.has(g.kind)} onSet={(on) => auth.setFavGame(g.kind, on)} />}

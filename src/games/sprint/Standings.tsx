@@ -55,8 +55,8 @@ export function SprintStandings({ ids, meId, posOf, colorOf, nameOf, finishOf, b
               {f !== null && <small data-no-translate>{`🏁${secs(f)}`}</small>}
             </button>
             {bubble && (
-              <span key={bubble.key} className="sr-bubble" data-no-translate>
-                {bubble.text}
+              <span key={bubble.key} className={cx('sr-bubble', bubble.typed && 'typed')} data-no-translate>
+                {bubble.typed ? <span className="typed-text">{bubble.text}</span> : bubble.text}
               </span>
             )}
           </li>

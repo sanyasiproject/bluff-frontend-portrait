@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { reducedMotion } from '../../lib/motion';
 import { cx } from '../../lib/cards';
+import { startCost } from '../../coins/prices';
 import type { RoomView } from '../../types';
 import type { PluggedTableProps } from '../registry';
 import { PartyEnd, PartyTopbar, usePartyTable } from '../dots/party';
@@ -160,7 +161,7 @@ function ChessInner({ view, actions, bubbles, auth, cv }: PluggedTableProps & { 
         actions={actions}
         auth={auth}
         stoppedPodium={cv.result?.reason === 'abort'}
-        podium={endReady && <ChessEnd cv={cv} me={s.me} nameOf={nameOf} onAnalyse={() => setAnalyse(true)} onRematch={t.isHost && !view.cupMatch ? () => void actions.rematch() : undefined} onDone={() => t.setPodiumDone(true)} cupLeft={cupLeft} />}
+        podium={endReady && <ChessEnd cv={cv} me={s.me} nameOf={nameOf} onAnalyse={() => setAnalyse(true)} onRematch={t.isHost && !view.cupMatch ? () => void actions.rematch() : undefined} onDone={() => t.setPodiumDone(true)} cupLeft={cupLeft} cost={view.fee ? startCost(view) : 0} />}
       />
       )}
       {analyse && (

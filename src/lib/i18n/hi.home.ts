@@ -91,6 +91,11 @@ export const D: Dict = {
   'Tomorrow +': 'कल +',
   'Open the app every day. Miss a day and the streak starts again.': 'रोज़ ऐप खोलें। एक दिन छूटा तो सिलसिला फिर से शुरू।',
   'Free spin': 'फ़्री स्पिन',
+  Mind: 'दिमाग़',
+  Buzz: 'बज़ करें',
+  'Cute 🎀': 'क्यूट 🎀',
+  '· players only': '· सिर्फ़ खिलाड़ी',
+  'Someone left the game': 'किसी ने गेम छोड़ा',
   'Daily spin': 'रोज़ का स्पिन',
   '🍀 Lucky spin!': '🍀 लकी स्पिन!',
   'Prize wheel': 'इनाम का पहिया',
@@ -104,6 +109,9 @@ export const D: Dict = {
 
 export const P: Pattern[] = [
   [/^▶ (\d+) ready to play$/, '▶ $1 खेलने को तैयार'],
+  [/^up to 🪙 ([\d,]+)$/, '🪙 $1 तक'],
+  [/^⏳ (\d+) not ready$/, '⏳ $1 तैयार नहीं'],
+  [/^· (\d+) in$/, '· $1 जुड़े'],
   [/^(\d+) friends online$/, '$1 दोस्त ऑनलाइन'],
   [/^(\d+) friend requests?$/, '$1 दोस्ती के अनुरोध'],
   [/^Waiting for (.+) to let you in…$/, '$1 के अंदर आने देने का इंतज़ार…'],

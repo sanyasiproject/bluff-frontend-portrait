@@ -1,11 +1,14 @@
-// Step 3, Ready: name, the named cup you play for, when it starts (or how long it's open), "When do you play?", what needs fixing (with a jump to it), the cup as a summary, and the folded More rules
+// Step 3, Ready: name, the named cup you play for, when it starts (or how long it's open), the entry and the prizes, "When do you play?", what needs fixing (with a jump to it), the cup as a summary, and the folded More rules
 import { useState } from 'react';
 import { cx } from '../../lib/cards';
 import { formatCoins } from '../../lib/coins';
 import { CUPS, CUP_TIER_NAMES, type CupSettings } from '../../types';
 import { cupKindName } from '../engine';
-import { PrizeMedals } from '../prize/bits';
-import { biggerSize, cupPrizes, firstPrize } from '../prize/money';
+import { entryOf, potFor, prizesWith, topWith, withEntry } from '../entry/amounts';
+import { EntryPicker } from '../entry/EntryPicker';
+import { ENTRY_UI } from '../entry/text';
+import { FromEntries, PrizeMedals } from '../prize/bits';
+import { biggerSize } from '../prize/money';
 import { PrizeCalc } from '../prize/PrizeCalc';
 import { Trophy } from '../Trophy';
 import { settingsArt } from '../trophyArt';
@@ -19,6 +22,13 @@ export type { RuleKey } from './MoreRules';
 export interface ReadyStepProps {
   s: CupSettings;
   set: (next: CupSettings) => void;
+  /** the same rules with the entry that counts (one typed outside the limits doesn't) */
+  counted: CupSettings;
+  /** the most a host can ask each player; 0: every cup is free, so nothing about entries shows */
+  entryMax: number;
+  /** what's wrong with the entry, said beside it too */
+  entryProblem: string | null;
+  onTyping: (on: boolean) => void;
   /** what stops the cup from working, in plain sentences */
   problems: string[];
   /** go where a problem is fixed */
@@ -48,10 +58,11 @@ function PlayingFor({ s }: { s: CupSettings }) {
   );
 }
 
-/** the coins for the top three when the cup is full, and how much a bigger cup would give */
+/** the coins for the top three when the cup is full (everyone's entry in them), and how much a bigger cup would give */
 function PrizeCard({ s, onGrow }: { s: CupSettings; onGrow: (sides: number) => void }) {
   const [calc, setCalc] = useState(false);
   const bigger = biggerSize(s);
+  const pot = potFor(s.maxSides, s);
   return (
     <section className="cpz-ready" aria-label="Prizes">
       <header>
@@ -60,19 +71,20 @@ function PrizeCard({ s, onGrow }: { s: CupSettings; onGrow: (sides: number) => v
           🧮 Calculator
         </button>
       </header>
-      <PrizeMedals prizes={cupPrizes(s.maxSides, s.teams)} teams={s.teams} />
+      <PrizeMedals prizes={prizesWith(s.maxSides, s.teams, pot)} teams={s.teams} />
+      <FromEntries pot={pot} />
       {bigger && (
         <button type="button" className="cpz-grow" onClick={() => onGrow(bigger)}>
           <span>{s.teams ? `Make room for ${bigger} teams` : `Make room for ${bigger} players`}</span>
-          <b>{`1st wins up to ${formatCoins(firstPrize(bigger, s.teams))}`}</b>
+          <b>{`1st wins up to ${formatCoins(topWith({ ...s, maxSides: bigger }))}`}</b>
         </button>
       )}
-      {calc && <PrizeCalc teams={s.teams} sides={s.maxSides} onClose={() => setCalc(false)} />}
+      {calc && <PrizeCalc teams={s.teams} sides={s.maxSides} entry={entryOf(s)} open={s.format === 'open'} onClose={() => setCalc(false)} />}
     </section>
   );
 }
 
-export function ReadyStep({ s, set, problems, onFix, rule, setRule, edit, onHow }: ReadyStepProps) {
+export function ReadyStep({ s, set, counted, entryMax, entryProblem, onTyping, problems, onFix, rule, setRule, edit, onHow }: ReadyStepProps) {
   return (
     <div className="ccw-step-body ccr">
       <header className="ccw-head">
@@ -109,7 +121,10 @@ export function ReadyStep({ s, set, problems, onFix, rule, setRule, edit, onHow 
         <PlayingFor s={s} />
       </div>
       {s.format === 'open' ? <OpenTimes s={s} set={set} /> : <StartTime s={s} set={set} />}
-      <PrizeCard s={s} onGrow={(maxSides) => set({ ...s, maxSides })} />
+      {edit
+        ? entryOf(s) > 0 && <p className="cen is-fixed">{ENTRY_UI.fixed(entryOf(s))}</p>
+        : entryMax > 0 && <EntryPicker entry={entryOf(s)} max={entryMax} onPick={(n) => set(withEntry(s, n))} problem={entryProblem} onTyping={onTyping} />}
+      <PrizeCard s={counted} onGrow={(maxSides) => set({ ...s, maxSides })} />
       {s.format !== 'open' && (
         <section className="ccr-when" aria-label="When do you play?">
           <b className="ccr-when-title">When do you play?</b>
@@ -127,7 +142,7 @@ export function ReadyStep({ s, set, problems, onFix, rule, setRule, edit, onHow 
         </section>
       )}
       <Findable s={s} set={set} />
-      <CupSummary s={s} />
+      <CupSummary s={counted} />
       <MoreRules s={s} set={set} open={rule} setOpen={setRule} />
     </div>
   );

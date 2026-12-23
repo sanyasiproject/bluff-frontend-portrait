@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { COIN_UI } from '../../coins/text';
 import { cx } from '../../lib/cards';
 import { confetti, useCountUp } from '../../lib/motion';
 import { Backdrop } from '../../components/Overlays';
@@ -8,7 +9,7 @@ import { END_REASON, perfInfo } from './catalog';
 
 // The game's end: result and reason, my rating change ("800 → 814, +14"), Analyse, Rematch and Continue
 
-export function ChessEnd({ cv, me, nameOf, onAnalyse, onRematch, onDone, cupLeft = null }: { cv: ChessView; me: Color | null; nameOf: (c: Color) => string; onAnalyse: () => void; onRematch?: () => void; onDone: () => void; cupLeft?: Color | null }) {
+export function ChessEnd({ cv, me, nameOf, onAnalyse, onRematch, onDone, cupLeft = null, cost = 0 }: { cv: ChessView; me: Color | null; nameOf: (c: Color) => string; onAnalyse: () => void; onRematch?: () => void; onDone: () => void; cupLeft?: Color | null; /** what each player pays for a rematch when chess costs coins; 0: it doesn't */ cost?: number }) {
   const r = cv.result;
   const winner = r?.winner ?? null;
   const aborted = r?.reason === 'abort';
@@ -54,8 +55,8 @@ export function ChessEnd({ cv, me, nameOf, onAnalyse, onRematch, onDone, cupLeft
             </button>
           )}
           {onRematch && (
-            <button className="btn ghost" onClick={onRematch}>
-              🔁 Rematch
+            <button className={cx('btn ghost', cost > 0 && 'priced')} onClick={onRematch}>
+              {cost > 0 ? COIN_UI.again(cost) : '🔁 Rematch'}
             </button>
           )}
           <button className="btn ghost" onClick={onDone}>

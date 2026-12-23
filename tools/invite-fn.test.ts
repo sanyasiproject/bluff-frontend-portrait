@@ -2,8 +2,8 @@
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { test } from 'node:test';
-import handler, { cleanCupName, cleanName, cleanUser, CUP_TOPS, OG_GAMES, parseInvite } from '../api/i.ts';
-import { CUP_PRIZE_FIRST, FRIEND_REWARD, GAME_CATALOG } from '../src/types.ts';
+import handler, { cleanCupName, cleanName, cleanUser, CUP_ENTRIES, CUP_TOPS, ENTRY_LIMITS, OG_GAMES, parseInvite } from '../api/i.ts';
+import { COIN_RULES_MAX, CUP_PRIZE_FIRST, CUPS, FRIEND_REWARD, GAME_CATALOG } from '../src/types.ts';
 
 const ORIGIN = 'https://bluff-frontend-portrait.vercel.app';
 
@@ -94,6 +94,30 @@ test('a cup link shows who invites, the cup, its game and its prize', () => {
   assert.equal(call('/api/i?kind=cup&code=abcde&by=Ravi&u=ravi_07&n=Diwali%20Cup&g=darts&p=24000').body, html);
 });
 
+test('a cup with an entry says so in the text and the picture', () => {
+  const html = call('/i/cup/ABCDE?by=Ravi&u=ravi_07&n=Diwali%20Cup&g=darts&p=26500&e=500').body;
+  assert.equal(metaOf(html, 'og:title'), '🏆 Ravi invited you to Diwali Cup · Game Baithak');
+  assert.equal(metaOf(html, 'og:description'), 'Win up to 26,500 coins at Darts. Entry 500 coins. Tap to join, no download. Code ABCDE.');
+  assert.equal(metaOf(html, 'og:image'), `${ORIGIN}/og/cup-entry-500.jpg`);
+  assert.equal(metaOf(html, 'og:url'), `${ORIGIN}/i/cup/ABCDE?n=Diwali+Cup&amp;g=darts&amp;p=26500&amp;e=500`);
+  assert.match(html, /content="0;url=\/\?cup=ABCDE&amp;by=Ravi&amp;u=ravi_07&amp;n=Diwali\+Cup&amp;g=darts&amp;p=26500&amp;e=500">/);
+  // an amount without its own picture: the text says it, the picture doesn't
+  const own = call('/i/cup/ABCDE?e=2500').body;
+  assert.equal(metaOf(own, 'og:description'), 'A cup with friends. Entry 2,500 coins. Tap to join, no download. Code ABCDE.');
+  assert.equal(metaOf(own, 'og:image'), `${ORIGIN}/og/cup-entry.jpg`);
+});
+
+test('an odd entry in a link is dropped, and the prize with it', () => {
+  for (const e of ['', '0', '5', '-500', '1e3', '12.5', '1000001', '%3Cb%3E500']) {
+    const html = call(`/i/cup/ABCDE?p=26500&e=${e}`).body;
+    assert.equal(metaOf(html, 'og:description'), 'A cup with friends. Free entry. Tap to join, no download. Code ABCDE.', e);
+    assert.equal(metaOf(html, 'og:image'), `${ORIGIN}/og/cup.jpg`, e);
+    assert.match(html, /content="0;url=\/\?cup=ABCDE">/, e);
+  }
+  // more than all the prizes and entries together, or less than one entry
+  for (const p of ['258001', '499']) assert.match(call(`/i/cup/ABCDE?p=${p}&e=500`).body, /content="0;url=\/\?cup=ABCDE&amp;e=500">/, p);
+});
+
 test('a cup link with nothing but its code still works', () => {
   const html = call('/i/cup/abcde').body;
   assert.equal(metaOf(html, 'og:title'), '🏆 You&#39;re invited to a cup · Game Baithak');
@@ -116,6 +140,11 @@ test('odd values in a cup link are dropped', () => {
 test('every prize a cup can give has its picture', () => {
   assert.deepEqual([...CUP_TOPS], [...CUP_PRIZE_FIRST]);
   for (const name of ['cup', ...CUP_TOPS.map((t) => `cup-${t}`)]) assert.ok(existsSync(new URL(`../public/og/${name}.jpg`, import.meta.url)), `public/og/${name}.jpg`);
+});
+
+test('entries have their pictures, and their limits are the app\'s', () => {
+  for (const name of ['cup-entry', ...CUP_ENTRIES.map((n) => `cup-entry-${n}`)]) assert.ok(existsSync(new URL(`../public/og/${name}.jpg`, import.meta.url)), `public/og/${name}.jpg`);
+  assert.deepEqual({ ...ENTRY_LIMITS }, { min: CUPS.entryMin, max: COIN_RULES_MAX.cupEntry, people: CUPS.maxSolo });
 });
 
 test('a "bring a friend" link opens the app and says who sent it', () => {

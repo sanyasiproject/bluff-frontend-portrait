@@ -9,8 +9,9 @@ import { FriendCupCard, HomeSkeleton, MyCupCard, ReadyHero, TrophyStrip } from '
 import { STYLES, applyStyle, startSettings, styleLine, type CupStyle } from './create/presets';
 import { StyleArt } from './create/StyleArt';
 import { StyleFlow } from './create/StyleStep';
+import { ENTRY_UI } from './entry/text';
 import { CupsIntro } from './HowItWorks';
-import { CupFullPage, CupModal, useCupGames, useCupMe } from './kit';
+import { CupFullPage, CupModal, useCupEntryMax, useCupGames, useCupMe } from './kit';
 import { useMyCups, type MyCupsState } from './live';
 import { openCreate } from './nav';
 import { SampleCup } from './SampleCup';
@@ -24,7 +25,8 @@ import '../styles/cups-open.css';
 
 export interface CupsHomeProps {
   source: CupsSource;
-  onOpen: (code: string) => void;
+  /** a cup's page; join: Join was tapped on its card */
+  onOpen: (code: string, opts?: { join?: boolean }) => void;
   onCreate: () => void;
   onClose: () => void;
 }
@@ -77,6 +79,8 @@ export function CupsHome({ source, onOpen, onCreate, onClose }: CupsHomeProps) {
   const inCups = open.filter((c) => c.mine !== null).length;
   const full = inCups >= CUPS.memberLimit;
   const offline = !!error && !!data;
+  // the host may ask for an entry (the admin allows it)
+  const entries = useCupEntryMax() > 0;
   return (
     <CupFullPage
       title="🏆 Cups"
@@ -101,7 +105,7 @@ export function CupsHome({ source, onOpen, onCreate, onClose }: CupsHomeProps) {
               <small className="cpz-make-sum">
                 Win up to <Coins n={TOP_PRIZE} size={15} />
               </small>
-              <small>Free entry. More players, bigger prize</small>
+              <small>{entries ? ENTRY_UI.home : 'Free entry. More players, bigger prize'}</small>
             </span>
             <button type="button" className="btn primary block cch-make-go" disabled={full} onClick={onCreate}>
               🏆 Create a cup

@@ -4,6 +4,7 @@ import { api, errorText } from '../lib/api';
 import { cx } from '../lib/cards';
 import { monthYear, presenceText } from '../lib/dates';
 import { achievementsOf, percent, topEarned } from '../lib/progress';
+import { useTalkCost } from '../lib/talkCost';
 import type { PublicProfile } from '../types';
 import type { Auth } from '../useAuth';
 import { LevelBadge } from './LevelBadge';
@@ -40,6 +41,7 @@ export function PlayerSheet({ auth, name, username, level, avatar = null, childr
   const [profile, setProfile] = useState<PublicProfile | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const throwCost = useTalkCost('emoji');
   const canLoad = !!auth.user && !!username;
 
   const load = useCallback(async () => {
@@ -162,6 +164,7 @@ export function PlayerSheet({ auth, name, username, level, avatar = null, childr
       )}
       {onThrow && (
         <ThrowRow
+          cost={throwCost}
           onThrow={(i) => {
             onThrow(i);
             // close so the flight is visible

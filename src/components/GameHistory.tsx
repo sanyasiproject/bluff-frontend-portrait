@@ -2,6 +2,9 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import '../styles/game-history.css';
 import { GameArt } from '../art/GameArt';
+import { anyPriced } from '../coins/prices';
+import { COIN_UI } from '../coins/text';
+import { useAppSettings } from '../lib/appSettings';
 import { cx, placeLabel } from '../lib/cards';
 import { formatCoins, signedCoins } from '../lib/coins';
 import { dateTime, timeAgo } from '../lib/dates';
@@ -33,6 +36,8 @@ function HistoryCard({ g, onReplay }: { g: GameSummary; onReplay?: (g: GameSumma
   const { text, tone } = resultOf(g);
   const cards = g.game === 'bluff' || g.game === 'crazy7';
   const coins = g.stake > 0 && g.status === 'finished' && !g.kicked;
+  // saved games don't say what the game cost, so "Free game" shows only while no game costs coins
+  const priced = anyPriced(useAppSettings());
   return (
     <li className={cx('gh-card', `tone-${tone}`)} style={{ '--c1': info.colors[0], '--c2': info.colors[1] } as CSSProperties}>
       <details>
@@ -83,7 +88,7 @@ function HistoryCard({ g, onReplay }: { g: GameSummary; onReplay?: (g: GameSumma
           <p className="gh-meta">
             <span>{dateTime(g.endedAt)}</span>
             {cards && <span>{`🎴 ${g.decks} deck${g.decks > 1 ? 's' : ''}`}</span>}
-            <span>{g.stake > 0 ? `🪙 ${formatCoins(g.stake)} stake` : 'Free game'}</span>
+            <span>{g.stake > 0 ? `🪙 ${formatCoins(g.stake)} stake` : priced ? COIN_UI.noStake : 'Free game'}</span>
             {g.bonus > 0 && <span className="bonus">{`🎯 +${formatCoins(g.bonus)} daily reward`}</span>}
           </p>
           {g.my && g.game === 'bluff' && (

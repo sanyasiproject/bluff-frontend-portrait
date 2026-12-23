@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
+import type { TalkCost } from '../coins/prices';
 import { chatOn, useAppSettings } from '../lib/appSettings';
 import { cx } from '../lib/cards';
 import { isMuted, useMuteVersion } from '../lib/mute';
 import { selfIdOf } from '../lib/seats';
 import { markSeen, sayInRoom, unreadOf, useRoomChatSync, useRoomMessages } from '../lib/roomChat';
+import { cantPay } from '../lib/talkCost';
 import { ROOM_CHAT_LENGTH, WATCH_TALK_TEXT, type RoomMessage, type RoomView } from '../types';
 
 const timeOf = (at: number) => new Date(at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
@@ -53,29 +55,32 @@ export function RoomChatList({ list, meId }: { list: RoomMessage[]; meId: string
   );
 }
 
-/** type a line for everyone in the room; mutedWatcher: the host muted watchers, so a line says so instead */
-export function RoomChatInput({ mutedWatcher = false }: { mutedWatcher?: boolean }) {
+/** type a line for everyone in the room; mutedWatcher: the host muted watchers, so a line says so instead; cost: what a line costs me; onSent: it's out */
+export function RoomChatInput({ mutedWatcher = false, cost, onSent }: { mutedWatcher?: boolean; cost?: TalkCost; onSent?: () => void }) {
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const left = ROOM_CHAT_LENGTH - [...text].length;
   // an admin switched room chat off: the list stays, typing waits
   const off = !chatOn('room', useAppSettings());
+  const poor = !!cost && cantPay(cost);
 
   const submit = async () => {
-    if (!text.trim() || busy || mutedWatcher) return;
+    if (!text.trim() || busy || mutedWatcher || poor) return;
     setBusy(true);
     const err = await sayInRoom(text);
     setBusy(false);
     setError(err);
-    if (!err) setText('');
+    if (err) return;
+    setText('');
+    onSent?.();
   };
 
   if (mutedWatcher) return <p className="room-chat-note watch-muted">{WATCH_TALK_TEXT.refused}</p>;
 
   return (
     <form
-      className="room-chat-form"
+      className={cx('room-chat-form', poor && 'cn-off')}
       onSubmit={(e) => {
         e.preventDefault();
         void submit();
@@ -88,10 +93,10 @@ export function RoomChatInput({ mutedWatcher = false }: { mutedWatcher?: boolean
         placeholder="Message the room"
         aria-label="Message everyone in the room"
         enterKeyHint="send"
-        disabled={off}
+        disabled={off || poor}
         onChange={(e) => setText(e.target.value)}
       />
-      <button className="btn primary" disabled={!text.trim() || busy || off}>
+      <button className="btn primary" disabled={!text.trim() || busy || off || poor}>
         Send
       </button>
       {off ? (

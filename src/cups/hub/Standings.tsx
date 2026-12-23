@@ -167,7 +167,8 @@ export function Standings({ cup, stage, meSide }: StandingsProps) {
                     </span>
                   </td>
                   <td>
-                    {r.played}
+                    {/* short of the games it takes: those played to the end, as they count */}
+                    {open && (r.real ?? 0) < CUPS.openMin ? (r.real ?? 0) : r.played}
                     {open && (r.real ?? 0) < CUPS.openMin && r.played > 0 && (
                       <i className="cup-st-short" title={`${CUPS.openMin} games to win coins`}>
                         {`/${CUPS.openMin}`}

@@ -1,6 +1,6 @@
 // Prize numbers for the screens: what a cup gives now, what one more player adds, and the words around them
 import { CUP_PRIZE_FIRST, CUP_PRIZE_MIN, CUPS, type CupCard, type CupSettings } from '../../types';
-import { cupPlayers, cupPrizes, cupSideRange } from '../engine';
+import { cupPlayers, cupPrizes, cupSideRange, potByPlace } from '../engine';
 
 /** the biggest 1st prize any cup can give */
 export const TOP_PRIZE = CUP_PRIZE_FIRST[CUP_PRIZE_FIRST.length - 1];
@@ -43,7 +43,11 @@ export function biggerSize(s: CupSettings): number | null {
   return max > s.maxSides ? max : null;
 }
 
-/** a card's 1st prize right now (null: unknown, from an older server or a cup without a prize) */
-export const cardPrize = (c: CupCard): number | null => (c.prizeSides === undefined ? null : firstPrize(c.prizeSides, c.teams));
+/** a card's 1st prize right now, with its part of the entries (null: unknown, from an older server or a cup without a prize) */
+export function cardPrize(c: CupCard): number | null {
+  if (c.prizeSides === undefined) return null;
+  const first = firstPrize(c.prizeSides, c.teams);
+  return first && first + (potByPlace(c.pot ?? 0, c.prizeSides, c.teams)[0] ?? 0);
+}
 
 export { cupPlayers, cupPrizes };

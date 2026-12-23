@@ -1,0 +1,32 @@
+/* a line someone typed, shown where the ready lines are: three lines at most, and 2 s longer on screen (TYPED_EXTRA_MS in lib/common.ts) */
+.typed-text {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+/* by a seat */
+.seat-bubble.typed {
+  max-width: 200px;
+  animation-duration: 6s;
+}
+
+.ch-bubble.typed,
+.sr-bubble.typed {
+  animation-duration: 6s;
+}
+
+/* floating up the screen */
+.reaction.message.typed {
+  width: max-content;
+  max-width: min(70vw, 320px);
+  animation-duration: 5.4s;
+}
+
+.float-msg .typed-text {
+  font-size: inherit;
+  line-height: 1.25;
+  filter: none;
+}

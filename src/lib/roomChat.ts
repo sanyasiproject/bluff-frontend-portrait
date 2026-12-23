@@ -1,4 +1,5 @@
 import { useEffect, useSyncExternalStore } from 'react';
+import { setMyCoins } from '../coins/wallet';
 import { ROOM_CHAT_MAX, type RoomMessage } from '../types';
 import { socket } from './socket';
 
@@ -96,7 +97,9 @@ export function markSeen(): void {
 /** sends a typed line; the error to show, or null */
 export async function sayInRoom(text: string): Promise<string | null> {
   try {
-    const res = (await socket.timeout(5000).emitWithAck('room:say', { text })) as { ok: boolean; error?: string };
+    const res = (await socket.timeout(5000).emitWithAck('room:say', { text })) as { ok: boolean; error?: string; coins?: number };
+    // coins: the line cost some, this is what I have left
+    if (res.ok && typeof res.coins === 'number') setMyCoins(res.coins);
     return res.ok ? null : (res.error ?? 'Could not send');
   } catch {
     return 'No connection, try again';

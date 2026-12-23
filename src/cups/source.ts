@@ -23,7 +23,8 @@ export interface CupsSource {
   /** cup:update for every cup followed */
   onUpdate(cb: (cup: CupView) => void): () => void;
   create(settings: CupSettings): Promise<CupView>;
-  join(code: string): Promise<CupView>;
+  /** entry: the coins shown for coming in (0: free); refused when it costs more than that */
+  join(code: string, entry?: number): Promise<CupView>;
   leave(id: string): Promise<void>;
   setSettings(id: string, settings: CupSettings): Promise<void>;
   setTeams(id: string, pairs: [string, string][]): Promise<void>;
@@ -35,7 +36,8 @@ export interface CupsSource {
   watch(id: string, match: string, board?: number): Promise<boolean>;
   host(id: string, match: string, action: 'startNow' | 'walkover' | 'replay', side?: string): Promise<void>;
   end(id: string): Promise<void>;
-  again(id: string): Promise<CupView>;
+  /** the next cup with the same rules; entry: the coins shown for it, as the host pays too */
+  again(id: string, entry?: number): Promise<CupView>;
   invite(id: string, userId: string): Promise<void>;
   /** cup:nudge: the match's missing players get their ready popup and push again (once a minute per match) */
   nudge(id: string, match: string): Promise<void>;
@@ -65,6 +67,8 @@ export interface CupsLink {
   me(): CupSourceMe | null;
   play(id: string, match: string): Promise<boolean>;
   watch(id: string, match: string, board?: number): Promise<boolean>;
+  /** I paid an entry, or tried to: my coins are read again */
+  paid(): void;
 }
 
 /** online friends first, then by name */
@@ -87,6 +91,8 @@ export function liveSource(link: CupsLink): CupsSource {
     return t;
   };
   const cupOf = async (event: string, payload: object) => (await request<{ cup: CupView }>(event, payload)).cup;
+  /** the same for an event that takes an entry (0: free) */
+  const payFor = (event: string, payload: object, entry: number) => (entry ? cupOf(event, payload).finally(() => link.paid()) : cupOf(event, payload));
   const send = async (event: string, payload: object) => {
     await request(event, payload);
   };
@@ -102,8 +108,8 @@ export function liveSource(link: CupsLink): CupsSource {
     open: (code) => cupOf('cup:open', { code }),
     close: (id) => void request('cup:close', { id }).catch(() => undefined),
     onUpdate: (cb) => listen('cup:update', cb),
-    create: (settings) => cupOf('cup:create', { settings }),
-    join: (code) => cupOf('cup:join', { code }),
+    create: (settings) => payFor('cup:create', { settings }, settings.entry ?? 0),
+    join: (code, entry = 0) => payFor('cup:join', { code, entry }, entry),
     leave: (id) => send('cup:leave', { id }),
     setSettings: (id, settings) => send('cup:settings', { id, settings }),
     setTeams: (id, pairs) => send('cup:teams', { id, pairs }),
@@ -114,7 +120,7 @@ export function liveSource(link: CupsLink): CupsSource {
     watch: (id, match, board) => link.watch(id, match, board),
     host: (id, match, action, side) => send('cup:host', { id, match, action, ...(side && { side }) }),
     end: (id) => send('cup:end', { id }),
-    again: (id) => cupOf('cup:again', { id }),
+    again: (id, entry = 0) => payFor('cup:again', { id, entry }, entry),
     invite: (id, userId) => send('cup:invite', { id, userId }),
     nudge: (id, match) => send('cup:nudge', { id, match }),
     queue: (id, on) => cupOf('cup:queue', { id, on }),

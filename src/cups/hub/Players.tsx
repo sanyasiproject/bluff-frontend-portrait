@@ -6,6 +6,8 @@ import { ConfirmBox } from '../../components/ConfirmBox';
 import { cx } from '../../lib/cards';
 import type { CupEntrant, CupView } from '../../types';
 import { sideStatus, type CupSideState } from '../engine';
+import { entryOf } from '../entry/amounts';
+import { ENTRY_UI } from '../entry/text';
 import { cupToast } from '../kit';
 import type { CupsSource } from '../source';
 import { matchName, plain, type MeInCup } from './util';
@@ -127,7 +129,7 @@ export function Players({ cup, mine, source }: { cup: CupView; mine: MeInCup; so
         })}
       </ul>
       {removing && (
-        <ConfirmBox title={`Take ${removing.name} out of the cup?`} body="They can't come back into this cup." action="Remove" onCancel={() => setRemoving(null)} onConfirm={() => void remove(removing)} />
+        <ConfirmBox title={`Take ${removing.name} out of the cup?`} body={`They can't come back into this cup.${removing.paid ? ` ${ENTRY_UI.removeBack(entryOf(cup.settings))}` : ''}`} action="Remove" onCancel={() => setRemoving(null)} onConfirm={() => void remove(removing)} />
       )}
     </>
   );

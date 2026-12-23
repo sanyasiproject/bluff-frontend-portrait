@@ -59,9 +59,10 @@ export function translateLine(text: string): string | null {
   if (!LETTERS.test(text)) return null;
   const known = cache.get(text);
   if (known !== undefined) return known;
-  const [, lead, body, trail] = PAD.exec(text)!;
+  const [, lead, body, trail] = PAD.exec(text.replace(/\u00a0/g, ' '))!;
   const hi = compute(body);
-  const out = hi === null ? null : lead + hi + trail;
+  // a coin never parts from its number at a line end
+  const out = hi === null ? null : (lead + hi + trail).replace(/🪙 (?=\d)/g, '🪙\u00a0');
   if (cache.size > 4000) cache.clear();
   cache.set(text, out);
   return out;

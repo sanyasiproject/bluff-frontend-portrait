@@ -4,6 +4,8 @@ import { formatCoins } from './coins';
 
 /** how long a chat or throw bubble stays over a seat */
 export const BUBBLE_MS = 4000;
+/** a line someone typed can be long, so it stays this much longer (styles/typed-lines.css has the same times) */
+export const TYPED_EXTRA_MS = 2000;
 
 export const DAY_MS = 86_400_000;
 

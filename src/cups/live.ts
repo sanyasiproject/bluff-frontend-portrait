@@ -186,10 +186,10 @@ export function primeCup(source: CupsSource, cup: CupView): void {
   takeCup(source, cupStore(source, cup.code), cup);
 }
 
-/** joins a cup by its code; false if refused (the reason is toasted; its page still opens to say more) */
-export async function joinCup(source: CupsSource, code: string): Promise<boolean> {
+/** joins a cup by its code, paying the entry shown (0: free); false if refused (the reason is toasted; its page still opens to say more) */
+export async function joinCup(source: CupsSource, code: string, entry = 0): Promise<boolean> {
   try {
-    const cup = await source.join(code);
+    const cup = await source.join(code, entry);
     primeCup(source, cup);
     cupToast(`You're in ${cup.settings.name}!`);
     return true;

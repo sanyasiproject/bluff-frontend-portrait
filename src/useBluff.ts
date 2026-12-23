@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { setMyCoins } from './coins/wallet';
+import { TYPED_EXTRA_MS } from './lib/common';
 import { inviteCode } from './lib/invite';
 import { pushPileReaction } from './lib/pileReactions';
 import { request, ServerError, setRejoining, socket } from './lib/socket';
@@ -33,11 +35,15 @@ import {
   SERVER_RESTART_TEXT,
   PIN_TEXT,
   ADMIN_ROOM_TEXT,
+  COIN_TEXT,
+  type CoinsBackEvent,
+  gameInfo,
   KICKED_TEXT,
   REMOVE_VOTE,
   type RoomKickedEvent,
+  type RoomMessage,
 } from './types';
-import { mutedMember } from './lib/mute';
+import { isMuted, mutedMember } from './lib/mute';
 import { flightOf, ownNameOf, seatOfMember } from './lib/seats';
 import { openCup } from './cups/nav';
 import { keepPlayed } from './cups/keepPlayed';
@@ -68,6 +74,8 @@ export interface Reaction {
   emoji: string;
   /** set for a quick message instead of an emoji */
   text?: string;
+  /** the text is someone's own words, not one of the ready lines */
+  typed?: boolean;
   who: string;
   at: number;
 }
@@ -88,6 +96,8 @@ export interface ChatBubble {
   key: number;
   from: string;
   text: string;
+  /** someone's own words, not one of the ready lines */
+  typed?: boolean;
   at: number;
 }
 
@@ -143,8 +153,8 @@ export function useBluff() {
   const replacedRef = useRef(false);
   /** taking the seat back after a (re)connect; moves wait until it's done */
   const [rejoining, setRejoin] = useState(false);
-  /** the server restarted and my game was not brought back */
-  const [lost, setLost] = useState(false);
+  /** the server restarted and my game was not brought back; priced: that game cost coins */
+  const [lost, setLost] = useState<{ priced: boolean } | null>(null);
   /** the server said it is restarting: a failed rejoin after it means the game is gone */
   const restartRef = useRef(false);
   /** a room left from the error screen: its updates are ignored until I rejoin it */
@@ -184,7 +194,7 @@ export function useBluff() {
               clearSession();
               viewRef.current = null;
               setView(null);
-              if (hadGame) setLost(true);
+              if (hadGame) setLost({ priced: !!v?.fee });
               else pushNote('error', err.message);
               return;
             }
@@ -245,6 +255,16 @@ export function useBluff() {
       // tables that speak quick lines (Ludo) have no announcer voice: moves are shown, not read out
       if (n.kind !== 'room' && !speaksQuickChat(viewRef.current?.config.game)) speak(n.text);
     };
+    // one place only: at the table, another player's message is a bubble on their seat; my own, a watcher's and the lobby's float up
+    // shared seats: a partner's message shows on the seat they share; my own seat's (mine or my partner's) floats up
+    const showLine = (v: RoomView | null, from: string, who: string, text: string, typed = false) => {
+      const seat = v && v.phase !== 'lobby' ? seatOfMember(v, from) : null;
+      const onSeat = !!v && !!seat && from !== v.meId && seat !== (v.seatId || v.meId);
+      const line = { key: ++noteSeq, text, at: Date.now(), ...(typed && { typed, at: Date.now() + TYPED_EXTRA_MS }) };
+      // a seat shows its newest line only
+      if (onSeat && seat) setBubbles((prev) => [...prev.filter((b) => b.from !== seat).slice(-10), { ...line, from: seat }]);
+      else setReactions((prev) => [...prev.slice(-12), { ...line, emoji: '', who }]);
+    };
     // chat is shown; at tables that speak quick lines (Ludo) a quick line is also said aloud, typed lines never are
     const onChat = (c: ChatEvent) => {
       const v = viewRef.current;
@@ -270,12 +290,15 @@ export function useBluff() {
         if (line) speakLine(line, text, voiceShiftOf(c.from));
         else speak(text, false, voiceShiftOf(c.from));
       }
-      // one place only: at the table, another player's message is a bubble on their seat; my own, a watcher's and the lobby's float up
-      // shared seats: a partner's message shows on the seat they share; my own seat's (mine or my partner's) floats up
-      const seat = v && v.phase !== 'lobby' ? seatOfMember(v, c.from) : null;
-      const onSeat = !!v && !!seat && c.from !== v.meId && seat !== (v.seatId || v.meId);
-      if (onSeat && seat) setBubbles((prev) => [...prev.slice(-10), { key: ++noteSeq, from: seat, text, at: Date.now() }]);
-      else setReactions((prev) => [...prev.slice(-12), { key: ++noteSeq, emoji: '', text, who, at: Date.now() }]);
+      showLine(v, c.from, who, text);
+    };
+    // a typed line shows like a ready one (a ready line comes as chat too, so it's skipped here)
+    const onTyped = (m: RoomMessage) => {
+      const v = viewRef.current;
+      if (!v || m.quick || mutedMember(v, m.from)) return;
+      const mine = m.from === v.meId;
+      if (!mine && isMuted({ id: m.from, username: m.username })) return;
+      showLine(v, m.from, mine ? 'You' : (ownNameOf(v, m.from) ?? m.name), m.text, true);
     };
     const onThrow = (t: ThrowEvent) => {
       if (mutedMember(viewRef.current, t.from)) return;
@@ -285,6 +308,8 @@ export function useBluff() {
       setFlyers((prev) => [...prev.slice(-8), { key: ++noteSeq, ...flightOf(viewRef.current, g.from, g.to), emoji: '🪙', count: 5, label: `+🪙 ${g.amount}` }]);
     };
     const onGiftReceived = (g: GiftReceived) => pushNote('info', `🎁 ${g.fromName} sent you 🪙 ${g.amount}`);
+    // I'm not at that table any more, and its price came back
+    const onCoinsBack = (e: CoinsBackEvent) => pushNote('info', COIN_TEXT.yours(gameInfo(e.game).name, e.coins));
     // the server is shutting down for a deploy; the app reconnects and takes the seat back
     const onRestarting = (r?: Partial<ServerRestarting>) => {
       restartRef.current = true;
@@ -333,9 +358,11 @@ export function useBluff() {
     socket.on('state', onState);
     socket.on('announce', onAnnounce);
     socket.on('chat', onChat);
+    socket.on('room:msg', onTyped);
     socket.on('throw', onThrow);
     socket.on('gift', onGift);
     socket.on('gift:received', onGiftReceived);
+    socket.on('coins:back', onCoinsBack);
     socket.on('session:replaced', onReplaced);
     socket.on('room:kicked', onKicked);
     socket.on('invite', onInvite);
@@ -351,9 +378,11 @@ export function useBluff() {
       socket.off('state', onState);
       socket.off('announce', onAnnounce);
       socket.off('chat', onChat);
+      socket.off('room:msg', onTyped);
       socket.off('throw', onThrow);
       socket.off('gift', onGift);
       socket.off('gift:received', onGiftReceived);
+      socket.off('coins:back', onCoinsBack);
       socket.off('room:kicked', onKicked);
       socket.off('invite', onInvite);
       socket.off('watch:admitted', onAdmitted);
@@ -394,6 +423,14 @@ export function useBluff() {
       }
       enter(res, loadName());
     };
+    // an emoji or a ready line: when it cost coins, the answer says what I have left
+    const talk = async (event: 'chat:send' | 'chat:throw', payload: object) => {
+      const res = await request<{ coins?: number }>(event, payload);
+      if (typeof res.coins === 'number') setMyCoins(res.coins);
+      return res;
+    };
+    // the price on my screen goes along: if it went up since, the server asks me to tap again
+    const shownFee = () => ({ fee: viewRef.current?.fee ?? 0 });
     return {
       create: (name: string, game?: GameKind) => run(async () => enter(await request<Entered>('room:create', { name, ...(game && { game }) }), name)),
       join: (code: string, name: string, pin?: string) =>
@@ -512,7 +549,7 @@ export function useBluff() {
           else enter({ code: res.code, token: res.token! }, name);
         }),
       setConfig: (config: GameConfig) => run(() => request('room:config', config)),
-      start: () => run(() => request('room:start')),
+      start: () => run(() => request('room:start', shownFee())),
       /** lobby: ready to start, or not yet (the host starts once everyone is ready) */
       setReady: (ready: boolean) => run(() => request('room:ready', { ready })),
       /** host: buzz everyone not ready yet; the count buzzed, or null (cooldown, everyone ready) */
@@ -520,7 +557,7 @@ export function useBluff() {
       /** the buzz banner was seen */
       clearNudge: () => setNudged(null),
       toLobby: () => run(() => request('room:lobby')),
-      rematch: () => run(() => request('room:rematch')),
+      rematch: () => run(() => request('room:rematch', shownFee())),
       endGame: () => run(() => request('room:end')),
       /** game over: everything one player put down and still held, for the lie reveal; errors are shown where it was asked */
       playsOf: (playerId: string) => request<PlayerPlays>('room:plays', { playerId }),
@@ -582,11 +619,11 @@ export function useBluff() {
       shufflePairs: () => run(() => request('room:pairs')),
       askSwap: (memberId: string) => run(() => request('room:swap', { memberId })),
       answerSwap: (memberId: string, accept: boolean) => run(() => request('room:swapAnswer', { memberId, accept })),
-      chat: (kind: ChatKind, index: number) => run(() => request('chat:send', { kind, index })),
+      chat: (kind: ChatKind, index: number) => run(() => talk('chat:send', { kind, index })),
       /** an emoji dropped on the last play (hold the pile) */
-      reactOnPile: (index: number) => run(() => request('chat:send', { kind: 'reaction', index, on: 'pile' })),
+      reactOnPile: (index: number) => run(() => talk('chat:send', { kind: 'reaction', index, on: 'pile' })),
       /** throw an emoji at someone in the room; everyone sees it fly */
-      throwAt: (memberId: string, index: number) => run(() => request('chat:throw', { to: memberId, index })),
+      throwAt: (memberId: string, index: number) => run(() => talk('chat:throw', { to: memberId, index })),
       /** a recorded voice note for everyone else in the room; errors come back to the mic button */
       dropFlyer: (key: number) => setFlyers((prev) => prev.filter((f) => f.key !== key)),
       reclaim: () => {
@@ -605,7 +642,7 @@ export function useBluff() {
         setView(null);
       },
       /** the lost-game card was closed */
-      clearLost: () => setLost(false),
+      clearLost: () => setLost(null),
     };
   }, [run, pushNote]);
 

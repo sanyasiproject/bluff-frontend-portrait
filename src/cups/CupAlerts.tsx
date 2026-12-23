@@ -7,10 +7,13 @@ import { ConfirmBox } from '../components/ConfirmBox';
 import { cx } from '../lib/cards';
 import { formatCoins } from '../lib/coins';
 import type { CupCallEvent, CupCard, CupInviteEvent, CupReadyEvent, CupSoonEvent, CupTrophyLook, GameKind } from '../types';
-import { Countdown, GameBadge } from './bits';
+import { Countdown, EntryChip, GameBadge } from './bits';
 import { friendCupText, openText, startText } from './cardText';
-import { CupModal, cupsSource, cupToast, useCupMe, useCupPing, useRoomBits, useServerNow } from './kit';
-import { freshAlert, isInLine, joinCup, peekMyCups, primeCup, queueCup, readyAlerts, takeLine, useCupAlerts, useCupPlay, useMyCups, type CupAlert, type CupReadyAlert } from './live';
+import { canJoin, dueOf } from './entry/amounts';
+import { JoinPay } from './entry/JoinPay';
+import { ENTRY_UI } from './entry/text';
+import { CupModal, cupsSource, cupToast, serverNow, useCupMe, useCupPing, useRoomBits, useServerNow } from './kit';
+import { freshAlert, isInLine, joinCup, peekMyCups, primeCup, queueCup, readyAlerts, takeLine, useCupAlerts, useCupPlay, useCupView, useMyCups, type CupAlert, type CupReadyAlert } from './live';
 import { openCup, openCups, showCup, useCupNav } from './nav';
 import { PrizeBanner, PrizeChip } from './prize/bits';
 import { cardPrize } from './prize/money';
@@ -81,20 +84,34 @@ function ReadyPopup({ alerts, source, onLater }: { alerts: CupReadyAlert[]; sour
   );
 }
 
-/** a friend asks me into their cup: Join opens its page (a full or started cup's page offers Watch) */
+/** a friend asks me into their cup: Join opens its page (a full or started cup's page offers Watch); with an entry it asks here first, as in a room that page can't show */
 function InvitePopup({ invite, source, onClose }: { invite: CupInviteEvent; source: CupsSource; onClose: () => void }) {
+  const me = useCupMe();
   const [busy, setBusy] = useState(false);
+  /** the price in the question (0: not asked yet); it stays while paying, when the cup already says I'm in */
+  const [asked, setAsked] = useState(0);
+  const { cup } = useCupView(source, invite.entry ? invite.code : null);
+  const due = cup ? dueOf(cup, me?.id) : (invite.entry ?? 0);
+  const toPage = () => {
+    openCup(invite.code);
+    onClose();
+  };
   const join = async () => {
     setBusy(true);
     try {
-      primeCup(source, await source.join(invite.code));
+      primeCup(source, await source.join(invite.code, due));
     } catch (err) {
       cupToast(err instanceof Error ? err.message : 'Could not join the cup');
     }
     setBusy(false);
-    openCup(invite.code);
-    onClose();
+    toPage();
   };
+  const tap = () => {
+    if (!due) void join();
+    else if (cup && !canJoin(cup, me?.id, serverNow())) toPage();
+    else setAsked(due);
+  };
+  if (asked) return <JoinPay name={invite.name} price={asked} open={cup?.settings.format === 'open'} onPay={join} onClose={onClose} />;
   return (
     <CupModal onClose={onClose}>
       <div className="cup-alert is-invite">
@@ -104,8 +121,9 @@ function InvitePopup({ invite, source, onClose }: { invite: CupInviteEvent; sour
         <p className="cup-alert-cup">
           🏆 <b data-no-translate>{invite.name}</b>
         </p>
-        <button className="btn primary block shine cup-alert-go" disabled={busy} onClick={() => void join()}>
-          🏆 Join the cup
+        <EntryChip entry={invite.entry} />
+        <button className="btn primary block shine cup-alert-go" disabled={busy} onClick={tap}>
+          {due ? ENTRY_UI.joinFor(due) : '🏆 Join the cup'}
         </button>
         <button className="btn ghost block" onClick={onClose}>
           No thanks
@@ -360,6 +378,8 @@ function FriendStrip({ cards, source, className }: { cards: CupCard[]; source: C
   const who = card.friend?.name ?? card.hostName;
   const prize = cardPrize(card);
   const join = async () => {
+    // with an entry its page asks first
+    if (card.entry) return openCup(card.code, { join: true });
     setBusy(true);
     await joinCup(source, card.code);
     setBusy(false);
@@ -373,6 +393,11 @@ function FriendStrip({ cards, source, className }: { cards: CupCard[]; source: C
           <span className="cup-strip-text">
             <b data-no-translate>{card.name}</b>
             <small>
+              {!!card.entry && (
+                <>
+                  <span>{ENTRY_UI.chip(card.entry)}</span> ·{' '}
+                </>
+              )}
               <span>{`${who} is in`}</span> · <span>{friendCupText(card, now)}</span>
             </small>
           </span>

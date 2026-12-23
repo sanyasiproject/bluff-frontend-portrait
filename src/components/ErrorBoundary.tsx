@@ -76,8 +76,8 @@ export function CrashCard({ onReload, onHome }: { onReload: () => void; onHome: 
   );
 }
 
-/** the game server restarted and this room was not brought back */
-export function LostGameCard({ onHome }: { onHome: () => void }) {
+/** the game server restarted and this room was not brought back; priced: that game cost coins, so nothing is said about them here */
+export function LostGameCard({ onHome, priced = false }: { onHome: () => void; priced?: boolean }) {
   return (
     <main className="screen center-screen crash-screen" role="alert">
       <div className="crash-card">
@@ -85,7 +85,7 @@ export function LostGameCard({ onHome }: { onHome: () => void }) {
           🔌
         </div>
         <h2>Game not recovered</h2>
-        <p className="muted">The game server restarted and that game couldn't be recovered. No coins moved.</p>
+        <p className="muted">{`The game server restarted and that game couldn't be recovered.${priced ? '' : ' No coins moved.'}`}</p>
         <div className="crash-actions">
           <button className="btn primary" onClick={onHome}>
             Back to Home

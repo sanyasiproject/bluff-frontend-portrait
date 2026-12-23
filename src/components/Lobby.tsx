@@ -13,6 +13,9 @@ import {
   type VoiceGender,
 } from '../lib/speech';
 import { formatCoins, compactCoins, stakeLabel } from '../lib/coins';
+import { feeGuests, shortPlayers, startCost } from '../coins/prices';
+import { PriceTag } from '../coins/PriceTag';
+import { COIN_UI } from '../coins/text';
 import { markTutorialSeen, tutorialSeen } from '../lib/tutorial';
 import {
   BOT_LEVEL_NAMES,
@@ -49,11 +52,11 @@ import {
 } from '../types';
 import { StreakMark } from './TurnTimer';
 
-/** what a bot level lets the table stake, in a few words */
-const capText = (cap: number) => (cap === 0 ? 'Free only' : `Up to 🪙 ${compactCoins(cap)}`);
+/** what a bot level lets the table stake, in a few words; priced: the game itself costs coins, so it isn't free */
+const capText = (cap: number, priced: boolean) => (cap === 0 ? (priced ? COIN_UI.noStake : 'Free only') : `Up to 🪙 ${compactCoins(cap)}`);
 
 /** host: how well the bots play, three even choices that each show what can be staked against them */
-function BotLevelPicker({ value, onPick }: { value: BotLevel; onPick: (level: BotLevel) => void }) {
+function BotLevelPicker({ value, priced, onPick }: { value: BotLevel; priced: boolean; onPick: (level: BotLevel) => void }) {
   return (
     <div className="setting-row stacked">
       <div className="grow">
@@ -70,7 +73,7 @@ function BotLevelPicker({ value, onPick }: { value: BotLevel; onPick: (level: Bo
             onClick={() => level !== value && onPick(level)}
           >
             <b>{BOT_LEVEL_NAMES[level]}</b>
-            <small>{capText(BOT_STAKE_CAPS[level])}</small>
+            <small>{capText(BOT_STAKE_CAPS[level], priced)}</small>
           </button>
         ))}
       </div>
@@ -81,6 +84,7 @@ import type { Auth } from '../useAuth';
 import type { Actions, Nudged } from '../useBluff';
 import { BuzzButton, NudgeBanner, useNudgeBanner } from './Nudge';
 import { AccountCorner } from './AccountCorner';
+import { AccountSheet } from './AccountSheet';
 import { GameArt } from '../art/GameArt';
 import { ConfirmBox } from './ConfirmBox';
 import { SuitDrift } from './Ambient';
@@ -381,8 +385,8 @@ const ROOM_LIMIT = 12;
 
 const names = (players: PublicPlayer[]) => players.map((p) => p.name).join(', ');
 
-/** host picks how many coins each player puts in; everyone sees what it means. Bots cap it by their level and put in nothing */
-function StakePicker({ stake, players, config, bots, isHost, onPick }: { stake: number; players: number; config: GameConfig; bots: boolean; isHost: boolean; onPick: (n: number) => void }) {
+/** host picks how many coins each player puts in; everyone sees what it means. Bots cap it by their level and put in nothing. fee: what the game itself costs each player (0: free) */
+function StakePicker({ stake, fee, players, config, bots, isHost, onPick }: { stake: number; fee: number; players: number; config: GameConfig; bots: boolean; isHost: boolean; onPick: (n: number) => void }) {
   const pot = stake * Math.max(players, 2);
   const cap = botStakeCap(config);
   // Crazy 7 bots always play their best; others are named by the level that sets the cap (chess: its bot level)
@@ -396,18 +400,23 @@ function StakePicker({ stake, players, config, bots, isHost, onPick }: { stake: 
             <button
               key={s}
               type="button"
-              className={cx('stake-chip', s === stake && 'on')}
+              className={cx('stake-chip', s === stake && 'on', s === 0 && fee > 0 && 'none')}
               aria-pressed={s === stake}
               disabled={bots && s > cap}
               onClick={() => onPick(s)}
             >
-              {stakeLabel(s)}
+              {s === 0 && fee > 0 ? COIN_UI.noStake : stakeLabel(s)}
             </button>
           ))}
         </div>
       )}
       <div className={cx('stake-explain', stake > 0 && 'live')}>
-        {stake === 0 ? (
+        {stake === 0 && fee > 0 ? (
+          <>
+            <b>{COIN_UI.noStake}</b>
+            <span>{COIN_UI.noStakeNote(fee)}</span>
+          </>
+        ) : stake === 0 ? (
           <>
             <b>Free game</b>
             <span>Just for fun · guests can play</span>
@@ -420,10 +429,11 @@ function StakePicker({ stake, players, config, bots, isHost, onPick }: { stake: 
             <span>
               {bots ? 'Bots put in nothing · coins lost to a bot are gone' : 'Paid only when the game finishes · log in needed'}
             </span>
+            {fee > 0 && <span>{COIN_UI.gamePriceEach(fee)}</span>}
           </>
         )}
         {/* what the bots allow, inside the box so it never crowds the chips */}
-        {isHost && bots && <span className="stake-bots">🤖 {cap === 0 ? `${who} play only free games` : `${who} play for up to 🪙 ${compactCoins(cap)}`}</span>}
+        {isHost && bots && <span className="stake-bots">🤖 {cap === 0 ? (fee > 0 ? `${who} play only without a stake` : `${who} play only free games`) : `${who} play for up to 🪙 ${compactCoins(cap)}`}</span>}
       </div>
     </>
   );
@@ -497,6 +507,8 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
   /** the host's game list folds away to the game picked; the arrow opens every game */
   const [gamesOpen, setGamesOpen] = useState(false);
   const [, setSeenTick] = useState(0);
+  /** the log in / sign up sheet, opened from a guest's button when the game costs coins */
+  const [loginOpen, setLoginOpen] = useState(false);
   const offerLesson = !auth.checking && !lesson && !tutorialSeen(auth, view.config.game);
   const lessonSeen = (game: GameKind) => {
     markTutorialSeen(auth, game);
@@ -505,17 +517,22 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
 
   const stake = view.config.stake;
   const pot = stake * view.players.length;
+  // what the game itself costs each player now (the server says; 0: free), and that with the stake
+  const fee = view.fee ?? 0;
+  const cost = startCost(view);
   const bots = view.players.filter((p) => p.bot);
   // a rated Bluff table (Crazy 7 keeps the setting but ignores it); older servers don't have it
   const rankedKnown = typeof view.config.ranked === 'boolean';
   // house twists preset: Classic (both off), Chaos (both on), or neither when mixed
   const twists = !view.config.kismat && !view.config.seedhi ? 'classic' : view.config.kismat && view.config.seedhi ? 'chaos' : null;
   const ranked = isBluff && view.config.ranked === true;
+  // guests can't pay for a game that costs coins
+  const payGuests = feeGuests(view, settings);
   // ranked needs everyone seated logged in, at any stake
-  const mustLogIn = stake > 0 || ranked;
+  const mustLogIn = stake > 0 || ranked || payGuests.length > 0;
   const rankedGuests = ranked ? view.players.filter((p) => !p.registered && !p.bot) : [];
   const guests = stake > 0 ? view.players.filter((p) => !p.registered && !p.bot) : [];
-  const short = stake > 0 ? view.players.filter((p) => p.registered && (p.coins ?? 0) < stake) : [];
+  const short = shortPlayers(view);
   // people who haven't tapped I'm ready (the host, bots and older apps always count as ready)
   const notReady = view.players.filter((p) => !p.bot && p.id !== view.hostId && !p.ready);
   // games with a fixed or higher player count (Raja Mantri: exactly 4) say so, and bots can fill the seats
@@ -543,14 +560,18 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
         ? seatsBlock
         : rankedGuests.length > 0
         ? `Ranked games need everyone logged in: ${names(rankedGuests)}`
+        : payGuests.length > 0
+        ? COIN_UI.mustLogIn(names(payGuests))
         : guests.length > 0
         ? `${names(guests)} must log in to play for coins`
         : short.length > 0
-          ? `${names(short)} ${short.length > 1 ? "don't" : "doesn't"} have 🪙 ${formatCoins(stake)}`
+          ? `${names(short)} ${short.length > 1 ? "don't" : "doesn't"} have 🪙 ${formatCoins(cost)}`
           : notReady.length > 0
             ? `⏳ Waiting for ${names(notReady)} to tap I'm ready`
             : null;
   const seated = view.players.find((p) => p.id === view.meId);
+  // a guest here can't pay the game's price: their button logs them in, and the seat becomes their account's
+  const payLogin = auth.accountsOn === true && !auth.user && payGuests.some((p) => p.id === view.meId);
   // the host's buzz, while I'm seated and not ready
   const buzzed = useNudgeBanner(nudged, !isHost && !!seated && !seated.ready);
 
@@ -675,10 +696,10 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
             {p.id === view.meId && <span className="muted"> (you)</span>} <LevelBadge level={p.level} /> <SazaTag badge={p.saza} /> <StreakMark player={p} /> <MuteMark player={p} />
             {ranked && p.rank && <RankMini rank={p.rank} />}
             {coinsOn && (
-              <span className={cx('player-coins', ((!p.registered && mustLogIn) || (stake > 0 && (p.coins ?? 0) < stake)) && 'warn')}>
+              <span className={cx('player-coins', ((!p.registered && mustLogIn) || short.includes(p)) && 'warn')}>
                 {p.registered ? `🪙 ${compactCoins(p.coins ?? 0)}` : 'guest'}
                 {mustLogIn && !p.registered && ' · must log in'}
-                {stake > 0 && p.registered && (p.coins ?? 0) < stake && ' · not enough'}
+                {short.includes(p) && ' · not enough'}
               </span>
             )}
             {/* everyone but the host says when they're ready to start */}
@@ -836,7 +857,14 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
           <h2 className="section-title">Game settings</h2>
           <div className="summary-chips">
             <span className="game-chip">{`${info.emoji} ${info.name}`}</span>
-            <span>{stake > 0 ? `🪙 ${formatCoins(stake)} each` : '🆓 Free game'}</span>
+            {fee > 0 ? (
+              <>
+                <span>{COIN_UI.gamePrice(fee)}</span>
+                {stake > 0 && <span>{COIN_UI.stakeEach(stake)}</span>}
+              </>
+            ) : (
+              <span>{stake > 0 ? `🪙 ${formatCoins(stake)} each` : '🆓 Free game'}</span>
+            )}
             {!rang && !plugged && <span>🎴 {view.config.decks === 2 ? '2 decks' : '1 deck'}</span>}
             {plugged ? (
               <>
@@ -927,6 +955,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
                 >
                   <span className="game-art-thumb">
                     <GameArt kind={g.kind} />
+                    <PriceTag s={settings} kind={g.kind} className="cn-on-art" />
                   </span>
                   <b>{g.name}</b>
                   <span>{GAME_DESC[g.kind] ?? g.tagline}</span>
@@ -954,8 +983,8 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
         <section className="panel">
           <h2 className="section-title">Game settings</h2>
           {/* the bots' level comes first: it sets how much can be staked */}
-          {info.bots && bots.length > 0 && view.config.game !== 'chess' && <BotLevelPicker value={view.config.botLevel ?? 'expert'} onPick={(level) => set({ botLevel: level })} />}
-          {coinsOn && <StakePicker stake={stake} players={view.players.length} config={view.config} bots={bots.length > 0} isHost={isHost} onPick={(n) => set({ stake: n })} />}
+          {info.bots && bots.length > 0 && view.config.game !== 'chess' && <BotLevelPicker value={view.config.botLevel ?? 'expert'} priced={fee > 0} onPick={(level) => set({ botLevel: level })} />}
+          {coinsOn && <StakePicker stake={stake} fee={fee} players={view.players.length} config={view.config} bots={bots.length > 0} isHost={isHost} onPick={(n) => set({ stake: n })} />}
           {view.config.game === 'chess' ? (
             <Suspense fallback={null}>
               <ChessOptions config={view.config} players={view.players} onPick={(id, value) => set(chessPatch(id, value))} />
@@ -974,7 +1003,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
       {isHost && crazy7 && (
         <section className="panel">
           <h2 className="section-title">Game settings</h2>
-          {coinsOn && <StakePicker stake={stake} players={view.players.length} config={view.config} bots={bots.length > 0} isHost={isHost} onPick={(n) => set({ stake: n })} />}
+          {coinsOn && <StakePicker stake={stake} fee={fee} players={view.players.length} config={view.config} bots={bots.length > 0} isHost={isHost} onPick={(n) => set({ stake: n })} />}
           <SettingRow title="🃏 Cards each" desc="Dealt to every player at the start">
             <Choice<5 | 7> value={view.config.handSize} options={[[5, '5'], [7, '7']]} onPick={(n) => set({ handSize: n })} />
           </SettingRow>
@@ -1013,7 +1042,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
       {isHost && rang && (
         <section className="panel">
           <h2 className="section-title">Game settings</h2>
-          {coinsOn && <StakePicker stake={stake} players={view.players.length} config={view.config} bots={bots.length > 0} isHost={isHost} onPick={(n) => set({ stake: n })} />}
+          {coinsOn && <StakePicker stake={stake} fee={fee} players={view.players.length} config={view.config} bots={bots.length > 0} isHost={isHost} onPick={(n) => set({ stake: n })} />}
           <div className="setting-row stacked">
             <div className="grow">
               <b>🂠 Picks per turn</b>
@@ -1076,8 +1105,8 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
       {isHost && isBluff && <section className="panel">
         <h2 className="section-title">Game settings</h2>
         {/* the bots' level comes first: it sets how much can be staked */}
-        {bots.length > 0 && <BotLevelPicker value={view.config.botLevel ?? 'expert'} onPick={(level) => set({ botLevel: level })} />}
-        {coinsOn && <StakePicker stake={stake} players={view.players.length} config={view.config} bots={bots.length > 0} isHost={isHost} onPick={(n) => set({ stake: n })} />}
+        {bots.length > 0 && <BotLevelPicker value={view.config.botLevel ?? 'expert'} priced={fee > 0} onPick={(level) => set({ botLevel: level })} />}
+        {coinsOn && <StakePicker stake={stake} fee={fee} players={view.players.length} config={view.config} bots={bots.length > 0} isHost={isHost} onPick={(n) => set({ stake: n })} />}
         <p className="label">Cards</p>
         <div className="seg">
           <Option on={view.config.decks === 1} disabled={!isHost} title="1 deck" desc="52 cards" onClick={() => set({ decks: 1 })} />
@@ -1216,8 +1245,18 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
       <VoicePicker sample={plugged ? 'Please mera goti mat kaato' : rang ? `${me?.name ?? 'Ravi'} played a red seven. Priya is skipped` : crazy7 ? `${me?.name ?? 'Ravi'} played seven of spades. Priya picks 2` : `${me?.name ?? 'Ravi'} played four Queens`} />
 
       {/* a note over the buttons (why Start waits, a nudge) gets a solid bar behind it, so nothing reads through */}
-      <div className={cx('lobby-actions', ((isHost && startBlock) || (!isHost && buzzed)) && 'has-note')}>
-        {isHost ? (
+      <div className={cx('lobby-actions', !payLogin && ((isHost && startBlock) || (!isHost && buzzed)) && 'has-note')}>
+        {payLogin ? (
+          <div className="sticky-row">
+            <button className="btn ghost leave-btn" onClick={actions.leave}>
+              Leave
+            </button>
+            <button className="btn primary grow shine ready-go" onClick={() => setLoginOpen(true)}>
+              <span>{COIN_UI.logIn}</span>
+              <small>{COIN_UI.whenStarts(cost)}</small>
+            </button>
+          </div>
+        ) : isHost ? (
           <>
             {startBlock && <p className="start-block">{startBlock}</p>}
             <div className="sticky-row">
@@ -1225,9 +1264,11 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
                 Leave
               </button>
               {notReady.length > 0 && view.players.length >= 2 && <BuzzButton actions={actions} />}
-              <button className={cx('btn primary grow', startBlock === null ? 'shine' : 'blocked')} disabled={startBlock !== null} onClick={actions.start}>
+              <button className={cx('btn primary grow', startBlock === null ? 'shine' : 'blocked', fee > 0 && 'priced')} disabled={startBlock !== null} onClick={actions.start}>
                 {startBlock === null
-                  ? `Start · ${view.players.length} players${stake > 0 ? ` · 🪙 ${compactCoins(pot)}` : ''}`
+                  ? fee > 0
+                    ? COIN_UI.start(view.players.length, cost)
+                    : `Start · ${view.players.length} players${stake > 0 ? ` · 🪙 ${compactCoins(pot)}` : ''}`
                   : notReady.length > 0 && startBlock.startsWith('⏳')
                     ? `⏳ Waiting for ${notReady.length} ${notReady.length === 1 ? 'player' : 'players'}`
                     : '🔒 Start game'}
@@ -1251,7 +1292,8 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
                 ) : (
                   <button className={cx('btn primary grow shine ready-go', buzzed && 'nudged')} onClick={() => void actions.setReady(true)}>
                     <span>👍 I'm ready</span>
-                    <small>Host starts when all are ready</small>
+                    {/* a game that costs coins says so here; a guest who may play for free pays nothing */}
+                    <small>{fee > 0 && seated.registered ? COIN_UI.whenStarts(cost) : payGuests.length > 0 ? COIN_UI.guest : 'Host starts when all are ready'}</small>
                   </button>
                 )
               ) : (
@@ -1268,6 +1310,8 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
           </>
         )}
       </div>
+
+      {loginOpen && <AccountSheet initial="register" auth={auth} onClose={() => setLoginOpen(false)} onToast={actions.toast} />}
 
       {viewing && (
         <PlayerSheet

@@ -21,6 +21,7 @@ export const D: Dict = {
   Cards: 'ताश',
   Board: 'बोर्ड',
   '⏪ Last played': '⏪ पिछली बार खेले',
+  'Last played': 'पिछली बार खेले',
   NEW: 'नया',
   Clear: 'हटाएँ',
   'Roll, race and knock gotis home': 'पासा फेंको, दौड़ो और गोटियाँ काटो',

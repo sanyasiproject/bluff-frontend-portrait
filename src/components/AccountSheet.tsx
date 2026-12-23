@@ -1,9 +1,12 @@
 import { useState, type FormEvent } from 'react';
 import { InviterLine } from '../bring/BringStrip';
+import { guestsFreeOnly } from '../coins/prices';
+import { COIN_UI } from '../coins/text';
 import { cupToast } from '../cups/kit';
 import { errorText } from '../lib/api';
 import { askPermission, autoPush } from '../lib/push';
 import { cx } from '../lib/cards';
+import { useAppSettings } from '../lib/appSettings';
 import type { Auth } from '../useAuth';
 import { Backdrop } from './Overlays';
 import { RESET_DONE, ResetPasswordForm } from './ResetPasswordForm';
@@ -13,6 +16,7 @@ export type AccountMode = 'login' | 'register';
 /** log in or create an account; guests can play without one while an admin allows it */
 export function AccountSheet({ initial, auth, onClose, onToast }: { initial: AccountMode; auth: Auth; onClose: () => void; onToast?: (text: string) => void }) {
   const [mode, setMode] = useState<AccountMode>(initial);
+  const freeOnly = guestsFreeOnly(useAppSettings());
   // Forgot password? opens the admin-code form in place of Log in
   const [forgot, setForgot] = useState(false);
   // logged in by a reset code with no toast to show it: the sheet says it once
@@ -134,7 +138,7 @@ export function AccountSheet({ initial, auth, onClose, onToast }: { initial: Acc
         )}
       </form>
       <p className="muted small center-text">
-        {auth.guestsAllowed ? 'Your wins, stats and coins are saved to your account. Guests can still play without one.' : 'Your wins, stats and coins are saved to your account.'}
+        {!auth.guestsAllowed ? 'Your wins, stats and coins are saved to your account.' : freeOnly ? COIN_UI.accountWhy : 'Your wins, stats and coins are saved to your account. Guests can still play without one.'}
       </p>
     </Backdrop>
   );

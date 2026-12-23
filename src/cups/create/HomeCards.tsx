@@ -5,8 +5,9 @@ import { GameArt } from '../../art/GameArt';
 import { Avatar } from '../../components/Avatar';
 import { cx } from '../../lib/cards';
 import { CUP_TIER_NAMES, gameInfo, type CupCard, type CupMatchView, type CupTrophy, type CupView } from '../../types';
-import { Countdown, SideAvatars, isMySide } from '../bits';
+import { Countdown, EntryChip, SideAvatars, isMySide } from '../bits';
 import { FORMAT_CHIP, friendCupText, openText, startText } from '../cardText';
+import { entryOf } from '../entry/amounts';
 import { cupToast, prefetchGame, useServerNow, type CupMe } from '../kit';
 import { joinCup, useCupView } from '../live';
 import { formatCoins } from '../../lib/coins';
@@ -37,7 +38,8 @@ export function cardStatus(c: CupCard, now: number): { tone: Tone; text: string 
 export function MyCupCard({ card, onOpen, style }: { card: CupCard; onOpen: (code: string) => void; style?: CSSProperties }) {
   const st = cardStatus(card, useServerNow(15_000));
   const deadline = st.tone === 'ready' ? card.next?.deadline : null;
-  const prize = card.won ? null : card.status === 'lobby' || card.status === 'running' ? cardPrize(card) : null;
+  const going = card.status === 'lobby' || card.status === 'running';
+  const prize = card.won ? null : going ? cardPrize(card) : null;
   return (
     <button type="button" className={cx('cch-card', `is-${st.tone}`)} style={style} onClick={() => onOpen(card.code)}>
       <span className="cch-card-trophy" aria-hidden>
@@ -59,6 +61,7 @@ export function MyCupCard({ card, onOpen, style }: { card: CupCard; onOpen: (cod
           </span>
           <span className="cch-card-count">👥 {`${card.sides}/${card.maxSides}${card.teams ? ' teams' : ''}`}</span>
           {card.won ? <PrizeChip className="is-won">{`+${formatCoins(card.won)}`}</PrizeChip> : prize ? <PrizeChip>{formatCoins(prize)}</PrizeChip> : null}
+          {going && <EntryChip entry={card.entry} />}
         </span>
         <span className="cch-card-status">
           <i className="cch-dot" aria-hidden />
@@ -78,13 +81,15 @@ export function MyCupCard({ card, onOpen, style }: { card: CupCard; onOpen: (cod
   );
 }
 
-/** a friend's cup I can join: whose it is, when it starts (or how long it's open), its prize, and one Join button */
-export function FriendCupCard({ card, source, onOpen, offline, style }: { card: CupCard; source: CupsSource; onOpen: (code: string) => void; offline?: boolean; style?: CSSProperties }) {
+/** a friend's cup I can join: whose it is, when it starts (or how long it's open), its prize and entry, and one Join button (with an entry the cup's page asks first: it knows whether mine is still in) */
+export function FriendCupCard({ card, source, onOpen, offline, style }: { card: CupCard; source: CupsSource; onOpen: (code: string, opts?: { join?: boolean }) => void; offline?: boolean; style?: CSSProperties }) {
   const now = useServerNow(15_000);
   const [busy, setBusy] = useState(false);
   const open = card.format === 'open';
   const prize = cardPrize(card);
+  const entry = entryOf(card);
   const join = async () => {
+    if (entry) return onOpen(card.code, { join: true });
     setBusy(true);
     await joinCup(source, card.code);
     onOpen(card.code);
@@ -105,6 +110,7 @@ export function FriendCupCard({ card, source, onOpen, offline, style }: { card: 
             <span>{`${card.friend?.name ?? card.hostName} is in`}</span>
             <span className="cch-card-count">👥 {`${card.sides}/${card.maxSides}${card.teams ? ' teams' : ''}`}</span>
             {prize ? <PrizeChip>{formatCoins(prize)}</PrizeChip> : null}
+            <EntryChip entry={entry} />
           </span>
           <span className="cch-card-status">
             <i className="cch-dot" aria-hidden />
