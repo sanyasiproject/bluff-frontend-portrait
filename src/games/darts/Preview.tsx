@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { RoomVoteContext } from '../../components/RemoveVote';
+import { setMyCoins } from '../../coins/wallet';
 import { type DartsView, type PluggedMove, type PublicPlayer, type RoomView } from '../../types';
 import type { Auth } from '../../useAuth';
 import type { Actions } from '../../useBluff';
@@ -10,10 +12,12 @@ import { bullOffDone, bullOffView, IDS, settleBullOff, startQuery, startView, th
 // Dev only (?dartsPreview=1): a local Darts game against 3 bots (&n=2..8 seats), no server, with rounds, waiting and bull-offs (fakeDarts.ts);
 // &darts=1|2|3 darts a turn (default 1). ?dartsPreview=bulloff: a bull-off in progress, my dart decides it. ?dartsPreview=over: the podium.
 // window.dartsLeft = 40 sets my points left, to try checkouts and busts. Every seat throws a different flight design
-// (&look=1..3 turns which one is mine)
+// (&look=1..3 turns which one is mine). &extra=1: I can pay to throw my last dart again, once (needs its price, from a server or a kept copy of the settings)
 
 /** a finished bull-off picture stays this long before it settles (the server's hold) */
 const SETTLE_MS = 1600;
+/** &extra=1: my finished turn stays this long, as the server's does after a poor dart */
+const AGAIN_MS = 4000;
 const player = (id: string, name: string, bot: boolean): PublicPlayer =>
   ({
     id,
@@ -61,6 +65,31 @@ export function DartsPreview({ auth }: { auth: Auth }) {
   const ref = useRef(dv);
   ref.current = dv;
   const over = mode === 'over';
+  // &extra=1: my last dart and the table before it. held: it ended my turn, so the next one waits
+  const canPay = q.get('extra') === '1';
+  const [undo, setUndo] = useState<{ before: DartsView; held: DartsView | null; at: number } | null>(null);
+  const [used, setUsed] = useState(false);
+  useEffect(() => void (canPay && setMyCoins(5000)), []);
+  const throwMine = (x: number, y: number) => {
+    const before = withTestLeft(ref.current);
+    const next = throwDart(before, x, y);
+    const ended = next.turnId !== 'me';
+    if (!canPay || used || before.bullOff || next.left.me === 0) return setDv(next);
+    setUndo({ before, held: ended ? next : null, at: Date.now() });
+    setDv(ended ? { ...before, left: next.left, last: next.last, thrown: [...before.thrown, next.last!] } : next);
+  };
+  const throwAgain = () => {
+    if (!undo) return;
+    setUsed(true);
+    setUndo(null);
+    // the dart's number goes on, as on the server
+    setDv({ ...undo.before, last: null });
+  };
+  useEffect(() => {
+    if (!undo?.held) return;
+    const t = window.setTimeout(() => (setDv(undo.held!), setUndo(null)), AGAIN_MS);
+    return () => window.clearTimeout(t);
+  }, [undo]);
 
   useEffect(() => {
     if (over || !dv.turnId) return;
@@ -80,9 +109,11 @@ export function DartsPreview({ auth }: { auth: Auth }) {
 
   const actions = new Proxy({} as Actions, {
     get: (_, key) =>
-      key === 'gameMove'
+      key === 'buyExtra'
+        ? async () => (throwAgain(), true)
+        : key === 'gameMove'
         ? async (m: PluggedMove) => {
-            if (ref.current.turnId === 'me' && m.kind === 'darts' && !bullOffDone(ref.current)) setDv(throwDart(withTestLeft(ref.current), m.move.x, m.move.y));
+            if (ref.current.turnId === 'me' && m.kind === 'darts' && !undo?.held && !bullOffDone(ref.current)) throwMine(m.move.x, m.move.y);
             return true;
           }
         : async () => null,
@@ -104,6 +135,7 @@ export function DartsPreview({ auth }: { auth: Auth }) {
   const view = {
     code: 'DARTS',
     meId: 'me',
+    ...(undo && dv.turnId === 'me' && { extra: { kind: 'rethrow', ms: undo.held ? Math.max(0, undo.at + AGAIN_MS - 700 - Date.now()) : null } }),
     hostId: 'me',
     phase: finished ? 'over' : 'playing',
     players,
@@ -137,5 +169,9 @@ export function DartsPreview({ auth }: { auth: Auth }) {
     passedIds: [],
     endedEarly: false,
   } as unknown as RoomView;
-  return <DartsTable view={view} actions={actions} bubbles={[]} auth={auth} />;
+  return (
+    <RoomVoteContext.Provider value={{ view, actions }}>
+      <DartsTable view={view} actions={actions} bubbles={[]} auth={auth} />
+    </RoomVoteContext.Provider>
+  );
 }

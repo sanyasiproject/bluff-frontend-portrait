@@ -6,6 +6,9 @@ import { reducedMotion } from '../../lib/motion';
 import { useNow } from '../../lib/useNow';
 import { sfx, unlockAudio } from '../../lib/sounds';
 import { useOnChange } from '../../components/tableParts';
+import { ExtraOffer } from '../../fun/ExtraOffer';
+import { serverNow } from '../../fun/kit';
+import { OFFER_UI } from '../../fun/offerText';
 import type { BombView } from '../../types';
 import type { PluggedTableProps } from '../registry';
 import { PartyEnd, partyColor, partyOrder, PartySeat, PartyStrip, PartyTopbar, usePartyTable, type PartyToast } from '../dots/party';
@@ -31,6 +34,8 @@ const ringSpot = (k: number, n: number): [number, number] => {
 };
 /** fuse ticks: ms between ticks by heat */
 const TICK_MS = [1000, 620, 400, 230];
+/** the come back offer takes no taps this long: the last answers were tapped in the same place */
+const OFFER_GUARD_MS = 700;
 
 export function BombTable(props: PluggedTableProps) {
   const bv = props.view.plugged?.kind === 'bomb' ? props.view.plugged.bomb : null;
@@ -54,6 +59,8 @@ function BombInner({ view, actions, bubbles, auth, bv }: PluggedTableProps & { b
   const [blast, setBlast] = useState<{ id: string; key: number } | null>(null);
   const [popped, setPopped] = useState<string | null>(null);
   const [soot, setSoot] = useState<string | null>(null);
+  // who just came back with one heart
+  const [back, setBack] = useState<string | null>(null);
   const seq = useRef(0);
   const stage = useRef<HTMLDivElement>(null);
   const bomb = useRef<HTMLDivElement>(null);
@@ -145,6 +152,22 @@ function BombInner({ view, actions, bubbles, auth, bv }: PluggedTableProps & { b
     later(() => setPopped(null), 1000);
   });
   useOnChange(bv.round, () => setSoot(null));
+  // back in the game: the soot goes, the seat lights up and their heart pops in (the announcer says who)
+  const outIds = order.filter((id) => (bv.hearts[id] ?? 0) === 0);
+  const wasOut = useRef(outIds);
+  useOnChange(outIds.join(), () => {
+    // only between rounds: a new game gives everyone hearts too
+    const id = bv.phase === 'boom' ? wasOut.current.find((x) => (bv.hearts[x] ?? 0) > 0) : undefined;
+    wasOut.current = outIds;
+    if (!id) return;
+    sfx.ludoHome();
+    if (id === view.meId) navigator.vibrate?.([40, 40, 80]);
+    setSoot(null);
+    setPopped(null);
+    setBack(id);
+    say(OFFER_UI.back, 'gold');
+    later(() => setBack(null), 1200);
+  });
   // the last BOOM plays out before the podium comes up
   const [podiumLate, setPodiumLate] = useState(view.phase === 'over');
   useEffect(() => {
@@ -164,6 +187,16 @@ function BombInner({ view, actions, bubbles, auth, bv }: PluggedTableProps & { b
   }, [t.playing, bv.phase, bv.heat]);
 
   const countdown = bv.phase === 'countdown' ? Math.max(1, Math.ceil((bv.startsAt - srv) / 1000)) : null;
+  // someone who just went out can still pay to come back: they get the offer, the others see who and how long
+  const offer = t.playing && view.extra?.kind === 'comeback';
+  const backMs = t.playing && bv.phase === 'boom' && bv.comeback ? bv.comeback.until - serverNow() : 0;
+  const waitFor = !offer && backMs > 0 ? bv.comeback!.playerId : null;
+  const [offerLive, setOfferLive] = useState(false);
+  useEffect(() => {
+    if (!offer) return setOfferLive(false);
+    const id = window.setTimeout(() => setOfferLive(true), OFFER_GUARD_MS);
+    return () => window.clearTimeout(id);
+  }, [offer]);
   const next = bv.phase === 'boom' && bv.nextAt ? Math.max(1, Math.ceil((bv.nextAt - srv) / 1000)) : null;
   const status = !t.playing
     ? ''
@@ -189,7 +222,7 @@ function BombInner({ view, actions, bubbles, auth, bv }: PluggedTableProps & { b
           const [sx, sy] = spotOf(id);
           const hearts = bv.hearts[id] ?? 0;
           return (
-            <div key={id} className={cx('bm-spot', soot === id && 'soot', bv.places[id] && 'out')} style={{ left: `${sx}%`, top: `${sy}%` }}>
+            <div key={id} className={cx('bm-spot', soot === id && 'soot', bv.places[id] && 'out', back === id && 'back')} style={{ left: `${sx}%`, top: `${sy}%` }}>
               <PartySeat
                 t={t}
                 view={view}
@@ -201,7 +234,7 @@ function BombInner({ view, actions, bubbles, auth, bv }: PluggedTableProps & { b
                 tag={
                   <span className="bm-hearts">
                     {Array.from({ length: bv.maxHearts }, (_, i) => (
-                      <Heart key={i} full={i < hearts} pop={popped === id && i === hearts} />
+                      <Heart key={i} full={i < hearts} pop={popped === id && i === hearts} back={back === id && i === hearts - 1} />
                     ))}
                   </span>
                 }
@@ -225,6 +258,18 @@ function BombInner({ view, actions, bubbles, auth, bv }: PluggedTableProps & { b
 
       <div className="pg-foot bm-foot">
         <TaskCard task={bv.phase === 'play' ? bv.task : null} mine={holding} shaking={shaking} locked={answered !== null} onAnswer={answer} who={t.name(bv.holder)} over={t.over || bv.phase === 'over'} />
+        {/* over the empty card between rounds, so nothing moves */}
+        {offer && (
+          <div className={cx('bm-offer', !offerLive && 'wait')}>
+            <ExtraOffer />
+          </div>
+        )}
+        {waitFor && (
+          <div className="bm-offer bm-waiting">
+            <p>{OFFER_UI.waiting(t.plainName(waitFor))}</p>
+            <b>{`❤️ ${Math.ceil(backMs / 1000)}`}</b>
+          </div>
+        )}
       </div>
 
       <PartyEnd t={t} view={view} actions={actions} auth={auth} podium={podiumLate ? <BombPodium view={view} bv={bv} order={order} onDone={() => t.setPodiumDone(true)} /> : null} />

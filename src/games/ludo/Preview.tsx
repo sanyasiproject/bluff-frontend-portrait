@@ -3,9 +3,10 @@ import { LUDO_BASE, LUDO_HOME, LUDO_LAST_RING, ludoIsSafe, ludoRingOf, type Ludo
 import type { Auth } from '../../useAuth';
 import type { Actions } from '../../useBluff';
 import { LudoTable } from './LudoTable';
+import { autoTwo, moveTwo, rollTwo, startTwo } from './previewTwo';
 
 // Dev only (?ludoPreview=1): a local Ludo game against 3 simple bots, to see the table without a server.
-// window.ludoRoll = 6 forces the next roll.
+// window.ludoRoll = 6 forces the next roll. ?ludoPreview=two: the same with two dice (previewTwo.ts).
 
 const IDS = ['me', 'b1', 'b2', 'b3'];
 const player = (id: string, name: string, bot: boolean): PublicPlayer =>
@@ -71,7 +72,8 @@ function move(ld: LudoView, token: number): LudoView {
 }
 
 export function LudoPreview({ auth }: { auth: Auth }) {
-  const [ld, setLd] = useState(startView);
+  const isTwo = new URLSearchParams(location.search).get('ludoPreview') === 'two';
+  const [ld, setLd] = useState(() => (isTwo ? startTwo(startView()) : startView()));
   const ref = useRef(ld);
   ref.current = ld;
 
@@ -79,6 +81,11 @@ export function LudoPreview({ auth }: { auth: Auth }) {
   useEffect(() => {
     const botTurn = ld.turnId !== 'me';
     let t: number | undefined;
+    if (isTwo) {
+      const step = autoTwo(ld, botTurn);
+      if (step) t = window.setTimeout(() => setLd(step.next), step.ms);
+      return () => window.clearTimeout(t);
+    }
     if (!ld.rolled && passSeq === ld.rollSeq) t = window.setTimeout(() => ((passSeq = -1), setLd((v) => nextTurn(v))), 1000);
     else if (!ld.rolled && botTurn) t = window.setTimeout(() => setLd((v) => roll(v)), 1100);
     else if (ld.rolled && (botTurn || ld.movable.length === 1)) t = window.setTimeout(() => setLd((v) => move(v, v.movable[v.movable.length - 1])), botTurn ? 1000 : 700);
@@ -91,6 +98,11 @@ export function LudoPreview({ auth }: { auth: Auth }) {
         ? async (m: PluggedMove) => {
             const v = ref.current;
             if (v.turnId !== 'me') return false;
+            if (isTwo) {
+              if (m.move.type === 'roll' && !v.rolled) setLd(rollTwo(v));
+              if (m.kind === 'ludo' && m.move.type === 'move' && v.rolled) setLd(moveTwo(v, m.move.token, m.move.die ?? 0));
+              return true;
+            }
             if (m.move.type === 'roll' && !v.rolled) setLd(roll(v));
             if (m.kind === 'ludo' && m.move.type === 'move' && v.rolled && v.movable.includes(m.move.token)) setLd(move(v, m.move.token));
             return true;

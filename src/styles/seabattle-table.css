@@ -124,6 +124,24 @@
 .sb-power.on { background: linear-gradient(180deg, #ffd54f, #ffb300); color: #3e2723; box-shadow: 0 3px 0 #c77800, 0 0 14px rgba(255, 213, 79, 0.6); }
 .sb-power:disabled { opacity: 0.6; }
 
+/* the radar offer at the end of the row: taller than the row, but it takes no height */
+.sb-offer {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: -8px 0 -8px auto;
+}
+.sb-offer .fun-pay {
+  gap: 2px 6px;
+  min-height: 42px;
+  padding: 4px 6px 4px 10px;
+  font-size: 13.5px;
+}
+.sb-powers:has(.sb-offer) .sb-power { flex: none; white-space: nowrap; }
+.sb-powers:has(.sb-offer) .sb-powers-none { flex: 1 1 0; min-width: 0; font-size: 11px; line-height: 1.2; }
+@media (max-width: 380px) {
+  .sb-powers:has(.sb-offer) .sb-powers-label { display: none; }
+}
+
 /* placement */
 .sb-place { display: flex; flex-direction: column; gap: 8px; }
 .sb-place-sea { touch-action: none; }

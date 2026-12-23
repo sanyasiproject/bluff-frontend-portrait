@@ -28,6 +28,7 @@ import {
   type RoomView,
   type SazaBadge,
   type ThrowEvent,
+  type GameExtra,
   type GameKind,
   type GameLooks,
   type LudoLookChoice,
@@ -295,14 +296,17 @@ export function useBluff() {
     // a typed line shows like a ready one (a ready line comes as chat too, so it's skipped here)
     const onTyped = (m: RoomMessage) => {
       const v = viewRef.current;
-      if (!v || m.quick || mutedMember(v, m.from)) return;
+      if (!v || m.quick || m.big || mutedMember(v, m.from)) return;
       const mine = m.from === v.meId;
       if (!mine && isMuted({ id: m.from, username: m.username })) return;
       showLine(v, m.from, mine ? 'You' : (ownNameOf(v, m.from) ?? m.name), m.text, true);
     };
     const onThrow = (t: ThrowEvent) => {
       if (mutedMember(viewRef.current, t.from)) return;
-      setFlyers((prev) => [...prev.slice(-8), { key: ++noteSeq, ...flightOf(viewRef.current, t.from, t.to), emoji: THROWS[t.index] ?? '❓', count: 1 }]);
+      const fly = () => setFlyers((prev) => [...prev.slice(-8), { key: ++noteSeq, ...flightOf(viewRef.current, t.from, t.to), emoji: THROWS[t.index] ?? '❓', count: 1 }]);
+      // several sent together take off one after another
+      if (t.delay) window.setTimeout(fly, t.delay);
+      else fly();
     };
     const onGift = (g: GiftEvent) => {
       setFlyers((prev) => [...prev.slice(-8), { key: ++noteSeq, ...flightOf(viewRef.current, g.from, g.to), emoji: '🪙', count: 5, label: `+🪙 ${g.amount}` }]);
@@ -424,7 +428,7 @@ export function useBluff() {
       enter(res, loadName());
     };
     // an emoji or a ready line: when it cost coins, the answer says what I have left
-    const talk = async (event: 'chat:send' | 'chat:throw', payload: object) => {
+    const talk = async (event: 'chat:send' | 'chat:throw' | 'chat:throwAll' | 'chat:throwBack' | 'room:sound' | 'room:big' | 'extra:buy', payload: object) => {
       const res = await request<{ coins?: number }>(event, payload);
       if (typeof res.coins === 'number') setMyCoins(res.coins);
       return res;
@@ -624,6 +628,14 @@ export function useBluff() {
       reactOnPile: (index: number) => run(() => talk('chat:send', { kind: 'reaction', index, on: 'pile' })),
       /** throw an emoji at someone in the room; everyone sees it fly */
       throwAt: (memberId: string, index: number) => run(() => talk('chat:throw', { to: memberId, index })),
+      // paid extras: the price is what this app showed; true once it's paid and done
+      sound: (index: number, price: number) => run(async () => (await talk('room:sound', { index, price }), true)),
+      big: (text: string, price: number) => run(async () => (await talk('room:big', { text, price }), true)),
+      /** one emoji at everyone at the table; the price is for all of them */
+      throwAll: (index: number, price: number) => run(async () => (await talk('chat:throwAll', { index, price }), true)),
+      /** three of what just hit me fly back */
+      throwBack: (price: number, to: string) => run(async () => (await talk('chat:throwBack', { price, to }), true)),
+      buyExtra: (kind: GameExtra, price: number) => run(async () => (await talk('extra:buy', { kind, price }), true)),
       /** a recorded voice note for everyone else in the room; errors come back to the mic button */
       dropFlyer: (key: number) => setFlyers((prev) => prev.filter((f) => f.key !== key)),
       reclaim: () => {

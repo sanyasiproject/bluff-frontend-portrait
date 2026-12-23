@@ -1,15 +1,16 @@
-// Admin ⚙️ Switches: 🪙 what games, messages and cup entries cost, with every game's price worked out live. The page's own Save saves it. The same file in both apps.
+// Admin ⚙️ Switches: 🪙 what games, messages, extras and cup entries cost, with every game's price worked out live. The page's own Save saves it. The same file in both apps.
 import { useEffect, useId, useState } from 'react';
 import { Coin } from '../cups/prize/Coin';
 import { cx } from '../lib/cards';
 import { formatCoins } from '../lib/coins';
 import { getLang } from '../lib/i18n/lang';
-import type { AppSettings, GameKind } from '../types';
+import { EXTRA_KINDS, type AppSettings, type GameKind } from '../types';
 import {
   ADMIN_COINS as T,
   ALWAYS_FREE,
   coinProblems,
   coinsChanged,
+  EXTRA_HINTS,
   isUsual,
   priceRows,
   rulesOf,
@@ -220,7 +221,7 @@ function PriceList({ saved, draft, games, popular, problems, onChange }: Omit<Pr
 export function AdminCoinPrices({ saved, draft, games, popular, onChange, className }: Props) {
   const problems = coinProblems(draft);
   const box = (f: CoinNumber, note?: string, percent?: boolean) => (
-    <NumberBox label={T[f]} note={note} value={draft[f]} problem={problems.numbers[f]} percent={percent} onChange={(text) => onChange({ ...draft, [f]: text })} />
+    <NumberBox key={f} label={T[f]} note={note} value={draft[f]} problem={problems.numbers[f]} percent={percent} onChange={(text) => onChange({ ...draft, [f]: text })} />
   );
   return (
     <section className={cx('panel cna', className)}>
@@ -246,6 +247,10 @@ export function AdminCoinPrices({ saved, draft, games, popular, onChange, classN
         {box('ready')}
         {box('typed', T.typedNote)}
       </div>
+
+      <h4>{T.extras}</h4>
+      <p className="cna-lead">{T.extrasNote}</p>
+      <div className="cna-nums">{EXTRA_KINDS.map((k) => box(k, EXTRA_HINTS[k]))}</div>
 
       <h4>{T.cups}</h4>
       {box('cupEntryMax', T.cupEntryMaxNote)}

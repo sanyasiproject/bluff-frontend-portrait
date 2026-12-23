@@ -1,4 +1,5 @@
 import { useLayoutEffect, useState, type MutableRefObject } from 'react';
+import { ExtraOffer } from '../../fun/ExtraOffer';
 import { cx } from '../../lib/cards';
 import type { SeaPower } from '../../types';
 
@@ -51,6 +52,8 @@ export function PowersBar({ held, mode, can, onPick }: { held: SeaPower[]; mode:
           {POWER_ICON[p]} {POWER_NAME[p]}
         </button>
       ))}
+      {/* once a game, on my turn: buy a radar */}
+      <ExtraOffer className="sb-offer" />
     </div>
   );
 }

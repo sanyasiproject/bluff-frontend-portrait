@@ -1,0 +1,430 @@
+/* paid extras: the pay button and the chat tray's Fun side. The same file in both apps. */
+
+/* ---------- the pay button: bright, and its price always in sight ---------- */
+.fun-pay {
+  display: inline-flex;
+  position: relative;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px 10px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 6px 10px 6px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #ff7ac8, #e0309c 55%, #b81d86);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 3px 0 #7c0f5b;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.fun-pay:active:not(:disabled) {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 1px 0 #7c0f5b;
+  transform: translateY(2px);
+}
+
+.fun-pay-what {
+  min-width: 0;
+}
+
+.fun-pay-price {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px 3px 4px;
+  border-radius: 999px;
+  background: #ffe58a;
+  color: #4a2c00;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.fun-pay-price b {
+  font-weight: 900;
+}
+
+/* the question: gold, with a ring that breathes */
+.fun-pay.ask {
+  background: linear-gradient(180deg, #fff0a8, #ffc531 50%, #f39b12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 3px 0 #a85a00;
+  color: #3b2200;
+}
+
+.fun-pay-ask {
+  font-weight: 900;
+}
+
+.fun-pay.ask::after,
+.fun-sound.ask .fun-sound-pic::after {
+  position: absolute;
+  inset: -4px;
+  border: 2px solid #ffd75e;
+  border-radius: 18px;
+  content: '';
+  pointer-events: none;
+  animation: fun-breathe 1s ease-in-out infinite alternate;
+}
+
+@keyframes fun-breathe {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.25;
+  }
+}
+
+/* nothing typed yet, or something else is being paid */
+.fun-pay:disabled {
+  opacity: 0.7;
+}
+
+/* can't pay it: grey, but every word still reads */
+.fun-pay.cant {
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.2);
+  color: #d9d2f0;
+  opacity: 1;
+}
+
+.fun-pay.cant .fun-pay-price {
+  background: rgba(255, 229, 138, 0.16);
+  color: #ffe08a;
+}
+
+.fun-pay.cant small {
+  flex: 1 1 100%;
+  color: #ffc2c2;
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+/* ---------- Chat | Fun ---------- */
+.fun-tabs {
+  display: flex;
+  flex: none;
+  align-self: flex-start;
+  gap: 2px;
+  padding: 0 3px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.fun-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 64px;
+  height: 40px;
+  padding: 0 14px;
+  border: 3px solid transparent;
+  border-width: 3px 0;
+  border-radius: 999px;
+  background: transparent;
+  background-clip: padding-box;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.fun-tab-btn.on {
+  background-color: rgba(255, 255, 255, 0.92);
+  color: #24175e;
+}
+
+.fun-new {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #ff3d8b;
+  color: #fff;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 900;
+  line-height: 1.4;
+}
+
+/* my coins beside the tabs, so the tabs take little from the messages */
+.chat-tray > .fun-tabs + .cn-have {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-height: 38px;
+  margin: -50px 0 0 176px;
+  line-height: 1.2;
+  text-align: right;
+}
+
+/* the chat button's mark until the Fun side was opened once; new messages keep the other corner */
+.fun-dot {
+  position: absolute;
+  top: -2px;
+  left: -2px;
+  width: 11px;
+  height: 11px;
+  border: 2px solid #150d38;
+  border-radius: 50%;
+  background: #ff3d8b;
+}
+
+/* ---------- the Fun side: it scrolls, the tabs and my coins stay ---------- */
+.fun-tab {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 16px;
+  min-height: 0;
+  /* room for the question's ring */
+  margin: 0 -5px;
+  padding: 2px 5px 5px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.chat-tray.with-list.fun-side > .fun-tab {
+  flex: 1 1 auto;
+}
+
+.fun-block {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.fun-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1px 10px;
+  text-align: left;
+}
+
+.fun-head b {
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.fun-head small {
+  color: var(--nt-dim, rgba(255, 255, 255, 0.72));
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.fun-head small.warn {
+  color: #ffc2c2;
+  font-weight: 800;
+}
+
+.fun-type {
+  position: relative;
+}
+
+.fun-type .input {
+  height: 44px;
+  padding-right: 56px;
+  font-size: 16px;
+}
+
+.fun-count {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  color: var(--nt-dim, rgba(255, 255, 255, 0.72));
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.fun-block > .fun-pay {
+  width: 100%;
+}
+
+.fun-sounds {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.fun-sound {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  min-height: 80px;
+  padding: 4px 0 0;
+  border: 0;
+  background: none;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.fun-sound > span:last-child,
+.fun-sound > b {
+  max-width: calc(100% + 4px);
+  overflow-wrap: normal;
+}
+
+.fun-sound-pic {
+  display: grid;
+  position: relative;
+  flex: none;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #7b5cff, #4a2fc4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 2px 0 #2b1a80;
+  font-size: 24px;
+  line-height: 1;
+}
+
+.fun-sound:active:not(:disabled) .fun-sound-pic {
+  transform: scale(0.94);
+}
+
+.fun-sound.ask {
+  color: #ffd75e;
+}
+
+.fun-sound.ask b {
+  font-weight: 900;
+}
+
+.fun-sound.ask .fun-sound-pic {
+  background: linear-gradient(180deg, #fff0a8, #ffc531 50%, #f39b12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 2px 0 #a85a00;
+}
+
+.fun-sound.ask .fun-sound-pic::after {
+  inset: -3px;
+  border-radius: 50%;
+}
+
+.fun-throws {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+  gap: 5px;
+}
+
+.fun-throw {
+  height: 42px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 23px;
+  line-height: 1;
+}
+
+.fun-throw.ask {
+  border-color: #ffd75e;
+  background: rgba(255, 197, 49, 0.3);
+}
+
+.fun-say {
+  margin: 0;
+  color: var(--nt-dim, rgba(255, 255, 255, 0.72));
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* the question sticks to the list's lower edge, so nothing scrolls under the finger; taps go through it */
+.fun-say.ask {
+  position: sticky;
+  bottom: -5px;
+  z-index: 1;
+  padding: 7px 0;
+  border-radius: 12px;
+  background: #0f0d17;
+  box-shadow: inset 0 0 0 1px rgba(255, 215, 94, 0.4);
+  color: #ffd75e;
+  font-weight: 900;
+  pointer-events: none;
+}
+
+.fun-none {
+  margin: 0;
+  color: var(--nt-dim, rgba(255, 255, 255, 0.72));
+  font-size: 13px;
+  text-align: left;
+}
+
+/* can't pay: the pictures dim, the reason above them doesn't */
+.fun-off {
+  opacity: 0.45;
+}
+
+/* a big message in the room's chat list */
+.room-chat-line.big {
+  position: relative;
+  padding-right: 32px;
+}
+
+.room-chat-big {
+  position: absolute;
+  top: 5px;
+  right: 9px;
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+/* upright: an empty message list keeps its one line under the tabs */
+@media (orientation: portrait) {
+  .fun-tabs ~ .room-chat-list:has(> .room-chat-empty:only-child) {
+    flex: none;
+  }
+}
+
+/* sideways phones: the emoji in one row you swipe */
+@media (orientation: landscape) and (max-height: 599px) {
+  .chat-tray > .fun-tabs + .cn-have {
+    min-height: 36px;
+    margin-top: -42px;
+  }
+
+  .fun-tab {
+    gap: 12px;
+  }
+
+  .fun-block {
+    gap: 6px;
+  }
+
+  .fun-throws {
+    grid-auto-columns: 42px;
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fun-pay.ask::after,
+  .fun-sound.ask .fun-sound-pic::after {
+    animation: none;
+  }
+
+  .fun-pay:active:not(:disabled),
+  .fun-sound:active:not(:disabled) .fun-sound-pic {
+    transform: none;
+  }
+}

@@ -113,7 +113,7 @@ export function Reticle({ elRef, step }: { elRef: RefObject<HTMLDivElement>; ste
       <span className={`dt-sw-h${step !== 'y' ? ' locked' : ''}`}>
         <i />
       </span>
-      <span className={`dt-sw-v${step === 'lock' ? ' locked' : ''}`} style={{ visibility: step === 'y' ? 'hidden' : 'visible' }}>
+      <span className={`dt-sw-v${step === 'lock' ? ' locked' : ''}`} style={{ visibility: step === 'y' || step === 'off' ? 'hidden' : 'visible' }}>
         <i />
       </span>
       <span className="dt-sw-dot" style={{ visibility: step === 'lock' ? 'visible' : 'hidden' }} />

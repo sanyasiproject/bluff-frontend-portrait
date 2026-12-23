@@ -446,7 +446,7 @@ const totalXp = (r: CoinResult) => r.xp + (r.secretXp ?? 0) + (r.missionsDone ??
 
 /** coins and XP as one short label */
 const paidText = (coins: number, xp: number) =>
-  [coins > 0 && `+${formatCoins(coins)} 🪙`, xp > 0 && `+${xp} XP`].filter(Boolean).join(' · ');
+  [coins > 0 && `+${formatCoins(coins)} 🪙`, xp > 0 && `+${formatCoins(xp)} XP`].filter(Boolean).join(' · ');
 
 /** each mission this game finished for me, my secret card and shop boosts, with what they paid */
 function MissionLines({ result }: { result: CoinResult }) {
@@ -505,7 +505,7 @@ function XpLine({ result, startLevel }: { result: CoinResult; startLevel: number
   const title = level !== null ? titleOf(level) : null;
   return (
     <p className={cx('daily-line xp-line', levelUp && 'level-up')}>
-      ⭐ +<Rolling value={totalXp(result)} /> XP
+      ⭐ +<Rolling value={totalXp(result)} format={formatCoins} /> XP
       {levelUp && title && (
         <>
           {' '}

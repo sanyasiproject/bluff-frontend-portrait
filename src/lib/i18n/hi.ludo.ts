@@ -11,6 +11,7 @@ export const D: Dict = {
   'Tap to roll': 'टैप करके फेंकें',
   'Tap a glowing goti': 'चमकती गोटी पर टैप करें',
   'Moving…': 'चल रही है…',
+  'No move': 'कोई चाल नहीं',
   '👀 Watching': '👀 देख रहे हैं',
   '🎲 Six! Bonus roll': '🎲 छक्का! एक और बारी',
   '🏠 Home! Bonus roll': '🏠 घर पहुँची! एक और बारी',
@@ -39,6 +40,12 @@ export const D: Dict = {
     'जोड़ा (होस्ट का विकल्प): एक ही रंग की दो या ज़्यादा गोटियाँ एक खाने पर हों तो जोड़ा बनता है। उस पर उतरने वाली अकेली गोटी उसे काट नहीं सकती, बस उसी खाने पर साथ रहती है: यह गोटी काटना नहीं गिना जाता, इसलिए एक और बारी नहीं मिलती।',
   "Gotis can still move past a joda. It ends as soon as one of its gotis moves away. Your goti and your partner's goti together are not a joda.":
     'गोटियाँ जोड़े को पार कर सकती हैं। उसकी एक भी गोटी हटते ही जोड़ा टूट जाता है। आपकी और आपके साथी की गोटी मिलकर जोड़ा नहीं बनातीं।',
+  // two dice at the table
+  'Pick a goti': 'गोटी चुनें',
+  'No goti can move': 'कोई गोटी नहीं चल सकती',
+  "The other die can't move any goti": 'दूसरे पासे से कोई गोटी नहीं चल सकती',
+  'Your turn: roll both dice': 'आपकी बारी: दोनों पासे फेंकें',
+  'Three doubles! You lose the turn': 'लगातार तीन डबल! आपकी बारी गई',
 };
 
 export const P: Pattern[] = [
@@ -48,6 +55,9 @@ export const P: Pattern[] = [
   [/^💥 Kill! (.+) knocked off (.+)$/, (m) => `💥 कट गई! ${who(m[1])} ने ${who(m[2])} की गोटी काटी`],
   [/^Three 6s! (.+) loses? the turn$/, (m) => `तीन छक्के! ${who(m[1])} की बारी गई`],
   [/^🤝 (.+) moves? for (.+)$/, (m) => `🤝 ${who(m[1])} ${m[2]} की गोटियाँ चला रहे हैं`],
+  [/^Double! (.+) rolls again$/, (m) => `डबल! ${who(m[1])} फिर से पासे फेंकेंगे`],
+  [/^Three doubles! (.+) loses? the turn$/, (m) => `लगातार तीन डबल! ${who(m[1])} की बारी गई`],
+  [/^🎲 Doubles in a row: (\d+) · three lose the turn$/, '🎲 लगातार डबल: $1 · तीन पर बारी गई'],
   [/^(\d+) pts$/, '$1 अंक'],
   [/^🔒 Level (\d+)$/, '🔒 लेवल $1'],
   // the non-host lobby chip for the joda option

@@ -49,7 +49,7 @@ export function DiceDock({
             <Goti color={color} style={gotiStyle} id={`dock-${color}`} />
           </span>
         )}
-        <b data-no-translate>{line}</b>
+        <b>{line}</b>
       </span>
       <span className="ld-roll-label">{canRoll ? 'Tap to roll' : (hint ?? (watching ? '👀 Watching' : ''))}</span>
     </button>

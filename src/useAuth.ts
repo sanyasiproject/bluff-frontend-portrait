@@ -12,6 +12,7 @@ import type {
   GameKind,
   GameSummary,
   GiftClaim,
+  HardMissionResponse,
   LeagueResponse,
   MissionsResponse,
   PassClaimResponse,
@@ -238,6 +239,12 @@ export function useAuth() {
     missions: () => api<MissionsResponse>('/me/missions', { token }),
     /** today's free swap of one unfinished mission; throws with the server's reason */
     swapMission: (id: string) => api<MissionsResponse>('/me/missions/swap', { body: { id }, token }),
+    /** buys the week's hard mission at the price I saw; my coins update everywhere; throws with the server's reason */
+    buyHardMission: async (price: number): Promise<MissionsResponse> => {
+      const { coins, ...missions } = await api<HardMissionResponse>('/me/missions/hard', { body: { price }, token });
+      setMyCoins(coins);
+      return missions;
+    },
     /** the season pass for the ranked season now on */
     pass: () => api<PassResponse>('/me/pass', { token }),
     /** claim one reached pass tier; the account's coins update everywhere; throws with the server's reason */

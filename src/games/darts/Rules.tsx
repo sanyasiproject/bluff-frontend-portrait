@@ -1,7 +1,13 @@
+import { OFFER_UI } from '../../fun/offerText';
+import { useExtraCost } from '../../fun/prices';
+import { useOffline } from '../../offline/context';
 import { DARTS_TURN_CHOICES } from '../../types';
 
 /** Darts' rules in short; shown in the lobby and as the How to play sheet */
 export function DartsRules() {
+  // only while it is on sale
+  const sold = useExtraCost('rethrow').price > 0;
+  const offline = useOffline() !== null;
   const choices = DARTS_TURN_CHOICES.join(', ').replace(/, (\d)$/, ' or $1');
   return (
     <ul className="ludo-rules">
@@ -14,6 +20,7 @@ export function DartsRules() {
       <li>Land exactly on 0 to finish. Play goes on for 2nd and 3rd place.</li>
       <li>🔥 With 3 darts a turn, 180 (three treble 20s) gets the big cheer.</li>
       <li>⏰ With the turn timer on, time up throws for you. Leaving mid-game counts as a loss.</li>
+      {sold && !offline && <li>{`🎯 ${OFFER_UI.rules.rethrow}.`}</li>}
     </ul>
   );
 }

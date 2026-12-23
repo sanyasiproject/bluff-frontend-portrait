@@ -193,7 +193,7 @@ export function Blast() {
   );
 }
 
-/** a heart: full or popped */
-export function Heart({ full, pop }: { full: boolean; pop?: boolean }) {
-  return <i className={cx('bm-heart', !full && 'gone', pop && 'pop')}>{full || pop ? '❤️' : '🖤'}</i>;
+/** a heart: full or popped (back: it just came back) */
+export function Heart({ full, pop, back }: { full: boolean; pop?: boolean; back?: boolean }) {
+  return <i className={cx('bm-heart', !full && 'gone', pop && 'pop', back && 'back')}>{full || pop ? '❤️' : '🖤'}</i>;
 }

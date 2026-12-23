@@ -1,8 +1,8 @@
 // Pieces of the admin ⚙️ Switches tab: drafts and their diff, a game's row and sheet, the banner and maintenance editors
 import type { CSSProperties } from 'react';
+import { freeChoices } from '../fun/prices';
 import { cx } from '../lib/cards';
-import { BANNER_MAX, gameInfo, type AppBanner, type AppMaintenance, type BannerKind, type GameConfig, type GameKind, type GameSwitch, type SettingsPatch } from '../types';
-import { GameOptionRows } from './Lobby';
+import { BANNER_MAX, gameInfo, gameOpt, type AppBanner, type AppMaintenance, type BannerKind, type GameConfig, type GameKind, type GameSwitch, type SettingsPatch } from '../types';
 import { Backdrop } from './Overlays';
 
 export interface BannerDraft {
@@ -106,6 +106,44 @@ export function Seg<T extends string>({ value, options, onPick, label }: { value
   );
 }
 
+/** a game's options as the lobby shows them, without the choices that cost coins: nobody pays for a choice the admin made */
+function DefaultRows({ kind, opts, onPick }: { kind: GameKind; opts: GameConfig['opts']; onPick: (id: string, value: string | number | boolean) => void }) {
+  const config = { game: kind, opts };
+  const shown = gameInfo(kind).options.filter((o) => freeChoices(o).length > 1 && (!o.when || gameOpt(config, o.when.id) === o.when.value));
+  return (
+    <>
+      {shown.map((o) => {
+        const choices = freeChoices(o);
+        const value = gameOpt<string | number | boolean>(config, o.id);
+        if (choices.some((c) => c.hint)) {
+          return (
+            <div key={o.id}>
+              <p className="label">{o.label}</p>
+              <div className="seg">
+                {choices.map((c) => (
+                  <button key={String(c.value)} type="button" className={cx('option', c.value === value && 'on')} aria-pressed={c.value === value} onClick={() => c.value !== value && onPick(o.id, c.value)}>
+                    <b>{c.label}</b>
+                    <span>{c.hint ?? ''}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          );
+        }
+        return (
+          <div key={o.id} className="setting-row stacked">
+            <div className="grow">
+              <b>{o.label}</b>
+              {o.hint && <span>{o.hint}</span>}
+            </div>
+            <Seg label={o.label} value={String(value)} options={choices.map((c): [string, string] => [String(c.value), c.label])} onPick={(v) => v !== String(value) && onPick(o.id, choices.find((c) => String(c.value) === v)!.value)} />
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
 /** one game's switches and the option defaults its new rooms start with */
 export function GameSwitchSheet({ kind, sw, onChange, onClose }: { kind: GameKind; sw: GameSwitch; onChange: (next: GameSwitch) => void; onClose: () => void }) {
   const g = gameInfo(kind);
@@ -144,11 +182,11 @@ export function GameSwitchSheet({ kind, sw, onChange, onClose }: { kind: GameKin
           />
         </div>
         <h4 className="sw-sub">New rooms start with</h4>
-        {g.options.length === 0 ? (
+        {g.options.every((o) => freeChoices(o).length < 2) ? (
           <p className="muted small">This game has no options to preset.</p>
         ) : (
           <>
-            <GameOptionRows config={{ game: kind, opts: sw.defaults ?? {} }} onPick={(id, value) => onChange({ ...sw, defaults: { ...sw.defaults, [id]: value } })} />
+            <DefaultRows kind={kind} opts={sw.defaults ?? {}} onPick={(id, value) => onChange({ ...sw, defaults: { ...sw.defaults, [id]: value } })} />
             <button type="button" className="btn small ghost" disabled={!hasDefaults} onClick={() => onChange({ ...sw, defaults: {} })}>
               Reset to the game's own defaults
             </button>

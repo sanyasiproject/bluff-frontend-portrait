@@ -13,9 +13,13 @@ import {
   type VoiceGender,
 } from '../lib/speech';
 import { formatCoins, compactCoins, stakeLabel } from '../lib/coins';
-import { feeGuests, shortPlayers, startCost } from '../coins/prices';
+import { feeGuests, feeParts, shortPlayers, startCost } from '../coins/prices';
 import { PriceTag } from '../coins/PriceTag';
 import { COIN_UI } from '../coins/text';
+import { paidTag, partsText, pickedNote } from '../fun/diceText';
+import { serverNow } from '../fun/kit';
+import { freeChoices, paidChoice, roomChoices } from '../fun/prices';
+import { useNow } from '../lib/useNow';
 import { markTutorialSeen, tutorialSeen } from '../lib/tutorial';
 import {
   BOT_LEVEL_NAMES,
@@ -45,6 +49,7 @@ import {
   type ChessVariant,
   type GameOptionSpec,
   type PublicPlayer,
+  type PublicSettings,
   type RoomView,
   TURN_SECONDS,
   TURN_TIMER,
@@ -158,6 +163,8 @@ interface OptionProps {
   disabled: boolean;
   title: string;
   desc: string;
+  /** what a paid choice costs and when it's open, in words */
+  price?: string;
   onClick: () => void;
 }
 
@@ -211,11 +218,12 @@ function RankedBanner({ view }: { view: RoomView }) {
   );
 }
 
-function Option({ on, disabled, title, desc, onClick }: OptionProps) {
+function Option({ on, disabled, title, desc, price, onClick }: OptionProps) {
   return (
-    <button type="button" className={cx('option', on && 'on')} disabled={disabled} aria-pressed={on} onClick={onClick}>
+    <button type="button" className={cx('option', on && 'on')} disabled={disabled} aria-pressed={on} style={price && disabled ? { opacity: 0.75 } : undefined} onClick={onClick}>
       <b>{title}</b>
       <span>{desc}</span>
+      {price && <small style={{ color: 'var(--gold)', fontWeight: 800 }}>{price}</small>}
     </button>
   );
 }
@@ -318,24 +326,48 @@ function SwapPopup({ view, actions }: { view: RoomView; actions: Actions }) {
 
 type OptValue = string | number | boolean;
 
-/** a registry game's settings from its catalog entry: choices with hints as big options, the rest as a row of chips */
-export function GameOptionRows({ config, onPick }: { config: Pick<GameConfig, 'game' | 'opts'>; onPick: (id: string, value: OptValue) => void }) {
-  const specs = gameInfo(config.game).options;
+/** a registry game's settings from its catalog entry: choices with hints as big options, the rest as a row of chips. view: the room, so choices that cost coins can show (never in a cup match) */
+export function GameOptionRows({ config, view, settings, onPick }: { config: Pick<GameConfig, 'game' | 'opts'>; view?: RoomView; settings?: PublicSettings | null; onPick: (id: string, value: OptValue) => void }) {
+  // a paid choice opens on its days only: they change at midnight in India
+  useNow(60_000);
+  const now = serverNow();
+  const choicesOf = (o: GameOptionSpec) => (view && !view.cupMatch ? roomChoices(settings, o, gameOpt<OptValue>(config, o.id)) : freeChoices(o));
+  const specs = gameInfo(config.game).options.filter((o) => choicesOf(o).length > 1);
   const shown = (o: GameOptionSpec) => !o.when || gameOpt(config, o.when.id) === o.when.value;
   return (
     <>
       {specs.filter(shown).map((o) => {
         const value = gameOpt<OptValue>(config, o.id);
-        const hint = o.choices.find((c) => c.value === value)?.hint ?? o.hint;
-        if (o.choices.some((c) => c.hint)) {
+        const choices = choicesOf(o);
+        const picked = choices.find((c) => c.value === value);
+        const hint = picked?.hint ?? o.hint;
+        if (choices.some((c) => c.hint)) {
+          const paid = view && settings && picked ? paidChoice(settings, picked, now) : null;
+          const note = paid && view ? pickedNote(paid, feeParts(view, settings)) : null;
           return (
             <div key={o.id}>
               <p className="label">{o.label}</p>
               <div className="seg">
-                {o.choices.map((c) => (
-                  <Option key={String(c.value)} on={c.value === value} disabled={false} title={c.label} desc={c.hint ?? ''} onClick={() => c.value !== value && onPick(o.id, c.value)} />
-                ))}
+                {choices.map((c) => {
+                  const p = paidChoice(settings, c, now);
+                  return (
+                    <Option
+                      key={String(c.value)}
+                      on={c.value === value}
+                      disabled={!!p?.closed && c.value !== value}
+                      title={c.label}
+                      desc={c.hint ?? ''}
+                      price={(p && paidTag(p)) ?? undefined}
+                      onClick={() => c.value !== value && onPick(o.id, c.value)}
+                    />
+                  );
+                })}
               </div>
+              {note && (
+                <p className="small" role={note.warn ? 'alert' : undefined} style={{ margin: '0 0 10px', color: note.warn ? '#ff9a9d' : 'var(--gold)', fontWeight: 700 }}>
+                  {note.text}
+                </p>
+              )}
             </div>
           );
         }
@@ -346,7 +378,7 @@ export function GameOptionRows({ config, onPick }: { config: Pick<GameConfig, 'g
               {hint && <span>{hint}</span>}
             </div>
             <div className="mini-seg" role="group" aria-label={o.label}>
-              {o.choices.map((c) => (
+              {choices.map((c) => (
                 <button key={String(c.value)} className={cx(c.value === value && 'on')} aria-pressed={c.value === value} onClick={() => c.value !== value && onPick(o.id, c.value)}>
                   {c.label}
                 </button>
@@ -359,10 +391,17 @@ export function GameOptionRows({ config, onPick }: { config: Pick<GameConfig, 'g
   );
 }
 
-/** non-host summary: each registry option's picked label */
+/** the paid choice picked, for the summary: everyone must see it, so it comes first */
+const paidChips = (config: GameConfig): string[] =>
+  gameInfo(config.game).options.flatMap((o) => {
+    const c = o.choices.find((x) => x.value === gameOpt(config, o.id));
+    return c?.extra ? [`🎲 ${c.label}`] : [];
+  });
+
+/** non-host summary: each registry option's picked label (a setting with a paid choice: paidChips) */
 const optionChips = (config: GameConfig): string[] =>
   gameInfo(config.game)
-    .options.filter((o) => !o.when || gameOpt(config, o.when.id) === o.when.value)
+    .options.filter((o) => freeChoices(o).length > 1 && (!o.when || gameOpt(config, o.when.id) === o.when.value))
     .map((o) => {
       const c = o.choices.find((x) => x.value === gameOpt(config, o.id));
       return c ? `${o.label}: ${c.label}` : '';
@@ -520,6 +559,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
   // what the game itself costs each player now (the server says; 0: free), and that with the stake
   const fee = view.fee ?? 0;
   const cost = startCost(view);
+  const parts = feeParts(view, settings);
   const bots = view.players.filter((p) => p.bot);
   // a rated Bluff table (Crazy 7 keeps the setting but ignores it); older servers don't have it
   const rankedKnown = typeof view.config.ranked === 'boolean';
@@ -868,7 +908,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
             {!rang && !plugged && <span>🎴 {view.config.decks === 2 ? '2 decks' : '1 deck'}</span>}
             {plugged ? (
               <>
-                {optionChips(view.config).map((t) => (
+                {[...(view.cupMatch ? [] : paidChips(view.config)), ...optionChips(view.config)].map((t) => (
                   <span key={t}>{t}</span>
                 ))}
                 {view.config.teams && <span>👥 2 vs 2</span>}
@@ -918,6 +958,8 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
             {(view.config.voice === false || !chatOn('voice', settings)) && <span>🔇 No voice</span>}
             {view.config.turnTimer && <span>⏰ {view.config.turnSec ?? TURN_TIMER.turnSec}s turns</span>}
           </div>
+          {/* Ludo with two dice: what the game price is made of */}
+          {parts && <p className="muted small">{partsText(parts)}</p>}
           {stake > 0 && <p className="muted small">Winner takes 🪙 {formatCoins(pot)}</p>}
           {/* the 2-sided mind games: what 2, 3 or 4 players play */}
           {plugged && mindPlayers(view.config.game) && <p className="muted small">{`👥 ${mindPlayers(view.config.game)}`}</p>}
@@ -990,7 +1032,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
               <ChessOptions config={view.config} players={view.players} onPick={(id, value) => set(chessPatch(id, value))} />
             </Suspense>
           ) : (
-            <GameOptionRows config={view.config} onPick={(id, value) => set({ opts: { ...view.config.opts, ...pending.current.patch.opts, [id]: value } })} />
+            <GameOptionRows config={view.config} view={view} settings={settings} onPick={(id, value) => set({ opts: { ...view.config.opts, ...pending.current.patch.opts, [id]: value } })} />
           )}
           {info.teams && (
             <SettingRow title="👥 Teams" desc={mindPlayers(view.config.game) ?? '2 vs 2: partners sit opposite. Needs exactly 4 players'}>
@@ -1244,8 +1286,8 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
 
       <VoicePicker sample={plugged ? 'Please mera goti mat kaato' : rang ? `${me?.name ?? 'Ravi'} played a red seven. Priya is skipped` : crazy7 ? `${me?.name ?? 'Ravi'} played seven of spades. Priya picks 2` : `${me?.name ?? 'Ravi'} played four Queens`} />
 
-      {/* a note over the buttons (why Start waits, a nudge) gets a solid bar behind it, so nothing reads through */}
-      <div className={cx('lobby-actions', !payLogin && ((isHost && startBlock) || (!isHost && buzzed)) && 'has-note')}>
+      {/* a note over the buttons (why Start waits, a nudge, what two dice cost) gets a solid bar behind it, so nothing reads through */}
+      <div className={cx('lobby-actions', !payLogin && ((isHost && startBlock) || (!isHost && (buzzed || (parts && seated && !seated.ready)))) && 'has-note')}>
         {payLogin ? (
           <div className="sticky-row">
             <button className="btn ghost leave-btn" onClick={actions.leave}>
@@ -1278,6 +1320,8 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
         ) : (
           <>
             {buzzed && <NudgeBanner nudge={buzzed} />}
+            {/* before they tap Ready: two dice are on and what they cost */}
+            {parts && seated && !seated.ready && <p className="small" style={{ textAlign: 'center', color: 'var(--gold)', fontWeight: 700 }}>{partsText(parts)}</p>}
             <div className="sticky-row">
               <button className="btn ghost leave-btn" onClick={actions.leave}>
                 Leave

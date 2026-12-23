@@ -35,6 +35,13 @@
   transform: translate(-50%, -50%);
 }
 .bm-spot.out { opacity: 0.55; filter: grayscale(0.8); }
+/* back with one heart: the grey seat gets its colours again under a warm glow */
+.bm-spot.back { animation: bm-back 1.1s ease-out both; }
+@keyframes bm-back {
+  0% { opacity: 0.55; filter: grayscale(0.8); }
+  35% { opacity: 1; filter: grayscale(0) drop-shadow(0 0 14px #ff5c7a); }
+  100% { opacity: 1; filter: grayscale(0) drop-shadow(0 0 0 rgba(255, 92, 122, 0)); }
+}
 .bm-table .seat.bm-seat {
   width: 100%;
   max-width: 124px;
@@ -140,7 +147,7 @@
 }
 
 /* the task card */
-.bm-foot { padding: 0 10px 10px; }
+.bm-foot { position: relative; padding: 0 10px 10px; }
 .bm-card {
   min-height: 210px;
   padding: 10px 12px 12px;
@@ -233,6 +240,27 @@
 .bm-choice.big { min-height: 96px; font-size: 40px; }
 .k-colour .bm-choice { font-size: 20px; background: linear-gradient(180deg, #5d4037, #3e2723); box-shadow: 0 4px 0 #1b0f0b; }
 
+/* the come back offer, or who may still take it: over the empty card, so the table keeps its height */
+.bm-offer {
+  position: absolute;
+  inset: 0 10px 10px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.bm-offer.wait { pointer-events: none; }
+.bm-waiting {
+  gap: 6px;
+  padding: 0 14px;
+  text-align: center;
+  pointer-events: none;
+}
+.bm-waiting p { margin: 0; font-size: 16px; font-weight: 800; overflow-wrap: anywhere; }
+.bm-waiting b { font-size: 26px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.bm-foot:has(.bm-offer:not(:empty)) .bm-card.idle .bm-card-wait { visibility: hidden; }
+
 @media (max-height: 760px) {
   .bm-card { min-height: 188px; }
   .bm-choice { min-height: 48px; font-size: 22px; }
@@ -242,6 +270,7 @@
   .bm-card,
   .bm-count,
   .bm-x,
+  .bm-spot.back,
   .bm-spot.soot .avatar::after {
     animation: none !important;
   }

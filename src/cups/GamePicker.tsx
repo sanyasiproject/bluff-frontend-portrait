@@ -3,6 +3,7 @@
 import { useState, type CSSProperties } from 'react';
 import { GameArt } from '../art/GameArt';
 import { Icon } from '../art/icons';
+import { freeChoices } from '../fun/prices';
 import { cx } from '../lib/cards';
 import { GAME_CATALOG, GAME_CATEGORIES, type CupGamePick, type GameCategory, type GameInfo, type GameKind, type GameOptionSpec } from '../types';
 import { cupGameSizes, cupTeamPlay } from './engine';
@@ -33,10 +34,10 @@ const HIDDEN = new Set(['color', 'level', 'rated']);
 
 const infoOf = (k: GameKind): GameInfo | undefined => GAME_CATALOG.find((g) => g.kind === k);
 
-/** a game's options a cup can set, given what's picked so far */
+/** a game's options a cup can set, given what's picked so far (never a choice that costs coins) */
 function cupOptions(info: GameInfo, opts: Record<string, string> | undefined): GameOptionSpec[] {
   const valueOf = (o: GameOptionSpec) => opts?.[o.id] ?? String(o.default);
-  const all = info.options.filter((o) => !HIDDEN.has(o.id));
+  const all = info.options.filter((o) => !HIDDEN.has(o.id) && freeChoices(o).length > 1);
   return all.filter((o) => {
     const dep = o.when && all.find((x) => x.id === o.when?.id);
     return !o.when || !dep || valueOf(dep) === String(o.when.value);
@@ -179,7 +180,7 @@ function OptionsSheet({ pick, onChange, onClose }: { pick: CupGamePick; onChange
             <section key={o.id} className="ccx-opt">
               <b className="ccx-opt-label">{o.label}</b>
               <div className="ccx-opt-chips" role="radiogroup" aria-label={o.label}>
-                {o.choices.map((c) => (
+                {freeChoices(o).map((c) => (
                   <button key={String(c.value)} type="button" role="radio" aria-checked={now === String(c.value)} className={cx('nt-chip', now === String(c.value) && 'on')} onClick={() => set(o, String(c.value))}>
                     {c.label}
                   </button>

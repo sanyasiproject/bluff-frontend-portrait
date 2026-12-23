@@ -464,6 +464,49 @@
   color: #b9f6ca;
 }
 
+/* throw that dart again: takes the points list's place, so the chalkboard keeps its height */
+.dt-chalk {
+  position: relative;
+}
+.dt-offer {
+  position: absolute;
+  inset: 0 auto 0 10px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: max(calc(47% - 14px), 146px);
+  font-family: ui-rounded, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+.dt-offer:empty {
+  display: none;
+}
+.dt-chalk:has(.dt-offer:not(:empty)) .dt-chalk-scores {
+  visibility: hidden;
+}
+.dt-offer .fun-pay {
+  flex-wrap: nowrap;
+  gap: 5px;
+  min-height: 42px;
+  padding: 5px 5px 5px 8px;
+  font-size: 13px;
+}
+.dt-offer .fun-pay-price {
+  padding-right: 6px;
+  font-size: 13px;
+}
+/* short phones cut the chalkboard's foot off: the offer keeps to the screen's bottom instead */
+@media (max-height: 660px) {
+  .dt-table:has(.dt-offer:not(:empty)) {
+    position: relative;
+  }
+  .dt-chalk {
+    position: static;
+  }
+  .dt-offer {
+    inset: auto auto calc(4px + env(safe-area-inset-bottom)) 16px;
+  }
+}
+
 /* the round, small over the turn's darts */
 .dt-chalk-round {
   font-size: 10px;
@@ -482,6 +525,19 @@
 }
 .pg-table:has(.pg-seats:is([data-n='6'], [data-n='7'], [data-n='8'])) .dt-chalk-scores {
   display: none;
+}
+/* no points list there: the turn moves over for the offer */
+.pg-table:has(.pg-seats:is([data-n='6'], [data-n='7'], [data-n='8'])) .dt-chalk:has(.dt-offer:not(:empty)) .dt-chalk-turn {
+  margin-left: 47%;
+}
+/* the shortest phones: the offer lies flat, clear of the board */
+@media (max-height: 610px) {
+  .dt-table:has(.pg-seats:is([data-n='6'], [data-n='7'], [data-n='8'])) .dt-offer {
+    width: 214px;
+  }
+  .pg-table:has(.pg-seats:is([data-n='6'], [data-n='7'], [data-n='8'])) .dt-chalk:has(.dt-offer:not(:empty)) .dt-chalk-turn {
+    margin-left: 214px;
+  }
 }
 /* a bull-off of 5 or more: its names in two columns */
 .dt-bull-list:has(> li:nth-child(5)) {

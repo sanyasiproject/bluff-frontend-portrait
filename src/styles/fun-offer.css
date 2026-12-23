@@ -1,0 +1,131 @@
+/* paid extras: the offer inside Bomb Pass, Darts and Sea Battle. The same file in both apps. */
+
+/* a small button with its time under it (a dart again, a radar); the game's table places it */
+.fun-offer {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  animation: fun-offer-in 0.3s ease-out backwards;
+}
+
+@keyframes fun-offer-in {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+/* the time running out, along the button's lower edge */
+.fun-offer-line {
+  display: block;
+  position: absolute;
+  right: 12px;
+  bottom: 3px;
+  left: 12px;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(60, 10, 40, 0.45);
+  pointer-events: none;
+}
+
+.fun-offer-line i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #fff;
+  transform-origin: 0 50%;
+  transition: transform 0.2s linear;
+}
+
+/* Bomb Pass: out, with a few seconds to come back; a card in the middle of the table */
+.fun-offer.comeback {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 20;
+  gap: 8px;
+  justify-items: stretch;
+  box-sizing: border-box;
+  width: min(250px, 86vw);
+  padding: 14px 16px 6px;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #5a1230, #2a0a1e);
+  box-shadow: 0 0 0 3px #ff5c7a, 0 0 34px rgba(255, 60, 100, 0.6), 0 18px 40px rgba(0, 0, 0, 0.6);
+  color: #fff;
+  text-align: center;
+  translate: -50% -50%;
+  animation: fun-offer-pop 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) 0.25s backwards;
+}
+
+@keyframes fun-offer-pop {
+  from { opacity: 0; transform: scale(0.5); }
+}
+
+.fun-offer-out {
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+/* the seconds left, on the card's corner */
+.fun-offer-sec {
+  position: absolute;
+  right: -10px;
+  top: -12px;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #ffd54a;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
+  color: #3b1f00;
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.fun-offer.comeback .fun-offer-line {
+  position: static;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.fun-offer.comeback .fun-offer-line i {
+  background: #ffd54a;
+}
+
+.fun-offer-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fun-offer-foot small {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.fun-offer-no {
+  min-height: 40px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fun-offer,
+  .fun-offer.comeback {
+    animation: none;
+  }
+
+  .fun-offer-line i {
+    transition: none;
+  }
+}

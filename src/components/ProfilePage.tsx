@@ -37,6 +37,7 @@ import { Rolling } from './Rolling';
 import { plural } from '../lib/common';
 import { TrophyShelf } from '../cups/TrophyShelf';
 import { TrophyCase } from '../cups/TrophyCase';
+import { HardMark } from '../fun/HardMission';
 
 interface Props {
   auth: Auth;
@@ -128,6 +129,7 @@ export function ProfilePage({ auth, onClose, onOpenAdmin, roomCode, onInvite, on
         <p className="level-title">
           {division.emoji} {rankName(user.rank?.points ?? 0, division.id)}
         </p>
+        <HardMark n={s.hardMissions} />
         <div className="xp-bar" aria-label={`${lvl.toNext} XP to level ${lvl.level + 1}`}>
           <i style={{ width: `${Math.round(lvl.progress * 100)}%` }} />
         </div>

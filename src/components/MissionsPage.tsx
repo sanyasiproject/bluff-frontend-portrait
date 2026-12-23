@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Icon } from '../art/icons';
 import { ApiError, errorText } from '../lib/api';
+import { HardMissionCard } from '../fun/HardMission';
 import { cx } from '../lib/cards';
 import { formatCoins } from '../lib/coins';
 import { MIN_REWARD_GAME_LABEL, missionOf, SECRET_XP, type MissionDef, type MissionsResponse, type MissionView } from '../types';
@@ -187,7 +188,9 @@ export function MissionsPage({ auth, onClose, initial = null, onChange }: Props)
   }, []);
 
   // a set ran out while the page is open: fetch the new one; the 30 s tick paces retries if the server isn't there yet
-  const nextReset = data ? Math.min(Date.parse(data.dailyResetAt), Date.parse(data.weeklyResetAt)) : NaN;
+  // (the hard mission I bought ends at its own time)
+  const hardEnds = data?.hard?.endsAt ? Date.parse(data.hard.endsAt) : Infinity;
+  const nextReset = data ? Math.min(Date.parse(data.dailyResetAt), Date.parse(data.weeklyResetAt), hardEnds) : NaN;
   useEffect(() => {
     if (Number.isNaN(nextReset) || now < nextReset) return;
     load();
@@ -220,6 +223,21 @@ export function MissionsPage({ auth, onClose, initial = null, onChange }: Props)
         .catch(() => undefined);
     } finally {
       setBusy(false);
+    }
+  };
+
+  /** pays for the hard mission; its card shows a refusal */
+  const buyHard = async (price: number) => {
+    try {
+      got(await auth.buyHardMission(price));
+    } catch (err) {
+      // the price may have changed, or it was paid and the answer got lost: show what's true now
+      auth
+        .missions()
+        .then(got)
+        .catch(() => undefined);
+      void auth.refresh();
+      throw err;
     }
   };
 
@@ -269,6 +287,7 @@ export function MissionsPage({ auth, onClose, initial = null, onChange }: Props)
           ) : (
             <p className="mission-note">🎲 Today's swap is used. You get a new one tomorrow.</p>
           )}
+          <HardMissionCard hard={data.hard} onBuy={buyHard} />
         </>
       )}
       {(data || error) && gamesToday !== null && <DailyLadder gamesToday={gamesToday} />}

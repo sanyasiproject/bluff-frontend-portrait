@@ -78,11 +78,14 @@ export function settleBullOff(dv: DartsView): DartsView {
   return newRound({ ...dv, places, bullOff: null });
 }
 
+/** the newest dart's number: it never goes back, also when a dart is taken back */
+let newest = 0;
+
 /** a dart lands at (x, y) for whoever's turn it is */
 export function throwDart(dv: DartsView, x: number, y: number): DartsView {
   const pid = dv.turnId!;
   const s = dartScore(x, y);
-  const seq = (dv.last?.seq ?? 0) + 1;
+  const seq = (newest = Math.max(newest, dv.last?.seq ?? 0) + 1);
   if (dv.bullOff) {
     const bo = dv.bullOff;
     const last: DartThrow = { seq, playerId: pid, x, y, ...s, dart: 1, bust: false, dist: Math.round(Math.hypot(x, y) * 1000) / 1000 };

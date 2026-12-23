@@ -7,6 +7,7 @@ import { sfx, unlockAudio } from '../../lib/sounds';
 import { DARTS_PER_TURN, type DartThrow, type DartsView } from '../../types';
 import { useOnChange } from '../../components/tableParts';
 import { useTurnEndsAt } from '../../components/TurnTimer';
+import { ExtraOffer } from '../../fun/ExtraOffer';
 import type { PluggedTableProps } from '../registry';
 import { PartyChips, PartyEnd, partyColor, partyOrder, PartyStrip, PartyTopbar, usePartyTable, type PartyToast } from '../dots/party';
 import { useAim, Reticle } from './Aim';
@@ -19,7 +20,7 @@ import '../../styles/ludo.css';
 import '../../styles/pgames.css';
 import '../../styles/darts.css';
 
-/** the server holds a finished turn 1.6 s; once the turn moves on, the darts come out after this */
+/** the server holds a finished turn 1.6 s (longer when its last dart can be thrown again); once the turn moves on, the darts come out after this */
 const PULL_MS = 500;
 
 type Toast = PartyToast;
@@ -53,6 +54,9 @@ function DartsInner({ view, actions, bubbles, auth, dv }: PluggedTableProps & { 
   const [stuck, setStuck] = useState<DartThrow[]>(() => dv.thrown);
   const [freshSeq, setFreshSeq] = useState<number | null>(null);
   const [pulling, setPulling] = useState(false);
+  // the dart its thrower paid to throw again: it comes out by itself
+  const [taken, setTaken] = useState<number | null>(null);
+  const takenRef = useRef<number | null>(null);
   const [toast, setToast] = useState<Toast | null>(null);
   const [pop, setPop] = useState<Pop | null>(null);
   const [sent, setSent] = useState(false);
@@ -87,13 +91,17 @@ function DartsInner({ view, actions, bubbles, auth, dv }: PluggedTableProps & { 
     if (!last) return;
     setSent(false);
     setPulling(false);
+    setTaken(null);
+    takenRef.current = null;
     // the thrower's turn goes on: keep their darts up
     if (last.playerId === dv.turnId) window.clearTimeout(pullTimer.current);
-    const turn = last.dart === 1 ? [last] : [...stuck.filter((d) => d.playerId === last.playerId && d.seq !== last.seq), last];
+    const turn = last.dart === 1 ? [last] : dv.thrown.some((d) => d.seq === last.seq) ? dv.thrown : [...stuck.filter((d) => d.playerId === last.playerId && d.seq !== last.seq), last];
     setStuck(turn);
     setFreshSeq(last.seq);
     later(
       () => {
+        // taken back before it even landed here
+        if (takenRef.current === last.seq) return;
         if (last.ring === 'miss') sfx.dartMiss();
         else sfx.dartThud();
         if (last.dist !== undefined) {
@@ -140,6 +148,27 @@ function DartsInner({ view, actions, bubbles, auth, dv }: PluggedTableProps & { 
       reducedMotion() ? 0 : 330,
     );
   });
+  // a dart taken back: the same turn of the same round holds fewer darts now, so that one and its marks go
+  const turnDarts = useRef({ key: '', seqs: [] as number[] });
+  useEffect(() => {
+    const was = turnDarts.current;
+    const key = `${dv.round}:${dv.turnId}`;
+    const seqs = dv.thrown.map((d) => d.seq);
+    turnDarts.current = { key, seqs };
+    const gone = was.seqs.find((s) => !seqs.includes(s));
+    if (gone === undefined || was.key !== key || !t.playing || dv.bullOff || seqs.length >= was.seqs.length) return;
+    takenRef.current = gone;
+    setTaken(gone);
+    setFreshSeq(null);
+    setPop(null);
+    setStamp(null);
+    setToast(null);
+  }, [dv]);
+  useEffect(() => {
+    if (taken === null) return;
+    const id = window.setTimeout(() => (setStuck((s) => s.filter((d) => d.seq !== taken)), setTaken(null)), 350);
+    return () => window.clearTimeout(id);
+  }, [taken]);
   // a bull-off starts, or an exact tie throws again (after the checkout cheer)
   useOnChange(dv.bullOff ? `${dv.bullOff.place}:${dv.bullOff.round}` : null, (key) => {
     if (!key) return;
@@ -188,7 +217,7 @@ function DartsInner({ view, actions, bubbles, auth, dv }: PluggedTableProps & { 
 
   // the chalkboard: the thrower's darts this turn (or the turn that just ended)
   const showId = stuck[0]?.playerId ?? dv.turnId;
-  const shown = stuck.filter((d) => d.playerId === showId);
+  const shown = stuck.filter((d) => d.playerId === showId && d.seq !== taken);
   const bust = shown.some((d) => d.bust);
   const total = shown.reduce((s, d) => s + d.score, 0);
   const need = showId ? (dv.left[showId] ?? dv.start) : 0;
@@ -232,6 +261,8 @@ function DartsInner({ view, actions, bubbles, auth, dv }: PluggedTableProps & { 
           {hint && <p className="dt-chalk-need">{hint}</p>}
         </div>
       )}
+      {/* throw that dart again: beside this turn's darts, over the points list (the chips show those too) */}
+      <div className="dt-offer">{t.playing && <ExtraOffer />}</div>
     </div>
   );
 
@@ -323,7 +354,7 @@ function DartsInner({ view, actions, bubbles, auth, dv }: PluggedTableProps & { 
             {/* in a bull-off every dart of the round stays up, each with its distance */}
             {bull && <BullMarks st={bull} colorOf={colorOf} />}
             {(bull ? bull.darts : stuck).map((d) => (
-              <Dart key={d.seq} x={d.x} y={d.y} color={colorOf(d.playerId)} look={gameLookOf(view.players, 'darts', d.playerId).flights} fresh={d.seq === freshSeq} out={!bull && pulling} />
+              <Dart key={d.seq} x={d.x} y={d.y} color={colorOf(d.playerId)} look={gameLookOf(view.players, 'darts', d.playerId).flights} fresh={d.seq === freshSeq} out={!bull && (pulling || d.seq === taken)} />
             ))}
             {pop && (
               <span
@@ -340,7 +371,7 @@ function DartsInner({ view, actions, bubbles, auth, dv }: PluggedTableProps & { 
               </span>
             )}
             {stamp !== null && (
-              <span key={stamp} className="dt-stamp" aria-hidden>
+              <span key={`bust${stamp}`} className="dt-stamp" aria-hidden>
                 BUST
               </span>
             )}

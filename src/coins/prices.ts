@@ -1,5 +1,5 @@
 // What games and messages cost now (PublicSettings.coins, RoomView.fee). No prices (an older server, or one without accounts): everything is free. The same file in both apps.
-import type { CoinPrices, GameKind, PublicPlayer, PublicSettings, RoomView } from '../types';
+import { extraPrice, gameInfo, paidChoices, type CoinPrices, type GameKind, type GameOptionSpec, type PublicPlayer, type PublicSettings, type RoomView } from '../types';
 
 /** coins one player pays for one game of this kind now (0: free) */
 export const priceOf = (s: PublicSettings | null | undefined, kind: GameKind): number => s?.coins?.games[kind] ?? 0;
@@ -13,9 +13,21 @@ export const guestMustLogIn = (s: PublicSettings | null | undefined, kind: GameK
 /** what each player pays when this room's next game starts: the game's price and the stake */
 export const startCost = (view: RoomView): number => (view.fee ?? 0) + view.config.stake;
 
-/** seated guests who must log in first, because the game costs coins */
+/** what this room's game price is made of while a paid choice is picked (Ludo with two dice); null: none is, or it costs nothing */
+export function feeParts(view: RoomView, s: PublicSettings | null | undefined): { game: number; choice: number } | null {
+  if (view.cupMatch) return null;
+  const choice = paidChoices(view.config).reduce((sum, k) => sum + extraPrice(s?.coins, k), 0);
+  const fee = view.fee ?? 0;
+  return choice > 0 && fee >= choice ? { game: fee - choice, choice } : null;
+}
+
+/** a game's chosen options without the ones that cost coins (those go back to the default): offline play */
+export const freeOpts = (kind: GameKind, opts: Record<string, GameOptionSpec['default']>): Record<string, GameOptionSpec['default']> =>
+  Object.fromEntries(Object.entries(opts).filter(([id, v]) => !gameInfo(kind).options.find((o) => o.id === id)?.choices.find((c) => c.value === v)?.extra));
+
+/** seated guests who must log in first, because the game costs coins (a paid choice like two dice: also when guests play free) */
 export const feeGuests = (view: RoomView, s: PublicSettings | null | undefined): PublicPlayer[] =>
-  view.fee && !s?.coins?.guestsFree ? view.players.filter((p) => !p.bot && !p.registered) : [];
+  view.fee && (!s?.coins?.guestsFree || paidChoices(view.config).length > 0) ? view.players.filter((p) => !p.bot && !p.registered) : [];
 
 /** seated people who don't have enough coins for the next game */
 export const shortPlayers = (view: RoomView): PublicPlayer[] => {

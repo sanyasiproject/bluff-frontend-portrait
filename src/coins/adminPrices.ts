@@ -1,6 +1,6 @@
 // The admin's coin prices (Switches tab): the numbers as typed, what is wrong with them, every game's price worked out live, and the patch to save. The same file in both apps.
 import { formatCoins } from '../lib/coins';
-import { byPopularity, COIN_RULES, COIN_RULES_MAX, CUPS, GAME_CATALOG, gamePrices, POPULAR_DAYS, type AppSettings, type CoinRules, type GameInfo, type GameKind, type SettingsPatch } from '../types';
+import { byPopularity, COIN_RULES, COIN_RULES_MAX, CUPS, GAME_CATALOG, gamePrices, POPULAR_DAYS, type AppSettings, type CoinRules, type ExtraKind, type GameInfo, type GameKind, type SettingsPatch } from '../types';
 
 const c = (n: number) => `🪙 ${formatCoins(n)}`;
 const games = (n: number, one: string, many: string) => `${n} ${n === 1 ? `game ${one}` : `games ${many}`}`;
@@ -13,8 +13,8 @@ export const ADMIN_COINS = {
   fix: 'Fix the red boxes first',
   fixList: 'Fix the red boxes to see the new prices',
   allFree: 'All games are free',
-  allFreeOn: 'Nobody pays for a game. Messages and cup entries keep their prices',
-  allFreeOff: 'Switch it on and nobody pays for a game. Messages and cup entries keep their prices',
+  allFreeOn: 'Nobody pays for a game. Messages, extras and cup entries keep their prices',
+  allFreeOff: 'Switch it on and nobody pays for a game. Messages, extras and cup entries keep their prices',
   // ---- games ----
   games: '🎮 Game prices',
   top: 'Most played game',
@@ -50,6 +50,18 @@ export const ADMIN_COINS = {
   ready: 'Ready message',
   typed: 'Own message',
   typedNote: 'A line someone types',
+  // ---- extras: a name for each, and its hint in EXTRA_HINTS ----
+  extras: '✨ Extras',
+  extrasNote: '0 switches it off: nobody sees the button',
+  sound: 'Sound button',
+  big: 'Big message',
+  throwAll: 'Throw at everyone',
+  throwBack: 'Throw 3 back',
+  comeback: 'Come back in Bomb Pass',
+  rethrow: 'Throw again in Darts',
+  radar: 'Radar in Sea Battle',
+  twoDice: 'Two dice in Ludo',
+  hardMission: 'Hard mission',
   cups: '🏆 Cup entry',
   cupEntryMax: 'Highest cup entry',
   cupEntryMaxNote: 'The most a host can ask each player to pay. 0 makes every cup free',
@@ -63,6 +75,19 @@ export const ADMIN_COINS = {
   lowOver: "This can't be more than the most played game",
 } as const;
 
+/** what the price of an extra is for, under its name */
+export const EXTRA_HINTS: Record<ExtraKind, string> = {
+  sound: 'For each tap. Everyone in the room hears it',
+  big: 'Their own words, big on every screen',
+  throwAll: 'For each person it hits',
+  throwBack: 'An answer to an emoji thrown at them',
+  comeback: 'Back with one heart, once a game',
+  rethrow: 'The same dart again, once a game',
+  radar: 'One radar, once a game',
+  twoDice: "Each player, on top of Ludo's price. Friday to Sunday only",
+  hardMission: 'One a week. It gives XP, no coins',
+};
+
 /** the numbers an admin types: their name on the save list and the server's limits */
 export const COIN_NUMBERS = {
   top: { name: ADMIN_COINS.top, min: 0, max: COIN_RULES_MAX.game },
@@ -71,6 +96,15 @@ export const COIN_NUMBERS = {
   emoji: { name: 'Emoji price', min: 0, max: COIN_RULES_MAX.message },
   ready: { name: 'Ready message price', min: 0, max: COIN_RULES_MAX.message },
   typed: { name: 'Own message price', min: 0, max: COIN_RULES_MAX.message },
+  sound: { name: 'Sound button price', min: 0, max: COIN_RULES_MAX.extra },
+  big: { name: 'Big message price', min: 0, max: COIN_RULES_MAX.extra },
+  throwAll: { name: 'Throw at everyone price (each person)', min: 0, max: COIN_RULES_MAX.extra },
+  throwBack: { name: 'Throw 3 back price', min: 0, max: COIN_RULES_MAX.extra },
+  comeback: { name: 'Bomb Pass come back price', min: 0, max: COIN_RULES_MAX.extra },
+  rethrow: { name: 'Darts throw again price', min: 0, max: COIN_RULES_MAX.extra },
+  radar: { name: 'Sea Battle radar price', min: 0, max: COIN_RULES_MAX.extra },
+  twoDice: { name: 'Ludo two dice price (each player)', min: 0, max: COIN_RULES_MAX.extra },
+  hardMission: { name: 'Hard mission price', min: 0, max: COIN_RULES_MAX.extra },
   cupEntryMax: { name: ADMIN_COINS.cupEntryMax, min: 0, max: COIN_RULES_MAX.cupEntry },
 } as const;
 export type CoinNumber = keyof typeof COIN_NUMBERS;

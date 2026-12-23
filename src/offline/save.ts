@@ -1,3 +1,4 @@
+import { freeOpts } from '../coins/prices';
 import { gameInfo } from '../types';
 import { isOfflineKind, OFFLINE_GAMES, SEAT_COLORS, type OfflineKind, type OfflineSetup } from './setupTypes';
 
@@ -39,9 +40,10 @@ export function defaultSetup(game: OfflineKind = 'ludo', names: string[] = []): 
   };
 }
 
+/** the last setup, without a choice that costs coins in a room */
 export function loadSetup(): OfflineSetup | null {
   const s = read<OfflineSetup>(SETUP_KEY);
-  return s && isOfflineKind(s.game) && Array.isArray(s.seats) ? s : null;
+  return s && isOfflineKind(s.game) && Array.isArray(s.seats) ? { ...s, opts: freeOpts(s.game, s.opts ?? {}) } : null;
 }
 export const saveSetup = (s: OfflineSetup) => write(SETUP_KEY, s);
 

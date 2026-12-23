@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { RoomVoteContext } from '../../components/RemoveVote';
+import { setMyCoins } from '../../coins/wallet';
 import { BOMB_ARROWS, BOMB_INKS, type BombTask, type BombView } from '../../types';
 import type { Auth } from '../../useAuth';
 import { PREVIEW_IDS, previewActions, previewView } from '../previewKit';
@@ -7,7 +9,8 @@ import { BombTable } from './BombTable';
 
 // Dev only (?bombPreview=1): a local Bomb Pass against 3 bots (=2 for two players, =over for the podium, &n=2..8 seats).
 // The fuse here is short so a BOOM comes quickly. Every seat has a different bomb design, worn by the bomb while they hold it
-// (&look=1..3 turns which one is mine)
+// (&look=1..3 turns which one is mine). &extra=1: I start on one heart and can pay to come back; &extra=other: Priya does, after 3 s
+// (the offer needs its price, from a server or a kept copy of the settings)
 
 /** the preview's setting, from the address the page opened with */
 let query = '';
@@ -57,7 +60,11 @@ interface Sim {
   bv: BombView;
   answer: number;
   fuseAt: number;
+  /** come back was used */
+  back?: boolean;
 }
+/** &extra=1 / other: who can come back */
+const backer = () => ({ '1': 'me', other: 'b1' })[new URLSearchParams(query).get('extra') ?? ''];
 
 function startSim(): Sim {
   const n = Math.min(8, Math.max(2, Number(new URLSearchParams(query).get('n')) || (arg() === '2' ? 2 : 4)));
@@ -65,7 +72,7 @@ function startSim(): Sim {
   const [task, answer] = makeTask();
   const now = Date.now();
   return {
-    bv: { phase: 'play', startsAt: now, round: 1, speed: 'normal', maxHearts: 3, hearts: Object.fromEntries(ids.map((id) => [id, 3])), holder: 'me', heat: 0, task, shakeUntil: 0, lastPass: null, lastBoom: null, nextAt: null, places: {}, now },
+    bv: { phase: 'play', startsAt: now, round: 1, speed: 'normal', maxHearts: 3, hearts: Object.fromEntries(ids.map((id) => [id, id === backer() ? 1 : 3])), holder: backer() ?? 'me', heat: 0, task, shakeUntil: 0, lastPass: null, lastBoom: null, nextAt: null, places: {}, now },
     answer,
     fuseAt: now + 9000,
   };
@@ -89,6 +96,16 @@ function answer(s: Sim, by: string, choice: number): Sim {
   return { ...s, answer: ans, bv: { ...s.bv, task, holder: to, lastPass: { from: by, to, at: now, ms: 1200 }, now } };
 }
 
+/** paid: one heart back, and the next round soon */
+function comeBack(s: Sim): Sim {
+  const id = s.bv.comeback?.playerId;
+  if (!id) return s;
+  const now = Date.now();
+  const places = { ...s.bv.places };
+  delete places[id];
+  return { ...s, back: true, bv: { ...s.bv, comeback: undefined, places, hearts: { ...s.bv.hearts, [id]: 1 }, nextAt: now + 2000, now } };
+}
+
 function tick(s: Sim): Sim {
   const now = Date.now();
   const bv = s.bv;
@@ -103,12 +120,15 @@ function tick(s: Sim): Sim {
     const places = { ...bv.places };
     if (out) places[id] = alive.length + 1;
     if (alive.length <= 1) places[alive[0]] = 1;
-    return { ...s, bv: { ...bv, hearts, places, phase: alive.length <= 1 ? 'over' : 'boom', holder: null, task: null, heat: 0, lastBoom: { playerId: id, at: now, out }, nextAt: now + 3000, now } };
+    const offer = out && !s.back && id === backer() && alive.length > 1;
+    const nextAt = now + (offer ? 6000 : 3000);
+    return { ...s, bv: { ...bv, ...(offer && { comeback: { playerId: id, until: nextAt - 700 } }), hearts, places, phase: alive.length <= 1 ? 'over' : 'boom', holder: null, task: null, heat: 0, lastBoom: { playerId: id, at: now, out }, nextAt, now } };
   }
+  if (backer() === 'b1' && bv.comeback && now >= bv.comeback.until - 2300) return comeBack(s);
   if (bv.phase === 'boom' && bv.nextAt && now >= bv.nextAt) {
     const [task, answer] = makeTask();
     const holder = nextAlive(bv, bv.lastBoom!.playerId);
-    return { answer, fuseAt: now + 6000 + Math.random() * 6000, bv: { ...bv, phase: 'play', round: bv.round + 1, holder, task, nextAt: null, now } };
+    return { answer, back: s.back, fuseAt: now + 6000 + Math.random() * 6000, bv: { ...bv, comeback: undefined, phase: 'play', round: bv.round + 1, holder, task, nextAt: null, now } };
   }
   return s;
 }
@@ -127,15 +147,24 @@ export function BombPreview({ auth, query: q }: { auth: Auth; query: string }) {
   useEffect(() => {
     const h = sim.bv.holder;
     if (over || !h || h === 'me' || sim.bv.phase !== 'play') return;
+    // &extra=other: she keeps the first bomb until it goes off
+    if (h === backer() && sim.bv.round === 1) return;
     const id = window.setTimeout(() => setSim((s) => answer(s, h, Math.random() < 0.15 ? (s.answer + 1) % (s.bv.task?.choices.length ?? 2) : s.answer)), 1100 + Math.random() * 1200);
     return () => window.clearTimeout(id);
   }, [sim.bv.holder, sim.bv.task?.id, sim.bv.phase]);
 
-  const actions = previewActions((m) => setSim((s) => answer(s, 'me', (m.move as { choice: number }).choice)));
+  const base = previewActions((m) => setSim((s) => answer(s, 'me', (m.move as { choice: number }).choice)));
+  const actions = new Proxy(base, { get: (a, k) => (k === 'buyExtra' ? async () => (setSim(comeBack), true) : a[k as keyof typeof a]) });
+  useEffect(() => void (backer() && setMyCoins(5000)), []);
   const bv: BombView = over ? { ...sim.bv, phase: 'over', holder: null, hearts: { me: 2, b1: 0, b2: 0, b3: 0 }, places: { me: 1, b2: 2, b1: 3, b3: 4 }, round: 7 } : sim.bv;
   const ended = bv.phase === 'over';
   const room = previewView('bomb', bv, Object.keys(bv.hearts), { hearts: 3, speed: 'normal' }, ended ? { places: bv.places } : null, bv.holder);
   const shift = Math.abs(Number(new URLSearchParams(q).get('look')) || 0);
-  const view = { ...room, players: room.players.map((p, i) => ({ ...p, look: { bomb: BOMB_LOOKS[(i + shift) % BOMB_LOOKS.length] } })) };
-  return <BombTable view={view} actions={actions} bubbles={[]} auth={auth} />;
+  const mine = bv.comeback?.playerId === 'me';
+  const view = { ...room, ...(mine && { extra: { kind: 'comeback' as const, ms: Math.max(0, bv.comeback!.until - Date.now()) } }), players: room.players.map((p, i) => ({ ...p, look: { bomb: BOMB_LOOKS[(i + shift) % BOMB_LOOKS.length] } })) };
+  return (
+    <RoomVoteContext.Provider value={{ view, actions }}>
+      <BombTable view={view} actions={actions} bubbles={[]} auth={auth} />
+    </RoomVoteContext.Provider>
+  );
 }
