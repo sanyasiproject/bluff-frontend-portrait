@@ -4,16 +4,16 @@ import { ConfirmBox } from '../../components/ConfirmBox';
 import { cx } from '../../lib/cards';
 import type { CupView } from '../../types';
 import { HowItWorks } from '../HowItWorks';
-import { cupToast, shareCup, type CupMe } from '../kit';
-import { topOf } from '../prize/money';
+import { inviteOf } from '../invite';
+import { cupToast, serverNow, shareCup } from '../kit';
 import type { CupsSource } from '../source';
 import { devOpen } from './dev';
 import type { MeInCup } from './util';
 
 /** the cup's code; a tap shares the link (or copies it) */
-export function CodeChip({ cup, me }: { cup: CupView; me: CupMe | null }) {
+export function CodeChip({ cup }: { cup: CupView }) {
   return (
-    <button type="button" className="cup-code-chip" aria-label={`Share the cup code ${cup.code}`} onClick={() => void shareCup(cup.code, cup.settings.name, me?.name, topOf(cup.settings))}>
+    <button type="button" className="cup-code-chip" aria-label={`Share the cup code ${cup.code}`} onClick={() => void shareCup(inviteOf(cup, serverNow()))}>
       <b data-no-translate>{cup.code}</b>
       <span className="cup-code-share" aria-hidden>
         <svg viewBox="0 0 20 20" width="15" height="15">
@@ -31,6 +31,8 @@ export function leaveText(cup: CupView, mine: MeInCup): string {
     if (mine.host) return others.length ? `${others[0].name} becomes the host. You can join again with the code.` : 'Nobody else is here, so the cup ends.';
     return 'You can join again with the code while it is open.';
   }
+  if (cup.settings.format === 'open')
+    return `Your points stay. You can come back until it closes.${mine.host && others.length ? ` ${others[0].name} becomes the host.` : ''}`;
   const team = cup.teams.find((t) => t.id === mine.side);
   const partner = team ? cup.entrants.find((e) => team.members.includes(e.id) && e.id !== mine.id) : null;
   const out = partner ? `You and ${partner.name} are out of the cup.` : "You're out of the cup.";

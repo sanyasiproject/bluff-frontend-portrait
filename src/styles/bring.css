@@ -1,0 +1,319 @@
+/* "Bring a friend": the card, Home's line and the sign-up line (src/bring/). The same file in both apps */
+.bring {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px 12px;
+  border: 1px solid rgba(255, 197, 49, 0.42);
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgba(255, 197, 49, 0.18), rgba(255, 79, 163, 0.1) 70%);
+  color: var(--nt-text, #f4f1ff);
+  text-align: left;
+}
+
+.bring-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  color: var(--nt-gold-hi, #ffd75e);
+  font-size: 15px;
+  font-weight: 900;
+}
+
+button.bring-title {
+  width: 100%;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.bring-title > .grow {
+  flex: 1;
+  min-width: 0;
+}
+
+.bring-title .bring-more {
+  color: var(--nt-dim, #b9b0e0);
+  font-size: 18px;
+  transition: transform 0.2s ease;
+}
+
+.bring-title[aria-expanded='true'] .bring-more {
+  transform: rotate(90deg);
+}
+
+.bring.is-folded {
+  padding-bottom: 10px;
+}
+
+.bring-deal {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+  list-style: none;
+}
+
+.bring-deal li {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  gap: 8px;
+}
+
+.bring-deal b {
+  color: var(--nt-cyan, #3ee6ff);
+  font-weight: 900;
+}
+
+.bring-share {
+  display: flex;
+  gap: 6px;
+}
+
+.bring-share .btn {
+  min-height: 42px;
+  margin: 0;
+  padding: 0 12px;
+  font-size: 15px;
+}
+
+.bring-share .bring-wa {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 0;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* WhatsApp green, over the pages' gold button */
+.bring .bring-share .btn.primary.bring-wa {
+  background: linear-gradient(180deg, #3ad47a, #1fa855);
+  box-shadow: 0 3px 0 #0f6e35;
+  color: #fff;
+}
+
+.bring-wa .wa-icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+}
+
+.bring .bring-spin {
+  margin: 0;
+}
+
+.bring-friends {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 2px 0 0;
+  padding: 8px 0 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  list-style: none;
+}
+
+.bring-friend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bring-friend-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.bring-friend-text b {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 900;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bring-friend-text small {
+  color: var(--nt-dim, #b9b0e0);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.bring-bar {
+  display: flex;
+  flex: none;
+  gap: 3px;
+}
+
+.bring-bar i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.bring-bar i.on {
+  background: var(--nt-gold, #ffc531);
+}
+
+.is-done .bring-bar i.on {
+  background: var(--nt-lime, #9dff5a);
+}
+
+.bring-note {
+  margin: 0;
+  color: var(--nt-dim, #b9b0e0);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.bring-pop {
+  align-items: stretch;
+  gap: 8px;
+  padding: 16px 14px;
+}
+
+.bring-sheet-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 900;
+  text-align: center;
+}
+
+.bring.in-sheet {
+  text-align: left;
+}
+
+/* the daily spin's prize leads to one more spin */
+.bring-again {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px;
+  border: 0;
+  background: none;
+  color: var(--nt-gold-hi, #ffd75e);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.spin-done {
+  width: 100%;
+}
+
+/* a phone on its side: the two buttons side by side, so the second isn't below the edge */
+@media (orientation: landscape) and (max-height: 480px) {
+  .spin-done {
+    display: flex;
+    gap: 8px;
+  }
+
+  .spin-done .btn {
+    flex: 1;
+    width: auto;
+  }
+
+  .spin-done .bring-again {
+    flex: 2;
+    width: auto;
+    margin: 0;
+    border: 1px solid rgba(255, 197, 49, 0.55);
+    border-radius: 14px;
+    background: rgba(255, 197, 49, 0.12);
+    font-size: 14px;
+    line-height: 1.2;
+  }
+}
+
+/* ---------- one line on Home ---------- */
+.bring-strip {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 197, 49, 0.5);
+  border-radius: 16px;
+  background: linear-gradient(90deg, rgba(255, 197, 49, 0.24), rgba(255, 79, 163, 0.12) 75%);
+  color: var(--nt-text, #f4f1ff);
+  font: inherit;
+  text-align: left;
+}
+
+button.bring-strip {
+  cursor: pointer;
+}
+
+.bring-strip-icon {
+  flex: none;
+  font-size: 24px;
+}
+
+.bring-strip-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.22;
+}
+
+.bring-strip-text b {
+  color: var(--nt-gold-hi, #ffd75e);
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.bring-strip-text small {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.bring-strip-go {
+  flex: none;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--nt-gold-hi, #ffd75e), var(--nt-gold-lo, #ffab1a));
+  color: var(--nt-gold-ink, #3a2400);
+  font-size: 13px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+/* ---------- the sign-up form ---------- */
+.bring-inviter {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  margin: 10px 0 0;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: rgba(255, 197, 49, 0.16);
+  font-size: 14px;
+  text-align: center;
+}
+
+.bring-inviter b {
+  color: var(--nt-gold-hi, #ffd75e);
+  font-weight: 900;
+}
+
+.bring-inviter span {
+  font-weight: 700;
+}

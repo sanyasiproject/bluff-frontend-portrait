@@ -1,4 +1,4 @@
-// The named cups' shapes in a 120 box: Knockout Cup, Tables Cup (star on top), League Shield (laurels), Grand Cup (tall, lidded, gems)
+// The named cups' shapes in a 120 box: Knockout Cup, Tables Cup (star on top), League Shield (laurels), Grand Cup (tall, lidded, gems), Open Cup (a lit lantern)
 import type { ReactNode } from 'react';
 import type { CupKind } from '../../types';
 import type { Metal } from './metals';
@@ -177,4 +177,41 @@ const groups: Shape = {
   },
 };
 
-export const SHAPES: Record<CupKind, Shape> = { knockout, tables, league, groups };
+// ---------- Open Cup: a lantern left lit all evening ----------
+const O_GLASS = 'M45 37H75C85 48 85 63 74 75H46C35 63 35 48 45 37Z';
+const O_CAP = 'M43 31C46 22 51 18 55 17H65C69 18 74 22 77 31Z';
+const O_FLAME = 'M60 42C68 51 71 57 67 64C64 69 56 69 53 64C49 57 53 51 60 42Z';
+
+const open: Shape = {
+  clip: (
+    <>
+      <path d={O_CAP} />
+      <path d={O_GLASS} />
+      <rect x="41" y="75" width="38" height="7" rx="2.4" />
+    </>
+  ),
+  draw: (id, M) => (
+    <>
+      <path d="M41 33C32 4 88 4 79 33" fill="none" stroke={url(id('m'))} strokeWidth="4" strokeLinecap="round" />
+      <Plinth id={id} M={M} x={34} y={99} w={52} h={13} />
+      <path d="M46 82H74L80 99H40Z" fill={url(id('mv'))} />
+      <path d="M46 82H74L75 85H45Z" fill={M.dark} opacity="0.3" />
+      <path d={O_GLASS} fill={M.dark} opacity="0.6" />
+      <circle cx="60" cy="57" r="19" fill="#ffb347" opacity="0.38" />
+      <circle cx="60" cy="58" r="12" fill="#ffd98a" opacity="0.5" />
+      <path d={O_FLAME} fill="#ff9d2e" />
+      <path d="M60 50C64 56 66 59 63.5 63C61.5 66 58.5 66 56.5 63C54 59 56 56 60 50Z" fill="#fff3c4" />
+      <path d="M45 37C35 48 35 63 46 75M75 37C85 48 85 63 74 75" fill="none" stroke={url(id('m'))} strokeWidth="3.6" strokeLinecap="round" />
+      <path d="M43 44C40 51 40 60 44 67" fill="none" stroke="#fff" strokeOpacity="0.55" strokeWidth="2" strokeLinecap="round" />
+      <path d={O_CAP} fill={url(id('m'))} />
+      <path d="M65 17C69 18 74 22 77 31H69C68 24 66 20 65 17Z" fill={M.dark} opacity="0.22" />
+      <rect x="54" y="11.5" width="12" height="6" rx="2.4" fill={url(id('mv'))} />
+      <rect x="40" y="31" width="40" height="6.5" rx="2.4" fill={url(id('mv'))} stroke={M.dark} strokeOpacity="0.35" strokeWidth="0.7" />
+      <rect x="41" y="75" width="38" height="7" rx="2.4" fill={url(id('mv'))} stroke={M.dark} strokeOpacity="0.35" strokeWidth="0.7" />
+      {M.gems[0] && <Gem x={60} y={78.5} r={2.9} color={M.gems[0]} rim={M.light} />}
+      {M.gems.length > 2 && M.gems.slice(1, 3).map((c, i) => <Gem key={i} x={i ? 71 : 49} y={78.5} r={2} color={c} />)}
+    </>
+  ),
+};
+
+export const SHAPES: Record<CupKind, Shape> = { knockout, tables, league, groups, open };

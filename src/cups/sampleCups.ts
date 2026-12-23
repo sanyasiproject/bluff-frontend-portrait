@@ -202,4 +202,41 @@ const GROUPS: SampleCup = {
   ],
 };
 
-export const SAMPLE_CUPS: SampleCup[] = [KNOCKOUT, TABLES, POINTS, GROUPS];
+const table = (label: string, places: string[]): SampleGame => ({ label, seats: places, places });
+
+const OPEN: SampleCup = {
+  style: 'open',
+  name: 'Open all evening',
+  steps: [
+    {
+      title: 'It opens',
+      say: 'Ravi opens the cup till 11 PM and shares the link. Friends join any time, so nobody misses the start.',
+      blocks: [{ kind: 'names', title: 'In the cup', names: ['Ravi', 'Asha'], tone: 'in' }],
+    },
+    {
+      title: 'Play now',
+      say: 'Ravi and Asha tap Play now and play each other. Meena joins a little later and the next game has 3.',
+      blocks: [
+        { kind: 'games', title: 'First games', games: [league('Game 1', 'Asha', 'Ravi', 'Asha'), table('Game 2', ['Ravi', 'Meena', 'Asha'])] },
+        { kind: 'table', title: 'Points table', cut: 0, rows: [{ name: 'Asha', played: 2, pts: 3 }, { name: 'Ravi', played: 2, pts: 3 }, { name: 'Meena', played: 1, pts: 2 }] },
+      ],
+    },
+    {
+      title: 'Everyone meets',
+      say: 'Ravi picked 9 PM as the meeting time. Everyone gets a reminder, so more friends come and the tables are full.',
+      blocks: [{ kind: 'games', title: '9 PM', games: [table('Game 3', ['Meena', 'Ravi', 'Kabir', 'Asha']), table('Game 4', ['Meena', 'Asha', 'Ravi', 'Kabir']), table('Game 5', ['Asha', 'Meena', 'Kabir', 'Ravi'])] }],
+    },
+    {
+      title: 'Best 5 count',
+      say: 'Only your best 5 games count, so coming late or losing one is fine. Play 3 games to win coins.',
+      blocks: [{ kind: 'table', title: 'Points table', cut: 0, rows: [{ name: 'Meena', played: 4, pts: 10 }, { name: 'Asha', played: 5, pts: 8 }, { name: 'Ravi', played: 5, pts: 6 }, { name: 'Kabir', played: 3, pts: 2 }] }],
+    },
+    {
+      title: 'Champion',
+      say: 'The cup closes at 11 PM. Meena came late, played 4 games and has the most points, so Meena lifts the cup.',
+      blocks: [{ kind: 'names', title: 'Cup winner', names: ['Meena'], tone: 'champ' }],
+    },
+  ],
+};
+
+export const SAMPLE_CUPS: SampleCup[] = [OPEN, KNOCKOUT, TABLES, POINTS, GROUPS];

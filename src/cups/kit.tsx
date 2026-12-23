@@ -11,7 +11,6 @@ import { errorText } from '../lib/api';
 import { chatOn, getAppSettings, listedGames, useAppSettings } from '../lib/appSettings';
 import { useBack } from '../lib/back';
 import { cx } from '../lib/cards';
-import { inviteBy } from '../lib/invite';
 import { enablePush, pushState, pushTurnedOff } from '../lib/push';
 import { serverClock, serverNow as clockNow } from '../lib/serverClock';
 import { request, socket } from '../lib/socket';
@@ -19,9 +18,12 @@ import { sfx as sounds } from '../lib/sounds';
 import { isMuted, onMuteChange } from '../lib/mute';
 import { loadPref, savePref } from '../lib/storage';
 import { formatCoins } from '../lib/coins';
+import { homeOrder } from '../lib/favGames';
 import { APP_NAME, levelOf, type CupPrizeEvent, type GameInfo, type GameKind, type PublicUser, type RoomView } from '../types';
 import type { Auth } from '../useAuth';
 import type { Actions, Note } from '../useBluff';
+import type { CupInvite } from './invite';
+import { cupInviteLink } from './link';
 import { liveSource, type CupsSource } from './source';
 
 /** me as the cups screens show me */
@@ -66,7 +68,9 @@ export function CupModal({ onClose, children, wide }: { onClose?: () => void; ch
 /** games a cup may play: listed and switched on by the admin */
 export function useCupGames(): GameInfo[] {
   const settings = useAppSettings();
-  return useMemo(() => listedGames(settings), [settings]);
+  // Home's order: my favourites, then most played by everyone; a new cup starts with the first that fits
+  const user = app.auth?.user ?? null;
+  return useMemo(() => homeOrder(listedGames(settings), settings, user), [settings, user]);
 }
 
 /** start downloading a game's table before its match */
@@ -170,27 +174,23 @@ export function cupsSource(): CupsSource {
 
 // ---------- sharing a cup: WhatsApp first, then the phone's share sheet, then copy ----------
 
-/** the invite link: /?cup=CODE&by=Ravi opens the cup's page (a guest logs in first and the code waits) */
-export function cupLink(code: string, by?: string | null): string {
-  const q = new URLSearchParams({ cup: code });
-  const first = inviteBy(by);
-  if (first) q.set('by', first);
-  return `${location.origin}/?${q.toString()}`;
-}
+/** the invite link (link.ts): /i/cup/CODE shows the cup's name, game and prize as a picture in chats, then opens the cup */
+export const cupLink = (i: CupInvite): string => cupInviteLink(i, { by: me?.name, user: app.auth?.user?.username });
 
-/** "Join my cup 🏆 Diwali Cup on Game Baithak · Code: DIWAL", and what 1st place can win (top) */
-export const cupShareText = (code: string, name: string, top?: number) => `Join my cup 🏆 ${name} on ${APP_NAME} · Code: ${code}${top ? `\n🪙 Free entry, win up to ${formatCoins(top)} coins. More players, bigger prize!` : ''}`;
+/** "Join my cup 🏆 Diwali Cup on Game Baithak · Code: DIWAL", when to come, and what 1st place can win */
+export const cupShareText = (i: CupInvite) =>
+  [`Join my cup 🏆 ${i.name} on ${APP_NAME} · Code: ${i.code}`, i.when && `⏰ ${i.when}`, i.top ? `🪙 Free entry, win up to ${formatCoins(i.top)} coins. More players, bigger prize!` : null].filter(Boolean).join('\n');
 
-const cupMessage = (code: string, name: string, by?: string | null, top?: number) => `${cupShareText(code, name, top)}\n${cupLink(code, by)}`;
+const cupMessage = (i: CupInvite) => `${cupShareText(i)}\n${cupLink(i)}`;
 
 /** WhatsApp with the invite already written */
-export const cupWhatsappUrl = (code: string, name: string, by?: string | null, top?: number) => `https://wa.me/?text=${encodeURIComponent(cupMessage(code, name, by, top))}`;
+export const cupWhatsappUrl = (i: CupInvite) => `https://wa.me/?text=${encodeURIComponent(cupMessage(i))}`;
 
 /** the phone's share sheet; false when there is none (a closed sheet counts as done) */
-async function shareSheet(code: string, name: string, by?: string | null, top?: number): Promise<boolean> {
+async function shareSheet(i: CupInvite): Promise<boolean> {
   if (typeof navigator.share !== 'function') return false;
   try {
-    await navigator.share({ title: APP_NAME, text: cupShareText(code, name, top), url: cupLink(code, by) });
+    await navigator.share({ title: APP_NAME, text: cupShareText(i), url: cupLink(i) });
   } catch (err) {
     return err instanceof DOMException && err.name === 'AbortError';
   }
@@ -198,44 +198,44 @@ async function shareSheet(code: string, name: string, by?: string | null, top?: 
 }
 
 /** the invite to the clipboard (or a box to copy it by hand) */
-async function copyCup(code: string, name: string, by?: string | null, top?: number): Promise<void> {
+async function copyCup(i: CupInvite): Promise<void> {
   try {
-    await navigator.clipboard.writeText(cupMessage(code, name, by, top));
+    await navigator.clipboard.writeText(cupMessage(i));
     cupToast('Invite copied, paste it anywhere');
   } catch {
-    window.prompt('Copy this invite', cupMessage(code, name, by, top));
+    window.prompt('Copy this invite', cupMessage(i));
   }
 }
 
 /** one tap to invite: WhatsApp first, else the share sheet, else copy */
-export async function shareCup(code: string, name: string, by?: string | null, top?: number): Promise<'whatsapp' | 'shared' | 'copied'> {
-  const tab = window.open(cupWhatsappUrl(code, name, by, top), '_blank');
+export async function shareCup(i: CupInvite): Promise<'whatsapp' | 'shared' | 'copied'> {
+  const tab = window.open(cupWhatsappUrl(i), '_blank');
   if (tab) {
     tab.opener = null;
     return 'whatsapp';
   }
-  if (await shareSheet(code, name, by, top)) return 'shared';
-  await copyCup(code, name, by, top);
+  if (await shareSheet(i)) return 'shared';
+  await copyCup(i);
   return 'copied';
 }
 
-/** WhatsApp · Share · Copy for a cup (by: my name for "Ravi invited you") */
-export function CupShareRow({ code, name, by, top, className }: { code: string; name: string; by?: string | null; top?: number; className?: string }) {
+/** WhatsApp · Share · Copy for a cup */
+export function CupShareRow({ invite, className }: { invite: CupInvite; className?: string }) {
   const canShare = typeof navigator.share === 'function';
   return (
     <div className={cx('share-row cup-share', className)}>
-      <a className="share-btn whatsapp" href={cupWhatsappUrl(code, name, by, top)} target="_blank" rel="noopener noreferrer">
+      <a className="share-btn whatsapp" href={cupWhatsappUrl(invite)} target="_blank" rel="noopener noreferrer">
         <span>
           <WhatsAppIcon />
         </span>
         WhatsApp
       </a>
       {canShare && (
-        <button type="button" className="share-btn" onClick={() => void shareSheet(code, name, by, top)}>
+        <button type="button" className="share-btn" onClick={() => void shareSheet(invite)}>
           <span>📤</span>Share
         </button>
       )}
-      <button type="button" className="share-btn" onClick={() => void copyCup(code, name, by, top)}>
+      <button type="button" className="share-btn" onClick={() => void copyCup(invite)}>
         <span>🔗</span>Copy
       </button>
     </div>
@@ -320,9 +320,10 @@ function useCupPrize(auth: Auth): void {
   useEffect(
     () =>
       onCupEvent<CupPrizeEvent>('cup:prize', (e) => {
-        if (!e.paid) return cupToast("You've reached today's cup prizes. Come back tomorrow");
+        // the finish prize has its own small daily limit: nothing to say when it's reached
+        if (!e.paid) return e.place === 0 ? undefined : cupToast("You've reached today's cup prizes. Come back tomorrow");
         void refresh();
-        cupToast(`🪙 +${formatCoins(e.coins)} coins · ${['1st', '2nd', '3rd'][e.place - 1] ?? 'Prize'} in ${e.name}`);
+        cupToast(e.place === 0 ? `🪙 +${formatCoins(e.coins)} coins for playing to the end of ${e.name}` : `🪙 +${formatCoins(e.coins)} coins · ${['1st', '2nd', '3rd'][e.place - 1] ?? 'Prize'} in ${e.name}`);
       }),
     [refresh],
   );

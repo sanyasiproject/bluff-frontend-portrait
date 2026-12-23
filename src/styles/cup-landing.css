@@ -1,0 +1,584 @@
+/* the page a cup link opens without an account (cups/CupLanding.tsx). The same file in both apps: upright phones first, two columns when wide */
+.cl {
+  /* the trophy's size (1: 150px) and how wide its rays reach */
+  --cup: 1;
+  --rays: 460px;
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden auto;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  -webkit-overflow-scrolling: touch;
+}
+
+.cl-top {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+}
+
+.cl-brand {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-right: auto;
+}
+
+.cl-top .lang-toggle {
+  margin: 0;
+}
+
+.cl-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 0 18px 16px;
+  text-align: center;
+}
+
+/* ---------- the trophy and the prize ---------- */
+.cl-art {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.cl-rays {
+  position: absolute;
+  left: 50%;
+  top: calc(78px * var(--cup));
+  z-index: -1;
+  width: var(--rays);
+  height: var(--rays);
+  margin: calc(var(--rays) / -2) 0 0 calc(var(--rays) / -2);
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+/* the turning part sits inside a still circle: turning corners would make the page scroll */
+.cl-rays::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-conic-gradient(rgba(255, 215, 94, 0.16) 0deg 9deg, transparent 9deg 22deg);
+  -webkit-mask-image: radial-gradient(circle, #000 14%, transparent 62%);
+  mask-image: radial-gradient(circle, #000 14%, transparent 62%);
+  animation: cl-turn 90s linear infinite;
+}
+
+@keyframes cl-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.cl-trophy {
+  zoom: var(--cup);
+  animation: cl-in 0.6s var(--nt-bounce) backwards;
+}
+
+.cl-prize {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+
+.cl-prize small {
+  color: var(--nt-dim);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.cl-prize small:first-child {
+  color: var(--nt-text);
+  font-size: 15px;
+}
+
+.cl-prize .cpz-big b {
+  font-size: 40px;
+}
+
+/* ---------- who, which cup, and the facts ---------- */
+.cl-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  animation: cl-in 0.5s 0.06s ease-out backwards;
+}
+
+@keyframes cl-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.cl-by {
+  margin: 0;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(62, 230, 255, 0.16);
+  color: #b9f5ff;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.cl-name {
+  margin: 0;
+  color: #fff;
+  font-size: 30px;
+  font-weight: 900;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+
+.cl-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 10px;
+  margin: 0;
+}
+
+.cl-tag {
+  padding: 4px 10px;
+  border: 1px solid var(--nt-border);
+  border-radius: 999px;
+  background: var(--nt-card);
+  color: var(--nt-text);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.cl-facts {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: 0;
+  margin: 2px 0 0;
+  padding: 2px 14px;
+  border: 1px solid var(--nt-border);
+  border-radius: 18px;
+  background: var(--nt-card);
+  list-style: none;
+  text-align: left;
+}
+
+.cl-facts:empty {
+  display: none;
+}
+
+.cl-facts li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 42px;
+  padding: 6px 0;
+  color: var(--nt-text);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.cl-facts li + li {
+  border-top: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.cl-facts li > i {
+  flex: none;
+  width: 24px;
+  font-size: 17px;
+  font-style: normal;
+  text-align: center;
+}
+
+.cl-facts li > i svg {
+  display: block;
+  margin: 0 auto;
+}
+
+.cl-facts li > span:not(.cl-faces) {
+  flex: 1;
+  min-width: 0;
+}
+
+.cl-faces {
+  display: flex;
+  flex: none;
+}
+
+.cl-faces .avatar + .avatar {
+  margin-left: -9px;
+}
+
+.cl-count {
+  flex: none;
+  color: var(--nt-gold-hi);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 900;
+}
+
+.cl-why {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: 3px;
+  padding: 11px 14px;
+  border: 1px solid rgba(255, 197, 49, 0.4);
+  border-radius: 16px;
+  background: rgba(255, 197, 49, 0.12);
+  color: var(--nt-text);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.cl-why b {
+  color: var(--nt-gold-hi);
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.cl-wait {
+  margin: 0;
+  color: var(--nt-dim);
+  font-size: 13px;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+.cl-wait .dot {
+  display: inline-block;
+  margin-right: 5px;
+}
+
+.cl-more {
+  margin: 0;
+  color: var(--nt-dim);
+  font-size: 15px;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+/* ---------- Join: under the thumb, always in sight ---------- */
+.cl-actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 1;
+  margin-top: auto;
+  padding: 12px 0 4px;
+}
+
+/* hides the facts scrolling under the buttons; faded at the sides, so the block never shows as a box */
+.cl-actions::before {
+  content: '';
+  position: absolute;
+  inset: 0 -50px -16px;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(27, 16, 73, 0), #1b1049 26%);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 32px calc(100% - 32px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 32px calc(100% - 32px), transparent);
+}
+
+.cl-actions .btn {
+  margin: 0;
+}
+
+.cl-actions .cl-join {
+  min-height: 54px;
+  font-size: 20px;
+}
+
+.cl-actions .cl-login {
+  min-height: 44px;
+}
+
+.cl-small,
+.cl-reward {
+  margin: 0;
+  color: var(--nt-dim);
+  font-size: 13px;
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+.cl-reward {
+  color: #c8ff9d;
+  font-weight: 800;
+}
+
+.cl-body.is-missing {
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.cl-body.is-missing .cl-actions {
+  position: static;
+  align-self: stretch;
+  margin: 0;
+}
+
+.cl-body.is-missing .cl-actions::before {
+  display: none;
+}
+
+/* the facts and the buttons: one after the other when upright, one column beside the trophy when wide */
+.cl-side {
+  display: contents;
+}
+
+/* ---------- short upright phones: who and when must show above the buttons ---------- */
+@media (orientation: portrait) and (max-height: 720px) {
+  .cl-body {
+    gap: 9px;
+  }
+  .cl {
+    --cup: 0.66;
+    --rays: 400px;
+  }
+  .cl-prize .cpz-big b {
+    font-size: 32px;
+  }
+  .cl-info {
+    gap: 6px;
+  }
+  .cl-name {
+    font-size: 24px;
+  }
+  .cl-tags {
+    gap: 6px;
+    zoom: 0.84;
+  }
+  .cl-facts li {
+    min-height: 34px;
+    padding: 3px 0;
+    font-size: 13px;
+  }
+  .cl-facts .cl-free,
+  .cl-facts.is-free {
+    display: none;
+  }
+  .cl-body:not(.is-missing) .cl-actions {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 6px 8px;
+  }
+  .cl-actions .cl-join {
+    min-height: 50px;
+    font-size: 18px;
+  }
+  .cl-actions .cl-login {
+    min-height: 50px;
+    padding: 0 8px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  .cl-small,
+  .cl-reward {
+    grid-column: 1 / -1;
+    font-size: 12px;
+  }
+}
+
+/* ---------- wide: the trophy on the left, everything else on the right ---------- */
+@media (orientation: landscape) {
+  .cl-top {
+    padding: 6px 16px;
+  }
+  .cl-body:not(.is-missing) {
+    display: grid;
+    grid-template-columns: minmax(200px, 0.85fr) minmax(0, 1.15fr);
+    align-content: center;
+    align-items: center;
+    column-gap: 24px;
+    max-width: 1000px;
+    padding: 0 24px 10px;
+    text-align: left;
+  }
+  .cl-side {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+  .cl-art {
+    text-align: center;
+  }
+  .cl-info {
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .cl-by {
+    padding: 3px 12px;
+    font-size: 13px;
+  }
+  .cl-name {
+    font-size: 26px;
+  }
+  .cl-tags {
+    justify-content: flex-start;
+    gap: 6px 8px;
+  }
+  .cl-facts li {
+    min-height: 34px;
+    padding: 3px 0;
+    font-size: 13px;
+  }
+  .cl-body:not(.is-missing) .cl-actions {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    align-items: center;
+    gap: 6px 10px;
+    margin: 0;
+    padding: 0;
+  }
+  .cl-actions::before {
+    display: none;
+  }
+  .cl-actions .cl-join,
+  .cl-actions .cl-login {
+    min-height: 46px;
+  }
+  .cl-actions .cl-login {
+    padding: 0 8px;
+    white-space: nowrap;
+  }
+  .cl-small,
+  .cl-reward {
+    grid-column: 1 / -1;
+    font-size: 12px;
+  }
+}
+
+/* phones held sideways: every line has to fit 320 to 390 px */
+@media (orientation: landscape) and (max-height: 430px) {
+  .cl-top {
+    padding: 4px 16px 0;
+  }
+  .cl-side {
+    gap: 7px;
+  }
+  .cl {
+    --cup: 0.8;
+    --rays: 390px;
+  }
+  .cl-prize .cpz-big b {
+    font-size: 32px;
+  }
+  .cl-info {
+    gap: 4px;
+  }
+  .cl-name {
+    font-size: 21px;
+  }
+  .cl-facts li {
+    min-height: 29px;
+    padding: 2px 0;
+  }
+  .cl-facts .cl-free,
+  .cl-facts.is-free {
+    display: none;
+  }
+}
+
+/* ... and narrow ones (iPhone SE, 640 px Androids) */
+@media (orientation: landscape) and (max-height: 430px) and (max-width: 740px) {
+  .cl-body:not(.is-missing) {
+    grid-template-columns: minmax(180px, 0.7fr) minmax(0, 1.3fr);
+    column-gap: 14px;
+    padding: 0 16px 8px;
+  }
+  .cl {
+    --cup: 0.68;
+    --rays: 380px;
+  }
+  .cl-prize .cpz-big b {
+    font-size: 28px;
+  }
+  .cl-prize small {
+    font-size: 12px;
+    text-wrap: balance;
+  }
+  .cl-tags {
+    flex-wrap: nowrap;
+    zoom: 0.82;
+  }
+  .cl-tag {
+    white-space: nowrap;
+  }
+  .cl-facts {
+    padding: 0 10px;
+  }
+  .cl-facts li {
+    gap: 7px;
+    font-size: 12px;
+  }
+  .cl-actions .cl-login {
+    font-size: 14px;
+  }
+  .cl-small,
+  .cl-reward {
+    font-size: 11px;
+  }
+}
+
+/* laptops and desktops */
+@media (orientation: landscape) and (min-height: 640px) {
+  .cl-body:not(.is-missing) {
+    column-gap: 48px;
+    padding-bottom: 40px;
+  }
+  .cl-side {
+    gap: 22px;
+  }
+  .cl {
+    --cup: 1.6;
+    --rays: 720px;
+  }
+  .cl-prize .cpz-big b {
+    font-size: 54px;
+  }
+  .cl-info {
+    gap: 12px;
+  }
+  .cl-name {
+    font-size: 42px;
+  }
+  .cl-facts li {
+    min-height: 48px;
+    font-size: 16px;
+  }
+  .cl-actions .cl-join,
+  .cl-actions .cl-login {
+    min-height: 58px;
+    font-size: 19px;
+  }
+  .cl-small,
+  .cl-reward {
+    font-size: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cl-rays::before,
+  .cl-trophy,
+  .cl-info {
+    animation: none;
+  }
+}

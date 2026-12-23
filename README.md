@@ -42,6 +42,9 @@ Open it in several browser tabs (or a normal + private window) to play as differ
 - The lobby has **WhatsApp**, **Share…** (phone share sheet) and **Copy**. They send `Join my Bluff game 🃏 Room code: ABCD` plus `https://<site>/?room=ABCD`.
 - Opening the link joins that room directly: a phone that already had a seat there gets it back, a phone with a saved name joins at once, and a new phone only types a name and taps **Join room ABCD**.
 - The `?room=` part is removed from the address bar once inside, so reloading or leaving never re-joins by itself.
+- Shared links go through `/i/room/CODE`, `/i/cup/CODE` and `/i/friend/USERNAME` (`api/i.ts`): WhatsApp shows a picture with the game's name or the cup's prize, then the app opens.
+- A cup's link opens the cup itself, also without an account: game, prize, who is in, when it starts. The account comes after **Join free**, and then you're in.
+- Links carry who sent them: a new friend gets 1,000 coins after a first full game, and the sender a friend spin once that friend has played 5 games on 2 days (`src/bring/`).
 
 ## Accounts
 
@@ -178,7 +181,7 @@ Game Baithak is a Progressive Web App: friends install it from the website, free
 | `src/components/Table.tsx` | Game screen: seats, pile, bluff button, action bar (loaded lazily; shared seat and menu pieces are in `tableParts.tsx`) |
 | `src/components/Crazy7Table.tsx` | Crazy 7 game screen: seats, deck, pile, penalty banner, playable glow, Pick / Pass / Last card |
 | `src/components/Lobby.tsx` | Game picker (from `GAME_CATALOG`), settings for each game (registry games: drawn from their catalog options), players, bots, teams |
-| `src/components/GameHub.tsx`, `src/lib/gamePick.ts` | Home game grid: a tile per catalog game, category chips, last played on this phone; a tapped tile picks the game for the next room |
+| `src/components/GameHub.tsx`, `src/lib/gamePick.ts` | Home game grid: a tile per catalog game, my favourites then the most played first, category chips, last played on this phone; a tapped tile picks the game for the next room |
 | `src/games/registry.tsx` | Registry games: kind → lazy `Table` and `Rules` |
 | `src/games/ludo/` | Ludo: `LudoTable` (board, gotis, dice, seats, game over), `looks.ts` + `LookPicker.tsx` (board themes, goti styles per phone), `Rules.tsx`. Paired gotis under Joda get a colour plate (`GotiSpot.joda` from `layout`, `.ld-joda-ring` in `styles/ludo.css`); `Rules.tsx` explains the Joda option; Hindi is in `hi.ludo.ts` |
 | `src/games/snakes/` | Saanp Seedhi: `SnakesTable` (seats, floating dice, banners), `Board` (SVG board, snakes, ladders), `Tokens` (move animation), `geometry.ts`, `Podium`, `Rules`, `Preview` (dev) |

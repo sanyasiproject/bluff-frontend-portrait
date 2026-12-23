@@ -1,4 +1,6 @@
 import { useRef, useState } from 'react';
+import { BringSheet } from '../bring/BringCard';
+import { FriendSpinSheet } from '../bring/FriendSpin';
 import { Icon } from '../art/icons';
 import { cx } from '../lib/cards';
 import { formatCoins } from '../lib/coins';
@@ -48,31 +50,37 @@ export function LoginStreakCard({ auth }: { auth: Auth }) {
   );
 }
 
-/** Home: today's free spin; gone once used until tomorrow */
+/** Home: today's free spin, then the spins for friends I brought; gone once used until tomorrow */
 export function SpinButton({ auth }: { auth: Auth }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState<'day' | 'friend' | 'bring' | null>(null);
   const user = auth.user;
-  // guests, older servers, and once spun today (the sheet stays open to show the prize)
-  if (!user || user.spunToday === undefined || (user.spunToday && !open)) return null;
+  // guests and older servers: nothing
+  if (!user || user.spunToday === undefined) return null;
+  const friendSpins = user.friendSpins ?? 0;
+  const next = !user.spunToday ? 'day' : friendSpins > 0 ? 'friend' : null;
+  // nothing left to spin (an open sheet stays to show the prize)
+  if (!next && !open) return null;
   return (
     <>
-      <button className="panel missions-entry spin-entry" onClick={() => setOpen(true)}>
+      <button className="panel missions-entry spin-entry" onClick={() => setOpen(next)}>
         <span className="missions-entry-emoji" aria-hidden>
           <Icon name="spin" size={26} />
         </span>
-        <span className="grow">Free spin</span>
-        <span className="missions-pill">up to 🪙 {formatCoins(TOP_PRIZE)}</span>
+        <span className="grow">{next === 'friend' ? 'Friend spin' : 'Free spin'}</span>
+        <span className="missions-pill">{next === 'friend' ? `${friendSpins} ready` : `up to 🪙 ${formatCoins(TOP_PRIZE)}`}</span>
         <span className="missions-chevron" aria-hidden>
           ›
         </span>
       </button>
-      {open && <SpinSheet auth={auth} onClose={() => setOpen(false)} />}
+      {open === 'day' && <SpinSheet auth={auth} onClose={() => setOpen(null)} onMore={user.friendSpins === undefined ? undefined : () => setOpen(friendSpins > 0 ? 'friend' : 'bring')} />}
+      {open === 'friend' && <FriendSpinSheet auth={auth} onClose={() => setOpen(null)} />}
+      {open === 'bring' && <BringSheet auth={auth} onClose={() => setOpen(null)} />}
     </>
   );
 }
 
-/** the wheel: the server picks the slice, the wheel turns to it, then the prize is shown and added */
-function SpinSheet({ auth, onClose }: { auth: Auth; onClose: () => void }) {
+/** the wheel: the server picks the slice, the wheel turns to it, then the prize is shown and added; onMore: on to a friend spin, or how to get one */
+function SpinSheet({ auth, onClose, onMore }: { auth: Auth; onClose: () => void; onMore?: () => void }) {
   const [turn, setTurn] = useState(0);
   const [state, setState] = useState<'ready' | 'spinning' | 'done'>('ready');
   const [result, setResult] = useState<SpinResponse | null>(null);
@@ -146,9 +154,16 @@ function SpinSheet({ auth, onClose }: { auth: Auth; onClose: () => void }) {
           <>
             {result.lucky && <p className="spin-lucky">🍀 Lucky spin!</p>}
             <p className="spin-prize">You won {prizeText(result.prize)}</p>
-            <button className="btn primary block" onClick={close}>
-              Nice!
-            </button>
+            <div className="spin-done">
+              <button className="btn primary block" onClick={close}>
+                Nice!
+              </button>
+              {onMore && (
+                <button className="bring-again" onClick={onMore}>
+                  {auth.user?.friendSpins ? '🎁 You have a friend spin too' : '🎁 Want one more? Bring a friend'}
+                </button>
+              )}
+            </div>
           </>
         ) : (
           <>

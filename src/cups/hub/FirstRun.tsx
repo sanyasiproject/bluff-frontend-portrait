@@ -1,9 +1,11 @@
-// The first time this phone sees a running cup: three picture cards (wait for your match · tap ▶ when it glows · win to go on)
+// The first time this phone sees a running cup: three picture cards (wait for your match · tap ▶ when it glows · win to go on);
+// an open cup has its own three (tap Play now · play with whoever is here · best games count)
 import { useState } from 'react';
 import { devFirstRun } from './dev';
 import { markSeen, wasSeen } from './util';
 
 const KEY = 'firstRun';
+const OPEN_KEY = 'firstOpen';
 
 /** an hourglass beside a little bracket */
 const Wait = () => (
@@ -49,18 +51,45 @@ const Climb = () => (
   </svg>
 );
 
+/** three faces round a small table */
+const Table = () => (
+  <svg viewBox="0 0 96 64" aria-hidden>
+    <ellipse cx="48" cy="38" rx="25" ry="12" fill="#8b5cff" stroke="#c9b4ff" strokeWidth="2" />
+    <path d="M41 36l7-5 7 5-7 5z" fill="#ffc531" />
+    {[
+      [16, 30, '#3ee6ff'],
+      [48, 12, '#ff4fa3'],
+      [80, 30, '#9dff5a'],
+    ].map(([x, y, c]) => (
+      <g key={String(x)} transform={`translate(${x} ${y})`}>
+        <circle r="9" fill={String(c)} />
+        <circle cx="-3" cy="-1" r="1.4" fill="#1a0f48" />
+        <circle cx="3" cy="-1" r="1.4" fill="#1a0f48" />
+        <path d="M-3.4 3c2 2.4 4.8 2.4 6.8 0" fill="none" stroke="#1a0f48" strokeWidth="1.6" strokeLinecap="round" />
+      </g>
+    ))}
+  </svg>
+);
+
+const OPEN_CARDS = [
+  { art: <Glow />, title: 'Tap Play now', line: 'Any time while it is open' },
+  { art: <Table />, title: 'Play who is here', line: 'A new game each time' },
+  { art: <Climb />, title: 'Your best 5 count', line: 'Play 3 to win coins' },
+];
+
 const CARDS = [
   { art: <Wait />, title: 'Wait for your match', line: 'We tell you when it starts' },
   { art: <Glow />, title: 'Tap ▶ when it glows', line: 'Join before the clock runs out' },
   { art: <Climb />, title: 'Win to go on', line: 'All the way to the trophy' },
 ];
 
-/** shown until "Got it" (once per phone) */
-export function FirstRun() {
-  const [show, setShow] = useState(() => devFirstRun() || !wasSeen(KEY));
+/** shown until "Got it" (once per phone; open: an open cup's cards) */
+export function FirstRun({ open = false }: { open?: boolean }) {
+  const key = open ? OPEN_KEY : KEY;
+  const [show, setShow] = useState(() => devFirstRun() || !wasSeen(key));
   if (!show) return null;
   const done = () => {
-    markSeen(KEY);
+    markSeen(key);
     setShow(false);
   };
   return (
@@ -72,7 +101,7 @@ export function FirstRun() {
         </button>
       </header>
       <ol className="cup-first-cards">
-        {CARDS.map((c, i) => (
+        {(open ? OPEN_CARDS : CARDS).map((c, i) => (
           <li key={c.title} className="cup-first-card" style={{ animationDelay: `${i * 120}ms` }}>
             <i className="cup-first-no">{i + 1}</i>
             <span className="cup-first-art">{c.art}</span>

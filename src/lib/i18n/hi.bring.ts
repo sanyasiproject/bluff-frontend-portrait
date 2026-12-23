@@ -1,0 +1,68 @@
+import type { Dict, Pattern } from './types';
+
+// links friends send: the page a cup link opens before the account, and the reward for bringing a friend
+export const D: Dict = {
+  // a cup link's page
+  '1st place wins': 'पहले नंबर को',
+  '1st place won': 'पहले नंबर को मिले',
+  'Starts when everyone is ready': 'सबके तैयार होते ही शुरू होगा',
+  'This cup is over': 'यह कप ख़त्म हो चुका है',
+  'This cup has already started': 'यह कप शुरू हो चुका है',
+  'Make a free account and start your own cup.': 'मुफ़्त अकाउंट बनाएँ और अपना कप शुरू करें।',
+  'Make a free account to watch it, or to start your own cup.': 'इसे देखने या अपना कप शुरू करने के लिए मुफ़्त अकाउंट बनाएँ।',
+  'Join free': 'मुफ़्त में जुड़ें',
+  'Sign up free': 'मुफ़्त साइन अप करें',
+  'Only a name and a password. No phone number, no email.': 'बस नाम और पासवर्ड। न फ़ोन नंबर, न ईमेल।',
+  'Check the 5 letters with your friend, or make your own cup.': 'दोस्त से 5 अक्षर फिर से पूछें, या अपना कप बनाएँ।',
+  'See all games': 'सारे गेम देखें',
+  '👥 Teams of 2': '👥 2-2 की टीमें',
+  'Your wins, stats and coins are saved to your account.': 'आपकी जीत, आँकड़े और सिक्के आपके अकाउंट में रहते हैं।',
+  // bring a friend
+  'Bring a friend': 'दोस्त को लाएँ',
+  'Bring a friend, win coins': 'दोस्त को लाएँ, सिक्के जीतें',
+  'They get': 'दोस्त को',
+  'You get': 'आपको',
+  'Invite on WhatsApp': 'WhatsApp पर बुलाएँ',
+  'Share the link': 'लिंक भेजें',
+  'Copy the link': 'लिंक कॉपी करें',
+  'Signed up · no full game yet': 'साइन अप हो गया · अभी कोई पूरा गेम नहीं',
+  'Done · you got a spin': 'पूरा हुआ · आपको स्पिन मिला',
+  'One more game on another day': 'किसी और दिन एक गेम और',
+  'Friend spin': 'दोस्त स्पिन',
+  '🎡 Your friend spin is ready': '🎡 आपका दोस्त स्पिन तैयार है',
+  'Want one more spin?': 'एक और स्पिन चाहिए?',
+  '🎁 Want one more? Bring a friend': '🎁 एक और चाहिए? दोस्त को लाएँ',
+  '🎁 You have a friend spin too': '🎁 आपके पास दोस्त स्पिन भी है',
+  'No friend spin right now. Bring a friend to get one': 'अभी कोई दोस्त स्पिन नहीं है। पाने के लिए दोस्त को लाएँ',
+};
+
+export const P: Pattern[] = [
+  // a cup link's page
+  [/^Cup code ([A-Z]{5})$/, 'कप कोड $1'],
+  [/^([\d,]+) now\. More players, bigger prize$/, 'अभी $1। ज़्यादा खिलाड़ी, बड़ा इनाम'],
+  [/^🏆 (.+) won this cup$/, '🏆 यह कप $1 ने जीता'],
+  [/^\+(\d+) more games?$/, '+$1 और गेम'],
+  [/^(.+), (.+) and (\d+) more are in$/, '$1, $2 और $3 और लोग इसमें हैं'],
+  [/^(.+) and (.+) are in$/, '$1 और $2 इसमें हैं'],
+  [/^(.+), (.+) and (\d+) more played$/, '$1, $2 और $3 और लोग खेले'],
+  [/^(.+) and (.+) played$/, '$1 और $2 खेले'],
+  [/^([\d,]+) coins even if you don't win: just play to the end$/, 'न जीतें तब भी $1 सिक्के: बस आख़िर तक खेलें'],
+  [/^🎁 New here\? ([\d,]+) more coins after your first full game$/, '🎁 यहाँ नए हैं? पहला पूरा गेम खेलने पर $1 सिक्के और'],
+  // bring a friend
+  [/^([\d,]+) coins after (?:their|your) first full game$/, 'पहला पूरा गेम खेलने पर $1 सिक्के'],
+  [/^a spin for up to ([\d,]+) coins, once they play (\d+) games on (\d+) days$/, '$1 सिक्कों तक का एक स्पिन, जब वे $3 दिनों में $2 गेम खेल लें'],
+  [/^Sign up free: ([\d,]+) coins after your first full game$/, 'मुफ़्त साइन अप करें: पहला पूरा गेम खेलने पर $1 सिक्के'],
+  [/^🎁 ([\d,]+) coins are waiting for you$/, '🎁 $1 सिक्के आपका इंतज़ार कर रहे हैं'],
+  [/^A gift for coming through (.+)'s link: play one full game with others$/, '$1 के लिंक से आने का तोहफ़ा: दूसरों के साथ एक पूरा गेम खेलें'],
+  [/^🎁 Gift for coming through (.+)'s link$/, '🎁 $1 के लिंक से आने का तोहफ़ा'],
+  [/^🎁 (.+) invited you$/, '🎁 $1 ने आपको बुलाया'],
+  [/^(\d+) of (\d+) games played$/, '$2 में से $1 गेम खेले'],
+  [/^🎡 (\d+) friend spins are ready$/, '🎡 $1 दोस्त स्पिन तैयार हैं'],
+  [/^You've had (\d+) friend spins this month\. The next ones come next month\.$/, 'इस महीने आपको $1 दोस्त स्पिन मिल चुके हैं। अगले महीने फिर मिलेंगे।'],
+  [/^One spin for each friend you bring · up to 🪙 ([\d,]+)$/, 'हर दोस्त को लाने पर एक स्पिन · 🪙 $1 तक'],
+  [/^You won 🪙 ([\d,]+)$/, 'आपने 🪙 $1 जीते'],
+  [/^🎡 Spin again · (\d+) left$/, '🎡 फिर घुमाएँ · $1 बाकी'],
+  [/^(\d+) ready$/, '$1 तैयार'],
+  [/^🎁 (.+) has played (\d+) games\. Your friend spin is ready!$/, '🎁 $1 ने $2 गेम खेल लिए। आपका दोस्त स्पिन तैयार है!'],
+  [/^Friend request sent to (.+)$/, '$1 को दोस्ती का अनुरोध भेजा'],
+];

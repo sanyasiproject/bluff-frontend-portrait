@@ -5,7 +5,7 @@ import { cx } from '../lib/cards';
 import { CUP_PRIZE_DAILY, CUPS, type CupCard, type MyCupsResponse } from '../types';
 import { EmptyArt } from './bits';
 import { CodeBox } from './create/CodeBox';
-import { HomeSkeleton, MyCupCard, ReadyHero, TrophyStrip } from './create/HomeCards';
+import { FriendCupCard, HomeSkeleton, MyCupCard, ReadyHero, TrophyStrip } from './create/HomeCards';
 import { STYLES, applyStyle, startSettings, styleLine, type CupStyle } from './create/presets';
 import { StyleArt } from './create/StyleArt';
 import { StyleFlow } from './create/StyleStep';
@@ -20,6 +20,7 @@ import { PrizeCalc } from './prize/PrizeCalc';
 import type { CupsSource } from './source';
 import { Trophy } from './Trophy';
 import '../styles/cups-create.css';
+import '../styles/cups-open.css';
 
 export interface CupsHomeProps {
   source: CupsSource;
@@ -72,6 +73,7 @@ export function CupsHome({ source, onOpen, onCreate, onClose }: CupsHomeProps) {
   const done = cups.filter(finished);
   const hero = me ? (open.find((c) => c.mine === 'ready' || c.mine === 'playing') ?? null) : null;
   const rest = open.filter((c) => c !== hero);
+  const friends = data?.friends ?? [];
   const inCups = open.filter((c) => c.mine !== null).length;
   const full = inCups >= CUPS.memberLimit;
   const offline = !!error && !!data;
@@ -141,12 +143,18 @@ export function CupsHome({ source, onOpen, onCreate, onClose }: CupsHomeProps) {
               </button>
             </EmptyArt>
           )
-        ) : cups.length === 0 ? (
-          <FirstCup />
         ) : (
           <>
-            {open.length === 0 && <FirstCup again />}
             {hero && <ReadyHero source={source} card={hero} me={me} onOpen={onOpen} offline={offline} />}
+            {friends.length > 0 && (
+              <div className="cch-list cch-friends">
+                <h3 className="cch-list-title">{friends.length === 1 ? "Your friend's cup" : "Your friends' cups"}</h3>
+                {friends.map((c, i) => (
+                  <FriendCupCard key={c.id} card={c} source={source} onOpen={onOpen} offline={offline || full} style={{ '--i': i } as CSSProperties} />
+                ))}
+              </div>
+            )}
+            {open.length === 0 && <FirstCup again={cups.length > 0 || friends.length > 0} />}
             {rest.length > 0 && (
               <div className="cch-list">
                 <h3 className="cch-list-title">{hero ? 'Your other cups' : 'Your cups'}</h3>
@@ -174,7 +182,7 @@ export function CupsHome({ source, onOpen, onCreate, onClose }: CupsHomeProps) {
   );
 }
 
-/** no cups yet (or none running): the four styles as pictures, each opens the wizard set to it */
+/** no cups yet (or none running): the styles as pictures, each opens the wizard set to it */
 function FirstCup({ again = false }: { again?: boolean }) {
   const me = useCupMe();
   const games = useCupGames();
@@ -189,7 +197,7 @@ function FirstCup({ again = false }: { again?: boolean }) {
         {STYLES.map((style, i) => {
           const s = applyStyle(base, style);
           return (
-            <button key={style} type="button" className="cch-style" style={{ '--i': i } as CSSProperties} onClick={() => openCreate(s)}>
+            <button key={style} type="button" className={cx('cch-style', `is-${style}`)} style={{ '--i': i } as CSSProperties} onClick={() => openCreate(s)}>
               <span className="cch-style-art" aria-hidden>
                 <StyleArt settings={s} />
               </span>
@@ -205,7 +213,7 @@ function FirstCup({ again = false }: { again?: boolean }) {
   );
 }
 
-/** cups in a nutshell: three steps, then the four styles in pictures */
+/** cups in a nutshell: three steps, then the styles in pictures */
 function HowCups({ onClose }: { onClose: () => void }) {
   const me = useCupMe();
   const games = useCupGames();
@@ -221,7 +229,7 @@ function HowCups({ onClose }: { onClose: () => void }) {
           {STYLES.map((style) => {
             const s = applyStyle(base, style);
             return (
-              <figure key={style} className="cch-how-style">
+              <figure key={style} className={cx('cch-how-style', `is-${style}`)}>
                 <StyleArt settings={s} />
                 <figcaption>
                   <b>

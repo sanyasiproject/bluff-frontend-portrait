@@ -4,13 +4,15 @@ import { Avatar } from '../../components/Avatar';
 import { ConfirmBox } from '../../components/ConfirmBox';
 import { cx } from '../../lib/cards';
 import type { CupEntrant, CupView } from '../../types';
-import { Section } from '../bits';
+import { Countdown, Section } from '../bits';
 import { cupSettingsProblems, cupSideRange, planShape } from '../engine';
-import { cupToast } from '../kit';
+import { CalendarButton } from '../Calendar';
+import { cupToast, useServerNow } from '../kit';
 import { primeCup } from '../live';
 import { PrizePot } from '../prize/PrizePot';
 import { Trophy } from '../Trophy';
 import { cupArt } from '../trophyArt';
+import { longText, whenText } from '../when';
 import { devOpen } from './dev';
 import { InviteCard, InviteSheet } from './InviteFriends';
 import { HowItWorks } from '../HowItWorks';
@@ -45,9 +47,10 @@ export function startState(cup: CupView) {
   return { players, n, min, cap, reason, byes, full: players >= cap };
 }
 
-/** "Start any time with 3+ · 5/8 here" (host) or "Starts any time with 3+ · 5/8 here" */
+/** "Start any time with 3+ · 5/8 here" (host) or "Starts any time with 3+ · 5/8 here"; with a start time: "Starts at 9:00 PM · 5/8 here" */
 function lobbyLine(cup: CupView, host: boolean): string {
   const { players, min, cap } = startState(cup);
+  if (cup.goAt) return `Starts at ${whenText(cup.goAt, cup.now)} · ${players}/${cap} here`;
   return `${host ? 'Start' : 'Starts'} any time with ${cup.settings.teams ? `${min}+ teams` : `${min}+`} · ${players}/${cap} here`;
 }
 
@@ -105,6 +108,38 @@ function PlayersGrid({ cup, meId, host, onInvite, onRemove }: { cup: CupView; me
   );
 }
 
+/** when it starts by itself: the time, how long until then, and a calendar entry; past it: who it still waits for */
+function StartsAt({ cup, reason }: { cup: CupView; reason: string | null }) {
+  const at = cup.settings.startAt;
+  const now = useServerNow(1000);
+  if (!at) return null;
+  const left = at - now;
+  if (left <= 0)
+    return (
+      <div className="cop-start is-now">
+        <span className="cop-start-icon" aria-hidden>
+          ⏰
+        </span>
+        <span className="cop-start-text">
+          <b>It's time!</b>
+          <small>{reason ? plain(reason) : 'Starting…'}</small>
+        </span>
+      </div>
+    );
+  return (
+    <div className="cop-start">
+      <span className="cop-start-icon" aria-hidden>
+        ⏰
+      </span>
+      <span className="cop-start-text">
+        <b>{`Starts ${whenText(at, now)}`}</b>
+        <small>{left < 60 * 60_000 ? <Countdown to={at} /> : `in ${longText(left)}`}</small>
+      </span>
+      <CalendarButton cup={cup} at={at} />
+    </div>
+  );
+}
+
 /** the left card: trophy, format, the line that says where things stand, and the one button for me */
 function LobbyCard({ cup, mine, me, source, offline, onLeave }: HubViewProps & { onLeave: () => void }) {
   const [busy, setBusy] = useState(false);
@@ -149,6 +184,7 @@ function LobbyCard({ cup, mine, me, source, offline, onLeave }: HubViewProps & {
           <p>{line}</p>
         </div>
       </div>
+      <StartsAt cup={cup} reason={st.reason} />
       {visitor ? (
         st.full ? (
           <p className="cup-lobby-note">👀 You can watch it here once it starts</p>
@@ -160,7 +196,7 @@ function LobbyCard({ cup, mine, me, source, offline, onLeave }: HubViewProps & {
       ) : mine.host ? (
         <>
           <button type="button" className="btn primary block shine cup-go-btn" disabled={!!st.reason || busy || offline} onClick={() => (st.full ? void start() : setConfirm(true))}>
-            {busy ? 'Starting…' : '▶ Start cup'}
+            {busy ? 'Starting…' : cup.goAt ? '▶ Start now' : '▶ Start cup'}
           </button>
           {st.reason && <p className="cup-lobby-why">{plain(st.reason)}</p>}
         </>
@@ -171,7 +207,7 @@ function LobbyCard({ cup, mine, me, source, offline, onLeave }: HubViewProps & {
             <i />
             <i />
           </span>
-          <span>{plain(st.reason ?? `Waiting for ${host?.name ?? 'the host'} to start`)}</span>
+          <span>{cup.goAt ? 'It starts by itself. Be here in time' : plain(st.reason ?? `Waiting for ${host?.name ?? 'the host'} to start`)}</span>
           <button type="button" className="cup-link-btn" onClick={onLeave}>
             Leave
           </button>
@@ -180,7 +216,7 @@ function LobbyCard({ cup, mine, me, source, offline, onLeave }: HubViewProps & {
       {confirm && (
         <ConfirmBox
           title={`Start with ${st.n}${cup.settings.teams ? ' teams' : ''}?`}
-          body={`${st.byes ? `${st.byes} get a free pass in round 1. ` : ''}${unpaired ? 'Players without a partner are paired at random. ' : ''}Nobody can join after the start.`}
+          body={`${cup.goAt ? `Friends may still come for ${whenText(cup.goAt, cup.now)}. ` : ''}${st.byes ? `${st.byes} ${st.byes === 1 ? 'gets' : 'get'} a free pass in round 1. ` : ''}${unpaired ? 'Players without a partner are paired at random. ' : ''}Nobody can join after the start.`}
           action="Start now"
           cancel="Wait"
           danger={false}
@@ -213,7 +249,7 @@ export function Lobby(props: HubViewProps & { onEdit: (cup: CupView) => void }) 
       <div className="cups-pane cup-hub-left">
         <LobbyCard {...props} onLeave={() => setLeaving(true)} />
         <PrizePot cup={cup} onInvite={mine.member ? () => setSheet(true) : undefined} onGrow={mine.host ? () => onEdit(cup) : undefined} />
-        {mine.member && <InviteCard cup={cup} me={me} onFriends={() => setSheet(true)} />}
+        {mine.member && <InviteCard cup={cup} onFriends={() => setSheet(true)} />}
         <Section className="cup-lobby-plan" icon="🗺️" title="The plan">
           <RulesSummary settings={cup.settings} sides={Math.max(startState(cup).n, 2)} />
           <span className="cup-plan-actions">

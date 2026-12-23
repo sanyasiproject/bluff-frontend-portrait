@@ -40,6 +40,7 @@ import {
 import { mutedMember } from './lib/mute';
 import { flightOf, ownNameOf, seatOfMember } from './lib/seats';
 import { openCup } from './cups/nav';
+import { keepPlayed } from './cups/keepPlayed';
 
 export interface Invite extends InviteEvent {
   key: number;
@@ -231,8 +232,9 @@ export function useBluff() {
       setPending(null);
       pushNote('error', reason ?? `${who} didn't let you into room ${code} this time`);
     };
-    const onState = (v: RoomView) => {
-      if (parkedRef.current === v.code) return;
+    const onState = (raw: RoomView) => {
+      if (parkedRef.current === raw.code) return;
+      const v = keepPlayed(viewRef.current, raw);
       noteServerTime(v);
       viewRef.current = v;
       setView(v);

@@ -11,7 +11,7 @@ import { Trophy } from './Trophy';
 import { TrophyShelf } from './TrophyShelf';
 
 const SIZES = [20, 32, 48, 72, 120, 200];
-const FORMATS: CupFormat[] = ['knockout', 'league', 'groups'];
+const FORMATS: CupFormat[] = ['open', 'knockout', 'league', 'groups'];
 const PLAYOFFS: CupPlayoff[] = ['final', 'ladder3', 'semis4', 'ipl4', 'table3', 'table4', 'none'];
 const PILLS: CupPillKind[] = ['live', 'ready', 'done', 'waiting', 'out', 'champion', 'lobby', 'bye'];
 

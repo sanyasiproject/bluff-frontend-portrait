@@ -20,7 +20,7 @@ export const settingsArt = (s: CupSettings): TrophyArt => ({ kind: cupKindOf(s),
 
 /** a card or a match link: its kind (older servers: from the format and look), drawn Gold */
 export function linkArt(x: { kind?: CupKind; format?: CupFormat; trophy?: CupTrophyLook }): TrophyArt {
-  const kind = x.kind ?? (x.format === 'league' ? 'league' : x.format === 'groups' ? 'groups' : x.trophy === 'silver' ? 'tables' : 'knockout');
+  const kind = x.kind ?? (x.format === 'league' ? 'league' : x.format === 'groups' ? 'groups' : x.format === 'open' ? 'open' : x.trophy === 'silver' ? 'tables' : 'knockout');
   return { kind, tier: 'gold' };
 }
 

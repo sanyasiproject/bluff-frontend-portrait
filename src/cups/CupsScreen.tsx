@@ -45,7 +45,7 @@ export function CupsScreen({ source }: { source: CupsSource }) {
       />
     );
   else if (nav.page === 'cup' && nav.code)
-    page = <CupHub key={nav.code} source={source} code={nav.code} onBack={openCups} onEdit={(cup) => openCreate(cup.settings, cup.code)} />;
+    page = <CupHub key={nav.code} source={source} code={nav.code} onBack={openCups} onEdit={(cup) => openCreate(cup.settings, cup.code)} onCopy={(cup) => openCreate(cup.settings)} />;
   else page = <CupsHome source={source} onOpen={openCup} onCreate={() => openCreate()} onClose={closeCups} />;
   return (
     <>

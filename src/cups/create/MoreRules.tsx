@@ -31,6 +31,7 @@ const joinChip = (min: number) => (min <= 0 ? 'No limit' : min < 60 ? `${min} mi
 
 /** the knockout part has one-v-one matches (where best of and third place mean something) */
 function hasDuels(s: CupSettings): boolean {
+  if (s.format === 'open') return false;
   if (s.format === 'knockout') return s.teams || s.koSize === 2 || s.koDuelFinals;
   if (s.format === 'league') return ['final', 'ladder3', 'semis4', 'ipl4'].includes(s.playoff);
   return true;
@@ -38,6 +39,7 @@ function hasDuels(s: CupSettings): boolean {
 
 /** semi-finals one v one, then a final: a third-place match can be played */
 function hasSemis(s: CupSettings): boolean {
+  if (s.format === 'open') return false;
   if (s.format === 'knockout') return hasDuels(s);
   if (s.format === 'league') return s.playoff === 'semis4';
   return s.groupCount * s.groupAdvance >= 4;
@@ -46,6 +48,7 @@ function hasSemis(s: CupSettings): boolean {
 function rowsOf(s: CupSettings, set: (next: CupSettings) => void): Row[] {
   const change = (c: Partial<CupSettings>) => set(withRules(s, c));
   const r = cupSideRange(s);
+  const open = s.format === 'open';
   const rows: Row[] = [
     {
       key: 'players',
@@ -53,16 +56,16 @@ function rowsOf(s: CupSettings, set: (next: CupSettings) => void): Row[] {
       label: s.teams ? 'Teams' : 'Players',
       value: `Up to ${sidesText(s)}`,
       control: <Stepper label="Most players" value={s.maxSides} min={Math.min(r.min, r.max)} max={r.max} onChange={(v) => set({ ...s, maxSides: v })} format={(v) => sidesText(s, v)} />,
-      hint: `Start any time once ${r.min} ${s.teams ? 'teams' : 'players'} are in`,
+      hint: open ? 'They can join until the cup closes' : `Start any time once ${r.min} ${s.teams ? 'teams' : 'players'} are in`,
     },
   ];
   if (!s.teams) {
     const ko = s.format === 'knockout';
-    const sizes = ko ? [2, 3, 4] : [2, 3, 4, 5, 0];
+    const sizes = ko ? [2, 3, 4] : open ? [2, 3, 4, 5] : [2, 3, 4, 5, 0];
     rows.push({
       key: 'perGame',
       icon: '🎲',
-      label: 'Players in each game',
+      label: open ? 'Biggest game' : 'Players in each game',
       value: perGameText(s),
       control: (
         <Seg
@@ -73,7 +76,7 @@ function rowsOf(s: CupSettings, set: (next: CupSettings) => void): Row[] {
           options={sizes.map((k) => ({ value: k, label: k === 2 ? '1v1' : k === 0 ? 'Everyone' : String(k) }))}
         />
       ),
-      hint: ko ? 'Bigger games mean fewer rounds' : 'Everyone: one game of all players each round',
+      hint: ko ? 'Bigger games mean fewer rounds' : open ? 'Fewer people free? A smaller game starts' : 'Everyone: one game of all players each round',
     });
   }
   if (s.format === 'knockout' && !s.teams && s.koSize > 2)
@@ -161,7 +164,7 @@ function rowsOf(s: CupSettings, set: (next: CupSettings) => void): Row[] {
         />
       ),
     });
-    rows.push({
+    if (!open) rows.push({
       key: 'rounds',
       icon: '📅',
       label: 'Rounds',
@@ -170,7 +173,7 @@ function rowsOf(s: CupSettings, set: (next: CupSettings) => void): Row[] {
       hint: 'Auto: everyone meets about once',
     });
   }
-  rows.push({
+  if (!open) rows.push({
     key: 'draw',
     icon: '🎯',
     label: 'Who plays whom',
@@ -191,7 +194,7 @@ function rowsOf(s: CupSettings, set: (next: CupSettings) => void): Row[] {
         ))}
       </div>
     ),
-    hint: 'A player who misses it loses that match',
+    hint: open ? 'If someone misses it, that game is dropped' : 'A player who misses it loses that match',
   });
   return rows;
 }

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, errorText } from '../lib/api';
 import { cx } from '../lib/cards';
 import { presenceText } from '../lib/dates';
+import { BringCard } from '../bring/BringCard';
 import type { FriendsResponse, FriendView, PlayerSearchResult } from '../types';
 import type { Auth } from '../useAuth';
 import type { InviteAck } from '../useBluff';
@@ -374,6 +375,9 @@ export function FriendsSheet({ auth, roomCode, onInvite, onJoin, onClose }: Prop
 
       {/* chats with the admins (players) or with players who asked for help (admins) */}
       <SupportChats auth={auth} />
+
+      {/* bring a friend: the reward, my link and how far they are; one line once there are friends to show */}
+      {query.trim().length < 2 && data && <BringCard auth={auth} fold={data.friends.length > 0} />}
 
       <p className="label">
         Your friends {data ? `(${data.friends.length})` : ''}

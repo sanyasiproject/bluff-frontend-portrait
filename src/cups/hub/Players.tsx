@@ -1,9 +1,13 @@
-// The Players tab: everyone and where they stand (playing, ready, waiting, out with a place, champion); team cups as team cards
-import type { CSSProperties } from 'react';
+// The Players tab: everyone and where they stand (playing, ready, waiting, out with a place, champion); team cups as team cards.
+// While an open cup is on, its host can take someone out
+import { useState, type CSSProperties } from 'react';
 import { Avatar } from '../../components/Avatar';
+import { ConfirmBox } from '../../components/ConfirmBox';
 import { cx } from '../../lib/cards';
 import type { CupEntrant, CupView } from '../../types';
 import { sideStatus, type CupSideState } from '../engine';
+import { cupToast } from '../kit';
+import type { CupsSource } from '../source';
 import { matchName, plain, type MeInCup } from './util';
 
 const ICON: Record<CupSideState, string> = { ready: '▶', live: '🔴', waiting: '⏳', out: '✕', champion: '🏆', done: '🏁' };
@@ -50,7 +54,18 @@ function State({ row }: { row: Row }) {
   );
 }
 
-export function Players({ cup, mine }: { cup: CupView; mine: MeInCup }) {
+export function Players({ cup, mine, source }: { cup: CupView; mine: MeInCup; source: CupsSource }) {
+  const [removing, setRemoving] = useState<CupEntrant | null>(null);
+  const canRemove = mine.host && cup.settings.format === 'open' && cup.status === 'running';
+  const remove = async (e: CupEntrant) => {
+    setRemoving(null);
+    try {
+      await source.remove(cup.id, e.id);
+      cupToast(`${e.name} removed from the cup`);
+    } catch (err) {
+      cupToast(err instanceof Error ? err.message : 'Something went wrong');
+    }
+  };
   const sorted = (rows: Row[]) => rows.sort((a, b) => RANK[a.state] - RANK[b.state] || (a.place ?? 99) - (b.place ?? 99));
   if (cup.settings.teams) {
     const rows = sorted(cup.teams.map((t) => rowOf(cup, t.id)));
@@ -80,30 +95,40 @@ export function Players({ cup, mine }: { cup: CupView; mine: MeInCup }) {
   // a cup that ended before it started has no sides: show who joined
   const rows = cup.sides.length ? sorted(cup.sides.map((s) => rowOf(cup, s))) : cup.entrants.map((e): Row => ({ side: e.id, state: 'done', text: e.left ? 'Left the cup' : 'Joined', place: null }));
   return (
-    <ul className="cup-pl">
-      {rows.map((row) => {
-        const e = cup.entrants.find((x) => x.id === row.side);
-        if (!e) return null;
-        return (
-          <li key={row.side} className={cx('cup-pl-row', row.side === mine.side && 'me', `is-${row.state}`)}>
-            <Avatar name={e.name} avatar={e.avatar} size="sm" className={cx(e.left && 'gone')}>
-              <i className={cx('cup-online-dot', !e.online && 'off')} aria-hidden />
-            </Avatar>
-            <span className="cup-pl-text">
-              <span className={cx('cup-pl-person', e.left && 'gone')}>
-                <b data-no-translate>{e.name}</b>
-                {e.id === cup.hostId && (
-                  <span className="cup-crown" aria-label="Host">
-                    👑
-                  </span>
-                )}
-                {e.id === mine.id && <em className="cup-you">You</em>}
+    <>
+      <ul className="cup-pl">
+        {rows.map((row) => {
+          const e = cup.entrants.find((x) => x.id === row.side);
+          if (!e) return null;
+          return (
+            <li key={row.side} className={cx('cup-pl-row', row.side === mine.side && 'me', `is-${row.state}`)}>
+              <Avatar name={e.name} avatar={e.avatar} size="sm" className={cx(e.left && 'gone')}>
+                <i className={cx('cup-online-dot', !e.online && 'off')} aria-hidden />
+              </Avatar>
+              <span className="cup-pl-text">
+                <span className={cx('cup-pl-person', e.left && 'gone')}>
+                  <b data-no-translate>{e.name}</b>
+                  {e.id === cup.hostId && (
+                    <span className="cup-crown" aria-label="Host">
+                      👑
+                    </span>
+                  )}
+                  {e.id === mine.id && <em className="cup-you">You</em>}
+                </span>
+                <State row={row} />
               </span>
-              <State row={row} />
-            </span>
-          </li>
-        );
-      })}
-    </ul>
+              {canRemove && !e.left && e.id !== mine.id && (
+                <button type="button" className="cup-x cup-pl-out" aria-label={`${e.name}: remove`} onClick={() => setRemoving(e)}>
+                  ✕
+                </button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {removing && (
+        <ConfirmBox title={`Take ${removing.name} out of the cup?`} body="They can't come back into this cup." action="Remove" onCancel={() => setRemoving(null)} onConfirm={() => void remove(removing)} />
+      )}
+    </>
   );
 }

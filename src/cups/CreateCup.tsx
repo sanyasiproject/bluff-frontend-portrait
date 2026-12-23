@@ -9,11 +9,12 @@ import { applyStyle, gamesText, joinText, MODE_INFO, type CupStyle, startSetting
 import { ReadyStep, type RuleKey } from './create/ReadyStep';
 import { StyleFlow, StyleStep } from './create/StyleStep';
 import { CupSummary } from './create/Summary';
-import { CUP_KIND_LOOK, cupKindOf, cupSettingsProblems } from './engine';
+import { CUP_KIND_LOOK, cupKindOf, cupSettingsProblems, cupTimeProblems } from './engine';
 import { HowItWorks } from './HowItWorks';
-import { CupFullPage, cupToast, useCupGames, useCupMe } from './kit';
+import { CupFullPage, cupToast, useCupGames, useCupMe, useServerNow } from './kit';
 import { useCupView } from './live';
 import type { CupsSource } from './source';
+import { whenText } from './when';
 import '../styles/cups-create.css';
 
 export interface CreateCupProps {
@@ -33,6 +34,8 @@ const STEP_NAMES: Record<WizardStep, string> = { 1: 'Style', 2: 'Games', 3: 'Rea
 /** which step fixes a problem sentence, and the More rules row for it */
 function problemPlace(p: string): { step: WizardStep; rule?: RuleKey } {
   if (/^(Give your cup a name|Keep the name|Pick a trophy)/.test(p)) return { step: 3 };
+  if (/^(Pick a start|Pick when the cup closes|Pick a meeting|Keep it open|An open cup closes)/.test(p)) return { step: 3 };
+  if (/^An open cup is for single/.test(p)) return { step: 1 };
   if (/^Winner only/.test(p)) return { step: 3, rule: 'points' };
   if (/to join|turn up/.test(p)) return { step: 3, rule: 'join' };
   if (/rounds|matchdays/.test(p)) return { step: 3, rule: 'rounds' };
@@ -87,7 +90,8 @@ export function CreateCup({ source, initial, editCode, onDone, onCancel }: Creat
   const me = useCupMe();
   const games = useCupGames();
   const edit = useCupView(source, editCode ?? null);
-  const [s, setS] = useState<CupSettings>(() => devStart(startSettings(initial, me?.name ?? '', games)));
+  const [s, setS] = useState<CupSettings>(() => devStart(startSettings(initial, me?.name ?? '', games, !!editCode)));
+  const now = useServerNow(20_000);
   const [step, setStep] = useState<WizardStep>(() => firstStep(!!editCode));
   const [rule, setRule] = useState<RuleKey | 'all' | null>(devRule);
   const [busy, setBusy] = useState(false);
@@ -106,8 +110,10 @@ export function CreateCup({ source, initial, editCode, onDone, onCancel }: Creat
     const name = s.name.trim();
     if (!name || name.length > CUPS.nameMax) for (const p of cupSettingsProblems({ ...s, name: 'Cup' }, null, allowed)) if (!out.includes(p)) out.push(p);
     if (editCode && joined > s.maxSides) out.push(`${joined} already joined. Keep room for at least ${joined}`);
+    // a lobby cup keeps the start time it had, even once it has passed
+    out.push(...cupTimeProblems(s, now, editCode ? initial : undefined));
     return out;
-  }, [s, allowed, editCode, joined]);
+  }, [s, allowed, editCode, joined, initial, now]);
   const bad = (n: WizardStep) => problems.some((p) => problemPlace(p).step === n);
   const change = (next: CupSettings) => {
     setS(next);
@@ -162,7 +168,7 @@ export function CreateCup({ source, initial, editCode, onDone, onCancel }: Creat
       ),
       sub: s.games.list.length > 1 ? MODE_INFO[s.games.mode].name : 'Every match',
     },
-    3: { value: <span data-no-translate>{s.name.trim() || 'No name yet'}</span>, sub: joinText(s.turnUpMin) },
+    3: { value: <span data-no-translate>{s.name.trim() || 'No name yet'}</span>, sub: s.format === 'open' && s.closeAt ? `Open till ${whenText(s.closeAt, now)}` : s.startAt ? `Starts ${whenText(s.startAt, now)}` : joinText(s.turnUpMin) },
   };
   return (
     <CupFullPage title={editCode ? 'Edit rules' : 'Make a cup'} onBack={back} className="cups-split ccw">

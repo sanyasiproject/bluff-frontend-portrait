@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from 'react';
+import { InviterLine } from '../bring/BringStrip';
+import { cupToast } from '../cups/kit';
 import { errorText } from '../lib/api';
 import { askPermission, autoPush } from '../lib/push';
 import { cx } from '../lib/cards';
@@ -8,7 +10,7 @@ import { RESET_DONE, ResetPasswordForm } from './ResetPasswordForm';
 
 export type AccountMode = 'login' | 'register';
 
-/** log in or create an account; guests can still play without one */
+/** log in or create an account; guests can play without one while an admin allows it */
 export function AccountSheet({ initial, auth, onClose, onToast }: { initial: AccountMode; auth: Auth; onClose: () => void; onToast?: (text: string) => void }) {
   const [mode, setMode] = useState<AccountMode>(initial);
   // Forgot password? opens the admin-code form in place of Log in
@@ -30,6 +32,7 @@ export function AccountSheet({ initial, auth, onClose, onToast }: { initial: Acc
     try {
       const res = mode === 'login' ? await auth.login(username, password) : await auth.register(username, password, displayName.trim());
       void autoPush(res.token, res.user.id, permission);
+      if (res.invitedBy) cupToast(`Friend request sent to ${res.invitedBy}`);
       onClose();
     } catch (err) {
       setError(errorText(err));
@@ -76,6 +79,7 @@ export function AccountSheet({ initial, auth, onClose, onToast }: { initial: Acc
           </button>
         ))}
       </div>
+      {mode === 'register' && <InviterLine />}
       <form className="stack" onSubmit={submit}>
         <label className="label" htmlFor="acc-user">
           Username
@@ -129,7 +133,9 @@ export function AccountSheet({ initial, auth, onClose, onToast }: { initial: Acc
           </button>
         )}
       </form>
-      <p className="muted small center-text">Your wins, stats and coins are saved to your account. Guests can still play without one.</p>
+      <p className="muted small center-text">
+        {auth.guestsAllowed ? 'Your wins, stats and coins are saved to your account. Guests can still play without one.' : 'Your wins, stats and coins are saved to your account.'}
+      </p>
     </Backdrop>
   );
 }

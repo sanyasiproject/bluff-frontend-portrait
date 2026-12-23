@@ -2,9 +2,9 @@
 // what comes next. Shared byte-identical in both apps; the caller picks the group (stage).
 import { Fragment, type CSSProperties } from 'react';
 import { cx } from '../../lib/cards';
-import type { CupMatchView, CupRow, CupView } from '../../types';
+import { CUPS, type CupMatchView, type CupRow, type CupView } from '../../types';
 import { SideAvatars, sideLabel, sideMembers, teamOf } from '../bits';
-import { ordinal, phaseName, pointsFor, standings } from '../engine';
+import { openSizes, ordinal, phaseName, pointsFor, standings } from '../engine';
 import '../../styles/cups.css';
 import '../../styles/cups-bracket.css';
 
@@ -40,7 +40,9 @@ export function nextText(cup: CupView, stage: string): string | null {
 /** how this stage's games give points: "Win 3 · Draw 1 · Loss 0", "1st 3 · 2nd 2 · 3rd 1 · 4th 0" */
 function legend(cup: CupView, ms: CupMatchView[]): string[] {
   const rule = cup.settings.points;
-  const sizes = [...new Set(ms.map((m) => m.slots.length))].filter((k) => k >= 2).sort((a, b) => a - b);
+  // an open cup's page has only its latest games: every size its games can have
+  const seen = cup.settings.format === 'open' ? cup.settings.games.list.flatMap((p) => openSizes(cup.settings, p)) : ms.map((m) => m.slots.length);
+  const sizes = [...new Set(seen)].filter((k) => k >= 2).sort((a, b) => a - b);
   return sizes.map((k) =>
     k === 2
       ? `Win ${pointsFor(rule, 2, 1, 1)} · Draw ${pointsFor(rule, 2, 1, 2)} · Loss ${pointsFor(rule, 2, 2, 1)}`
@@ -65,7 +67,8 @@ export function Standings({ cup, stage, meSide }: StandingsProps) {
   const rows = st ? stageRows(cup, stage) : [];
   if (!st || !rows.length) return <p className="cup-st-empty">The table fills in once the cup starts</p>;
   const ms = cup.matches.filter((m) => m.stage === stage);
-  const big = ms.some((m) => m.slots.length > 2) || (cup.settings.leagueSize !== 2 && !cup.settings.teams && !ms.length);
+  const open = cup.settings.format === 'open';
+  const big = open ? cup.settings.leagueSize !== 2 : ms.some((m) => m.slots.length > 2) || (cup.settings.leagueSize !== 2 && !cup.settings.teams && !ms.length);
   const started = rows.some((r) => r.played > 0);
   const next = nextText(cup, stage);
   const avg = !!st.byAverage;
@@ -86,7 +89,7 @@ export function Standings({ cup, stage, meSide }: StandingsProps) {
             LIVE
           </span>
         ) : null}
-        {!st.done && onRound !== undefined && rounds > 0 && <span className="cup-st-round">{`Round ${onRound + 1} of ${rounds}`}</span>}
+        {!st.done && !open && onRound !== undefined && rounds > 0 && <span className="cup-st-round">{`Round ${onRound + 1} of ${rounds}`}</span>}
       </div>
       <table className="cup-st-table">
         <thead>
@@ -163,7 +166,14 @@ export function Standings({ cup, stage, meSide }: StandingsProps) {
                       {gone && <small className="cup-st-left">left</small>}
                     </span>
                   </td>
-                  <td>{r.played}</td>
+                  <td>
+                    {r.played}
+                    {open && (r.real ?? 0) < CUPS.openMin && r.played > 0 && (
+                      <i className="cup-st-short" title={`${CUPS.openMin} games to win coins`}>
+                        {`/${CUPS.openMin}`}
+                      </i>
+                    )}
+                  </td>
                   {big ? (
                     <>
                       <td className="c-wdl">{r.firsts}</td>
@@ -195,6 +205,7 @@ export function Standings({ cup, stage, meSide }: StandingsProps) {
         </tbody>
       </table>
       <div className="cup-st-notes">
+        {open && <p>{`Your best ${CUPS.openBest} games count. Play ${CUPS.openMin} to win coins`}</p>}
         {avg && <p>Ranked by points per game: some played fewer games</p>}
         {tossed && <p>🪙 Level on everything: a coin toss placed them</p>}
         {legend(cup, ms).map((l) => (

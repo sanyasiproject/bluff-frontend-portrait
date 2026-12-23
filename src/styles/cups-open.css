@@ -1,0 +1,764 @@
+/* open cups: the evening's page (▶ Play now, my evening, the meeting time), start times, friends' cups to join, and the wizard's times.
+   The same file in both apps: sizes follow --u where the app has it (Wide sideways), else a 4px step. */
+
+.cop-card,
+.cop-me,
+.cop-meet,
+.cop-start,
+.cwh,
+.cwh-find,
+.cch-friend,
+.cop-alert-icon {
+  --cop-u: var(--u, 4px);
+}
+
+/* ---------- the card that says what to do now ---------- */
+.cop-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(7px, calc(var(--cop-u) * 2), 13px);
+  padding: clamp(11px, calc(var(--cop-u) * 2.9), 18px);
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid var(--cup-rim);
+  border-radius: var(--cup-r);
+  background:
+    radial-gradient(110% 100% at 100% 100%, rgba(255, 159, 67, 0.28), transparent 62%),
+    radial-gradient(90% 80% at 0% 0%, rgba(74, 112, 255, 0.3), transparent 65%),
+    linear-gradient(165deg, #2a1f70, #160e40 72%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16), var(--nt-shadow);
+  animation: cop-rise 0.35s ease-out backwards;
+}
+
+.cop-card.is-live {
+  border-color: rgba(255, 64, 88, 0.5);
+}
+
+.cop-card.is-closing,
+.cop-card.is-most {
+  background:
+    radial-gradient(110% 100% at 100% 100%, rgba(255, 197, 49, 0.24), transparent 62%),
+    linear-gradient(165deg, #2a1f55, #140d36 72%);
+}
+
+/* a soft full moon behind the text, with a few stars */
+.cop-moon {
+  position: absolute;
+  z-index: -1;
+  top: -22px;
+  right: -18px;
+  width: 84px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 68%, #fff3cf, #ffdf9a 46%, #f2b95c);
+  box-shadow: 0 0 46px 20px rgba(255, 214, 130, 0.45);
+  opacity: 0.34;
+  pointer-events: none;
+}
+
+.cop-moon::after {
+  position: absolute;
+  top: 40px;
+  left: -60px;
+  width: 2px;
+  height: 2px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: -46px 22px #fff, -92px -14px #fff, -150px 30px #fff, -190px -22px #fff, 24px 60px #fff, -20px 84px #fff;
+  content: '';
+}
+
+.cop-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  color: var(--nt-dim);
+  font-size: clamp(11px, calc(var(--cop-u) * 3), 14px);
+  font-weight: 800;
+}
+
+.cop-closes {
+  font-variant-numeric: tabular-nums;
+}
+
+.cop-closes > span {
+  white-space: nowrap;
+}
+
+.cop-closes > i {
+  font-style: normal;
+}
+
+.cop-closes.is-late {
+  color: #ffb4bf;
+}
+
+.cop-main {
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, calc(var(--cop-u) * 2.6), 16px);
+}
+
+.cop-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.cop-text h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 6px;
+  margin: 0;
+  font-size: clamp(18px, calc(var(--cop-u) * 5.2), 27px);
+  font-weight: 900;
+  line-height: 1.12;
+}
+
+.cop-text p {
+  margin: 3px 0 0;
+  color: var(--nt-dim);
+  font-size: clamp(12px, calc(var(--cop-u) * 3.4), 16px);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.cop-art {
+  display: grid;
+  flex: none;
+  place-items: center;
+}
+
+.cop-art > svg.nt-art {
+  width: clamp(76px, calc(var(--cop-u) * 24), 140px);
+  height: auto;
+  aspect-ratio: 16 / 10;
+  border-radius: 13px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22), 0 8px 18px rgba(5, 2, 20, 0.4);
+  transform: rotate(3deg);
+}
+
+/* ▶ Play now breathes a little: it's the one thing to do */
+.cop-card.is-free .cup-go-btn,
+.cop-card.is-visitor .cup-go-btn {
+  min-height: clamp(44px, calc(var(--cop-u) * 12), 58px);
+  font-size: clamp(17px, calc(var(--cop-u) * 4.8), 22px);
+}
+
+.cop-faces {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+
+.cop-faces > span {
+  position: relative;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #21175c;
+  animation: cop-pop 0.4s var(--nt-bounce) backwards;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+
+.cop-faces > span + span {
+  margin-left: -9px;
+}
+
+.cop-faces > em {
+  margin-left: 6px;
+  color: var(--nt-gold-hi);
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 900;
+}
+
+/* ---------- waiting for a game ---------- */
+.cop-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 14px;
+  background: rgba(10, 5, 34, 0.45);
+}
+
+.cop-line small {
+  flex: 1;
+  min-width: 0;
+  color: var(--nt-dim);
+  font-size: clamp(11px, calc(var(--cop-u) * 3), 14px);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+/* the empty chair */
+.cop-seat {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 2px dashed rgba(255, 215, 94, 0.75);
+  border-radius: 50%;
+  color: var(--nt-gold-hi);
+  font-size: 14px;
+  font-weight: 900;
+  animation: cop-breathe 1.5s ease-in-out infinite;
+}
+
+.cop-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cop-acts > * {
+  flex: 1 1 auto;
+  min-height: 40px;
+}
+
+/* ---------- my evening ---------- */
+.cop-me {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(5px, calc(var(--cop-u) * 1.5), 10px);
+  padding: clamp(8px, calc(var(--cop-u) * 2.2), 14px) clamp(9px, calc(var(--cop-u) * 2.6), 16px);
+  border: 1px solid var(--nt-border);
+  border-radius: var(--cup-r);
+  background: var(--cup-glass);
+}
+
+.cop-me-nums {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+
+.cop-me-nums li + li {
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.cop-me-nums b {
+  display: block;
+  font-size: clamp(18px, calc(var(--cop-u) * 5.2), 26px);
+  font-variant-numeric: tabular-nums;
+  font-weight: 900;
+  line-height: 1.1;
+}
+
+.cop-me-nums small {
+  color: var(--nt-dim);
+  font-size: clamp(10.5px, calc(var(--cop-u) * 2.8), 13px);
+  font-weight: 800;
+}
+
+.cop-me-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 9px;
+  margin: 0;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: rgba(10, 5, 34, 0.42);
+  font-size: clamp(12px, calc(var(--cop-u) * 3.2), 15px);
+  font-weight: 800;
+  text-align: center;
+}
+
+.cop-me-line.is-in {
+  background: rgba(255, 197, 49, 0.15);
+  color: var(--nt-gold-hi);
+}
+
+/* one dot per game until the coins */
+.cop-steps {
+  display: inline-flex;
+  gap: 5px;
+}
+
+.cop-steps i {
+  width: 13px;
+  height: 13px;
+  border: 2px solid rgba(255, 215, 94, 0.7);
+  border-radius: 50%;
+}
+
+.cop-steps i.on {
+  background: radial-gradient(circle at 35% 30%, #fff3b8, #ffc531 60%, #e08d00);
+}
+
+/* ---------- a time to come: the meeting, or a cup that starts by itself ---------- */
+.cop-meet,
+.cop-start {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: clamp(7px, calc(var(--cop-u) * 2), 12px) clamp(9px, calc(var(--cop-u) * 2.6), 14px);
+  border: 1px solid rgba(62, 230, 255, 0.42);
+  border-radius: var(--cup-r);
+  background: linear-gradient(90deg, rgba(62, 230, 255, 0.17), rgba(26, 15, 72, 0.5));
+}
+
+.cop-meet-icon,
+.cop-start-icon {
+  flex: none;
+  font-size: clamp(18px, calc(var(--cop-u) * 5), 26px);
+  line-height: 1;
+}
+
+.cop-meet-text,
+.cop-start-text {
+  display: flex;
+  flex: 1 1 118px;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cop-meet-text b,
+.cop-start-text b {
+  font-size: clamp(13px, calc(var(--cop-u) * 3.6), 17px);
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.cop-meet-text small,
+.cop-start-text small {
+  color: var(--nt-dim);
+  font-size: clamp(11.5px, calc(var(--cop-u) * 3.1), 14px);
+  font-weight: 800;
+}
+
+.cop-cal {
+  flex: none;
+  min-height: 34px;
+  padding: 0 10px;
+  font-size: clamp(11.5px, calc(var(--cop-u) * 3.1), 14px);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.cop-start.is-now {
+  border-color: rgba(255, 197, 49, 0.6);
+  background: linear-gradient(90deg, rgba(255, 197, 49, 0.2), rgba(26, 15, 72, 0.5));
+}
+
+.cop-start.is-now .cop-start-icon {
+  animation: cop-breathe 1.4s ease-in-out infinite;
+}
+
+/* ---------- the cup's name on an upright phone: beside the voice buttons its header has no room for it ---------- */
+.cup-hub-line {
+  display: none;
+}
+
+@media (orientation: portrait) and (max-width: 520px) {
+  .cup-hub-line {
+    display: block;
+    min-width: 0;
+    margin: 0 4px -2px;
+    overflow: hidden;
+    color: var(--nt-gold-hi);
+    font-size: 16px;
+    font-weight: 900;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .cups-head-title > .cup-hub-name {
+    display: none;
+  }
+}
+
+/* ---------- the table, players and prizes of an open cup ---------- */
+.cup-st-short {
+  color: var(--nt-gold-hi);
+  font-size: 0.82em;
+  font-style: normal;
+}
+
+.cup-pl-out {
+  width: 30px;
+  height: 30px;
+}
+
+.cpz-live-reach {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 2px 6px;
+}
+
+.cpz-live-reach small {
+  color: var(--nt-dim);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.cpz-live-reach .cpz-big b {
+  font-size: 23px;
+}
+
+.cpz-finish {
+  position: relative;
+  color: #ffd9a0;
+  font-size: 12px;
+  font-weight: 800;
+  text-align: center;
+}
+
+/* ---------- popups: about to start, someone wants a game ---------- */
+.cop-alert-icon {
+  font-size: clamp(46px, calc(var(--cop-u) * 14), 72px);
+  line-height: 1;
+  animation: cop-breathe 1.4s ease-in-out infinite;
+}
+
+/* ---------- Home's strip: a friend's cup ---------- */
+.cup-strip-item.is-friend {
+  border-color: rgba(62, 230, 255, 0.5);
+  background: linear-gradient(90deg, rgba(62, 230, 255, 0.2), rgba(139, 92, 255, 0.14) 60%, rgba(18, 11, 46, 0.6));
+  cursor: default;
+}
+
+.cop-strip-main {
+  appearance: none;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+button.cup-strip-login {
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+/* ---------- Cups home: friends' cups with Join ---------- */
+.cch-friend {
+  gap: 8px;
+  padding-right: clamp(8px, calc(var(--cop-u) * 2.4), 14px);
+  border-color: rgba(62, 230, 255, 0.45);
+  background: linear-gradient(120deg, rgba(62, 230, 255, 0.15), rgba(139, 92, 255, 0.12) 55%, rgba(255, 255, 255, 0.03));
+  cursor: default;
+}
+
+.cch-friend:active {
+  transform: none;
+}
+
+.cch-friend-main {
+  appearance: none;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: clamp(8px, calc(var(--cop-u) * 2.6), 14px);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cch-friend-face {
+  position: relative;
+  flex: none;
+}
+
+.cch-friend-face .cch-friend-cup {
+  position: absolute;
+  right: -7px;
+  bottom: -6px;
+  width: 24px;
+  height: 24px;
+}
+
+.cch-friend .cch-card-status {
+  color: var(--nt-cyan);
+}
+
+.cch-friend.is-open .cch-card-status {
+  color: var(--nt-gold-hi);
+}
+
+.cch-friend-join {
+  flex: none;
+  min-width: 64px;
+}
+
+/* the open evening comes first and wide where the styles are shown */
+.cch-first-styles > .cch-style.is-open,
+.cch-how-styles > .cch-how-style.is-open,
+.ccs-cards > .ccs-card.is-open {
+  grid-column: 1 / -1;
+}
+
+.cch-first-styles > .cch-style.is-open {
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+  border-color: rgba(255, 197, 49, 0.45);
+  background:
+    radial-gradient(80% 140% at 100% 100%, rgba(255, 159, 67, 0.2), transparent 62%),
+    linear-gradient(160deg, rgba(74, 112, 255, 0.22), rgba(26, 15, 72, 0.5));
+}
+
+.ccs-cards > .ccs-card.is-open .ccs-art {
+  width: 34%;
+}
+
+.cch-how-styles > .cch-how-style.is-open {
+  grid-template-columns: minmax(0, 190px) minmax(0, 1fr);
+  gap: 14px;
+}
+
+.cch-how-style .csx-open {
+  max-width: 100%;
+  padding-inline: 10px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.ccs-new {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ff7ab8, #ff4fa3);
+  color: #fff;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  vertical-align: middle;
+}
+
+/* ---------- the wizard's times ---------- */
+.cwh {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cwh-title {
+  color: var(--nt-dim);
+  font-size: clamp(10.5px, calc(var(--cop-u) * 2.8), 13.5px);
+  font-weight: 900;
+}
+
+.cwh-title:not(:first-child) {
+  margin-top: 4px;
+}
+
+.cwh-chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(clamp(88px, calc(var(--cop-u) * 24), 128px), 1fr));
+  gap: clamp(5px, calc(var(--cop-u) * 1.6), 9px);
+}
+
+.cwh-chip {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-width: 0;
+  min-height: clamp(42px, calc(var(--cop-u) * 11.4), 56px);
+  padding: 5px 6px;
+  border: 1px solid var(--nt-border);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.04) 55%, rgba(18, 11, 46, 0.35));
+  color: var(--nt-text);
+  font: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.18s var(--nt-bounce);
+}
+
+.cwh-chip:active {
+  transform: scale(0.96);
+}
+
+.cwh-chip b {
+  font-size: clamp(12px, calc(var(--cop-u) * 3.3), 15px);
+  font-weight: 900;
+  line-height: 1.15;
+}
+
+.cwh-chip small {
+  color: var(--nt-dim);
+  font-size: clamp(10.5px, calc(var(--cop-u) * 2.8), 13px);
+  font-weight: 700;
+}
+
+.cwh-chip.on {
+  border-color: var(--nt-gold);
+  background: linear-gradient(150deg, rgba(255, 197, 49, 0.2), rgba(139, 92, 255, 0.18) 58%, rgba(18, 11, 46, 0.4));
+  box-shadow: 0 0 0 2px rgba(255, 197, 49, 0.55), 0 10px 26px rgba(255, 171, 26, 0.2);
+}
+
+.cwh-chip.is-own {
+  border-style: dashed;
+}
+
+.cwh-chip.is-own.on {
+  border-style: solid;
+}
+
+.cwh-field {
+  min-height: 44px;
+  font-size: 16px;
+  color-scheme: dark;
+}
+
+.cwh-line {
+  color: var(--nt-dim);
+  font-size: clamp(10.5px, calc(var(--cop-u) * 2.8), 13.5px);
+  font-weight: 700;
+}
+
+/* show it to my friends: a row with a switch */
+.cwh-find {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: clamp(7px, calc(var(--cop-u) * 2), 12px) clamp(9px, calc(var(--cop-u) * 2.6), 14px);
+  border: 1px solid var(--nt-border);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--nt-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cwh-find-icon {
+  flex: none;
+  font-size: 20px;
+}
+
+.cwh-find-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.cwh-find-text b {
+  font-size: clamp(12.5px, calc(var(--cop-u) * 3.4), 16px);
+  font-weight: 900;
+}
+
+.cwh-find-text small {
+  color: var(--nt-dim);
+  font-size: clamp(10.5px, calc(var(--cop-u) * 2.8), 13.5px);
+  font-weight: 700;
+}
+
+.cwh-switch {
+  position: relative;
+  flex: none;
+  width: 44px;
+  height: 26px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  transition: background 0.2s ease;
+}
+
+.cwh-switch::after {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 5px rgba(5, 2, 20, 0.4);
+  transition: transform 0.2s var(--nt-bounce);
+  content: '';
+}
+
+.cwh-find.on .cwh-switch {
+  background: linear-gradient(180deg, #b9ff7a, #5fd12a);
+}
+
+.cwh-find.on .cwh-switch::after {
+  transform: translateX(18px);
+}
+
+/* the coin drawing among the good-to-know chips */
+.ccx-how-know .cpz-coin,
+.ccx-how-know svg {
+  vertical-align: -3px;
+}
+
+/* ---------- keys and motion ---------- */
+.cwh-chip:focus-visible,
+.cwh-find:focus-visible,
+.cch-friend-main:focus-visible,
+.cop-strip-main:focus-visible {
+  outline: 2px solid #ffd75e;
+  outline-offset: 2px;
+}
+
+@keyframes cop-rise {
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+@keyframes cop-pop {
+  from { opacity: 0; transform: scale(0.5); }
+}
+
+@keyframes cop-breathe {
+  50% { transform: scale(1.1); }
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+  .cop-main > .cop-art .cups-trophy {
+    width: clamp(48px, calc(var(--cop-u) * 14), 76px);
+    height: clamp(48px, calc(var(--cop-u) * 14), 76px);
+  }
+
+  .cpz-finish,
+  .cpz-live-reach small {
+    font-size: 11px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cop-card,
+  .cop-faces > span,
+  .cop-seat,
+  .cop-alert-icon,
+  .cop-start.is-now .cop-start-icon {
+    animation: none;
+  }
+
+  .cwh-chip,
+  .cwh-switch,
+  .cwh-switch::after {
+    transition: none;
+  }
+}

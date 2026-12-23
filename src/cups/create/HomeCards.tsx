@@ -4,10 +4,11 @@ import { useState, type CSSProperties } from 'react';
 import { GameArt } from '../../art/GameArt';
 import { Avatar } from '../../components/Avatar';
 import { cx } from '../../lib/cards';
-import { CUP_TIER_NAMES, gameInfo, type CupCard, type CupFormat, type CupMatchView, type CupTrophy, type CupView } from '../../types';
+import { CUP_TIER_NAMES, gameInfo, type CupCard, type CupMatchView, type CupTrophy, type CupView } from '../../types';
 import { Countdown, SideAvatars, isMySide } from '../bits';
-import { cupToast, prefetchGame, type CupMe } from '../kit';
-import { useCupView } from '../live';
+import { FORMAT_CHIP, friendCupText, openText, startText } from '../cardText';
+import { cupToast, prefetchGame, useServerNow, type CupMe } from '../kit';
+import { joinCup, useCupView } from '../live';
 import { formatCoins } from '../../lib/coins';
 import { PrizeChip } from '../prize/bits';
 import { cardPrize } from '../prize/money';
@@ -16,27 +17,25 @@ import { shelfCups } from '../shelf';
 import { Trophy } from '../Trophy';
 import { linkArt } from '../trophyArt';
 
-/** "⚔️ Knockout", "📊 Points table", "🧩 Groups" */
-export const FORMAT_CHIP: Record<CupFormat, string> = { knockout: '⚔️ Knockout', league: '📊 Points table', groups: '🧩 Groups' };
-
 type Tone = 'ready' | 'live' | 'lobby' | 'wait' | 'out' | 'won' | 'done';
 
 /** where I stand in a cup as a colour and a few words */
-export function cardStatus(c: CupCard): { tone: Tone; text: string } {
+export function cardStatus(c: CupCard, now: number): { tone: Tone; text: string } {
   const label = c.next?.label;
   if (c.status === 'ended') return { tone: 'done', text: 'Cup ended' };
   if (c.mine === 'champion') return { tone: 'won', text: 'You won! 🏆' };
   if (c.status === 'done') return { tone: 'done', text: c.championName ? 'won the cup' : 'Finished' };
-  if (c.status === 'lobby') return { tone: 'lobby', text: c.sides >= c.maxSides ? 'Full · waiting to start' : 'Waiting to start' };
+  if (c.status === 'lobby') return { tone: 'lobby', text: startText(c, now) ?? (c.sides >= c.maxSides ? 'Full · waiting to start' : 'Waiting to start') };
   if (c.mine === 'ready') return { tone: 'ready', text: label ? `Your ${label} is ready` : 'Your match is ready' };
   if (c.mine === 'playing') return { tone: 'live', text: label ? `Playing ${label} now` : "You're playing now" };
-  if (c.mine === 'out') return { tone: 'out', text: "You're out · watch the rest" };
+  if (c.format === 'open' && c.mine !== 'out') return { tone: c.waiting ? 'live' : 'lobby', text: openText(c, now) };
+  if (c.mine === 'out') return { tone: 'out', text: c.format === 'open' ? 'You left · you can come back' : "You're out · watch the rest" };
   return { tone: 'wait', text: label ? `Next: ${label}` : 'Waiting for your next match' };
 }
 
 /** a cup in my list; the whole card opens it */
 export function MyCupCard({ card, onOpen, style }: { card: CupCard; onOpen: (code: string) => void; style?: CSSProperties }) {
-  const st = cardStatus(card);
+  const st = cardStatus(card, useServerNow(15_000));
   const deadline = st.tone === 'ready' ? card.next?.deadline : null;
   const prize = card.won ? null : card.status === 'lobby' || card.status === 'running' ? cardPrize(card) : null;
   return (
@@ -76,6 +75,47 @@ export function MyCupCard({ card, onOpen, style }: { card: CupCard; onOpen: (cod
         ›
       </i>
     </button>
+  );
+}
+
+/** a friend's cup I can join: whose it is, when it starts (or how long it's open), its prize, and one Join button */
+export function FriendCupCard({ card, source, onOpen, offline, style }: { card: CupCard; source: CupsSource; onOpen: (code: string) => void; offline?: boolean; style?: CSSProperties }) {
+  const now = useServerNow(15_000);
+  const [busy, setBusy] = useState(false);
+  const open = card.format === 'open';
+  const prize = cardPrize(card);
+  const join = async () => {
+    setBusy(true);
+    await joinCup(source, card.code);
+    onOpen(card.code);
+  };
+  return (
+    <article className={cx('cch-card cch-friend', open && 'is-open')} style={style}>
+      <button type="button" className="cch-friend-main" onClick={() => onOpen(card.code)}>
+        <span className="cch-friend-face" aria-hidden>
+          <Avatar name={card.friend?.name ?? card.hostName} avatar={card.friend?.avatar ?? null} size="md" />
+          <Trophy {...linkArt(card)} size={24} className="cch-friend-cup" />
+        </span>
+        <span className="cch-card-body">
+          <b className="cch-card-name" data-no-translate>
+            {card.name}
+          </b>
+          <span className="cch-card-meta">
+            <span className="cch-fmt">{FORMAT_CHIP[card.format]}</span>
+            <span>{`${card.friend?.name ?? card.hostName} is in`}</span>
+            <span className="cch-card-count">👥 {`${card.sides}/${card.maxSides}${card.teams ? ' teams' : ''}`}</span>
+            {prize ? <PrizeChip>{formatCoins(prize)}</PrizeChip> : null}
+          </span>
+          <span className="cch-card-status">
+            <i className="cch-dot" aria-hidden />
+            <span>{friendCupText(card, now)}</span>
+          </span>
+        </span>
+      </button>
+      <button type="button" className="btn primary small cch-friend-join" disabled={busy || offline} onClick={() => void join()}>
+        {busy ? '…' : 'Join'}
+      </button>
+    </article>
   );
 }
 

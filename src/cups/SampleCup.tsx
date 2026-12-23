@@ -97,7 +97,7 @@ function Block({ b }: { b: SampleBlock }) {
             ))}
           </tbody>
         </table>
-        <small className="csx-cut-note">{`✓ Top ${b.cut} go on`}</small>
+        {b.cut > 0 && <small className="csx-cut-note">{`✓ Top ${b.cut} go on`}</small>}
       </section>
     );
   return (
@@ -151,7 +151,7 @@ export function SampleCup({ start = 'ko', onClose, kinds, rule }: { start?: Samp
       <div className="csx">
         <header className="csx-head">
           <h3>See a sample cup</h3>
-          <p className="muted small">{style === 'games' ? 'How each game decides 1st, 2nd, 3rd… and the cup points for each place.' : '8 made-up players. Tap Next to see how they move through the cup.'}</p>
+          <p className="muted small">{style === 'games' ? 'How each game decides 1st, 2nd, 3rd… and the cup points for each place.' : 'Made-up players. Tap Next to see how they move through the cup.'}</p>
         </header>
         <div className="csx-tabs" role="tablist" aria-label="Cup style">
           {SAMPLE_CUPS.map((c) => (

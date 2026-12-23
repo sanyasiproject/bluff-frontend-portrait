@@ -22,7 +22,7 @@ import type {
   RoomView,
 } from '../types';
 import { CUP_TEAM_LOOKS } from '../types';
-import { cupWinners, prizeSides } from './engine';
+import { cupFinishers, cupWinners, prizeSides } from './engine';
 import type { CupMe } from './kit';
 import type { CupsSource } from './source';
 
@@ -560,10 +560,102 @@ export const RESTS: CupView = view('c-rests', 'RESTS', P('priya'), baseSettings(
   feed: feed([[DAY, 'champion', '🏆 Meera wins the Weekend League!']]),
 });
 
-/** every fake cup by its preview name */
-for (const c of [DONE, RESTS]) c.prizes = cupWinners(c).map((p) => ({ ...p, state: 'paid' as const }));
+// ---------- a lobby with a start time ----------
+export const TIMED: CupView = { ...LOBBY, id: 'c-timed', code: 'RAVIW', settings: { ...LOBBY.settings, name: 'Weekend Ludo Cup', startAt: NOW + 22 * MIN }, goAt: NOW + 22 * MIN };
 
-export const FIXTURES: Record<string, CupView> = { lobby: LOBBY, teams: TEAMS, ko: KO, ko4: KO4, league: LEAGUE, groups: GROUPS, ipl: IPL, done: DONE, tiebreak: TIEBREAK, rests: RESTS };
+// ---------- an open cup: six friends in, six games done and one on, everyone meets in half an hour ----------
+const snakes = pick('snakes');
+let oNo = 0;
+const og = (names: string[], game: CupGamePick) => match(`m${++oNo}`, 'league', 0, `Game ${oNo}`, 'league', names.map((n) => side(P(n))), { advance: 0, game });
+const openDone: CupMatchView[] = [
+  finish(og(['ravi', 'aarav'], carrom), one(['aarav', 'ravi']), 'played', NOW - 100 * MIN),
+  finish(og(['ravi', 'priya', 'aarav'], ludo), one(['priya', 'ravi', 'aarav']), 'played', NOW - 85 * MIN),
+  finish(og(['meera', 'ravi', 'aarav', 'priya'], snakes), one(['meera', 'aarav', 'ravi', 'priya']), 'played', NOW - 70 * MIN),
+  finish(og(['kabir', 'meera'], carrom), one(['meera', 'kabir']), 'played', NOW - 52 * MIN),
+  finish(og(['priya', 'ravi', 'kabir'], ludo), one(['kabir', 'priya', 'ravi']), 'played', NOW - 40 * MIN),
+  finish(og(['zoya', 'meera', 'priya', 'ravi'], snakes), one(['zoya', 'meera', 'priya', 'ravi']), 'played', NOW - 24 * MIN),
+];
+const OPEN6 = ['ravi', 'aarav', 'priya', 'meera', 'kabir', 'zoya'];
+
+export const OPEN: CupView = view('c-open', 'SHAAM', P('ravi'), baseSettings({
+  name: 'Friday Night Open',
+  trophy: 'gold',
+  format: 'open',
+  maxSides: 16,
+  leagueSize: 4,
+  playoff: 'none',
+  turnUpMin: 3,
+  games: { mode: 'rotate', list: [carrom, ludo, snakes] },
+  startAt: NOW + 35 * MIN,
+  closeAt: NOW + 95 * MIN,
+}), {
+  sides: OPEN6.map(P),
+  tossOrder: OPEN6.map(P),
+  stages: [{ id: 'league', kind: 'league', name: 'Open table', cut: 0, done: false }],
+  entrants: entrants(OPEN6, ['meera']),
+  matches: [...openDone, live(og(['priya', 'kabir', 'zoya'], ludo), 'OPEN', NOW - 6 * MIN)],
+  waiting: [],
+  seatAt: null,
+  startedAt: NOW - 110 * MIN,
+  createdAt: NOW - 110 * MIN,
+  feed: feed([
+    [6 * MIN, 'start', 'Game 7 has started: Priya, Kabir and Zoya', 'm7'],
+    [24 * MIN, 'result', 'Zoya wins Game 6', 'm6'],
+    [30 * MIN, 'join', '👋 Zoya joined'],
+    [40 * MIN, 'result', 'Kabir wins Game 5', 'm5'],
+    [52 * MIN, 'result', 'Meera beat Kabir in Game 4', 'm4'],
+    [110 * MIN, 'start', '🌙 The cup is open until 11:00 PM'],
+  ]),
+});
+
+/** the same evening after closing time: Meera wins, I (4th) get the finish prize */
+const lastGames: CupMatchView[] = [
+  finish(og(['priya', 'kabir', 'zoya'], ludo), one(['priya', 'zoya', 'kabir']), 'played', NOW - 40 * MIN),
+  finish(og(['zoya', 'meera'], carrom), one(['zoya', 'meera']), 'played', NOW - 30 * MIN),
+];
+export const OPEN_DONE: CupView = view('c-opend', 'RAATK', P('ravi'), { ...OPEN.settings, name: 'Saturday Night Open', startAt: NOW - 90 * MIN, closeAt: NOW - 20 * MIN }, {
+  status: 'done',
+  closed: true,
+  sides: OPEN6.map(P),
+  tossOrder: OPEN6.map(P),
+  stages: [{ id: 'league', kind: 'league', name: 'Open table', cut: 0, done: true, byAverage: false }],
+  entrants: entrants(OPEN6),
+  matches: [...openDone, ...lastGames],
+  championId: P('priya'),
+  podium: [[P('priya')], [P('zoya')], [P('meera')]],
+  startedAt: NOW - 150 * MIN,
+  endedAt: NOW - 18 * MIN,
+  feed: feed([[18 * MIN, 'champion', '🏆 Priya wins the Saturday Night Open!'], [20 * MIN, 'time', '🔔 Time is up: games on now still count']]),
+});
+
+// ---------- friends' cups I'm not in: Kabir's open evening (he wants a game) and Meera's lobby with a start time ----------
+const FRIEND_CUPS: CupView[] = [
+  view('c-fr1', 'KABIR', P('kabir'), { ...OPEN.settings, name: 'Kabir ki Shaam', trophy: 'kalash', closeAt: NOW + 130 * MIN, startAt: undefined, games: { mode: 'one', list: [ludo] } }, {
+    sides: ['kabir', 'zoya', 'diya'].map(P),
+    stages: [{ id: 'league', kind: 'league', name: 'Open table', cut: 0, done: false }],
+    entrants: entrants(['kabir', 'zoya', 'diya'], ['diya']),
+    waiting: [{ id: P('kabir'), at: NOW - 40_000 }],
+    seatAt: null,
+    feed: feed([[20 * MIN, 'join', '👋 Diya joined']]),
+  }),
+  view('c-fr2', 'MEERA', P('meera'), baseSettings({ name: "Meera's Cup", trophy: 'silver', startAt: NOW + 48 * MIN }), {
+    status: 'lobby',
+    startedAt: null,
+    goAt: NOW + 48 * MIN,
+    entrants: entrants(['meera', 'priya', 'vikram', 'anaya', 'tara']),
+    feed: feed([[40 * MIN, 'start', 'Meera made the cup']]),
+  }),
+];
+
+/** every fake cup by its preview name */
+for (const c of [DONE, RESTS, OPEN_DONE]) c.prizes = [...cupWinners(c), ...cupFinishers(c)].map((p) => ({ ...p, state: 'paid' as const }));
+
+export const FIXTURES: Record<string, CupView> = {
+  open: OPEN,
+  opendone: OPEN_DONE,
+  timed: TIMED,
+  visit: FRIEND_CUPS[0],
+   lobby: LOBBY, teams: TEAMS, ko: KO, ko4: KO4, league: LEAGUE, groups: GROUPS, ipl: IPL, done: DONE, tiebreak: TIEBREAK, rests: RESTS };
 
 export const MY_TROPHIES: CupTrophy[] = [
   { cupId: 'new-1', name: 'Diwali Knockout', trophy: 'gold', format: 'knockout', sides: 16, teams: false, partner: null, at: NOW - 2 * DAY, kind: 'knockout', tier: 'legend', players: 16, wins: 4 },
@@ -589,6 +681,7 @@ function mineOf(cup: CupView): CupCard['mine'] {
   const mine = cup.matches.filter((m) => m.slots.some((x) => x.side === s));
   if (mine.some((m) => m.status === 'ready')) return 'ready';
   if (mine.some((m) => m.status === 'live')) return 'playing';
+  if (cup.status === 'running' && cup.settings.format === 'open') return 'waiting';
   if (cup.status !== 'running') return 'out';
   return mine.some((m) => m.status === 'waiting') || cup.matches.some((m) => m.status === 'waiting' && m.slots.some((x) => x.side === null)) ? 'waiting' : 'out';
 }
@@ -613,6 +706,10 @@ export function cardOf(cup: CupView): CupCard {
     next: nextOf(cup),
     prizeSides: cup.status === 'lobby' ? Math.floor(cup.entrants.filter((e) => !e.left).length / (cup.settings.teams ? 2 : 1)) : prizeSides(cup),
     ...(cup.prizes?.some((p) => p.id === ME.id) ? { won: cup.prizes.find((p) => p.id === ME.id)!.coins } : {}),
+    startAt: cup.settings.startAt,
+    closeAt: cup.settings.closeAt,
+    ...(cup.waiting ? { waiting: cup.waiting.length } : {}),
+    people: cup.entrants.filter((e) => !e.left).slice(0, 8).map((e) => ({ name: e.name, avatar: e.avatar })),
     updatedAt: cup.feed[0]?.at ?? cup.createdAt,
   };
 }
@@ -642,7 +739,9 @@ const wait = (ms = 250) => new Promise<void>((done) => window.setTimeout(done, m
 
 /** an in-memory CupsSource over the fixtures (dev previews); say(text) shows what the server would do; extra cups replace those with their code */
 export function fakeSource(say: (text: string) => void = (t) => console.info('cups preview:', t), extra: CupView[] = []): CupsSource {
-  const cups = new Map<string, CupView>([...Object.values(FIXTURES), ...extra].map((c) => [c.code, structuredClone(c)]));
+  const cups = new Map<string, CupView>([...FRIEND_CUPS, ...Object.values(FIXTURES), ...extra].map((c) => [c.code, structuredClone(c)]));
+  /** the friends' cups I haven't joined */
+  const friendCups = () => FRIEND_CUPS.map((c) => cups.get(c.code)!).filter((c) => mineOf(c) === null).map((c) => ({ ...cardOf(c), friend: { name: cardOf(c).hostName, avatar: c.entrants[0]?.avatar ?? null } }));
   const listeners = new Set<(cup: CupView) => void>();
   const byId = (id: string) => {
     const cup = [...cups.values()].find((c) => c.id === id);
@@ -667,7 +766,7 @@ export function fakeSource(say: (text: string) => void = (t) => console.info('cu
     mine: async () => {
       await wait();
       const cards = [...cups.values()].map(cardOf).filter((c) => c.mine !== null);
-      return { cups: cards.sort((a, b) => Number(b.mine === 'ready') - Number(a.mine === 'ready') || b.updatedAt - a.updatedAt), trophies: MY_TROPHIES, prizesToday: 1 } satisfies MyCupsResponse;
+      return { cups: cards.sort((a, b) => Number(b.mine === 'ready') - Number(a.mine === 'ready') || b.updatedAt - a.updatedAt), trophies: MY_TROPHIES, prizesToday: 1, friends: friendCups() } satisfies MyCupsResponse;
     },
     card: async (code) => {
       await wait();
@@ -696,9 +795,10 @@ export function fakeSource(say: (text: string) => void = (t) => console.info('cu
       await wait();
       const cup = cups.get(code.toUpperCase());
       if (!cup) throw new Error('No cup with that code');
-      if (cup.status !== 'lobby') throw new Error('This cup has already started');
+      const open = cup.settings.format === 'open' && cup.status === 'running';
+      if (cup.status !== 'lobby' && !open) throw new Error('This cup has already started');
       if (cup.entrants.some((e) => e.id === ME.id)) return cup;
-      return put({ ...cup, entrants: [...cup.entrants, { id: ME.id, name: ME.name, username: 'aarav', avatar: ME.avatar, level: ME.level, joinedAt: Date.now(), team: null, left: false, online: true }] });
+      return put({ ...cup, ...(open && { sides: [...cup.sides, ME.id] }), entrants: [...cup.entrants, { id: ME.id, name: ME.name, username: 'aarav', avatar: ME.avatar, level: ME.level, joinedAt: Date.now(), team: null, left: false, online: true }] });
     },
     leave: async (id) => {
       const cup = byId(id);
@@ -713,6 +813,12 @@ export function fakeSource(say: (text: string) => void = (t) => console.info('cu
     setSeeds: async (id, order) => void put({ ...byId(id), sides: order }),
     remove: async (id, entrant) => void put({ ...byId(id), entrants: byId(id).entrants.filter((e) => e.id !== entrant) }),
     start: async () => say('Starting a cup needs the server (preview)'),
+    queue: async (id, on) => {
+      await wait(150);
+      const cup = byId(id);
+      const rest = (cup.waiting ?? []).filter((w) => w.id !== ME.id);
+      return put({ ...cup, waiting: on ? [...rest, { id: ME.id, at: Date.now() }] : rest, seatAt: on && rest.length > 0 ? Date.now() + 9_000 : null });
+    },
     play: async (_id, match) => (say(`Opening the room for match ${match} (preview)`), true),
     watch: async (_id, match) => (say(`Watching match ${match} (preview)`), true),
     host: async (_id, match, action) => say(`Host: ${action} on ${match} (preview)`),
@@ -788,8 +894,13 @@ function linkOf(cup: CupView, matchId: string, over: Partial<CupMatchLink> = {})
   };
 }
 
-/** a match room's lobby: my semi-final (Priya on her way), everyone here (all), a 2v2 (teams) or a game of 4 I watch (four) */
-export function matchRoom(kind: 'solo' | 'all' | 'teams' | 'four'): RoomView {
+/** a match room's lobby: my semi-final (Priya on her way), everyone here (all), a 2v2 (teams), a game of 4 I watch (four) or an open cup's game of 3 (open) */
+export function matchRoom(kind: 'solo' | 'all' | 'teams' | 'four' | 'open'): RoomView {
+  if (kind === 'open') {
+    const names = ['aarav', 'ravi', 'meera'];
+    const seats = [seat('aarav'), seat('ravi')];
+    return room('snakes', 'lobby', seats, linkOf(OPEN, 'm7', { label: 'Game 8', matchId: 'm8', players: names.map(P), expected: expect(names, seats), deadline: NOW + 2 * MIN + 30_000 }));
+  }
   if (kind === 'teams') {
     const seats = [seat('aarav'), seat('ravi'), seat('priya'), seat('kabir', false)];
     const names = ['aarav', 'ravi', 'priya', 'kabir'];
@@ -813,7 +924,7 @@ export const KO_HELD: CupView = { ...KO, matches: KO.matches.map((m) => (m.id ==
 
 // ---------- game over in a cup match, with the cup as it stands then (the bar reads it to say what's next) ----------
 
-export type OverCase = 'series' | 'champion' | 'play' | 'wait' | 'out' | 'four' | 'boards' | 'decider';
+export type OverCase = 'series' | 'champion' | 'play' | 'wait' | 'out' | 'four' | 'boards' | 'decider' | 'open';
 
 const sf1 = KO.matches.find((m) => m.id === 'm5')!;
 const sf2 = KO.matches.find((m) => m.id === 'm6')!;
@@ -858,6 +969,11 @@ export function overCase(kind: OverCase): { view: RoomView; cup: CupView } {
     );
     const link = linkOf(cup, 'm5', { score: [{ name: 'Aarav', wins: won ? 1 : 0 }, { name: 'Priya', wins: won ? 0 : 1 }], players: [P('aarav'), P('priya')], decided: `${won ? 'Aarav' : 'Priya'} wins Semi-final 1` });
     return { cup, view: won ? duel('carrom', 'aarav', 'priya', link) : duel('carrom', 'priya', 'aarav', link) };
+  }
+  if (kind === 'open') {
+    const last = finish(og(['aarav', 'ravi'], carrom), one(['aarav', 'ravi']), 'played', NOW - 20_000);
+    const cup = { ...OPEN, matches: [...OPEN.matches, last] };
+    return { cup, view: duel('carrom', 'aarav', 'ravi', linkOf(cup, last.id, { score: [{ name: 'Aarav', wins: 1 }, { name: 'Ravi', wins: 0 }], players: [P('aarav'), P('ravi')], decided: `Aarav wins ${last.label}` })) };
   }
   // team cups: Team Sher (Aarav + Priya) v Team Baaz (Ravi + Kabir) in Semi-final 1
   const teamsCup = (game: GameKind, matches: CupMatchView[]) =>

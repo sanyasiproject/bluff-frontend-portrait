@@ -1,12 +1,12 @@
 // Game over in a cup match: the series and the next game's countdown, or the result and what's next for me
-// ("▶ Play Final now" / "Through to the Final · waits for Semi-final 2" / "You're out · 3rd"), plus team points and board lines
+// ("▶ Play Final now" / "Through to the Final · waits for Semi-final 2" / "You're out · 3rd"; an open cup: "▶ Play next game"), plus team points and board lines
 import { useEffect, useState, type CSSProperties } from 'react';
 import { cx } from '../lib/cards';
-import type { CupMatchLink, CupMatchView, CupView, RoomView } from '../types';
+import { CUPS, type CupMatchLink, type CupMatchView, type CupView, type RoomView } from '../types';
 import { teamOf } from './bits';
 import { pointsText } from './CupRoomChip';
 import { cupsSource, useCupMe, useRoomBits, useServerNow } from './kit';
-import { useCupPlay, useCupView } from './live';
+import { queueCup, useCupPlay, useCupView } from './live';
 import { openCup } from './nav';
 import type { CupsSource } from './source';
 import { Trophy } from './Trophy';
@@ -109,10 +109,10 @@ function Boards({ cup, match }: { cup: CupView; match: CupMatchView }) {
   );
 }
 
-/** a button's job: play or watch a match (leaving this room first), or go back to the cup's page */
+/** a button's job: play or watch a match (leaving this room first), wait for an open cup's next game, or go back to the cup's page */
 interface Step {
   label: string;
-  kind: 'play' | 'watch' | 'cup';
+  kind: 'play' | 'watch' | 'cup' | 'queue';
   match?: CupMatchView;
   board?: number;
 }
@@ -145,8 +145,18 @@ function waitsFor(E: Engine, cup: CupView, next: CupMatchView, side: string): { 
   return { labels: [...ms.map((m) => m.label), ...stages], live: ms.find((m) => m.status === 'live') ?? null };
 }
 
+/** an open cup, free again: how I'm doing and ▶ Play next game while it's open */
+function openNext(E: Engine, cup: CupView, side: string, now: number): { line: string; main: Step; extra: Step | null } {
+  if (cup.closed || (cup.settings.closeAt && now >= cup.settings.closeAt)) return { line: 'Time is up · counting the last games', main: TO_CUP, extra: null };
+  const row = E.openRows(cup).find((r) => r.side === side);
+  const need = CUPS.openMin - (row?.real ?? 0);
+  const line = !row?.played ? '' : need > 1 ? `${need} more games to win coins` : need === 1 ? '1 more game to win coins' : `You're ${ordinal(row.rank)} now`;
+  if ((row?.played ?? 0) >= CUPS.openMax) return { line, main: TO_CUP, extra: null };
+  return { line, main: { label: '▶ Play next game', kind: 'queue' }, extra: TO_CUP };
+}
+
 /** after a decided match: where I stand (and what my next match waits for) and the one thing to do next */
-function nextFor(E: Engine, cup: CupView, here: CupMatchView | null, meId: string | null): { line: string; wait?: string; main: Step; extra: Step | null } {
+function nextFor(E: Engine, cup: CupView, here: CupMatchView | null, meId: string | null, now: number): { line: string; wait?: string; main: Step; extra: Step | null } {
   const side = meId ? E.sideOfAccount(cup, meId) : null;
   if (!side || !cup.sides.includes(side)) return { line: '', main: TO_CUP, extra: null };
   const st = E.sideStatus(cup, side);
@@ -158,6 +168,7 @@ function nextFor(E: Engine, cup: CupView, here: CupMatchView | null, meId: strin
   if (st.state === 'out') return { line: st.place ? `You're out · ${ordinal(st.place)}` : "You're out", main: { label: '👀 Watch the cup', kind: 'cup' }, extra: null };
   if (m && st.state === 'ready') return { line: `Your ${m.label} is ready`, main: { label: `▶ Play ${m.label} now`, kind: 'play', match: m }, extra: TO_CUP };
   if (m && st.state === 'live') return { line: `Your ${m.label} has started`, main: { label: '↩ Back to game', kind: 'play', match: m }, extra: null };
+  if (!m && cup.settings.format === 'open') return openNext(E, cup, side, now);
   if (!m) return { line: "You're through · waiting for other games", main: TO_CUP, extra: null };
   const wait = waitsFor(E, cup, m, side);
   const went = !!here?.result && here.advance > 0 && E.placeOrder(cup, here).filter((s) => !(here.absent ?? []).includes(s)).slice(0, here.advance).includes(side);
@@ -198,7 +209,8 @@ export function CupGameOverBar({ view, source: given }: { view: RoomView; source
     setBusy(true);
     // if the seat can't be had, the cup's page is where I land
     openCup(link.code);
-    if (s.kind === 'cup') await room?.actions.leave();
+    if (s.kind === 'cup' || s.kind === 'queue') await room?.actions.leave();
+    if (s.kind === 'queue') await queueCup(source, link.cupId, true);
     else if (s.match && s.kind === 'play') await play(link.cupId, s.match.id, s.match.game?.game);
     else if (s.match) await watch(link.cupId, s.match.id, s.board, s.match.game?.game);
     setBusy(false);
@@ -208,7 +220,7 @@ export function CupGameOverBar({ view, source: given }: { view: RoomView; source
   let main: Step | null = null;
   let extra: Step | null = null;
   if (link.decided) {
-    const next = cup && E ? nextFor(E, cup, match, meId) : null;
+    const next = cup && E ? nextFor(E, cup, match, meId, now) : null;
     line = next?.line ?? '';
     wait = next?.wait;
     main = next?.main ?? TO_CUP;
@@ -218,7 +230,7 @@ export function CupGameOverBar({ view, source: given }: { view: RoomView; source
     line = boards?.line ?? 'The cup is counting this game…';
     main = boards?.main ?? TO_CUP;
   } else if (!playing) main = TO_CUP;
-  const loud = !!link.decided && main?.kind === 'play';
+  const loud = !!link.decided && (main?.kind === 'play' || main?.kind === 'queue');
   return (
     <div className={cx('cup-go', link.decided && 'decided', loud && 'go')}>
       <div className="cup-go-head">

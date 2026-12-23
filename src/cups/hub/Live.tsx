@@ -16,7 +16,7 @@ import { MatchAction } from './MatchCard';
 import { MatchSheet } from './MatchSheet';
 import { RoadStrip } from './RoadStrip';
 import { HubTabs, type HubTab } from './Tabs';
-import { agoText, gameOf, matchName, plain, sidesText, type HubViewProps, type MeInCup } from './util';
+import { agoText, gameOf, type HubViewProps, lead, matchName, type MeInCup, plain, sidesText } from './util';
 
 const LIVE_SHOWN = 4;
 
@@ -41,7 +41,7 @@ function MiniMatch({ cup, m, mine, source, onOpen }: { cup: CupView; m: CupMatch
 }
 
 /** live and ready matches other than the one my hero shows */
-function LiveNow({ cup, mine, source, onOpen, onAll }: { cup: CupView; mine: MeInCup; source: CupsSource; onOpen: (id: string) => void; onAll: () => void }) {
+export function LiveNow({ cup, mine, source, onOpen, onAll }: { cup: CupView; mine: MeInCup; source: CupsSource; onOpen: (id: string) => void; onAll: () => void }) {
   const notMine = (m: CupMatchView) => !mine.side || !liveSides(cup, m).includes(mine.side);
   const list = [...cup.matches.filter((m) => m.status === 'live'), ...cup.matches.filter((m) => m.status === 'ready')].filter((m) => m.slots.length > 1 && notMine(m));
   if (!list.length) return null;
@@ -67,7 +67,7 @@ function LiveNow({ cup, mine, source, onOpen, onAll }: { cup: CupView; mine: MeI
   );
 }
 
-const FEED_ICON: Record<CupFeedItem['kind'], string> = { start: '🚦', ready: '▶️', result: '✅', walkover: '🏳️', bye: '🎟️', replay: '🔁', toss: '🪙', left: '🚪', champion: '🏆', ended: '⏹️' };
+const FEED_ICON: Record<CupFeedItem['kind'], string> = { start: '🚦', ready: '▶️', result: '✅', walkover: '🏳️', bye: '🎟️', replay: '🔁', toss: '🪙', left: '🚪', champion: '🏆', ended: '⏹️', join: '👋', time: '⏰' };
 
 /** the latest lines of the cup's feed, the newest sliding in */
 export function Ticker({ cup, shown = 3 }: { cup: CupView; shown?: number }) {
@@ -82,13 +82,16 @@ export function Ticker({ cup, shown = 3 }: { cup: CupView; shown?: number }) {
         <h3 className="cup-sec-title">Latest</h3>
       </header>
       <ul className="cup-ticker-list" aria-live="polite">
-        {cup.feed.slice(0, shown).map((f) => (
-          <li key={`${f.at}-${f.text}`} className={cx('cup-ticker-line', `is-${f.kind}`)}>
-            <i aria-hidden>{FEED_ICON[f.kind] ?? '•'}</i>
-            <span>{plain(f.text)}</span>
-            <small>{agoText(f.at, now)}</small>
-          </li>
-        ))}
+        {cup.feed.slice(0, shown).map((f) => {
+          const { icon, rest } = lead(f.text);
+          return (
+            <li key={`${f.at}-${f.text}`} className={cx('cup-ticker-line', `is-${f.kind}`)}>
+              <i aria-hidden>{icon ?? FEED_ICON[f.kind] ?? '•'}</i>
+              <span>{plain(rest)}</span>
+              <small>{agoText(f.at, now)}</small>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

@@ -4,8 +4,8 @@ import { Avatar } from '../../components/Avatar';
 import { cx } from '../../lib/cards';
 import type { CupView, FriendView } from '../../types';
 import { EmptyArt, Loading } from '../bits';
-import { CupModal, CupShareRow, cupToast, cupWhatsappUrl, type CupMe } from '../kit';
-import { topOf } from '../prize/money';
+import { inviteOf } from '../invite';
+import { CupModal, CupShareRow, cupToast, cupWhatsappUrl, serverNow } from '../kit';
 import type { CupsSource } from '../source';
 import { agoText } from './util';
 
@@ -23,7 +23,7 @@ export function WhatsAppGlyph({ size = 18 }: { size?: number }) {
 }
 
 /** the code in big letters, the kit's share row (WhatsApp first) and Friends for the invite sheet */
-export function InviteCard({ cup, me, onFriends, className }: { cup: CupView; me: CupMe | null; onFriends: () => void; className?: string }) {
+export function InviteCard({ cup, onFriends, className }: { cup: CupView; onFriends: () => void; className?: string }) {
   return (
     <section className={cx('cup-sec cup-invite', className)}>
       <div className="cup-invite-top">
@@ -37,7 +37,7 @@ export function InviteCard({ cup, me, onFriends, className }: { cup: CupView; me
         </div>
       </div>
       <div className="cup-invite-row">
-        <CupShareRow code={cup.code} name={cup.settings.name} by={me?.name} top={topOf(cup.settings)} />
+        <CupShareRow invite={inviteOf(cup, serverNow())} />
         <button type="button" className="share-btn cup-invite-friends" onClick={onFriends}>
           <span aria-hidden>👥</span>Friends
         </button>
@@ -52,7 +52,7 @@ function friendState(f: FriendView, now: number): string {
   return f.lastSeen ? `Seen ${agoText(Date.parse(f.lastSeen), now)}` : 'Offline';
 }
 
-/** my friends, online first, each with an Invite button (sent ones say so) */
+/** my friends, the ones not in the cup first (online on top), each with an Invite button (sent ones say so) */
 export function InviteSheet({ cup, source, onClose }: { cup: CupView; source: CupsSource; onClose: () => void }) {
   const [friends, setFriends] = useState<FriendView[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -79,6 +79,8 @@ export function InviteSheet({ cup, source, onClose }: { cup: CupView; source: Cu
   };
   const now = Date.now();
   const inCup = (id: string) => cup.entrants.some((e) => e.id === id && !e.left);
+  // the ones I can still invite come first
+  const list = friends && [...friends.filter((f) => !inCup(f.id)), ...friends.filter((f) => inCup(f.id))];
   return (
     <CupModal onClose={onClose}>
       <div className="cup-friends">
@@ -88,18 +90,18 @@ export function InviteSheet({ cup, source, onClose }: { cup: CupView; source: Cu
             ✕
           </button>
         </header>
-        {!friends ? (
+        {!list ? (
           error ? <p className="cup-friends-error">{error}</p> : <Loading />
-        ) : friends.length === 0 ? (
+        ) : list.length === 0 ? (
           <EmptyArt art="list" title="No friends yet" line="Share the code on WhatsApp instead">
-            <a className="cup-act is-wa" href={cupWhatsappUrl(cup.code, cup.settings.name, undefined, topOf(cup.settings))} target="_blank" rel="noopener noreferrer">
+            <a className="cup-act is-wa" href={cupWhatsappUrl(inviteOf(cup, serverNow()))} target="_blank" rel="noopener noreferrer">
               <WhatsAppGlyph />
               WhatsApp
             </a>
           </EmptyArt>
         ) : (
           <ul className="cup-friends-list">
-            {friends.map((f) => (
+            {list.map((f) => (
               <li key={f.id} className={cx('cup-friend', f.online && 'online')}>
                 <Avatar name={f.displayName} avatar={f.avatar} size="sm">
                   {f.online && <i className="cup-online-dot" aria-hidden />}

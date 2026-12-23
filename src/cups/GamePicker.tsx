@@ -18,6 +18,8 @@ export interface GamePickerProps {
   games: GameInfo[];
   /** the match sizes this cup plays (solo); a game that fits none is greyed */
   sizes: number[];
+  /** open cups: a game that fits any of the sizes is fine */
+  anySize?: boolean;
   teams: boolean;
   /** a team cup with Pair up: games for 2 that can be shared show it (settings.teams && settings.pairs) */
   pairs?: boolean;
@@ -70,7 +72,7 @@ function sizesText(pick: CupGamePick): string {
 
 type Cat = 'all' | GameCategory;
 
-export function GamePicker({ list, onChange, games, sizes, teams, pairs = false, numbered = list.length > 1, className }: GamePickerProps) {
+export function GamePicker({ list, onChange, games, sizes, anySize = false, teams, pairs = false, numbered = list.length > 1, className }: GamePickerProps) {
   const [cat, setCat] = useState<Cat>('all');
   // dev previews: &opts=<game> opens that game's settings
   const [sheet, setSheet] = useState<GameKind | null>(() => (import.meta.env.DEV ? (new URLSearchParams(location.search).get('opts') as GameKind | null) : null));
@@ -103,7 +105,7 @@ export function GamePicker({ list, onChange, games, sizes, teams, pairs = false,
           const idx = at(g.kind);
           const pick = idx >= 0 ? list[idx] : { game: g.kind };
           const off = gone.includes(g);
-          const fit = teams ? { fit: 'all' as const, why: '' } : gameFit(pick, sizes);
+          const fit = teams ? { fit: 'all' as const, why: '' } : gameFit(pick, sizes, anySize);
           const blocked = idx < 0 && (off || fit.fit === 'none');
           const hasOpts = !off && cupOptions(g, pick.opts).length > 0;
           const extra = idx >= 0 ? optionsText(pick) : '';

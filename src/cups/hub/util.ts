@@ -17,6 +17,12 @@ export interface HubViewProps {
 
 // ---------- plain words (logic and UX critiques: free pass, round, points table) ----------
 
+/** a news line's own picture ("👋 Zoya joined") and the words after it */
+export function lead(text: string): { icon: string | null; rest: string } {
+  const m = /^(\p{Extended_Pictographic}\uFE0F?)\s*/u.exec(text);
+  return m ? { icon: m[1], rest: text.slice(m[0].length) } : { icon: null, rest: text };
+}
+
 /** engine words in plain English: Day / Matchday → Round, bye → free pass, League → Points table */
 export function plain(text: string): string {
   return text

@@ -32,6 +32,7 @@ import { activeBanner, gameOpen, useAppSettings } from '../lib/appSettings';
 import { AppBannerBar, MaintenanceCard } from './HomeNotices';
 import { BannerSpotlight } from './BannerSpotlight';
 import { SeasonStrip } from './SeasonStrip';
+import { BringStrip, useBringLine } from '../bring/BringStrip';
 import { CupHomeStrip } from '../cups/CupAlerts';
 import { cupsSource } from '../cups/kit';
 import { useCupBadge } from '../cups/live';
@@ -54,8 +55,6 @@ interface HomeProps {
   pinAsk?: PinAsk | null;
   /** opens the 🏆 Cups screens (logged-in players) */
   onCups?: () => void;
-  /** a ?cup= link waits for a login: Log in opens by itself for guests */
-  cupsLogin?: boolean;
 }
 
 /** 🏆 Cups dock tile: wide and gold, so it stands out; the pill counts my matches ready to play */
@@ -107,7 +106,7 @@ function useNetOnline(): boolean {
   return on;
 }
 
-export function Home({ status, connectionId, actions, auth, onOpenAdmin, pendingWatch, onOffline, pinAsk = null, onCups, cupsLogin }: HomeProps) {
+export function Home({ status, connectionId, actions, auth, onOpenAdmin, pendingWatch, onOffline, pinAsk = null, onCups }: HomeProps) {
   const [name, setName] = useState(loadName);
   const [code, setCode] = useState('');
   const [invite, setInvite] = useState(inviteCode);
@@ -122,24 +121,21 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
   /** the game tile picked: the next room I create starts in it */
   const [picked, setPicked] = useState<GameKind | null>(null);
   const createRef = useRef<HTMLElement>(null);
+  // a friend's link: the gift waiting for a sign-up or a first full game takes the prize banner's place
+  const bring = useBringLine(auth);
   const autoJoin = useRef<{ connectionId: string | null; tries: number }>({ connectionId: null, tries: 0 });
   const saved = loadSavedSession();
   // remote switches: hidden games, NEW badges, the banner and maintenance
   const settings = useAppSettings();
   const maint = settings?.maintenance.on === true;
-  // the banner's game: the newest, else the last played on this phone
-  const featured = useMemo(() => featuredKind(settings), [settings]);
+  // the banner's first game: a favourite, else the most played
+  const featured = useMemo(() => featuredKind(settings, auth.user), [settings, auth.user]);
   const online = status === 'online';
   const netOnline = useNetOnline();
   const [offlineSaved] = useState(() => loadGame());
   // logged-in players always play under their account name
   const playName = auth.user?.displayName ?? name.trim();
 
-  // a cup invite link opened by a guest: cups need an account, so Log in comes up first
-  const askCupLogin = !!cupsLogin && !auth.user && !auth.checking;
-  useEffect(() => {
-    if (askCupLogin) setAccountSheet('login');
-  }, [askCupLogin]);
   useEffect(() => {
     if (!cupsAfterLogin) return;
     if (auth.user) {
@@ -160,6 +156,22 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
     setPendingGame(kind);
     createRef.current?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'center' });
   };
+
+  // guest play is off: a guest's tap on a game asks for an account; the game stays picked for their first room
+  const pickLocked = (kind: GameKind) => {
+    setPicked(kind);
+    setPendingGame(kind);
+    setAccountSheet('register');
+  };
+
+  // once in and past the daily bonus, the game a guest tapped is on screen with its Create button
+  const settled = !!auth.user && auth.bonus === 0;
+  useEffect(() => {
+    if (!settled || !picked) return;
+    // after a closing popup has put the page back where it was (lib/back.ts)
+    const t = setTimeout(() => createRef.current?.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'center' }), 250);
+    return () => clearTimeout(t);
+  }, [settled]);
 
   const go = async (fn: () => Promise<unknown>) => {
     setBusy(true);
@@ -291,7 +303,8 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
 
       {guestHint}
       {/* cups that need me: a ready match (▶ with its countdown), a lobby filling up, or a guest's cup link */}
-      <CupHomeStrip onLogin={() => setAccountSheet('login')} onBanner={auth.user ? onCups : auth.accountsOn === true && !auth.checking ? () => (setCupsAfterLogin(true), setAccountSheet('login')) : undefined} />
+      {bring && <BringStrip line={bring} onSignUp={() => setAccountSheet('register')} />}
+      <CupHomeStrip onBanner={bring ? undefined : auth.user ? onCups : auth.accountsOn === true && !auth.checking ? () => (setCupsAfterLogin(true), setAccountSheet('login')) : undefined} />
 
       {pendingWatch ? (
         <section className="panel stack invite-card">
@@ -330,6 +343,13 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
               Sign up
             </button>
           </section>
+          {/* the games show before the account; a link to a room keeps to that room */}
+          {!invite && (
+            <>
+              <FeaturedGame kind={featured} settings={settings} onPlay={pickLocked} />
+              <GameHub picked={null} settings={settings} onPick={pickLocked} />
+            </>
+          )}
         </>
       ) : invite ? (
         <section className="panel stack invite-card">
@@ -419,17 +439,14 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
                 spellCheck={false}
                 onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5))}
               />
-              {/* 5 letters is a cup: its page opens (guests log in first; the code waits through log in or sign up) */}
+              {/* 5 letters is a cup: its page opens (guests see the cup first; it waits through log in or sign up) */}
               {code.length === 5 ? (
                 <button
                   className="btn"
                   disabled={busy}
-                  onClick={() => {
-                    openCup(code, { login: !auth.user });
-                    if (!auth.user) setAccountSheet('login');
-                  }}
+                  onClick={() => openCup(code, { login: !auth.user })}
                 >
-                  🏆 Open cup
+                  🏆 Open the cup
                 </button>
               ) : (
               <button

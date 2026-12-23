@@ -1,9 +1,10 @@
-// 1200×630 chat preview card for one game: its GameArt scene full-bleed, the game name and Game Baithak Upright branding
+// 1200×630 chat preview card for one game: its GameArt scene full-bleed, the game name and Game Baithak Upright branding; cups get their own (src/cups/OgCup)
 import { renderToStaticMarkup } from 'react-dom/server';
 import { GameArt } from '../src/art/GameArt';
 import { BaithakLogo, BaithakWordmark } from '../src/art/BaithakLogo';
 import { ART_FONT } from '../src/art/scenes/common';
-import { GAME_CATALOG } from '../src/types';
+import { OgCup } from '../src/cups/OgCup';
+import { CUP_PRIZE_FIRST, GAME_CATALOG } from '../src/types';
 
 const W = 1200;
 const H = 630;
@@ -41,8 +42,9 @@ function OgCard({ kind }: { kind: string | null }) {
 
 /** the card as a whole HTML page, ready for a headless screenshot */
 export function ogPage(kind: string | null): string {
-  const svg = renderToStaticMarkup(<OgCard kind={kind} />);
+  const cup = /^cup(?:-(\d+))?$/.exec(kind ?? '');
+  const svg = renderToStaticMarkup(cup ? <OgCup top={Number(cup[1]) || null} /> : <OgCard kind={kind} />);
   return `<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;padding:0;width:${W}px;height:${H}px;overflow:hidden;background:#12062e}svg{display:block}</style></head><body>${svg}</body></html>`;
 }
 
-export const OG_KINDS = GAME_CATALOG.map((g) => g.kind);
+export const OG_KINDS: string[] = [...GAME_CATALOG.map((g) => g.kind), 'cup', ...CUP_PRIZE_FIRST.map((n) => `cup-${n}`)];

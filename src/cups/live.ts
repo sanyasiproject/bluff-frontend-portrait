@@ -1,7 +1,7 @@
 // Live cups state for the screens: a cup followed while it's shown, my cups list and badge, the ready / invite alerts, and ▶ Play
 import { useCallback, useSyncExternalStore } from 'react';
-import type { CupCard, CupInviteEvent, CupMineEvent, CupReadyEvent, CupView, GameKind, MyCupsResponse } from '../types';
-import { cupOnline, noteServerNow, prefetchGame, serverNow, sfx, useRoomBits } from './kit';
+import type { CupCallEvent, CupCard, CupInviteEvent, CupMineEvent, CupReadyEvent, CupSoonEvent, CupView, GameKind, MyCupsResponse } from '../types';
+import { cupOnline, cupToast, noteServerNow, prefetchGame, serverNow, sfx, useRoomBits } from './kit';
 import type { CupsSource } from './source';
 
 const errText = (err: unknown) => (err instanceof Error && err.message ? err.message : 'Something went wrong');
@@ -31,7 +31,7 @@ export function fixCup(cup: CupView): CupView {
 }
 
 const fixCard = (c: CupCard): CupCard => (c.next === undefined ? { ...c, next: null } : c);
-const fixMine = (d: MyCupsResponse): MyCupsResponse => ({ cups: (d.cups ?? []).map(fixCard), trophies: d.trophies ?? [] });
+const fixMine = (d: MyCupsResponse): MyCupsResponse => ({ ...d, cups: (d.cups ?? []).map(fixCard), trophies: d.trophies ?? [], friends: (d.friends ?? []).map(fixCard) });
 
 /** my match in this cup is ready: its table starts downloading now (once per match; no engine here, it isn't in the first download) */
 const prefetched = new Set<string>();
@@ -106,6 +106,37 @@ function takeCup(source: CupsSource, store: Store<CupViewState>, raw: CupView): 
   const cup = fixCup(raw);
   store.set({ cup, error: null, loading: false });
   prefetchMine(source, cup);
+  noteLine(source, cup);
+}
+
+// ---------- open cups: ▶ Play now ----------
+
+/** open cups where I'm waiting for a game: the next one there seats me by itself */
+const inLine = new Set<string>();
+
+/** a view of an open cup says whether I'm still waiting (or just got my game) */
+function noteLine(source: CupsSource, cup: CupView): void {
+  const meId = source.me()?.id;
+  if (!meId || cup.settings.format !== 'open') return;
+  if (cup.waiting?.some((w) => w.id === meId)) inLine.add(cup.id);
+  else if (!cup.matches.some((m) => m.status === 'ready' && m.slots.some((s) => s.side === meId))) inLine.delete(cup.id);
+}
+
+/** true once per game: I asked for it with ▶ Play now, so its table opens by itself */
+export const takeLine = (cupId: string): boolean => inLine.delete(cupId);
+export const isInLine = (cupId: string): boolean => inLine.has(cupId);
+
+/** ▶ Play now in an open cup (on) or stop waiting (off); false if refused (the reason is toasted) */
+export async function queueCup(source: CupsSource, cupId: string, on: boolean): Promise<boolean> {
+  try {
+    if (on) inLine.add(cupId);
+    primeCup(source, await source.queue(cupId, on));
+    return true;
+  } catch (err) {
+    inLine.delete(cupId);
+    cupToast(errText(err));
+    return false;
+  }
 }
 
 function openInto(source: CupsSource, code: string, store: Store<CupViewState>): void {
@@ -155,6 +186,19 @@ export function primeCup(source: CupsSource, cup: CupView): void {
   takeCup(source, cupStore(source, cup.code), cup);
 }
 
+/** joins a cup by its code; false if refused (the reason is toasted; its page still opens to say more) */
+export async function joinCup(source: CupsSource, code: string): Promise<boolean> {
+  try {
+    const cup = await source.join(code);
+    primeCup(source, cup);
+    cupToast(`You're in ${cup.settings.name}!`);
+    return true;
+  } catch (err) {
+    cupToast(errText(err));
+    return false;
+  }
+}
+
 // ---------- my cups ----------
 
 export interface MyCupsState {
@@ -188,14 +232,15 @@ function mineStore(source: CupsSource) {
     };
     // unfinished cups move on their own: look again now and then while one is on
     const poll = window.setInterval(() => {
-      const cups = st.get().data?.cups ?? [];
-      if (!document.hidden && cups.some((c) => c.status === 'lobby' || c.status === 'running')) refresh();
+      const { cups = [], friends = [] } = st.get().data ?? {};
+      if (!document.hidden && (friends.length > 0 || cups.some((c) => c.status === 'lobby' || c.status === 'running'))) refresh();
     }, POLL_MS);
     // read again on connect, on cup changes, alerts and cup:mine (whose counts show at once)
     const offs = [
       source.onUpdate(soon),
       source.onReady?.(refresh),
       source.onInvited?.(soon),
+      source.onFriends?.(soon),
       source.onMine?.((counts) => {
         st.set({ ...st.get(), counts });
         soon();
@@ -272,13 +317,21 @@ export function useCupBadge(source: CupsSource | null): number {
   return counts ? counts.ready : myReadyCount(data);
 }
 
-// ---------- alerts: a match of mine is ready, a friend invites me ----------
+// ---------- alerts: a match of mine is ready, a friend invites me, a cup starts soon, someone wants a game ----------
 
-/** a ready match waiting for me (later: its popup was put off; the Home strip and the in-game pill still show it), or a friend's invite */
+/** a ready match waiting for me (later: its popup was put off; the Home strip and the in-game pill still show it), a friend's invite,
+ *  a cup of mine about to start, or someone in my open cup looking for a game */
 export type CupAlert =
   | { key: number; kind: 'ready'; ready: CupReadyEvent; later: boolean; at: number }
-  | { key: number; kind: 'invite'; invite: CupInviteEvent; at: number };
+  | { key: number; kind: 'invite'; invite: CupInviteEvent; at: number }
+  | { key: number; kind: 'soon'; soon: CupSoonEvent; at: number }
+  | { key: number; kind: 'call'; call: CupCallEvent; at: number };
 export type CupReadyAlert = Extract<CupAlert, { kind: 'ready' }>;
+
+/** "Ravi wants a game" is old news after this long */
+const CALL_MS = 3 * 60_000;
+/** a start or meeting time is still worth saying this long after it */
+const SOON_MS = 3 * 60_000;
 
 let alertSeq = 0;
 const alertStores = new WeakMap<CupsSource, Store<CupAlert[]>>();
@@ -299,15 +352,30 @@ function alertStore(source: CupsSource): Store<CupAlert[]> {
       sfx.turn();
       st.set([...st.get().filter((a) => !(a.kind === 'invite' && a.invite.cupId === invite.cupId)), { key: ++alertSeq, kind: 'invite', invite, at: serverNow() }]);
     });
-    // a followed cup says the match is over or gone: its alert goes
+    const offSoon = source.onSoon?.((soon) => {
+      sfx.nudge();
+      st.set([...st.get().filter((a) => !(a.kind === 'soon' && a.soon.cupId === soon.cupId)), { key: ++alertSeq, kind: 'soon', soon, at: serverNow() }]);
+    });
+    const offCall = source.onCall?.((call) => {
+      sfx.turn();
+      st.set([...st.get().filter((a) => !(a.kind === 'call' && a.call.cupId === call.cupId)), { key: ++alertSeq, kind: 'call', call, at: serverNow() }]);
+    });
+    // a followed cup says the match is over or gone (or the cup itself has started, or is over): its alerts go
     const offUpdate = source.onUpdate((cup) => {
       const list = st.get();
-      const keep = list.filter((a) => a.kind !== 'ready' || a.ready.cupId !== cup.id || cup.matches.some((m) => m.id === a.ready.match.id && (m.status === 'ready' || m.status === 'live')));
+      const keep = list.filter((a) => {
+        if (a.kind === 'ready') return a.ready.cupId !== cup.id || cup.matches.some((m) => m.id === a.ready.match.id && (m.status === 'ready' || m.status === 'live'));
+        if (a.kind === 'soon') return a.soon.cupId !== cup.id || cup.status === (a.soon.open ? 'running' : 'lobby');
+        if (a.kind === 'call') return a.call.cupId !== cup.id || !!cup.waiting?.some((w) => w.id === a.call.fromId);
+        return true;
+      });
       if (keep.length !== list.length) st.set(keep);
     });
     return () => {
       offReady?.();
       offInvite?.();
+      offSoon?.();
+      offCall?.();
       offUpdate();
     };
   });
@@ -355,6 +423,12 @@ export const readyAlerts = (alerts: CupAlert[], now: number): CupReadyAlert[] =>
   alerts
     .filter((a): a is CupReadyAlert => a.kind === 'ready' && (!a.ready.deadline || a.ready.deadline > now))
     .sort((a, b) => (a.ready.deadline ?? Infinity) - (b.ready.deadline ?? Infinity));
+
+/** the newest start or call still worth showing */
+export const freshAlert = (alerts: CupAlert[], now: number): Extract<CupAlert, { kind: 'soon' | 'call' }> | null =>
+  alerts
+    .filter((a): a is Extract<CupAlert, { kind: 'soon' | 'call' }> => (a.kind === 'soon' && now < a.soon.at + SOON_MS) || (a.kind === 'call' && now < a.at + CALL_MS))
+    .pop() ?? null;
 
 // ---------- ▶ Play and 👀 Watch from any screen ----------
 

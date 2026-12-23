@@ -4,9 +4,9 @@ import { ApiError } from '../../lib/api';
 import { cx } from '../../lib/cards';
 import { CUPS } from '../../types';
 
-/** the code in what was typed or pasted (a ?cup=CODE link too), upper case, letters only */
+/** the code in what was typed or pasted (a cup link too: ?cup=CODE or /i/cup/CODE), upper case, letters only */
 function cleanCode(raw: string): string {
-  const linked = /[?&]cup=([A-Za-z]+)/.exec(raw);
+  const linked = /(?:[?&]cup=|\/i\/cup\/)([A-Za-z]+)/.exec(raw);
   return (linked ? linked[1] : raw)
     .toUpperCase()
     .replace(/[^A-Z]/g, '')

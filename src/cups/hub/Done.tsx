@@ -5,9 +5,10 @@ import { cx } from '../../lib/cards';
 import { fireworks } from '../../lib/celebrate';
 import { confettiAt, reducedMotion } from '../../lib/motion';
 import { formatCoins } from '../../lib/coins';
-import { APP_NAME, type CupView } from '../../types';
+import { APP_NAME, CUPS, type CupView } from '../../types';
 import { SideAvatars, sideLabel, teamOf } from '../bits';
 import { ordinal, sideStatus } from '../engine';
+import { inviteOf } from '../invite';
 import { cupLink, cupToast, sfx } from '../kit';
 import { primeCup } from '../live';
 import { openCup } from '../nav';
@@ -139,17 +140,19 @@ function Ended({ cup }: { cup: CupView }) {
       <span className="cup-ribbon is-grey">
         <b>Cup ended</b>
       </span>
-      <p className="cup-cer-why">{ENDED_WHY[cup.endedWhy ?? ''] ?? 'It ended early'}</p>
+      <p className="cup-cer-why">{cup.settings.format === 'open' && cup.status === 'done' ? `Nobody won: it takes 2 players with ${CUPS.openMin} games each` : (ENDED_WHY[cup.endedWhy ?? ''] ?? 'It ended early')}</p>
       <p className="cup-cer-sub">No champion this time. The results stay.</p>
     </section>
   );
 }
 
 /** my result, the cup's numbers, and the one button for me (new cup / join the new cup / brag) */
-function DoneBar({ cup, mine, source }: Pick<HubViewProps, 'cup' | 'mine' | 'source'>) {
+function DoneBar({ cup, mine, source, onCopy }: Pick<HubViewProps, 'cup' | 'mine' | 'source'> & { onCopy: () => void }) {
   const [busy, setBusy] = useState(false);
+  const open = cup.settings.format === 'open';
   const real = cup.matches.filter((m) => m.status === 'done' && m.slots.length > 1 && m.result?.how !== 'bye');
-  const games = real.reduce((n, m) => n + m.games.length, 0);
+  // an open cup sends its latest games only: its last game's number says how many there were
+  const games = open ? Math.max(0, ...cup.matches.map((m) => m.no)) : real.reduce((n, m) => n + m.games.length, 0);
   const span = (cup.endedAt ?? cup.now) - (cup.startedAt ?? cup.createdAt);
   const place = mine.side && cup.sides.includes(mine.side) ? sideStatus(cup, mine.side).place : null;
   const champ = cup.championId;
@@ -158,6 +161,8 @@ function DoneBar({ cup, mine, source }: Pick<HubViewProps, 'cup' | 'mine' | 'sou
   const coins = cup.prizes?.find((p) => p.id === mine.id && (p.state === 'paid' || p.state === 'due'))?.coins ?? 0;
   const brag = won ? (coins ? `I won ${cup.settings.name} 🏆 and ${formatCoins(coins)} coins on ${APP_NAME}!` : `I won ${cup.settings.name} 🏆 on ${APP_NAME}!`) : champ ? `${sideLabel(cup, champ)} won ${cup.settings.name} 🏆 on ${APP_NAME}` : null;
   const again = async () => {
+    // an open cup needs new times: the wizard asks for them
+    if (open) return onCopy();
     setBusy(true);
     try {
       const next = await source.again(cup.id);
@@ -182,9 +187,15 @@ function DoneBar({ cup, mine, source }: Pick<HubViewProps, 'cup' | 'mine' | 'sou
       <div className="cup-donebar-top">
         <b className="cup-donebar-line">{line}</b>
         <ul className="cup-donebar-stats">
-          <li>
-            <b>{real.length}</b> {real.length === 1 ? 'match' : 'matches'}
-          </li>
+          {open ? (
+            <li>
+              <b>{cup.sides.length}</b> players
+            </li>
+          ) : (
+            <li>
+              <b>{real.length}</b> {real.length === 1 ? 'match' : 'matches'}
+            </li>
+          )}
           <li>
             <b>{games}</b> {games === 1 ? 'game' : 'games'}
           </li>
@@ -211,7 +222,7 @@ function DoneBar({ cup, mine, source }: Pick<HubViewProps, 'cup' | 'mine' | 'sou
           )
         )}
         {brag && (
-          <a className={cx('cup-act is-wa', won && 'is-big')} href={whatsappHref(brag, cupLink(cup.code))} target="_blank" rel="noopener noreferrer">
+          <a className={cx('cup-act is-wa', won && 'is-big')} href={whatsappHref(brag, cupLink(inviteOf(cup, cup.now)))} target="_blank" rel="noopener noreferrer">
             <WhatsAppGlyph />
             {won ? 'Tell everyone' : 'Share'}
           </a>
@@ -221,7 +232,7 @@ function DoneBar({ cup, mine, source }: Pick<HubViewProps, 'cup' | 'mine' | 'sou
   );
 }
 
-export function Done(props: HubViewProps) {
+export function Done(props: HubViewProps & { onCopy: () => void }) {
   const { cup, mine, source } = props;
   const [open, setOpen] = useState<string | null>(null);
   const sheet = open ? (cup.matches.find((m) => m.id === open) ?? null) : null;
@@ -230,7 +241,7 @@ export function Done(props: HubViewProps) {
       <div className="cups-pane cup-hub-left">{cup.championId ? <Ceremony cup={cup} mine={mine} /> : <Ended cup={cup} />}</div>
       <div className="cups-pane cup-hub-right">
         <MyPrize cup={cup} meId={mine.id} />
-        <DoneBar cup={cup} mine={mine} source={source} />
+        <DoneBar cup={cup} mine={mine} source={source} onCopy={props.onCopy} />
         <HubTabs cup={cup} mine={mine} source={source} onOpen={setOpen} />
       </div>
       {sheet && <MatchSheet cup={cup} m={sheet} mine={mine} source={source} onClose={() => setOpen(null)} />}

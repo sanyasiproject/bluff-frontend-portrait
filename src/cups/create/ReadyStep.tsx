@@ -1,4 +1,4 @@
-// Step 3, Ready: name, the named cup you play for, "When do you play?", what needs fixing (with a jump to it), the cup as a summary, and the folded More rules
+// Step 3, Ready: name, the named cup you play for, when it starts (or how long it's open), "When do you play?", what needs fixing (with a jump to it), the cup as a summary, and the folded More rules
 import { useState } from 'react';
 import { cx } from '../../lib/cards';
 import { formatCoins } from '../../lib/coins';
@@ -12,6 +12,7 @@ import { settingsArt } from '../trophyArt';
 import { MoreRules, type RuleKey } from './MoreRules';
 import { WHEN } from './presets';
 import { CupSummary } from './Summary';
+import { Findable, OpenTimes, StartTime } from './When';
 
 export type { RuleKey } from './MoreRules';
 
@@ -107,21 +108,25 @@ export function ReadyStep({ s, set, problems, onFix, rule, setRule, edit, onHow 
         </label>
         <PlayingFor s={s} />
       </div>
+      {s.format === 'open' ? <OpenTimes s={s} set={set} /> : <StartTime s={s} set={set} />}
       <PrizeCard s={s} onGrow={(maxSides) => set({ ...s, maxSides })} />
-      <section className="ccr-when" aria-label="When do you play?">
-        <b className="ccr-when-title">When do you play?</b>
-        <div className="ccr-when-row" role="radiogroup" aria-label="When do you play?">
-          {WHEN.map((w) => (
-            <button key={w.min} type="button" role="radio" aria-checked={s.turnUpMin === w.min} className={cx('ccr-when-opt', s.turnUpMin === w.min && 'on')} onClick={() => set({ ...s, turnUpMin: w.min })}>
-              <span className="ccr-when-icon" aria-hidden>
-                {w.icon}
-              </span>
-              <b>{w.name}</b>
-              <small>{w.line}</small>
-            </button>
-          ))}
-        </div>
-      </section>
+      {s.format !== 'open' && (
+        <section className="ccr-when" aria-label="When do you play?">
+          <b className="ccr-when-title">When do you play?</b>
+          <div className="ccr-when-row" role="radiogroup" aria-label="When do you play?">
+            {WHEN.map((w) => (
+              <button key={w.min} type="button" role="radio" aria-checked={s.turnUpMin === w.min} className={cx('ccr-when-opt', s.turnUpMin === w.min && 'on')} onClick={() => set({ ...s, turnUpMin: w.min })}>
+                <span className="ccr-when-icon" aria-hidden>
+                  {w.icon}
+                </span>
+                <b>{w.name}</b>
+                <small>{w.line}</small>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+      <Findable s={s} set={set} />
       <CupSummary s={s} />
       <MoreRules s={s} set={set} open={rule} setOpen={setRule} />
     </div>

@@ -41,7 +41,12 @@ export function MatchList({ cup, mine, source, onOpen }: { cup: CupView; mine: M
         )}
       </section>
     );
-  if (!real.length) return <EmptyArt art="list" title="No matches yet" line="They appear here once the cup starts" />;
+  if (!real.length)
+    return cup.settings.format === 'open' ? (
+      <EmptyArt art="list" title="No games yet" line="Tap Play now to start the first one" />
+    ) : (
+      <EmptyArt art="list" title="No matches yet" line="They appear here once the cup starts" />
+    );
   return (
     <div className="cup-matchlist">
       {group('live', '🔴', 'Live now', live)}

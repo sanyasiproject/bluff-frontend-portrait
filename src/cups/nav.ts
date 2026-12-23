@@ -1,8 +1,18 @@
 // Which cups screen is open (the list, the create wizard or one cup), kept for this tab so a reload or a finished match comes back to it
 import { useSyncExternalStore } from 'react';
-import { CUPS, type CupSettings } from '../types';
+// first: it reads who shared the link before this file tidies the address
+import '../bring/from';
+import { CUP_PRIZE_FIRST, CUPS, GAME_CATALOG, type CupSettings, type GameKind } from '../types';
 
 export type CupPage = 'list' | 'create' | 'cup';
+
+/** what an invite link says about its cup: shown while a sleeping server wakes up */
+export interface CupHint {
+  name: string | null;
+  game: GameKind | null;
+  /** the most 1st place can win */
+  top: number | null;
+}
 
 export interface CupNav {
   /** the cups screens show whenever no room is open */
@@ -14,14 +24,19 @@ export interface CupNav {
   initial: CupSettings | null;
   /** the wizard saves these rules to this lobby cup instead of making a new one */
   editCode: string | null;
-  /** opened from a ?cup= link or a typed code: a guest is asked to log in (and the code waits through Log in / Sign up) */
+  /** opened from a ?cup= link or a typed code: a guest sees the cup first (CupLanding), and it waits through Log in / Sign up */
   fromLink: boolean;
   /** who shared the link (?by=Ravi), for "Ravi invited you" */
   by: string | null;
+  hint: CupHint | null;
+  /** a guest went back Home from it: the cup waits in Home's strip */
+  hold: boolean;
+  /** a guest tapped Join: the cup's page joins by itself once they are logged in */
+  join: boolean;
 }
 
 const KEY = 'bluff.cupNav';
-const CLOSED: CupNav = { open: false, page: 'list', code: null, initial: null, editCode: null, fromLink: false, by: null };
+const CLOSED: CupNav = { open: false, page: 'list', code: null, initial: null, editCode: null, fromLink: false, by: null, hint: null, hold: false, join: false };
 const CODE = new RegExp(`^[A-Z]{${CUPS.codeLength}}$`);
 
 /** a first name from a link: letters, spaces, dots and dashes, at most 20 */
@@ -36,18 +51,33 @@ export function cleanCupCode(raw: string | null | undefined): string | null {
   return CODE.test(code) ? code : null;
 }
 
-/** /?cup=CODE&by=Name from an invite link; dropped from the address so a reload doesn't open it again (the tab keeps it) */
-function takeLink(): { code: string; by: string | null } | null {
+/** a cup's name from a link: letters, numbers and a few signs, at most 32 */
+const cleanCup = (raw: string | null | undefined): string | null =>
+  [...(raw ?? '').replace(/[^\p{L}\p{M}\p{N} &'!-]/gu, ' ').replace(/\s+/g, ' ').trim()].slice(0, CUPS.nameMax).join('').trim() || null;
+
+/** ?n=&g=&p=, or the same as this tab kept it; null when it says nothing usable */
+function cleanHint(name: unknown, game: unknown, top: unknown): CupHint | null {
+  const hint: CupHint = {
+    name: cleanCup(typeof name === 'string' ? name : null),
+    game: GAME_CATALOG.find((g) => g.kind === game)?.kind ?? null,
+    top: CUP_PRIZE_FIRST.find((t) => String(t) === String(top)) ?? null,
+  };
+  return hint.name || hint.game || hint.top ? hint : null;
+}
+
+/** /?cup=CODE&by=Name&n=&g=&p= from an invite link (or /i/cup/CODE, when the app opens there without network); dropped from the
+ * address so a reload doesn't open it again (the tab keeps it) */
+function takeLink(): Pick<CupNav, 'by' | 'hint'> & { code: string } | null {
   try {
     const q = new URLSearchParams(location.search);
-    if (!q.has('cup')) return null;
-    const code = cleanCupCode(q.get('cup'));
-    const by = cleanBy(q.get('by'));
-    q.delete('cup');
-    q.delete('by');
+    const path = /^\/i\/cup\/([a-z]+)\/?$/i.exec(location.pathname)?.[1];
+    if (!q.has('cup') && !path) return null;
+    const code = cleanCupCode(path ?? q.get('cup'));
+    const link = { by: cleanBy(q.get('by')), hint: cleanHint(q.get('n'), q.get('g'), q.get('p')) };
+    for (const key of ['cup', 'by', 'n', 'g', 'p']) q.delete(key);
     const rest = q.toString();
-    history.replaceState(history.state, '', `${location.pathname}${rest ? `?${rest}` : ''}${location.hash}`);
-    return code ? { code, by } : null;
+    history.replaceState(history.state, '', `${path ? '/' : location.pathname}${rest ? `?${rest}` : ''}${location.hash}`);
+    return code ? { code, ...link } : null;
   } catch {
     return null;
   }
@@ -55,7 +85,7 @@ function takeLink(): { code: string; by: string | null } | null {
 
 function load(): CupNav {
   const link = takeLink();
-  if (link) return { ...CLOSED, open: true, page: 'cup', code: link.code, fromLink: true, by: link.by };
+  if (link) return { ...CLOSED, open: true, page: 'cup', fromLink: true, ...link };
   try {
     const raw = sessionStorage.getItem(KEY);
     const saved = raw ? (JSON.parse(raw) as Partial<CupNav>) : null;
@@ -64,7 +94,9 @@ function load(): CupNav {
     const code = cleanCupCode(saved.code);
     if (page === 'cup' && !code) return { ...CLOSED, open: saved.open };
     // a link waiting for a guest's log in (or sign up) keeps waiting after a reload
-    return { ...CLOSED, ...saved, page, code, editCode: cleanCupCode(saved.editCode), fromLink: page === 'cup' && saved.fromLink === true, by: cleanBy(saved.by) };
+    const fromLink = page === 'cup' && saved.fromLink === true;
+    const hint = cleanHint(saved.hint?.name, saved.hint?.game, saved.hint?.top);
+    return { ...CLOSED, ...saved, page, code, editCode: cleanCupCode(saved.editCode), fromLink, by: cleanBy(saved.by), hint, hold: fromLink && saved.hold === true, join: fromLink && saved.join === true };
   } catch {
     return CLOSED;
   }
@@ -98,7 +130,7 @@ export const getCupNav = (): CupNav => nav;
 /** the cups list (🏆 Cups on Home) */
 export const openCups = () => set({ ...CLOSED, open: true });
 
-/** one cup's page (a non-member sees Join there); login: a guest typed or tapped it, so Log in comes first and the code waits */
+/** one cup's page (a non-member sees Join there); login: a guest typed it, so they see the cup first and it waits through Log in */
 export const openCup = (code: string, opts: { login?: boolean; by?: string | null } = {}) => {
   const clean = cleanCupCode(code);
   set(clean ? { ...CLOSED, open: true, page: 'cup', code: clean, fromLink: !!opts.login, by: cleanBy(opts.by) } : { ...CLOSED, open: true });
@@ -110,3 +142,18 @@ export const openCreate = (initial?: CupSettings | null, editCode?: string | nul
 
 /** back to Home */
 export const closeCups = () => set(CLOSED);
+
+/** a guest leaves the link's page for Home: the cup waits in Home's strip */
+export const holdCup = () => set({ ...nav, hold: true, join: false });
+/** ... and comes back to it */
+export const showCup = () => set({ ...nav, hold: false });
+/** a guest tapped Join (or just wants to log in): join: the cup's page joins by itself once they are in */
+export const askJoin = (join: boolean) => {
+  if (nav.join !== join) set({ ...nav, join });
+};
+/** true once, when this cup is to be joined without another tap */
+export function takeJoin(code: string): boolean {
+  if (!nav.join || nav.code !== code) return false;
+  set({ ...nav, join: false });
+  return true;
+}

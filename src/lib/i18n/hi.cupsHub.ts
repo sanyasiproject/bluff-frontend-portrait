@@ -165,7 +165,7 @@ export const D: Dict = {
 };
 
 /** a match's name as the cup page shows it */
-const MATCH = String.raw`(?:Semi-final \d|Quarter-final \d|Final|Third place|Qualifier \d|Eliminator|Round of 16|Round \d+|Group [A-D] · Round \d+|Semi-final|Match \d+)`;
+const MATCH = String.raw`(?:Semi-final \d|Quarter-final \d|Final|Third place|Qualifier \d|Eliminator|Round of 16|Round \d+|Group [A-D] · Round \d+|Semi-final|Match \d+|Game \d+)`;
 const M = (body: string) => new RegExp(`^${body.replace(/MATCH/g, `(${MATCH})`)}$`);
 
 const ORD: Record<string, string> = { '1st': 'पहले', '2nd': 'दूसरे', '3rd': 'तीसरे', '4th': 'चौथे', '5th': 'पाँचवें' };

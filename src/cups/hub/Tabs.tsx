@@ -46,8 +46,9 @@ export function HubTabs({ cup, mine, source, onOpen, tab: asked, onTab, classNam
   };
   const [stage, setStage] = useState<string>(() => tables.find((st) => cup.tables[st.id]?.some((r) => r.side === mine.side))?.id ?? tables[0]?.id ?? '');
   const [race, setRace] = useState(false);
+  const openCup = cup.settings.format === 'open';
   const list: { key: HubTab; label: string; icon: ReactNode }[] = [
-    { key: 'matches', label: 'Matches', icon: '🎮' },
+    { key: 'matches', label: openCup ? 'Games' : 'Matches', icon: '🎮' },
     ...(bracket ? [{ key: 'bracket' as const, label: 'Bracket', icon: <Icon name="cups" size={18} /> }] : []),
     ...(tables.length ? [{ key: 'table' as const, label: 'Table', icon: '📊' }] : []),
     { key: 'players', label: 'Players', icon: '👥' },
@@ -66,7 +67,7 @@ export function HubTabs({ cup, mine, source, onOpen, tab: asked, onTab, classNam
           ))}
         </div>
       </div>
-      {tab === 'table' && (
+      {tab === 'table' && !openCup && (
         <div className="cup-tabs-sub">
           {tables.length > 1 && (
             <div className="cup-stage-chips" role="tablist" aria-label="Groups">
@@ -91,8 +92,8 @@ export function HubTabs({ cup, mine, source, onOpen, tab: asked, onTab, classNam
       <div className={cx('cup-tab-body', `is-${tab}`)} role="tabpanel">
         {tab === 'matches' && <MatchList cup={cup} mine={mine} source={source} onOpen={onOpen} />}
         {tab === 'bracket' && <Bracket cup={cup} meSide={mine.side} onMatch={onOpen} />}
-        {tab === 'table' && stage && (race ? <Race cup={cup} stage={stage} meSide={mine.side} /> : <Standings cup={cup} stage={stage} meSide={mine.side} />)}
-        {tab === 'players' && <Players cup={cup} mine={mine} />}
+        {tab === 'table' && stage && (race && !openCup ? <Race cup={cup} stage={stage} meSide={mine.side} /> : <Standings cup={cup} stage={stage} meSide={mine.side} />)}
+        {tab === 'players' && <Players cup={cup} mine={mine} source={source} />}
       </div>
     </section>
   );

@@ -1,11 +1,19 @@
-// Vercel Function behind /i/<kind>/<CODE>: a tiny page with Open Graph tags for chat previews, then on to /?room=CODE
+// Vercel Function behind /i/<kind>/<CODE>: a tiny page with Open Graph tags for chat previews, then on to /?room=CODE.
+// /i/cup/<CODE> is a cup's page, /i/cup/<CODE>.ics its calendar entry, /i/friend/<username> an invite to the app
 // Everything comes from the URL; it never calls the backend (which may be asleep)
 
 /** game names for preview titles; tools/invite-fn.test.ts checks them against GAME_CATALOG */
 export const OG_GAMES: Record<string, string> = {
-  bluff: 'Bluff', crazy7: 'Crazy 7', rang: 'Rang', ludo: 'Ludo', snakes: 'Saanp Seedhi', rmcs: 'Raja Mantri Chor Sipahi',
-  darts: 'Darts', dots: 'Dots and Boxes', colorwar: 'Colour Wars', fruit: 'Fruit Slice Duel', spikes: 'Spike Attack', chess: 'Chess',
-  carrom: 'Carrom', bomb: 'Bomb Pass', seabattle: 'Sea Battle', gomoku: 'Five in a Row', uttt: 'Ultimate Tic-Tac-Toe', wordhunt: 'Word Grid Hunt',
+  barsaat: 'Barsaat', hadd: 'Hadd', hawa: 'Hawa Ka Rukh', jhoomar: 'Jhoomar', khotasikka: 'Khota Sikka', bandar: 'Bandar Aaya!',
+  mirchi: 'Mirchi Maidan', raatbazaar: 'Raat Bazaar', hissa: 'Hissa', imli: 'Imli Daana', dhoop: 'Dhoop Chhaon',
+  mela: 'Mela Maidan', aaina: 'Aaina Mahal', khazana: 'Khazana Khoj', nim: 'Nim', wythoff: 'Wythoff', fibnim: 'Fibonacci Nim',
+  grundy: 'Grundy Split', staircase: 'Staircase Nim', coinrow: 'Coins in a Row', stonerow: 'Row of Piles', chomp: 'Chomp',
+  domineering: 'Domineering', ludo: 'Ludo', sikka: 'Sikka Line', goti: 'Goti Kood', kanche: 'Kanche Jhatka', bingo: 'Bingo',
+  nava: 'Navakankari', rasta: 'Rasta Rok', ank: 'Ank Nishana', tapu: 'Tapu', snakes: 'Saanp Seedhi',
+  rmcs: 'Raja Mantri Chor Sipahi', spikes: 'Spike Attack', sprint: 'Sadak Sprint', fruit: 'Fruit Slice Duel', darts: 'Darts',
+  colorwar: 'Colour Wars', dots: 'Dots and Boxes', carrom: 'Carrom', seabattle: 'Sea Battle', bomb: 'Bomb Pass',
+  gomoku: 'Five in a Row', uttt: 'Ultimate Tic-Tac-Toe', wordhunt: 'Word Grid Hunt', chess: 'Chess', bluff: 'Bluff',
+  crazy7: 'Crazy 7', rang: 'Rang',
 };
 
 export const APP_TITLE = 'Game Baithak';
@@ -16,6 +24,8 @@ export interface InviteParts {
   code: string | null;
   pin: string | null;
   by: string | null;
+  /** the sharer's username, for the reward for bringing a friend */
+  user: string | null;
 }
 
 /** an inviter's first name: tags and odd characters dropped, one word, at most 20 letters */
@@ -39,6 +49,7 @@ export function parseInvite(rawUrl: string): InviteParts {
     code: /^[A-Z]{4}$/.test(codeRaw) ? codeRaw : null,
     pin: /^[0-9]{4}$/.test(pin) ? pin : null,
     by: cleanName(u.searchParams.get('by')),
+    user: cleanUser(u.searchParams.get('u')),
   };
 }
 
@@ -48,7 +59,9 @@ export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ESC[c]);
 /** the app link the page sends players on to */
 export function targetPath(p: InviteParts): string {
   if (!p.code) return '/';
-  return `/?room=${p.code}${p.pin ? `&pin=${p.pin}` : ''}`;
+  // with a username, the name goes along too ("Ravi invited you")
+  const from = p.user ? `&${new URLSearchParams({ ...(p.by ? { by: p.by } : {}), u: p.user }).toString()}` : '';
+  return `/?room=${p.code}${p.pin ? `&pin=${p.pin}` : ''}${from}`;
 }
 
 /** the preview page: Open Graph tags for chat apps, a meta refresh (no inline script, the CSP forbids it) for people */
@@ -61,7 +74,11 @@ export function inviteHtml(p: InviteParts, origin: string): string {
     : `Free games with friends on ${APP_FULL}. No download needed.`;
   const image = `${origin}/og/${p.kind ?? 'default'}.jpg`;
   const self = `${origin}/i/${p.kind ?? 'bluff'}/${p.code ?? ''}`;
-  const to = targetPath(p);
+  return linkPage({ title, description: desc, image, url: self, go: targetPath(p), opening: APP_TITLE }, game ? `${game} on ${APP_TITLE}` : APP_TITLE);
+}
+
+/** the page itself: tags for chat apps, then on to the app */
+function linkPage({ title, description: desc, image, url: self, go: to, opening }: LinkCard, alt: string): string {
   const meta = (prop: string, content: string) => `<meta property="${prop}" content="${esc(content)}">`;
   return [
     '<!doctype html>',
@@ -77,17 +94,148 @@ export function inviteHtml(p: InviteParts, origin: string): string {
     meta('og:image', image),
     meta('og:image:width', '1200'),
     meta('og:image:height', '630'),
-    meta('og:image:alt', game ? `${game} on ${APP_TITLE}` : APP_TITLE),
+    meta('og:image:alt', alt),
     '<meta name="twitter:card" content="summary_large_image">',
     `<meta http-equiv="refresh" content="0;url=${esc(to)}">`,
     `<link rel="canonical" href="${esc(self)}">`,
     '<meta name="theme-color" content="#12062e">',
     '</head><body style="background:#12062e;color:#fff;font-family:system-ui,sans-serif;text-align:center;padding:40px 16px">',
-    `<p>Opening ${esc(APP_TITLE)}…</p>`,
+    `<p>Opening ${esc(opening)}…</p>`,
     `<p><a style="color:#3ee6ff" href="${esc(to)}">Tap here if nothing happens</a></p>`,
     '</body></html>',
   ].join('\n');
 }
+
+// ---------- cup links, "bring a friend" links and the calendar file (this part is the same in both apps) ----------
+
+/** what a chat app shows for a link, and where people go next */
+export interface LinkCard {
+  title: string;
+  description: string;
+  image: string;
+  url: string;
+  go: string;
+  /** "Opening Diwali Cup…" while the app loads */
+  opening: string;
+}
+
+/** 1st prizes a cup can give, each with its own picture /og/cup-<coins>.jpg (a test keeps them in step with CUP_PRIZE_FIRST) */
+export const CUP_TOPS: readonly number[] = [17_000, 20_000, 24_000, 30_000, 39_000, 50_000, 63_000, 78_000, 95_000, 115_000, 140_000, 170_000, 205_000, 250_000];
+
+const coins = (n: number): string => n.toLocaleString('en-IN');
+
+/** /i/<kind>/<code>, or the rewrite's ?kind=&code= */
+const partsOf = (u: URL): [string, string] => {
+  const [i, kind, code] = u.pathname.split('/').filter(Boolean);
+  return i === 'i' ? [kind ?? '', code ?? ''] : [u.searchParams.get('kind') ?? '', u.searchParams.get('code') ?? ''];
+};
+
+/** a cup's name from the link: letters, numbers and a few signs, at most 32 */
+export const cleanCupName = (raw: string | null | undefined): string | null =>
+  [...(raw ?? '').slice(0, 200).replace(/<[^>]*>?/g, ' ').replace(/[^\p{L}\p{M}\p{N} &'!-]/gu, ' ').replace(/\s+/g, ' ').trim()].slice(0, 32).join('').trim() || null;
+
+/** a username as accounts have them, else null */
+export const cleanUser = (raw: string | null | undefined): string | null => (raw && /^[a-z0-9_]{3,20}$/.test(raw) ? raw : null);
+
+/** a cup's card: who invites, its name, game and the most 1st place can win. All of it comes from the link, so a sleeping server never matters */
+function cupCard(u: URL, code: string, origin: string, gameName: (kind: string) => string | null): LinkCard {
+  const by = cleanName(u.searchParams.get('by'));
+  const user = cleanUser(u.searchParams.get('u'));
+  const name = cleanCupName(u.searchParams.get('n'));
+  const kind = (u.searchParams.get('g') ?? '').toLowerCase();
+  const game = gameName(kind);
+  const top = CUP_TOPS.find((t) => String(t) === u.searchParams.get('p')) ?? null;
+  // the cup's own facts go on to the app and stay in og:url (some apps read the page again from there)
+  const facts = new URLSearchParams();
+  if (name) facts.set('n', name);
+  if (game) facts.set('g', kind);
+  if (top) facts.set('p', String(top));
+  const go = new URLSearchParams({ cup: code });
+  if (by) go.set('by', by);
+  if (user) go.set('u', user);
+  facts.forEach((v, k) => go.set(k, v));
+  const what = name ?? 'a cup';
+  const win = top ? `Win up to ${coins(top)} coins${game ? ` at ${game}` : ''}.` : game ? `A ${game} cup with friends.` : 'A cup with friends.';
+  const query = facts.toString();
+  return {
+    title: `🏆 ${by ? `${by} invited you to ${what}` : `You're invited to ${what}`} · Game Baithak`,
+    description: `${win} Free entry. Tap to join, no download. Code ${code}.`,
+    image: `${origin}/og/${top ? `cup-${top}` : 'cup'}.jpg`,
+    url: `${origin}/i/cup/${code}${query ? `?${query}` : ''}`,
+    go: `/?${go.toString()}`,
+    opening: name ?? 'the cup',
+  };
+}
+
+/** /i/friend/ravi_07?by=Ravi: play with me, and both of us get a reward */
+function friendCard(u: URL, user: string, origin: string): LinkCard {
+  const by = cleanName(u.searchParams.get('by'));
+  return {
+    title: `${by ? `${by} wants to play with you` : 'Come and play with me'} · Game Baithak`,
+    description: 'Ludo, Carrom, Chess, Bluff and many more games with friends. 1,000 coins after your first full game. Free, no download.',
+    image: `${origin}/og/default.jpg`,
+    url: `${origin}/i/friend/${user}`,
+    go: `/?${new URLSearchParams({ u: user, ...(by ? { by } : {}) }).toString()}`,
+    opening: 'Game Baithak',
+  };
+}
+
+/** the card of a cup or friend link; null for a room link */
+export function cardOf(u: URL, origin: string, gameName: (kind: string) => string | null): LinkCard | null {
+  const [kind, code] = partsOf(u);
+  if (kind === 'cup' && /^[a-z]{5}$/i.test(code)) return cupCard(u, code.toUpperCase(), origin, gameName);
+  const user = kind === 'friend' ? cleanUser(code.toLowerCase()) : null;
+  return user ? friendCard(u, user, origin) : null;
+}
+
+const DAY_MS = 86_400_000;
+
+/** /i/cup/CODE.ics?n=&at=&end=: the cup as a calendar entry with a reminder 15 minutes before (null: not such a link, or odd times) */
+export function icsOf(u: URL, origin: string): string | null {
+  const [kind, file] = partsOf(u);
+  const code = kind === 'cup' ? /^([a-z]{5})\.ics$/i.exec(file)?.[1].toUpperCase() : undefined;
+  const at = Number(u.searchParams.get('at'));
+  const end = Number(u.searchParams.get('end'));
+  if (!code || !Number.isSafeInteger(at) || !Number.isSafeInteger(end) || at < DAY_MS || at > 4e12 || end <= at || end - at > 2 * DAY_MS) return null;
+  const stamp = (t: number) => new Date(t).toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const text = (s: string) => s.replace(/[\\;,]/g, (c) => `\\${c}`);
+  const link = `${origin}/i/cup/${code}`;
+  // a calendar line holds 75 bytes; the rest goes on the next one after a space
+  const fold = (line: string) => {
+    const rows = [''];
+    for (const ch of line) {
+      if (new TextEncoder().encode(rows[rows.length - 1] + ch).length > 74) rows.push(' ');
+      rows[rows.length - 1] += ch;
+    }
+    return rows.join('\r\n');
+  };
+  return (
+    [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Game Baithak//Cups//EN',
+      'BEGIN:VEVENT',
+      `UID:cup-${code}-${at}@gamebaithak`,
+      `DTSTAMP:${stamp(at)}`,
+      `DTSTART:${stamp(at)}`,
+      `DTEND:${stamp(end)}`,
+      `SUMMARY:${text(`🏆 ${cleanCupName(u.searchParams.get('n')) ?? 'Cup'} · Game Baithak`)}`,
+      `DESCRIPTION:${text(`Open the cup: ${link}`)}`,
+      `URL:${link}`,
+      'BEGIN:VALARM',
+      'ACTION:DISPLAY',
+      'DESCRIPTION:The cup starts soon',
+      'TRIGGER:-PT15M',
+      'END:VALARM',
+      'END:VEVENT',
+      'END:VCALENDAR',
+    ]
+      .map(fold)
+      .join('\r\n') + '\r\n'
+  );
+}
+
+// ---------- end of the part both apps share ----------
 
 /** the site's own origin; the host header is checked so it can't put odd text into the page */
 export function originOf(headers: Record<string, string | string[] | undefined>): string {
@@ -110,9 +258,20 @@ interface Res {
 }
 
 export default function handler(req: Req, res: Res) {
-  const parts = parseInvite(req.url ?? '/');
+  const url = new URL(req.url ?? '/', 'http://x');
+  const origin = originOf(req.headers);
   res.statusCode = 200;
+  const ics = icsOf(url, origin);
+  if (ics) {
+    // inline: iPhones show the entry with an Add button
+    res.setHeader('Content-Type', 'text/calendar; charset=utf-8');
+    res.setHeader('Content-Disposition', 'inline; filename="game-baithak-cup.ics"');
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    res.end(ics);
+    return;
+  }
+  const card = cardOf(url, origin, (kind) => (Object.hasOwn(OG_GAMES, kind) ? OG_GAMES[kind] : null));
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=3600');
-  res.end(inviteHtml(parts, originOf(req.headers)));
+  res.end(card ? linkPage(card, card.title) : inviteHtml(parseInvite(req.url ?? '/'), origin));
 }

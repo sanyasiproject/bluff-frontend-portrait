@@ -1,12 +1,13 @@
 // How a cup runs, in plain words with its picture: the steps for its format, then the rules worth knowing; also the 3-step intro to cups
-import { useState, type CSSProperties } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
 import { cx } from '../lib/cards';
 import { formatCoins } from '../lib/coins';
-import type { CupSettings } from '../types';
+import { CUP_FINISH_PRIZE, CUPS, type CupSettings } from '../types';
 import { MODE_INFO, joinText, roundsText, styleOf } from './create/presets';
 import { StyleArt } from './create/StyleArt';
 import { StyleFlow } from './create/StyleStep';
 import { CupModal } from './kit';
+import { Coin } from './prize/Coin';
 import { TOP_PRIZE, topOf } from './prize/money';
 import { SampleCup, type SampleTab } from './SampleCup';
 import '../styles/cups-create.css';
@@ -20,7 +21,7 @@ export interface HowItWorksProps {
 }
 
 interface Line {
-  icon: string;
+  icon: ReactNode;
   text: string;
 }
 
@@ -67,6 +68,18 @@ function stepsOf(s: CupSettings): Line[] {
       lift,
     ];
   }
+  if (s.format === 'open')
+    return [
+      { icon: '🌙', text: 'Open all evening. Friends join any time' },
+      { icon: '▶', text: 'Tap Play now and sit with whoever is free' },
+      s.points === 'winner'
+        ? { icon: '⭐', text: 'Only the winner of a game scores: 3 points' }
+        : s.leagueSize === 2
+          ? { icon: '⭐', text: 'Win 3 points · draw 1 · lose 0' }
+          : { icon: '⭐', text: `Points by place: ${pointsLine(s.leagueSize || 5)}` },
+      { icon: '📊', text: `Your best ${CUPS.openBest} games count, so late is fine` },
+      { icon: '🏆', text: 'Most points when it closes lifts the cup' },
+    ];
   const size = s.teams ? 2 : s.leagueSize;
   const play: Line =
     size === 0
@@ -95,7 +108,15 @@ function stepsOf(s: CupSettings): Line[] {
 /** the rules worth knowing besides the steps */
 function goodToKnow(s: CupSettings): Line[] {
   const out: Line[] = [{ icon: '⏱', text: s.turnUpMin > 0 ? `${joinText(s.turnUpMin)} a ready match` : 'No time limit to join a match' }];
-  out.push({ icon: '🪙', text: `Free entry. 1st wins up to ${formatCoins(topOf(s))} coins` });
+  out.push({ icon: <Coin size={15} />, text: `Free entry. 1st wins up to ${formatCoins(topOf(s))} coins` });
+  if (s.format === 'open') {
+    out.push({ icon: '🎁', text: `Play ${CUPS.openMin} games to win coins. Everyone else who does gets ${formatCoins(CUP_FINISH_PRIZE)}` });
+    out.push({ icon: '🤝', text: 'Same points: more wins goes first' });
+    if (s.startAt) out.push({ icon: '⏰', text: `Everyone gets a reminder ${CUPS.remindMin} minutes before the meeting time` });
+    if (s.games.list.length > 1) out.push({ icon: MODE_INFO[s.games.mode].icon, text: `${MODE_INFO[s.games.mode].name}: ${MODE_INFO[s.games.mode].hint.toLowerCase()}` });
+    return out;
+  }
+  out.push({ icon: '🎁', text: `Everyone else who plays to the end gets ${formatCoins(CUP_FINISH_PRIZE)} coins` });
   if (s.teams) out.push({ icon: '👥', text: 'Teams of 2: partners win together' });
   if (s.teams && s.pairs) out.push({ icon: '🪑', text: 'Pair up: each team shares one seat; either partner can play. Real-time games play the usual way.' });
   if (s.games.list.length > 1) out.push({ icon: MODE_INFO[s.games.mode].icon, text: `${MODE_INFO[s.games.mode].name}: ${MODE_INFO[s.games.mode].hint.toLowerCase()}` });
@@ -136,7 +157,7 @@ function HowBody({ settings: s }: { settings: CupSettings }) {
       </ul>
       <div className="csx-opens">
         <button type="button" className="btn ghost small csx-open" onClick={() => setSample(styleOf(s))}>
-          ▶ See an example with 8 players
+          {s.format === 'open' ? '▶ See an example evening' : '▶ See an example with 8 players'}
         </button>
         <button type="button" className="btn ghost small csx-open" onClick={() => setSample('games')}>
           🎮 Points per game
@@ -171,7 +192,7 @@ export function HowItWorks({ settings, onClose, className }: HowItWorksProps) {
 const INTRO: Line[] = [
   { icon: '🏆', text: 'Make a cup. Friends join with a code' },
   { icon: '▶', text: 'Your match glows when it is ready' },
-  { icon: '🪙', text: `More players, bigger prize: up to ${formatCoins(TOP_PRIZE)} coins` },
+  { icon: <Coin size={24} />, text: `More players, bigger prize: up to ${formatCoins(TOP_PRIZE)} coins` },
 ];
 
 /** cups in three picture steps (an empty Cups home) */

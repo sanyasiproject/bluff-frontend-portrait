@@ -1,5 +1,5 @@
-// Draws public/og/<kind>.jpg (and default.jpg), the 1200×630 invite preview images, with headless Chrome: npm run og
-// Run once after a new game or a new scene, then commit the PNGs. CHROME=/path/to/chrome overrides the browser.
+// Draws public/og/<kind>.jpg (default.jpg, cup.jpg and cup-<coins>.jpg too), the 1200×630 invite preview images, with headless Chrome: npm run og [name …]
+// Run once after a new game or a new scene, then commit the pictures. CHROME=/path/to/chrome overrides the browser.
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';

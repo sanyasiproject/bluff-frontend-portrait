@@ -1,7 +1,7 @@
 // The cup's plan and rules at a glance: the format chip, the path as a chip flow (Groups → Semi-finals → Final) and key rules
 import { Fragment } from 'react';
 import { cx } from '../../lib/cards';
-import { gameInfo, type CupSettings } from '../../types';
+import { CUPS, gameInfo, type CupSettings } from '../../types';
 import { CUP_FORMAT_INFO, CUP_PLAYOFF_INFO, CUP_POINTS_INFO, cupShape, cupSideRange } from '../engine';
 import { GameBadge } from '../bits';
 import { plain, turnUpText } from './util';
@@ -68,6 +68,14 @@ export function gamesText(settings: CupSettings): string {
 /** short rule chips: games in a match, best of, third place, points, playoffs, who plays whom, time to join */
 export function ruleChips(s: CupSettings): string[] {
   const out: string[] = [];
+  if (s.format === 'open')
+    return [
+      s.leagueSize === 2 ? '1 v 1 games' : `Up to ${s.leagueSize || 5} in a game`,
+      `Points ${CUP_POINTS_INFO[s.points].name}`,
+      `Best ${CUPS.openBest} games count`,
+      `${CUPS.openMin} games to win coins`,
+      turnUpText(s.turnUpMin),
+    ];
   if (s.teams) out.push('Teams of 2');
   if (s.teams && s.pairs) out.push('Pair up · each team shares one seat');
   if (s.format === 'knockout' && !s.teams && s.koSize > 2) out.push(`Games of ${s.koSize} · top ${s.koAdvance} go on`);

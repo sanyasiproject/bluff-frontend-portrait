@@ -2,7 +2,7 @@
 import { useState, type CSSProperties } from 'react';
 import { cx } from '../../lib/cards';
 import { compactCoins, formatCoins } from '../../lib/coins';
-import { CUP_PRIZE_DAILY, CUP_PRIZE_MIN } from '../../types';
+import { CUP_FINISH_DAILY, CUP_FINISH_PRIZE, CUP_PRIZE_DAILY, CUP_PRIZE_MIN } from '../../types';
 import { Seg, Stepper } from '../bits';
 import { CupModal } from '../kit';
 import { Coins, PrizeMedals } from './bits';
@@ -11,6 +11,7 @@ import { cupPrizes, firstPrize, pileLevel, prizeRange, TOP_PRIZE } from './money
 
 const RULES = [
   'Free entry: coins are only added, never taken',
+  `Everyone else who plays to the end gets ${formatCoins(CUP_FINISH_PRIZE)} coins, up to ${CUP_FINISH_DAILY} times a day`,
   'Players count once they finish a game. No-shows lower the prize',
   'Players who share a place split its prize. Partners split theirs',
   `You can win ${CUP_PRIZE_DAILY} cup prizes a day`,

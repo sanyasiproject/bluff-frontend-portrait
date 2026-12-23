@@ -22,7 +22,8 @@ export function winnersOf(cup: CupView, m: CupMatchView): string[] {
 export function resultNote(cup: CupView, m: CupMatchView): string | null {
   const r = m.result;
   if (!r) return null;
-  if (r.how === 'void') return 'Nobody came';
+  // an open cup drops a game when someone didn't come
+  if (r.how === 'void') return cup.settings.format !== 'open' ? 'Nobody came' : m.absent?.length ? `${sidesText(cup, m.absent)} didn't come` : 'Too short, no points';
   if (r.how === 'toss') return 'The coin decided it';
   const absent = m.absent ?? [];
   if (r.how === 'walkover' || absent.length) return absent.length ? `${sidesText(cup, absent)} didn't come` : 'Won, the others left';
@@ -156,7 +157,7 @@ export function MatchCard({ cup, m, mine, source, onOpen, className }: { cup: Cu
         <MatchStatus cup={cup} m={m} />
         <span className="cup-mc-acts">
           <MatchAction cup={cup} m={m} mine={mine} source={source} />
-          {mine.host && (m.status === 'ready' || m.status === 'live') && <HostTools cup={cup} m={m} mine={mine} source={source} />}
+          {mine.host && cup.settings.format !== 'open' && (m.status === 'ready' || m.status === 'live') && <HostTools cup={cup} m={m} mine={mine} source={source} />}
         </span>
       </span>
     </article>

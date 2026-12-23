@@ -9,7 +9,7 @@ import type { Auth } from '../useAuth';
 import '../styles/admin-cups.css';
 
 const REFRESH_MS = 15_000;
-const FORMAT = { knockout: 'Knockout', league: 'Points table', groups: 'Groups' } as const;
+const FORMAT = { knockout: 'Knockout', league: 'Points table', groups: 'Groups', open: 'Open cup' } as const;
 
 function CupRow({ c, onOpen }: { c: AdminCupRow; onOpen: () => void }) {
   return (

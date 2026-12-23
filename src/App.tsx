@@ -7,6 +7,7 @@ import { GiftPopup } from './components/GiftPopup';
 import { Reactions } from './components/Reactions';
 import { ShopFx } from './components/ShopFx';
 import { LiveVoiceSync } from './components/LiveVoice';
+import { useFriendSpinNews } from './bring/BringStrip';
 import { CupVoiceSync } from './cups/voice/follow';
 import { JoinAsks } from './components/JoinAsks';
 import { Splash } from './components/Splash';
@@ -28,7 +29,7 @@ import { useSendLudoLook } from './games/ludo/looks';
 import { useSendGameLooks } from './lib/gameLooks';
 import { LookUnlocks } from './components/LookUnlocks';
 import { busyAuth, HOME_BUSY } from './components/homeBusy';
-import { LazyAdminPanel, LazyCrazy7Table, LazyCupsScreen, LazyLobby, LazyRangTable, LazyTable, prefetchScreens } from './lazyScreens';
+import { LazyAdminPanel, LazyCrazy7Table, LazyCupLanding, LazyCupsScreen, LazyLobby, LazyRangTable, LazyTable, prefetchScreens } from './lazyScreens';
 import { syncStatusBar } from './lib/statusBar';
 import { RoomVoteContext, VoteBanner } from './components/RemoveVote';
 import { lazyRetry } from './lib/lazyRetry';
@@ -134,7 +135,10 @@ export default function App() {
   // cups live outside rooms: their screens show whenever no room is open (logged-in players only)
   const cups = useLiveCups(auth, actions);
   const cupNav = useCupNav();
+  useFriendSpinNews(auth);
   const cupsOpen = cupNav.open && auth.user !== null;
+  // a cup link opened without an account: the cup itself first, the account after Join
+  const cupLink = cupNav.open && cupNav.fromLink && !cupNav.hold && auth.user === null && !auth.checking;
 
   useEffect(() => {
     const t = setTimeout(() => setIntroShown(true), 900);
@@ -320,6 +324,8 @@ export default function App() {
     screen = <LazyAdminPanel auth={auth} onBack={() => setAdminOpen(false)} onWatch={(code) => actions.adminWatch(code, auth.user?.displayName ?? 'Admin')} />;
   } else if (!view && cupsOpen) {
     screen = <LazyCupsScreen source={cups} />;
+  } else if (!view && cupLink) {
+    screen = <LazyCupLanding source={cups} auth={auth} />;
   } else if (!view) {
     screen = (
       <Home
@@ -332,7 +338,6 @@ export default function App() {
         onOffline={(resume) => setOffline({ resume })}
         pinAsk={pinAsk}
         onCups={openCups}
-        cupsLogin={cupNav.open && cupNav.fromLink}
       />
     );
   } else if (view.phase === 'lobby' && view.cupMatch) {
@@ -357,7 +362,7 @@ export default function App() {
   }
 
   // a new screen or room clears a shown error
-  const screenKey = !view ? (offline ? 'offline' : adminOpen ? 'admin' : cupsOpen ? 'cups' : 'home') : `${view.code}:${view.phase === 'lobby' ? 'lobby' : view.config.game}`;
+  const screenKey = !view ? (offline ? 'offline' : adminOpen ? 'admin' : cupsOpen ? 'cups' : cupLink ? 'cuplink' : 'home') : `${view.code}:${view.phase === 'lobby' ? 'lobby' : view.config.game}`;
   // every screen change (Home ↔ lobby ↔ game) starts at the top: the old screen's scroll must not carry over
   useLayoutEffect(() => {
     window.scrollTo(0, 0);

@@ -1,20 +1,25 @@
-// Cup alerts on any screen: ready matches (one popup for all of them; a pill over a game I'm playing), a friend's invite,
-// the Home strip of cups that need me, and the "Ping me" card
+// Cup alerts on any screen: ready matches (one popup for all of them; a pill over a game I'm playing), a friend's invite, a cup about to
+// start, someone looking for a game in my open cup; after ▶ Play now my table opens by itself.
+// Also the Home strip (cups that need me, else a friend's cup to join) and the "Ping me" card
 import { useEffect, useState } from 'react';
+import { Avatar } from '../components/Avatar';
 import { ConfirmBox } from '../components/ConfirmBox';
 import { cx } from '../lib/cards';
 import { formatCoins } from '../lib/coins';
-import type { CupCard, CupInviteEvent, CupReadyEvent, CupTrophyLook, GameKind } from '../types';
+import type { CupCallEvent, CupCard, CupInviteEvent, CupReadyEvent, CupSoonEvent, CupTrophyLook, GameKind } from '../types';
 import { Countdown, GameBadge } from './bits';
+import { friendCupText, openText, startText } from './cardText';
 import { CupModal, cupsSource, cupToast, useCupMe, useCupPing, useRoomBits, useServerNow } from './kit';
-import { peekMyCups, primeCup, readyAlerts, useCupAlerts, useCupPlay, useMyCups, type CupAlert, type CupReadyAlert } from './live';
-import { openCup, openCups, useCupNav } from './nav';
+import { freshAlert, isInLine, joinCup, peekMyCups, primeCup, queueCup, readyAlerts, takeLine, useCupAlerts, useCupPlay, useMyCups, type CupAlert, type CupReadyAlert } from './live';
+import { openCup, openCups, showCup, useCupNav } from './nav';
 import { PrizeBanner, PrizeChip } from './prize/bits';
 import { cardPrize } from './prize/money';
 import type { CupsSource } from './source';
 import { Trophy } from './Trophy';
 import { linkArt } from './trophyArt';
+import { timeText } from './when';
 import '../styles/cups.css';
+import '../styles/cups-open.css';
 
 /** one ready match in the popup's list (several at once) */
 function ReadyRow({ ready, source }: { ready: CupReadyEvent; source: CupsSource }) {
@@ -110,6 +115,77 @@ function InvitePopup({ invite, source, onClose }: { invite: CupInviteEvent; sour
   );
 }
 
+/** a cup of mine starts soon, or its people are about to meet: the time, a countdown and its page; at an open cup's meeting time ▶ Play now */
+function SoonPopup({ soon, source, onClose }: { soon: CupSoonEvent; source: CupsSource; onClose: () => void }) {
+  const now = useServerNow(1000);
+  const [busy, setBusy] = useState(false);
+  const here = now >= soon.at;
+  const play = soon.open && here;
+  const go = async () => {
+    setBusy(true);
+    if (play) await queueCup(source, soon.cupId, true);
+    setBusy(false);
+    openCup(soon.code);
+    onClose();
+  };
+  return (
+    <CupModal onClose={onClose}>
+      <div className="cup-alert is-soon">
+        <span className="cup-alert-rays" aria-hidden />
+        <span className="cop-alert-icon" aria-hidden>
+          ⏰
+        </span>
+        <h3 className="cup-alert-title">{here ? (soon.open ? "It's time to meet!" : "It's time!") : soon.open ? `Everyone meets at ${timeText(soon.at)}` : `Starts at ${timeText(soon.at)}`}</h3>
+        <p className="cup-alert-cup" data-no-translate>
+          {soon.name}
+        </p>
+        {!here && (
+          <div className="cup-alert-row">
+            <Countdown to={soon.at} label="to go" />
+          </div>
+        )}
+        <button className="btn primary block shine cup-alert-go" disabled={busy} onClick={() => void go()}>
+          {play ? '▶ Play now' : '🏆 Open the cup'}
+        </button>
+        <button className="btn ghost block" onClick={onClose}>
+          {play ? 'Later' : 'OK'}
+        </button>
+      </div>
+    </CupModal>
+  );
+}
+
+/** someone in my open cup is waiting for a game: ▶ Play now sits us together */
+function CallPopup({ call, source, onClose }: { call: CupCallEvent; source: CupsSource; onClose: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const go = async () => {
+    setBusy(true);
+    await queueCup(source, call.cupId, true);
+    openCup(call.code);
+    onClose();
+  };
+  return (
+    <CupModal onClose={onClose}>
+      <div className="cup-alert is-call">
+        <span className="cup-alert-rays" aria-hidden />
+        <span className="cop-alert-icon" aria-hidden>
+          👋
+        </span>
+        <h3 className="cup-alert-title">{`${call.fromName} wants a game!`}</h3>
+        <p className="cup-alert-cup" data-no-translate>
+          {call.name}
+        </p>
+        <button className="btn primary block shine cup-alert-go" disabled={busy} onClick={() => void go()}>
+          ▶ Play now
+        </button>
+        <button className="btn ghost block" onClick={onClose}>
+          Not now
+        </button>
+      </div>
+    </CupModal>
+  );
+}
+
 /** over a game I'm playing: "🏆 Final ready · 4:12"; tap → leave this game (a loss) and go to the match */
 function BusyPill({ alerts, source }: { alerts: CupReadyAlert[]; source: CupsSource }) {
   // my list only for players with a running cup (as last read): no extra request per game for everyone else
@@ -175,12 +251,34 @@ export function CupAlerts({ source, hidden, busy }: { source: CupsSource; hidden
   // that cup's own page already says it
   const onPage = (code: string) => !room?.view && nav.open && nav.page === 'cup' && nav.code === code;
   const ready = readyAlerts(alerts, now).filter((a) => a.ready.cupId !== cupId || a.ready.match.id !== matchId);
+  // I tapped ▶ Play now in an open cup and this is my game: its table opens by itself (once I look at this phone again)
+  const { play } = useCupPlay(source);
+  const seat = !room?.view && !busy && !hidden ? (ready.find((a) => !a.later && isInLine(a.ready.cupId)) ?? null) : null;
+  const [seating, setSeating] = useState<number | null>(null);
+  useEffect(() => {
+    if (!seat) return;
+    const go = () => {
+      if (document.hidden || !takeLine(seat.ready.cupId)) return;
+      setSeating(seat.key);
+      void play(seat.ready.cupId, seat.ready.match.id, seat.ready.match.game).then(() => setSeating(null));
+    };
+    go();
+    document.addEventListener('visibilitychange', go);
+    return () => document.removeEventListener('visibilitychange', go);
+  }, [seat?.key]);
   if (hidden) return null;
   if (busy) return <BusyPill alerts={ready} source={source} />;
-  const popup = ready.filter((a) => !a.later && !onPage(a.ready.code));
+  const popup = ready.filter((a) => !a.later && !onPage(a.ready.code) && a !== seat && a.key !== seating);
   if (popup.length > 0) return <ReadyPopup alerts={popup} source={source} onLater={() => later(popup.map((a) => a.key))} />;
   const invite = alerts.filter((a): a is Extract<CupAlert, { kind: 'invite' }> => a.kind === 'invite' && !onPage(a.invite.code)).pop();
-  return invite ? <InvitePopup key={invite.key} invite={invite.invite} source={source} onClose={() => dismiss(invite.key)} /> : null;
+  if (invite) return <InvitePopup key={invite.key} invite={invite.invite} source={source} onClose={() => dismiss(invite.key)} />;
+  const news = room?.view ? null : freshAlert(alerts, now);
+  if (!news || onPage(news.kind === 'soon' ? news.soon.code : news.call.code)) return null;
+  return news.kind === 'soon' ? (
+    <SoonPopup key={news.key} soon={news.soon} source={source} onClose={() => dismiss(news.key)} />
+  ) : (
+    <CallPopup key={news.key} call={news.call} source={source} onClose={() => dismiss(news.key)} />
+  );
 }
 
 // ---------- Home: the strip of cups that need me ----------
@@ -201,8 +299,8 @@ interface StripItem {
   game: GameKind | null;
 }
 
-/** ready matches (alerts first, then my list) by deadline, then lobbies filling up */
-function stripItems(cards: CupCard[], alerts: CupReadyAlert[]): StripItem[] {
+/** ready matches (alerts first, then my list) by deadline, then open cups I'm in and lobbies filling up */
+function stripItems(cards: CupCard[], alerts: CupReadyAlert[], now: number): StripItem[] {
   const items: StripItem[] = alerts.map(({ key, ready }) => ({
     key: `a${key}`,
     cupId: ready.cupId,
@@ -220,13 +318,14 @@ function stripItems(cards: CupCard[], alerts: CupReadyAlert[]): StripItem[] {
     if (items.some((x) => x.cupId === c.id)) continue;
     const base = { key: c.id, cupId: c.id, code: c.code, name: c.name, trophy: c.trophy, matchId: null, game: null, prize: cardPrize(c) };
     if (c.mine === 'ready') items.push({ ...base, ready: true, line: `${c.next?.label ?? 'Your match'} ready`, deadline: c.next?.deadline ?? null });
-    else if (c.status === 'lobby' && c.mine === 'lobby') items.push({ ...base, ready: false, line: `Lobby ${c.sides}/${c.maxSides}`, deadline: null });
+    else if (c.format === 'open' && c.status === 'running' && c.mine && c.mine !== 'out') items.push({ ...base, ready: false, line: openText(c, now), deadline: null });
+    else if (c.status === 'lobby' && c.mine === 'lobby') items.push({ ...base, ready: false, line: startText(c, now) ?? `Lobby ${c.sides}/${c.maxSides}`, deadline: null });
   }
   return items.sort((a, b) => Number(b.ready) - Number(a.ready) || (a.deadline ?? Infinity) - (b.deadline ?? Infinity));
 }
 
-/** a guest from a cup link: the cup, who invited them, Log in (the code waits through log in or sign up) */
-function GuestStrip({ source, onLogin, className }: { source: CupsSource; onLogin?: () => void; className?: string }) {
+/** a guest who went Home from a cup link: the cup, who invited them, and the way back to it (CupLanding) */
+function GuestStrip({ source, className }: { source: CupsSource; className?: string }) {
   const nav = useCupNav();
   const code = nav.open && nav.fromLink ? nav.code : null;
   const [card, setCard] = useState<CupCard | null>(null);
@@ -241,21 +340,59 @@ function GuestStrip({ source, onLogin, className }: { source: CupsSource; onLogi
   if (!code) return null;
   return (
     <div className={cx('cup-strip', className)} role="region" aria-label="Cup invite">
-      <button type="button" className="cup-strip-item is-invite" onClick={onLogin}>
+      <button type="button" className="cup-strip-item is-invite" onClick={showCup}>
         <Trophy {...linkArt(card ?? {})} size={30} glow />
         <span className="cup-strip-text">
-          <b data-no-translate>{card?.name ?? code}</b>
+          <b data-no-translate>{card?.name ?? nav.hint?.name ?? code}</b>
           <small>{nav.by ? `${nav.by} invited you` : "You're invited"}</small>
         </span>
-        <span className="cup-strip-login">Log in to join</span>
+        <span className="cup-strip-login">Join</span>
       </button>
     </div>
   );
 }
 
-/** Home: "🏆 Diwali Cup · Final ready ⏱ 4:12 ▶" (or "Lobby 5/8 ›"), the most urgent first and +N for the rest */
-export function CupHomeStrip({ onLogin, onBanner, className }: {
-  onLogin?: () => void;
+/** a friend's cup I can join, with its Join button; +N: their others, in Cups */
+function FriendStrip({ cards, source, className }: { cards: CupCard[]; source: CupsSource; className?: string }) {
+  const now = useServerNow(15_000);
+  const [busy, setBusy] = useState(false);
+  const card = cards[0];
+  const who = card.friend?.name ?? card.hostName;
+  const prize = cardPrize(card);
+  const join = async () => {
+    setBusy(true);
+    await joinCup(source, card.code);
+    setBusy(false);
+    openCup(card.code);
+  };
+  return (
+    <div className={cx('cup-strip', className)} role="region" aria-label="A friend's cup">
+      <div className="cup-strip-item is-friend">
+        <button type="button" className="cop-strip-main" onClick={() => openCup(card.code)}>
+          <Avatar name={who} avatar={card.friend?.avatar ?? null} size="sm" />
+          <span className="cup-strip-text">
+            <b data-no-translate>{card.name}</b>
+            <small>
+              <span>{`${who} is in`}</span> · <span>{friendCupText(card, now)}</span>
+            </small>
+          </span>
+          {!!prize && <PrizeChip>{formatCoins(prize)}</PrizeChip>}
+        </button>
+        <button type="button" className="cup-strip-login" disabled={busy} onClick={() => void join()}>
+          {busy ? '…' : 'Join'}
+        </button>
+      </div>
+      {cards.length > 1 && (
+        <button type="button" className="cup-strip-more" aria-label={`${cards.length - 1} more cups`} onClick={openCups}>
+          {`+${cards.length - 1}`}
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** Home: "🏆 Diwali Cup · Final ready ⏱ 4:12 ▶" (or "Lobby 5/8 ›"), the most urgent first and +N for the rest; none of mine: a friend's cup */
+export function CupHomeStrip({ onBanner, className }: {
   /** the prize banner while no cup needs me: opens Cups, or Log in for guests (missing: no banner) */
   onBanner?: () => void;
   className?: string;
@@ -267,9 +404,12 @@ export function CupHomeStrip({ onLogin, onBanner, className }: {
   const { play, isOpening, opening } = useCupPlay(source);
   const now = useServerNow(5000);
   const nav = useCupNav();
-  if (!me) return nav.open && nav.fromLink && nav.code ? <GuestStrip source={source} onLogin={onLogin} className={className} /> : onBanner ? <PrizeBanner guest onOpen={onBanner} className={className} /> : null;
-  const items = stripItems(data?.cups ?? [], readyAlerts(alerts, now));
+  if (!me) return nav.open && nav.fromLink && nav.code ? <GuestStrip source={source} className={className} /> : onBanner ? <PrizeBanner guest onOpen={onBanner} className={className} /> : null;
+  const items = stripItems(data?.cups ?? [], readyAlerts(alerts, now), now);
+  const friends = data?.friends ?? [];
+  const more = items.length - 1 + friends.length;
   const top = items[0];
+  if (!top && friends.length > 0) return <FriendStrip cards={friends} source={source} className={className} />;
   if (!top) return onBanner ? <PrizeBanner onOpen={onBanner} className={className} /> : null;
   const go = () => (top.matchId ? void play(top.cupId, top.matchId, top.game) : openCup(top.code));
   return (
@@ -286,9 +426,9 @@ export function CupHomeStrip({ onLogin, onBanner, className }: {
           {top.ready ? '▶' : '›'}
         </span>
       </button>
-      {items.length > 1 && (
-        <button type="button" className="cup-strip-more" aria-label={`${items.length - 1} more cups`} onClick={openCups}>
-          {`+${items.length - 1}`}
+      {more > 0 && (
+        <button type="button" className="cup-strip-more" aria-label={`${more} more cups`} onClick={openCups}>
+          {`+${more}`}
         </button>
       )}
     </div>

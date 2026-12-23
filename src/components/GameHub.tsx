@@ -7,7 +7,7 @@ import { cx } from '../lib/cards';
 import { FEATURE_ROTATE_MS, useFeatureRotation, useFeatureSwipe } from '../lib/featureRotation';
 import { loadLastPlayed } from '../lib/gamePick';
 import { gameListed, isNewGame, listedGames } from '../lib/appSettings';
-import { homeOrder } from '../lib/favGames';
+import { bannerOrder, homeOrder } from '../lib/favGames';
 import { GAME_CATEGORIES, gameInfo, type GameCategory, type GameKind, type PublicSettings, type PublicUser } from '../types';
 import type { Auth } from '../useAuth';
 import { FavGameButton } from './FavGameButton';
@@ -15,17 +15,15 @@ import { FavGameButton } from './FavGameButton';
 /** "2–4 players" / "2–5 players" */
 export const playersText = (min: number, max: number) => (min === max ? `${min} players` : `${min}–${max} players`);
 
-/** the banner's game: the first new one, else the last played on this phone, else the first (listed games only) */
-export function featuredKind(s: PublicSettings | null = null): GameKind {
-  const games = listedGames(s);
-  const pool = games.length ? games : listedGames(null);
-  return pool.find((g) => isNewGame(g, s))?.kind ?? loadLastPlayed().find((k) => pool.some((g) => g.kind === k)) ?? pool[0].kind;
-}
+/** the banner's games in turn (only games on Home): my favourites and the most played, with a NEW one after each */
+const bannerGames = (s: PublicSettings | null, user: PublicUser | null): GameKind[] => bannerOrder(listedGames(s), s, (g) => isNewGame(g, s), user);
+
+/** the banner's first game */
+export const featuredKind = (s: PublicSettings | null, user: PublicUser | null): GameKind => bannerGames(s, user)[0] ?? listedGames(null)[0].kind;
 
 /** Home: one big card for the featured game with a gold Play button; it starts on the usual pick and moves through every game on Home every few seconds */
 export function FeaturedGame({ kind: start, settings = null, user = null, onPlay }: { kind: GameKind; settings?: PublicSettings | null; user?: PublicUser | null; onPlay: (kind: GameKind) => void }) {
-  // the same order as the game list: my favourites, then NEW, then most played
-  const list = useMemo(() => homeOrder(listedGames(settings), settings, (g) => isNewGame(g, settings), user).map((x) => x.kind), [settings, user]);
+  const list = useMemo(() => bannerGames(settings, user), [settings, user]);
   // a finger or the mouse on the card keeps this game
   const [held, setHeld] = useState(false);
   const { kind, step } = useFeatureRotation(start, list, held);
@@ -33,6 +31,8 @@ export function FeaturedGame({ kind: start, settings = null, user = null, onPlay
   const play = () => !swipe.swiped() && onPlay(kind);
   const g = gameInfo(kind);
   const isNew = isNewGame(g, settings);
+  // its place among everyone's most played games (-1: not played yet)
+  const rank = settings?.popular?.indexOf(kind) ?? -1;
   return (
     <section
       className={cx('nt-feature', held && 'is-held')}
@@ -66,7 +66,7 @@ export function FeaturedGame({ kind: start, settings = null, user = null, onPlay
       )}
       {list.length > 1 && <span key={`t-${kind}`} className="nt-feature-timer" aria-hidden />}
       <div key={`txt-${kind}`} className="nt-feature-body nt-feature-swap">
-        <p className="nt-feature-kicker">{isNew ? 'New game' : kind === start ? 'Jump back in' : 'Try this'}</p>
+        <p className="nt-feature-kicker">{isNew ? 'New game' : user?.favGames?.includes(kind) ? 'Your favourite' : rank === 0 ? 'Most played' : rank > 0 && rank < 10 ? 'Popular' : 'Try this'}</p>
         <h2 className="nt-title nt-feature-name">{g.name}</h2>
         <p className="nt-feature-tag">{g.tagline}</p>
         <div className="nt-feature-row">
@@ -86,15 +86,17 @@ export function FeaturedGame({ kind: start, settings = null, user = null, onPlay
 
 /** Home: every game as a tile; tapping one picks it for the next room */
 export function GameHub({ picked, settings = null, auth, onPick }: { picked: GameKind | null; settings?: PublicSettings | null; auth?: Auth; onPick: (kind: GameKind) => void }) {
-  const [cat, setCat] = useState<GameCategory | 'all'>('all');
+  const [picks, setCat] = useState<GameCategory | 'all' | 'new'>('all');
   // read once per visit to Home; hidden or switched-off games left out
   const lastPlayed = useMemo(loadLastPlayed, []);
   const recent = lastPlayed.filter((k) => gameListed(k, settings));
-  // my favourite games first (most played by me first), then NEW games, then most played by everyone (the server's last 30 days)
+  // my favourite games first (most played by me first), then most played by everyone (the server's last 30 days); NEW games have a chip
   const user = auth?.user ?? null;
   const favs = new Set(user?.favGames ?? []);
-  const listed = homeOrder(listedGames(settings), settings, (g) => isNewGame(g, settings), user);
-  const games = listed.filter((g) => cat === 'all' || g.category === cat);
+  const listed = homeOrder(listedGames(settings), settings, user);
+  const fresh = listed.filter((g) => isNewGame(g, settings));
+  const cat = picks === 'new' && fresh.length === 0 ? 'all' : picks;
+  const games = cat === 'new' ? fresh : listed.filter((g) => cat === 'all' || g.category === cat);
 
   return (
     <section className="game-hub" aria-label="Games">
@@ -104,7 +106,7 @@ export function GameHub({ picked, settings = null, auth, onPick }: { picked: Gam
       </div>
 
       <div className="hub-chips" role="tablist" aria-label="Game type">
-        {[{ id: 'all' as const, name: 'All', emoji: '✨' }, ...GAME_CATEGORIES].map((c) => (
+        {[{ id: 'all' as const, name: 'All', emoji: '✨' }, ...(fresh.length > 0 ? [{ id: 'new' as const, name: 'New', emoji: '🆕' }] : []), ...GAME_CATEGORIES].map((c) => (
           <button key={c.id} type="button" role="tab" aria-selected={cat === c.id} className={cx('nt-chip hub-chip', cat === c.id && 'on')} onClick={() => setCat(c.id)}>
             {c.emoji} {c.name}
           </button>

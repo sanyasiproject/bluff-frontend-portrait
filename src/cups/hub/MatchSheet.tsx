@@ -130,7 +130,7 @@ export function MatchSheet({ cup, m, mine, source, onClose }: { cup: CupView; m:
         )}
         <div className="cup-ms-acts">
           <MatchAction cup={cup} m={m} mine={mine} source={source} className="block" />
-          {mine.host && (m.status === 'ready' || m.status === 'live') && <HostTools cup={cup} m={m} mine={mine} source={source} label="⚙️ Host tools" className="cup-tools-wide" />}
+          {mine.host && cup.settings.format !== 'open' && (m.status === 'ready' || m.status === 'live') && <HostTools cup={cup} m={m} mine={mine} source={source} label="⚙️ Host tools" className="cup-tools-wide" />}
         </div>
       </div>
     </CupModal>

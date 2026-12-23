@@ -576,6 +576,13 @@ function CoinSummary({ view, nameOf, startLevel }: { view: RoomView; nameOf: (id
           </div>
         ))}
       {rows.some((r) => r.bonus > 0) && <p className="muted small">🎯 Daily games reward</p>}
+      {/* my first full game after a friend's link */}
+      {mine?.welcome && (
+        <div className="coin-row">
+          <span className="grow">{`🎁 Gift for coming through ${mine.welcome.from}'s link`}</span>
+          <span className="coin-change up">{`+${formatCoins(mine.welcome.coins)}`}</span>
+        </div>
+      )}
       {mine && <MissionLines result={mine} />}
       {mine && <RankedLine result={mine} />}
       {mine && totalXp(mine) > 0 && <XpLine result={mine} startLevel={startLevel} />}

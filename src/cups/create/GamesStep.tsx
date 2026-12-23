@@ -52,6 +52,8 @@ export function GamesStep({ s, set, games }: GamesStepProps) {
   };
   const setMode = (mode: MultiMode) => setPlan(mode === 'phase' ? { mode, list: plan.list, byPhase: stageGames(plan.list, phases, s.teams, plan) } : { mode, list: plan.list });
   const many = plan.list.length > 1;
+  const open = s.format === 'open';
+  const modes = open ? MODES.filter((m) => m !== 'phase') : MODES;
   return (
     <div className="ccw-step-body ccg">
       <header className="ccw-head">
@@ -63,7 +65,7 @@ export function GamesStep({ s, set, games }: GamesStepProps) {
           label="How the games are used"
           value={plan.mode as MultiMode}
           onChange={setMode}
-          options={MODES.map((m) => ({ value: m, label: MODE_INFO[m].name, icon: MODE_INFO[m].icon, hint: MODE_INFO[m].hint }))}
+          options={modes.map((m) => ({ value: m, label: MODE_INFO[m].name, icon: MODE_INFO[m].icon, hint: open && m === 'rotate' ? 'One after the other' : MODE_INFO[m].hint }))}
           className="ccg-modes"
         />
       )}
@@ -104,7 +106,7 @@ export function GamesStep({ s, set, games }: GamesStepProps) {
           })}
         </ul>
       )}
-      <GamePicker list={plan.list} onChange={setList} games={games} sizes={sizes} teams={s.teams} pairs={s.teams && !!s.pairs} numbered={plan.mode === 'rotate'} />
+      <GamePicker list={plan.list} onChange={setList} games={games} sizes={sizes} teams={s.teams} pairs={s.teams && !!s.pairs} anySize={open} numbered={plan.mode === 'rotate'} />
     </div>
   );
 }

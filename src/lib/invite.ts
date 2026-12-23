@@ -1,4 +1,6 @@
-// Invite links look like https://…/i/ludo/ABCD?by=Priya (a preview page for chat apps, api/i.ts); old /?room=ABCD links still work
+import { loadCachedUser } from './userCache';
+
+// Invite links look like https://…/i/ludo/ABCD?by=Priya&u=priya_07 (a preview page for chat apps, api/i.ts); old /?room=ABCD links still work
 
 /** room code from the current page's invite link, if any */
 export function inviteCode(): string | null {
@@ -35,6 +37,9 @@ export function inviteLink(code: string, pin?: string | null, from: InviteFrom =
   const q = new URLSearchParams();
   const by = inviteBy(from.by);
   if (from.kind && by) q.set('by', by);
+  // my username: a new friend who signs up through it brings us both a reward (src/bring)
+  const me = loadCachedUser()?.username;
+  if (from.kind && me) q.set('u', me);
   if (pin) q.set('pin', pin);
   const query = q.toString();
   if (from.kind) return `${location.origin}/i/${from.kind}/${code}${query ? `?${query}` : ''}`;

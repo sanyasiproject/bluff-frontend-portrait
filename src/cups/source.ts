@@ -1,7 +1,7 @@
 // Where the cups screens get their data: the live server (socket + HTTP) or the previews' fake, behind one shape
 import { api } from '../lib/api';
 import { request, socket } from '../lib/socket';
-import type { CupCard, CupInviteEvent, CupMineEvent, CupReadyEvent, CupSettings, CupView, FriendView, FriendsResponse, MyCupsResponse } from '../types';
+import type { CupCallEvent, CupCard, CupInviteEvent, CupMineEvent, CupReadyEvent, CupSettings, CupSoonEvent, CupView, FriendView, FriendsResponse, MyCupsResponse } from '../types';
 
 /** who I am in the cups screens (logged in only) */
 export interface CupSourceMe {
@@ -39,6 +39,8 @@ export interface CupsSource {
   invite(id: string, userId: string): Promise<void>;
   /** cup:nudge: the match's missing players get their ready popup and push again (once a minute per match) */
   nudge(id: string, match: string): Promise<void>;
+  /** cup:queue: open cups, ▶ Play now (on) or stop waiting (off) */
+  queue(id: string, on: boolean): Promise<CupView>;
   /** my friends for the invite list, online first */
   friends(): Promise<FriendView[]>;
   /** cup:ready: a match of mine is ready (live only) */
@@ -47,6 +49,12 @@ export interface CupsSource {
   onInvited?(cb: (e: CupInviteEvent) => void): () => void;
   /** cup:mine: my ready matches and lobby cups changed (live only) */
   onMine?(cb: (e: CupMineEvent) => void): () => void;
+  /** cup:soon: a cup of mine starts soon, or it's time to meet (live only) */
+  onSoon?(cb: (e: CupSoonEvent) => void): () => void;
+  /** cup:call: someone in my open cup wants a game and nobody was free (live only) */
+  onCall?(cb: (e: CupCallEvent) => void): () => void;
+  /** cup:friends: a friend made a cup I can join (live only) */
+  onFriends?(cb: () => void): () => void;
   /** the connection came back: followed cups are read again (live only) */
   onReconnect?(cb: () => void): () => void;
 }
@@ -109,10 +117,14 @@ export function liveSource(link: CupsLink): CupsSource {
     again: (id) => cupOf('cup:again', { id }),
     invite: (id, userId) => send('cup:invite', { id, userId }),
     nudge: (id, match) => send('cup:nudge', { id, match }),
+    queue: (id, on) => cupOf('cup:queue', { id, on }),
     friends: async () => friendsOnlineFirst((await api<FriendsResponse>('/friends', { token: token() })).friends),
     onReady: (cb) => listen('cup:ready', cb),
     onInvited: (cb) => listen('cup:invited', cb),
     onMine: (cb) => listen('cup:mine', cb),
+    onSoon: (cb) => listen('cup:soon', cb),
+    onCall: (cb) => listen('cup:call', cb),
+    onFriends: (cb) => listen('cup:friends', () => cb()),
     onReconnect: (cb) => listen('connect', cb),
   };
 }

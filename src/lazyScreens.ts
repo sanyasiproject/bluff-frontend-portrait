@@ -12,6 +12,7 @@ const load = {
   profile: () => import('./components/ProfilePage'),
   tutorial: () => import('./components/tutorial/TutorialPage'),
   cups: () => import('./cups/CupsScreen'),
+  cupLanding: () => import('./cups/CupLanding'),
 };
 
 export const LazyLobby = lazy(() => retryOnce(load.lobby).then((m) => ({ default: m.Lobby })));
@@ -21,6 +22,7 @@ export const LazyRangTable = lazy(() => retryOnce(load.rang).then((m) => ({ defa
 export const LazyAdminPanel = lazy(() => retryOnce(load.admin).then((m) => ({ default: m.AdminPanel })));
 export const LazyProfilePage = lazy(() => retryOnce(load.profile).then((m) => ({ default: m.ProfilePage })));
 export const LazyCupsScreen = lazy(() => retryOnce(load.cups).then((m) => ({ default: m.CupsScreen })));
+export const LazyCupLanding = lazy(() => retryOnce(load.cupLanding).then((m) => ({ default: m.CupLanding })));
 export const LazyTutorialPage = lazy(() => retryOnce(load.tutorial).then((m) => ({ default: m.TutorialPage })));
 
 let warmed = false;

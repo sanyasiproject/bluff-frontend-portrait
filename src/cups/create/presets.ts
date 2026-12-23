@@ -1,10 +1,12 @@
-// The create wizard's four styles, the rules each one sets, and every rule's value in a few words
+// The create wizard's styles, the rules each one sets, and every rule's value in a few words
 import { CUPS, type CupGamePick, type CupPlayoff, type CupSettings, type GameInfo, type GameKind } from '../../types';
 import { cupGameSizes, cupPhases, cupSideRange, defaultCupSettings } from '../engine';
+import { serverNow } from '../kit';
+import { defaultClose, defaultMeet } from '../when';
 
-/** the four picture cards of step 1 */
-export type CupStyle = 'ko' | 'tables' | 'league' | 'groups';
-export const STYLES: CupStyle[] = ['ko', 'tables', 'league', 'groups'];
+/** the picture cards of step 1 */
+export type CupStyle = 'open' | 'ko' | 'tables' | 'league' | 'groups';
+export const STYLES: CupStyle[] = ['open', 'ko', 'tables', 'league', 'groups'];
 
 /** rounds 0: Auto (everyone meets about once) */
 export const AUTO_ROUNDS = 0;
@@ -34,6 +36,7 @@ const PLAYOFF_FLOW: Record<CupPlayoff, string[]> = {
 export function styleOf(s: CupSettings): CupStyle {
   if (s.format === 'league') return 'league';
   if (s.format === 'groups') return 'groups';
+  if (s.format === 'open') return 'open';
   return !s.teams && s.koSize > 2 ? 'tables' : 'ko';
 }
 
@@ -43,6 +46,7 @@ export function styleFlow(s: CupSettings): string[] {
   if (style === 'ko') return [s.teams ? 'Knockout' : '1v1 Knockout'];
   if (style === 'tables') return [`Tables of ${s.koSize}`, ...(s.koDuelFinals ? ['Semis'] : []), 'Final'];
   if (style === 'groups') return ['Groups', 'Knockout'];
+  if (style === 'open') return ['Open all evening', `Best ${CUPS.openBest} games`];
   return ['Points table', ...PLAYOFF_FLOW[s.playoff]];
 }
 
@@ -52,6 +56,7 @@ export function styleLine(s: CupSettings): string {
   if (style === 'ko') return "Win and go on. Lose and you're out";
   if (style === 'tables') return s.koAdvance === 1 ? 'The winner of each table goes on' : 'Top 2 of each table go on';
   if (style === 'groups') return 'Small tables first, then a knockout';
+  if (style === 'open') return 'Friends join any time and play whoever is free';
   const playoff = s.playoff;
   return {
     final: 'Everyone plays. Top 2 meet in the final',
@@ -67,17 +72,37 @@ export function styleLine(s: CupSettings): string {
 /** maxSides kept inside what these rules allow (one game of everyone: no more than every picked game seats) */
 function fitSides(s: CupSettings): CupSettings {
   const r = { ...cupSideRange(s) };
-  if (!s.teams && s.leagueSize === 0 && s.format !== 'knockout' && s.games.list.length > 0) {
+  if (!s.teams && s.leagueSize === 0 && s.format !== 'knockout' && s.format !== 'open' && s.games.list.length > 0) {
     const seats = Math.min(...s.games.list.map((g) => Math.max(0, ...cupGameSizes(g))));
     if (seats >= 2) r.max = Math.min(r.max, s.format === 'groups' ? s.groupCount * seats : seats);
   }
   return r.min > r.max ? s : { ...s, maxSides: Math.min(r.max, Math.max(r.min, s.maxSides)) };
 }
 
-/** the rules a style card sets (name, trophy, games and time to join stay as they are) */
+/** an open cup's times from now: closes at 11 at night, and everyone meets at 9 */
+function openTimes(now = serverNow()): Pick<CupSettings, 'startAt' | 'closeAt'> {
+  const closeAt = defaultClose(now);
+  return { closeAt, startAt: defaultMeet(now, closeAt) };
+}
+
+/** a copied cup's times are over: an open cup gets new ones, a start time that has passed goes */
+export function freshTimes(s: CupSettings, now = serverNow()): CupSettings {
+  if (s.format === 'open') return { ...s, ...openTimes(now) };
+  return s.startAt && s.startAt <= now ? { ...s, startAt: undefined } : s;
+}
+
+/** minutes to join a ready game: short while everyone is around (open cups) */
+const OPEN_JOIN = 3;
+
+/** the rules a style card sets (name, trophy, games, start time and time to join stay as they are) */
 export function applyStyle(s: CupSettings, style: CupStyle, playoff?: CupPlayoff): CupSettings {
+  const wasOpen = s.format === 'open';
   const base: CupSettings = {
     ...s,
+    // an open cup's times are its own
+    startAt: wasOpen ? undefined : s.startAt,
+    closeAt: undefined,
+    turnUpMin: wasOpen ? 5 : s.turnUpMin,
     koSize: 2,
     koAdvance: 1,
     koDuelFinals: false,
@@ -92,6 +117,11 @@ export function applyStyle(s: CupSettings, style: CupStyle, playoff?: CupPlayoff
     groupAdvance: 2,
     draw: 'random',
   };
+  if (style === 'open') {
+    // no stages, so no game per stage
+    const games: CupSettings['games'] = s.games.mode === 'phase' ? { mode: 'rotate', list: s.games.list } : s.games;
+    return { ...base, ...openTimes(), format: 'open', playoff: 'none', leagueSize: 4, maxSides: CUPS.maxSolo, turnUpMin: OPEN_JOIN, games };
+  }
   if (style === 'tables') return fitSides({ ...base, format: 'knockout', koSize: 4, koAdvance: 2, koDuelFinals: true, maxSides: 16 });
   if (style === 'league') {
     const po = playoff ?? (s.format === 'league' ? s.playoff : 'final');
@@ -108,22 +138,22 @@ export const withPlayoff = (s: CupSettings, playoff: CupPlayoff): CupSettings =>
 /** any rule change, with the player cap moved into what the new rules allow */
 export const withRules = (s: CupSettings, change: Partial<CupSettings>): CupSettings => fitSides({ ...s, ...change });
 
-/** solo or teams of 2: teams play team v team, so tables of 3 or 4 become a knockout and a final table a semi-final */
+/** solo or teams of 2: teams play team v team, so tables of 3 or 4 (and open cups) become a knockout and a final table a semi-final */
 export function withTeams(s: CupSettings, teams: boolean): CupSettings {
   if (teams === s.teams) return s;
   const sides = teams ? Math.round(s.maxSides / 2) : s.maxSides * 2;
   let next: CupSettings = { ...s, teams, maxSides: sides };
   // Pair up is for team cups only
   if (!teams && next.pairs) next = { ...next, pairs: false };
-  if (teams && styleOf(s) === 'tables') next = applyStyle(next, 'ko');
+  if (teams && (styleOf(s) === 'tables' || styleOf(s) === 'open')) next = applyStyle(next, 'ko');
   if (teams && (next.playoff === 'table3' || next.playoff === 'table4')) next = { ...next, playoff: next.playoff === 'table3' ? 'ladder3' : 'semis4' };
   return fitSides(next);
 }
 
-/** the wizard's first rules: a copy, or a 1v1 knockout of the first game on the list */
-export function startSettings(initial: CupSettings | undefined, hostName: string, games: GameInfo[]): CupSettings {
-  if (initial) return structuredClone(initial);
-  const first = games.find((g) => g.kind === 'ludo') ?? games[0];
+/** the wizard's first rules: a copy with fresh times (edit: the lobby cup just as it is), or a 1v1 knockout of the most played game that fits one */
+export function startSettings(initial: CupSettings | undefined, hostName: string, games: GameInfo[], edit = false): CupSettings {
+  if (initial) return edit ? structuredClone(initial) : freshTimes(structuredClone(initial));
+  const first = games.find((g) => cupGameSizes({ game: g.kind }).includes(2)) ?? games[0];
   return applyStyle(defaultCupSettings(hostName, first?.kind), 'ko');
 }
 
@@ -145,17 +175,19 @@ export const MODE_INFO = {
 /** match sizes this cup plays (solo), smallest first; teams always play team v team */
 export function cupSizes(s: CupSettings): number[] {
   if (s.teams) return [2];
+  // open cups: every size up to the biggest game
+  if (s.format === 'open') return [2, 3, 4, 5].filter((k) => k <= (s.leagueSize || 5));
   return [...new Set(cupPhases(s, s.maxSides).flatMap((p) => p.sizes))].sort((a, b) => a - b);
 }
 
 /** "1v1", "tables of 4" */
 export const sizeWords = (k: number): string => (k === 2 ? '1v1' : `games of ${k}`);
 
-/** how a game fits this cup's match sizes: all, some (with what's missing) or none (with why) */
-export function gameFit(pick: CupGamePick, sizes: number[]): { fit: 'all' | 'some' | 'none'; why: string } {
+/** how a game fits this cup's match sizes: all, some (with what's missing) or none (with why); any: one size is enough (open cups make games of whoever is free) */
+export function gameFit(pick: CupGamePick, sizes: number[], any = false): { fit: 'all' | 'some' | 'none'; why: string } {
   const can = cupGameSizes(pick);
   const ok = sizes.filter((k) => can.includes(k));
-  if (ok.length === sizes.length) return { fit: 'all', why: '' };
+  if (ok.length === sizes.length || (any && ok.length > 0)) return { fit: 'all', why: '' };
   if (ok.length > 0) return { fit: 'some', why: `Not for ${sizes.filter((k) => !can.includes(k)).map(sizeWords).join(' or ')}` };
   if (can.length && can[0] > sizes[sizes.length - 1]) return { fit: 'none', why: `Needs ${can[0]} players` };
   return { fit: 'none', why: can.length === 1 ? `For ${can[0]} players only` : `For ${can[0]}–${can[can.length - 1]} players` };
@@ -168,6 +200,7 @@ export const sidesText = (s: CupSettings, n = s.maxSides): string => (s.teams ? 
 export function perGameText(s: CupSettings): string {
   if (s.teams) return 'Team v team';
   if (s.format === 'knockout') return s.koSize === 2 ? '1v1' : `Tables of ${s.koSize}`;
+  if (s.format === 'open') return s.leagueSize === 2 ? '1v1' : `Up to ${s.leagueSize || 5} in a game`;
   return s.leagueSize === 0 ? 'Everyone together' : s.leagueSize === 2 ? '1v1' : `Games of ${s.leagueSize}`;
 }
 

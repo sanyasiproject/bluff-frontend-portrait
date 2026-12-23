@@ -27,6 +27,8 @@ const REASONS: Record<CoinReason, { label: string; color: string }> = {
   admin: { label: 'Admin', color: '#b9b0e0' },
   admin_gift: { label: 'Admin gifts', color: '#f4c95d' },
   cup_prize: { label: 'Cup prizes', color: '#ff9f43' },
+  cup_finish: { label: 'Cup finish prizes', color: '#ffcc80' },
+  invite: { label: 'Bringing friends', color: '#5ce1a5' },
 };
 const KEYS = Object.keys(REASONS) as CoinReason[];
 const parts = (used: Partial<Record<CoinReason, number>>) => KEYS.filter((k) => (used[k] ?? 0) > 0).map((k) => ({ key: k, color: REASONS[k].color }));

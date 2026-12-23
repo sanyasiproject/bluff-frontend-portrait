@@ -923,6 +923,21 @@
   }
 }
 
+/* a small phone sideways: the sum and "All prizes" fit side by side */
+@media (orientation: landscape) and (max-width: 700px) {
+  .cpz-pot .cpz-pot-pile {
+    width: 42px;
+  }
+
+  .cpz-pot-top {
+    gap: 7px;
+  }
+
+  .cpz-pot .cpz-big b {
+    font-size: 21px;
+  }
+}
+
 @media (max-width: 380px) {
   .cpz-medals {
     gap: 4px;

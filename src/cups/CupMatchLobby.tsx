@@ -238,7 +238,7 @@ export function CupMatchLobby({ view, actions, source }: { view: RoomView; actio
       {ask && (
         <ConfirmBox
           title="Back to the cup?"
-          body={link.deadline ? 'Come back before the timer ends, or you lose this match' : 'Come back any time with ▶ Play'}
+          body={!link.deadline ? 'Come back any time with ▶ Play' : cup?.settings.format === 'open' ? 'Come back before the timer ends, or this game is dropped' : 'Come back before the timer ends, or you lose this match'}
           action="Go back"
           cancel="Stay"
           danger={false}

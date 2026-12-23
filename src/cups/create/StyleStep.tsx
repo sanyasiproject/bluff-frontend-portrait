@@ -1,4 +1,4 @@
-// Step 1, Style: solo or teams of 2 (teams: their matches the usual way or Pair up), then four picture cards that set every rule (a points table also picks what comes after it)
+// Step 1, Style: solo or teams of 2 (teams: their matches the usual way or Pair up), then picture cards that set every rule (a points table also picks what comes after it)
 import { Fragment, useEffect, useRef, type CSSProperties } from 'react';
 import { reducedMotion } from '../../lib/motion';
 import { cx } from '../../lib/cards';
@@ -84,8 +84,8 @@ export function StyleStep({ s, set, onHow }: StyleStepProps) {
       <div className="ccs-cards" role="radiogroup" aria-label="Style">
         {STYLES.map((style, i) => {
           const on = style === current;
-          // tables of 4 are for solo cups: shown as they'd be, greyed
-          const off = s.teams && style === 'tables';
+          // tables of 4 and open cups are for solo cups: shown as they'd be, greyed
+          const off = s.teams && (style === 'tables' || style === 'open');
           const preview = on ? s : applyStyle(off ? { ...s, teams: false } : s, style);
           const r = cupSideRange(preview);
           return (
@@ -105,6 +105,7 @@ export function StyleStep({ s, set, onHow }: StyleStepProps) {
               <span className="ccs-text">
                 <b className="ccs-name">
                   <StyleFlow s={preview} />
+                  {style === 'open' && !on && <em className="ccs-new">NEW</em>}
                 </b>
                 <small className="ccs-line">{styleLine(preview)}</small>
                 <small className="ccs-good">{off ? 'Solo cups only' : `Good for ${r.min}–${r.max} ${noun}`}</small>

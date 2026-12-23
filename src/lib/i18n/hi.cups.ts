@@ -109,12 +109,11 @@ export const D: Dict = {
   'Level! Captains play Board 3': 'बराबरी! कप्तान बोर्ड 3 खेलेंगे',
   '▶ Play the decider': '▶ फ़ैसले का गेम खेलें',
   // Play panel
-  'Open cup': 'कप खोलें',
   'Room or cup code': 'रूम या कप कोड',
 };
 
 /** a match's name as the cup writes it */
-const LABEL = '(?:Final|Semi-final \\d+|Quarter-final \\d+|Round of 16|Round \\d+|Matchday \\d+|Group [A-D] · (?:Day|Round) \\d+|Day \\d+|Third place|Qualifier \\d|Eliminator|Match \\d+)';
+const LABEL = '(?:Final|Semi-final \\d+|Quarter-final \\d+|Round of 16|Round \\d+|Matchday \\d+|Group [A-D] · (?:Day|Round) \\d+|Day \\d+|Third place|Qualifier \\d|Eliminator|Match \\d+|Game \\d+)';
 
 /** a match's name, part by part ("Group A · Day 2") */
 const trLabel = (label: string, tr: (s: string) => string) => label.split(' · ').map(tr).join(' · ');

@@ -1,4 +1,5 @@
-// Mini diagrams of how a cup runs: a knockout bracket into a trophy, a league table with its top going on, groups feeding a bracket, and each playoff
+// Mini diagrams of how a cup runs: a knockout bracket into a trophy, a league table with its top going on, groups feeding a bracket,
+// an open evening whose tables fill up as people come, and each playoff
 import type { ReactNode } from 'react';
 import { cx } from '../lib/cards';
 import type { CupFormat, CupPlayoff } from '../types';
@@ -116,6 +117,51 @@ function Groups() {
   );
 }
 
+/** a round table with its people around it; hour: when, on the line below */
+function OpenTable({ x, y, r, people, first }: { x: number; y: number; r: number; people: number; first: number }) {
+  return (
+    <g>
+      <ellipse cx={x} cy={y} rx={r} ry={r * 0.72} fill="rgba(139,92,255,0.75)" stroke="rgba(255,255,255,0.55)" strokeWidth="1" />
+      <path d={`M${x - 3.4} ${y}l3.4-2.6 3.4 2.6-3.4 2.6z`} fill={GOLD} />
+      {Array.from({ length: people }, (_, i) => {
+        const a = -Math.PI / 2 + (i * 2 * Math.PI) / people + (people === 2 ? Math.PI / 2 : 0);
+        return <circle key={i} cx={x + Math.cos(a) * (r + 4.5)} cy={y + Math.sin(a) * (r * 0.72 + 4.5)} r="3.7" fill={DOT_COLORS[(first + i) % DOT_COLORS.length]} stroke="rgba(20,10,60,0.6)" strokeWidth="0.7" />;
+      })}
+    </g>
+  );
+}
+
+/** an open evening: the moon, small tables that grow as friends come, the hours below, and the cup at closing time */
+function Open() {
+  return (
+    <>
+      <circle cx="17" cy="16" r="13" fill="rgba(255,233,168,0.16)" />
+      <circle cx="17" cy="16" r="8" fill="#ffe9a8" />
+      <circle cx="14.5" cy="14" r="1.7" fill="#eccf7f" />
+      <circle cx="19.5" cy="18.5" r="2.1" fill="#eccf7f" />
+      <circle cx="19" cy="12.5" r="1" fill="#eccf7f" />
+      {[[40, 9], [66, 15], [92, 7], [118, 13], [52, 22]].map(([x, y]) => (
+        <circle key={x} cx={x} cy={y} r="0.9" fill="#fff" opacity="0.7" />
+      ))}
+      <OpenTable x={22} y={54} r={7} people={2} first={0} />
+      <OpenTable x={62} y={52} r={9} people={3} first={2} />
+      <OpenTable x={106} y={49} r={11} people={5} first={3} />
+      <Ln d="M8 82H122" />
+      <Ln d="M8 82H122" gold />
+      {[['7 PM', 22], ['8', 62], ['9 PM', 106]].map(([t, x]) => (
+        <g key={String(x)}>
+          <circle cx={x} cy="82" r="2.6" fill={GOLD} />
+          <text x={x} y="95" textAnchor="middle" fontSize="7.5" fontWeight="800" fontFamily={FONT} fill="#fff">
+            {t}
+          </text>
+        </g>
+      ))}
+      <Ln d="M122 82C136 82 144 78 145 70" gold />
+      <Cup x={146} y={38} />
+    </>
+  );
+}
+
 /** the playoffs after a league table, drawn from the right edge of the table at x0 */
 function PlayoffFlow({ playoff, x0 = 0 }: { playoff: CupPlayoff; x0?: number }): ReactNode {
   const X = (x: number) => x0 + x;
@@ -211,7 +257,7 @@ function League({ playoff }: { playoff: CupPlayoff }) {
 export function FormatArt({ format, playoff, className }: { format: CupFormat; playoff?: CupPlayoff; className?: string }) {
   return (
     <svg className={cx('cup-format-art', `is-${format}`, className)} viewBox="0 0 160 100" aria-hidden focusable="false">
-      {format === 'knockout' ? <Knockout /> : format === 'groups' ? <Groups /> : <League playoff={playoff ?? 'final'} />}
+      {format === 'knockout' ? <Knockout /> : format === 'groups' ? <Groups /> : format === 'open' ? <Open /> : <League playoff={playoff ?? 'final'} />}
     </svg>
   );
 }
