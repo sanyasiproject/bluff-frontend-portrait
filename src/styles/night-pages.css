@@ -241,10 +241,6 @@
 html:root[data-ui='lobby'] .lobby-actions {
   background: linear-gradient(rgba(18, 11, 46, 0), rgba(18, 11, 46, 0.9) 30%);
 }
-:root[data-ui='lobby'] .mode-banner.casual {
-  border-radius: 999px;
-  background: rgba(18, 11, 46, 0.55);
-}
 
 /* lobby game picker: small art tiles */
 .game-art-seg {

@@ -57,7 +57,6 @@ export const D: Dict = {
   'The game is starting. Try again in a moment': 'गेम शुरू हो रहा है। थोड़ी देर में फिर कोशिश करें',
   'Finish your staked game first': 'पहले अपना दाँव वाला गेम पूरा करें',
   'Put down at least 1 card': 'कम से कम 1 पत्ता रखें',
-  'Ranked tables are for people only. Remove the bots first': 'रैंक्ड टेबल सिर्फ़ इंसानों के लिए हैं। पहले बॉट हटाएँ',
   'Room code is 4 letters': 'कमरा कोड 4 अक्षर का होता है',
   'Server is busy, try again later': 'सर्वर व्यस्त है, बाद में कोशिश करें',
   'Settings can only change in the lobby': 'सेटिंग्स सिर्फ़ लॉबी में बदल सकती हैं',

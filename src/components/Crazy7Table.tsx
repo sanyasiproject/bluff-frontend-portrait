@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { stopWords } from '../lib/fairPlay';
+import { leaveRank } from '../rank/stop';
 import { useTimeouts } from '../lib/useTimeouts';
 import { cx, isRed, SUIT_NAME, SUIT_SYMBOL } from '../lib/cards';
 import { compactCoins, formatCoins } from '../lib/coins';
@@ -423,7 +424,7 @@ export function Crazy7Table({ view, actions, bubbles, auth }: { view: RoomView; 
   return (
     <main className="table c7-table">
       <header className="topbar">
-        <span className="code-chip">{view.code}</span>
+        <span className={cx('code-chip', view.ranked && 'ranked-code')}>{view.code}</span>
         <span className="c7-chip">
           7️⃣<span> Crazy 7</span>
         </span>
@@ -691,6 +692,7 @@ export function Crazy7Table({ view, actions, bubbles, auth }: { view: RoomView; 
               It counts as a loss
               {view.config.stake > 0 ? ` and you still pay your 🪙 ${formatCoins(view.config.stake)} stake` : ''}.
             </p>
+            {leaveRank(view) && <p className="muted">🏅 {leaveRank(view)}</p>}
             <div className="confirm-actions">
               <button className="btn ghost" onClick={() => setConfirmLeave(false)}>
                 Stay

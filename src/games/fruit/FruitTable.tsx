@@ -242,7 +242,7 @@ function FruitInner({ view, actions, bubbles, auth, fr }: PluggedTableProps & { 
   return (
     <main className={cx('table ar-table fr-table')} onPointerDown={wake}>
       <header className="topbar">
-        <span className="code-chip">{view.code}</span>
+        <span className={cx('code-chip', view.ranked && 'ranked-code')}>{view.code}</span>
         <span className="ar-timer fr-round" aria-label={`Item ${fr.round} of ${fr.rounds}`}>
           🍉 {Math.max(1, fr.round)}/{fr.rounds}
         </span>

@@ -10,7 +10,7 @@ import { MiniBoard } from './MiniBoard';
 import '../../styles/chess-board.css';
 import '../../styles/chess-lobby.css';
 
-// The lobby's chess settings: variant (with a diagram), time grouped by speed, rated, and the host's colour
+// The lobby's chess settings: variant (with a diagram), time grouped by speed, whether the chess rating moves, and the host's colour
 
 type Val = string | number | boolean;
 const opt = (config: Pick<GameConfig, 'opts'>, id: string, def: string): string => {
@@ -18,10 +18,10 @@ const opt = (config: Pick<GameConfig, 'opts'>, id: string, def: string): string 
   return typeof v === 'string' ? v : def;
 };
 
-/** why a game can't be rated right now, or null when it can */
+/** why this game can't move the chess rating, or null when it does (the server's own rule: two logged-in people on a clock) */
 export function ratedBlock(time: string, players: Pick<PublicPlayer, 'bot' | 'registered'>[]): string | null {
-  if (time === 'none') return 'Rated games need a clock';
-  if (players.some((p) => p.bot)) return 'No bots in rated games';
+  if (time === 'none') return 'Stays the same without a clock';
+  if (players.some((p) => p.bot)) return 'Stays the same against a bot';
   if (players.some((p) => !p.registered)) return 'Both players need an account';
   return null;
 }
@@ -30,7 +30,6 @@ export function ChessOptions({ config, players, onPick }: { config: Pick<GameCon
   const [picking, setPicking] = useState(false);
   const variant = opt(config, 'variant', 'standard') as ChessVariant;
   const time = opt(config, 'time', '5+0');
-  const rated = opt(config, 'rated', 'no') === 'yes';
   const color = opt(config, 'color', 'random');
   const level = typeof config.opts?.level === 'number' ? config.opts.level : 3;
   const v = CHESS_VARIANTS.find((x) => x.id === variant) ?? CHESS_VARIANTS[0];
@@ -71,16 +70,8 @@ export function ChessOptions({ config, players, onPick }: { config: Pick<GameCon
 
       <div className="setting-row stacked">
         <div className="grow">
-          <b>📈 Rated</b>
-          <span>{block ?? (rated ? 'Ratings move after the game' : 'Casual: ratings stay as they are')}</span>
-        </div>
-        <div className="mini-seg" role="group" aria-label="Rated">
-          <button className={cx(!rated && 'on')} aria-pressed={!rated} onClick={() => rated && onPick('rated', 'no')}>
-            Casual
-          </button>
-          <button className={cx(rated && !block && 'on')} aria-pressed={rated && !block} disabled={!!block} onClick={() => !rated && onPick('rated', 'yes')}>
-            Rated
-          </button>
+          <b>📈 Chess rating</b>
+          <span>{block ?? 'Wins and losses change your rating'}</span>
         </div>
       </div>
 

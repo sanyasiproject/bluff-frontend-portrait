@@ -307,7 +307,7 @@ function LudoInner({ view, actions, bubbles, auth, ld }: PluggedTableProps & { l
   return (
     <main className={cx('table ld-table', `board-${board}`)}>
       <header className="topbar">
-        <span className="code-chip">{view.code}</span>
+        <span className={cx('code-chip', view.ranked && 'ranked-code')}>{view.code}</span>
         <span className="c7-chip ld-game-chip">
           🎲<span> Ludo · {MODE_NAME[ld.mode]}</span>
         </span>

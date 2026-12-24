@@ -68,8 +68,6 @@ export const P: Pattern[] = [
   [/^(.+) is playing$/, '$1 खेल रहे हैं'],
   [/^(.+) left the game$/, '$1 ने गेम छोड़ा'],
   [/^(.+) left$/, '$1 चले गए'],
-  [/^🏅 (.+) made this a ranked game$/, '🏅 $1 ने इसे रैंक्ड गेम बनाया'],
-  [/^🎮 (.+) made this a casual game$/, '🎮 $1 ने इसे कैज़ुअल गेम बनाया'],
   [/^(.+) stopped the game\. No coins moved$/, '$1 ने गेम रोका। सिक्के नहीं कटे'],
   [/^(.+) moved (.+) to (watching|playing)$/, (m) => `${m[1]} ने ${m[2]} को ${m[3] === 'watching' ? 'दर्शक' : 'खिलाड़ी'} बनाया`],
   [/^(.+) added (.+) 🤖$/, '$1 ने $2 🤖 को जोड़ा'],

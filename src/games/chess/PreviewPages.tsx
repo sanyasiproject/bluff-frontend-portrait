@@ -25,7 +25,7 @@ export function ChessPreviewPage({ mode, auth, finish }: { mode: string; auth: A
 }
 
 function LobbyPreview() {
-  const [opts, setOpts] = useState<Record<string, string | number | boolean>>({ variant: 'standard', time: '5+0', rated: 'no', color: 'random' });
+  const [opts, setOpts] = useState<Record<string, string | number | boolean>>({ variant: 'standard', time: '5+0', color: 'random' });
   const bot = new URLSearchParams(location.search).has('bot');
   const players = [{ id: 'me', bot: false, registered: true }, { id: 'b', bot, registered: true }] as PublicPlayer[];
   return (

@@ -10,8 +10,6 @@ export const D: Dict = {
 
 // broad lines: listed last
 export const P: Pattern[] = [
-  [/^Ranked tables are for (\d+) to (\d+) players$/, 'रैंक्ड टेबल $1 से $2 खिलाड़ियों के लिए हैं'],
-  [/^Ranked tables are for up to (\d+) players$/, 'रैंक्ड टेबल ज़्यादा से ज़्यादा $1 खिलाड़ियों के लिए हैं'],
   [/^all (\d+) seats taken$/, 'सारी $1 सीटें भरी हैं'],
   [/^Bots must be 0 to (\d+)$/, 'बॉट 0 से $1 तक हो सकते हैं'],
   [/^(\d+)–(\d+) players$/, '$1–$2 खिलाड़ी'],

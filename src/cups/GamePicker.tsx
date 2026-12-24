@@ -30,7 +30,7 @@ export interface GamePickerProps {
 }
 
 /** options that don't apply in a cup: the host's colour, bot level, rated (cups are never rated) */
-const HIDDEN = new Set(['color', 'level', 'rated']);
+const HIDDEN = new Set(['color', 'level']);
 
 const infoOf = (k: GameKind): GameInfo | undefined => GAME_CATALOG.find((g) => g.kind === k);
 

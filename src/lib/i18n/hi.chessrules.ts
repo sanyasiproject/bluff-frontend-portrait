@@ -7,7 +7,7 @@ export const D: Dict = {
   '♟️ Tap a piece, then a square, or drag it. Dots show where it can go, rings show captures.': '♟️ मोहरे पर टैप करें, फिर खाने पर, या उसे खींचें। बिंदु बताते हैं कहाँ जा सकता है, घेरे बताते हैं किसे काट सकता है।',
   "⏱️ The clock adds its increment after each move (3 + 2: 3 minutes, plus 2 seconds a move). Run out and you lose, unless the other side cannot mate: then it's a draw.":
     '⏱️ हर चाल के बाद घड़ी में बढ़त जुड़ती है (3 + 2: 3 मिनट, हर चाल पर 2 सेकंड)। समय ख़त्म तो हार, जब तक सामने वाला मात न दे सके: तब ड्रॉ।',
-  '🤝 Offer a draw, resign, or abort before both sides have moved. Takebacks only in casual games.': '🤝 ड्रॉ माँगें, हार मानें, या दोनों की पहली चाल से पहले गेम रद्द करें। चाल वापसी सिर्फ़ दोस्ताना गेम में।',
+  "🤝 Offer a draw, resign, or abort before both sides have moved. Takebacks only in games that don't move the chess rating.": '🤝 ड्रॉ माँगें, हार मानें, या दोनों की पहली चाल से पहले गेम रद्द करें। चाल वापसी सिर्फ़ उस गेम में जिससे शतरंज रेटिंग नहीं बदलती।',
   '📈 Rated games (both logged in, a clock, no bots) move your rating, separately for each speed and variant. Everyone starts at 800; a "?" means the rating is still settling.':
     '📈 रेटेड गेम (दोनों लॉग-इन, घड़ी के साथ, बॉट नहीं) आपकी रेटिंग बदलते हैं, हर स्पीड और वेरिएंट की अलग। सब 800 से शुरू करते हैं; "?" मतलब रेटिंग अभी पक्की नहीं।',
   '🔍 After the game, tap Analyse: the engine marks each move and shows a better one.': '🔍 गेम के बाद विश्लेषण दबाएँ: इंजन हर चाल को परखता है और बेहतर चाल दिखाता है।',

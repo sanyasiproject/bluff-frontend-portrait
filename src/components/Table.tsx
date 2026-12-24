@@ -1,4 +1,5 @@
 import { stopWords } from '../lib/fairPlay';
+import { leaveRank } from '../rank/stop';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { claimText, cx, placeLabel, rankPlural, SUIT_SYMBOL } from '../lib/cards';
 import { compactCoins, formatCoins } from '../lib/coins';
@@ -445,11 +446,11 @@ export function Table({ view, actions, bubbles, auth }: { view: RoomView; action
   else if (playing) status = `${name(view.turnId)}'s turn`;
 
   return (
-    <main className={cx('table', crowded && 'crowded', view.config.ranked && 'ranked-table')}>
+    <main className={cx('table', crowded && 'crowded', view.ranked && 'ranked-table')}>
       <header className="topbar">
-        {/* a ranked table says so for the whole game: the room code turns gold (no extra width on a full top bar) */}
-        <span className={cx('code-chip', view.config.ranked && 'ranked-code')} aria-label={view.config.ranked ? `Ranked game, room ${view.code}` : undefined}>
-          {view.config.ranked && '🏅 '}
+        {/* a game that moves rank says so all the way: the room code turns gold (no extra width on a full top bar) */}
+        <span className={cx('code-chip', view.ranked && 'ranked-code')} aria-label={view.ranked ? `Ranked game, room ${view.code}` : undefined}>
+          {view.ranked && '🏅 '}
           {view.code}
         </span>
         {partnerId && (
@@ -492,7 +493,6 @@ export function Table({ view, actions, bubbles, auth }: { view: RoomView; action
             team={teamOf(p.id)}
             partner={p.id === partnerId}
             extra={cx(oneCard.includes(p.id) && 'spot')}
-            ranked={view.config.ranked}
             turnEndsAt={p.id === view.turnId ? turnEndsAt : null}
             turnSec={view.config.turnSec}
             seatRef={(el) => {
@@ -848,6 +848,7 @@ export function Table({ view, actions, bubbles, auth }: { view: RoomView; action
               {view.config.stake > 0 ? ` and you still pay your 🪙 ${formatCoins(view.config.stake)} stake` : ''}
               {view.teams ? '. Your team loses the game' : ''}.
             </p>
+            {leaveRank(view) && <p className="muted">🏅 {leaveRank(view)}</p>}
             <div className="confirm-actions">
               <button className="btn ghost" onClick={() => setConfirmLeave(false)}>
                 Stay

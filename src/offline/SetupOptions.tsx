@@ -3,11 +3,11 @@ import { cx } from '../lib/cards';
 import { gameInfo, type GameOptionSpec } from '../types';
 import type { OfflineSetup } from './setupTypes';
 
-// The game's own settings from its catalog entry, as in the lobby (chess: no rated, the bot level is per seat)
+// The game's own settings from its catalog entry, as in the lobby (chess: the bot level is per seat)
 
 type Val = string | number | boolean;
 /** options that mean nothing on one phone */
-const SKIP: Record<string, string[]> = { chess: ['rated', 'level'] };
+const SKIP: Record<string, string[]> = { chess: ['level'] };
 
 const valueOf = (setup: OfflineSetup, o: GameOptionSpec): Val => {
   const v = setup.opts[o.id];

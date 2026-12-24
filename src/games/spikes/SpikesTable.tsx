@@ -242,7 +242,7 @@ function SpikesInner({ view, actions, bubbles, auth, sp }: PluggedTableProps & {
   return (
     <main className="table ar-table sp-table" onPointerDown={wake}>
       <header className="topbar">
-        <span className="code-chip">{view.code}</span>
+        <span className={cx('code-chip', view.ranked && 'ranked-code')}>{view.code}</span>
         <span className="ar-timer sp-left" aria-label={`${left} players left`}>
           {`🔺 ${left} left`}
         </span>

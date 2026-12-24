@@ -13,7 +13,6 @@ export function pairsBlock(view: RoomView): string | null {
   const info = gameInfo(c.game);
   if (view.cupMatch) return 'Not in cup matches';
   if (!pairsAllowed(info)) return 'Not for real-time games';
-  if (c.ranked === true && (c.game ?? 'bluff') === 'bluff') return 'Not on ranked tables';
   if (c.teams && c.game !== 'crazy7' && info.teams) return 'Off while 2 vs 2 teams is on';
   return null;
 }

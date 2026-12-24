@@ -80,7 +80,7 @@ function PresetsSheet({ view, actions, auth, onClose }: { view: RoomView; action
   useEffect(() => void run(() => listPresets(token, game)), [token, game]);
   const load = async (p: RoomPreset) => {
     await actions.setConfig(p.config);
-    // seat the preset's bots in free seats (the table's seats: up to 8 casual, 5 ranked or Pair up)
+    // seat the preset's bots in free seats (the table's seats: up to 8, 5 with Pair up)
     const free = Math.max(0, seatLimitOf(p.game, seatRulesOf(p.config, !!view.cupMatch)) - view.players.length);
     for (let i = bots; i < Math.min(p.bots, bots + free); i++) await actions.addBot();
     actions.toast(`⭐ Loaded ${p.name}`);

@@ -1,0 +1,98 @@
+/* "Every game is ranked": the place ladder in the lobby strip and each player's change at game over. The same file in both apps */
+
+/* fewer than 2 logged-in people yet: the strip is there, only quieter */
+.mode-banner.ranked.rk-wait {
+  border-style: dashed;
+  border-color: rgba(246, 196, 83, 0.45);
+  background: rgba(246, 196, 83, 0.08);
+  box-shadow: none;
+}
+
+.rk-ladder {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+
+.rk-place {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.28);
+  color: #fff;
+  font-size: 11.5px;
+  font-style: normal;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.rk-place em {
+  font-size: 10px;
+  font-style: normal;
+}
+
+.rk-place.up em,
+.rk-gain.up {
+  color: #6fe3a1;
+}
+
+.rk-place.down em,
+.rk-gain.down {
+  color: #ff9a94;
+}
+
+/* game over: the end of a player's row: their place with "🏅 +12" under it, so the name keeps its room */
+.rk-end {
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column-reverse;
+  align-items: flex-end;
+  gap: 4px;
+  text-align: right;
+}
+
+/* the Wide app: side by side while the name still fits, else the same two lines */
+.lo-over .rk-end {
+  flex-flow: row wrap-reverse;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px 10px;
+}
+
+.lo-over .results li > .grow {
+  min-width: 36%;
+}
+
+.rk-gains {
+  display: inline-flex;
+  flex: none;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.rk-gain {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.28);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  white-space: nowrap;
+  animation: pop 0.4s var(--spring) backwards;
+}
+
+.rk-why {
+  margin: 8px 0 0;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rk-gain {
+    animation: none;
+  }
+}

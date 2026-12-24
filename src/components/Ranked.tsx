@@ -164,7 +164,7 @@ export function RankChip({ rank: given }: { rank: PublicProfile['rank'] }) {
   );
 }
 
-/** a seat's division emoji at a ranked table, with its name for screen readers */
+/** a seat's division emoji, with its name for screen readers */
 export function SeatRank({ rank }: { rank: NonNullable<PublicProfile['rank']> }) {
   const d = divisionFor(rank.division, rank.points);
   return (

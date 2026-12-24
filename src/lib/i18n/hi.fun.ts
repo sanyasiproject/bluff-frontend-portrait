@@ -34,7 +34,7 @@ export const D: Dict = {
   Ghungroo: 'घुँघरू',
   // the server's refusals (COIN_TEXT)
   'This is switched off right now': 'यह अभी बंद है',
-  'Not in cups, ranked games or games with a stake': 'कप, रैंक वाले और दांव वाले गेम में नहीं',
+  'Not in cups or games with a stake': 'कप और दांव वाले गेम में नहीं',
   "You can't buy this right now": 'इसे अभी नहीं ख़रीद सकते',
   'Too late. Your coins came back': 'देर हो गई। आपके सिक्के वापस आ गए',
   'One moment, your last tap is still being paid': 'एक पल रुकें, पिछली ख़रीद अभी पूरी हो रही है',

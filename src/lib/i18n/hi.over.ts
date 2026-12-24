@@ -98,9 +98,9 @@ export const D: Dict = {
 
 export const P: Pattern[] = [
   [/^🎯 (\d+) games? today ·$/, '🎯 आज $1 गेम ·'],
-  [/^(1st|2nd|3rd|4th|5th) · Winner$/, (m) => `${ORD[m[1]]} · विजेता`],
+  [/^(1st|2nd|3rd|4th|5th) · Winner$/, (m, tr) => `${tr(m[1])} · विजेता`],
   [/^Lost · (\d+) left$/, 'हारे · $1 बचे'],
-  [/^(1st|2nd|3rd|4th|5th) · (\d+) value$/, (m) => `${ORD[m[1]]} · वैल्यू ${m[2]}`],
+  [/^(1st|2nd|3rd|4th|5th) · (\d+) value$/, (m, tr) => `${tr(m[1])} · वैल्यू ${m[2]}`],
   [/^Lost · (\d+) value$/, 'हारे · वैल्यू $1'],
   [/^Finished (1st|2nd|3rd|4th|5th)$/, (m) => `${ORD[m[1]]} नंबर पर`],
   [/^Your 🍀 Kismat cards? backs? up any rank you call\.$/, 'आपके 🍀 Kismat पत्ते आपकी बोली हर रैंक को सच बनाते हैं।'],

@@ -19,7 +19,7 @@ export function ChessRules({ variant = 'standard' }: { variant?: ChessVariant })
         <li>2 players, White moves first. Anyone else in the room watches, and watchers see the engine's best move.</li>
         <li>♟️ Tap a piece, then a square, or drag it. Dots show where it can go, rings show captures.</li>
         <li>⏱️ The clock adds its increment after each move (3 + 2: 3 minutes, plus 2 seconds a move). Run out and you lose, unless the other side cannot mate: then it's a draw.</li>
-        <li>🤝 Offer a draw, resign, or abort before both sides have moved. Takebacks only in casual games.</li>
+        <li>🤝 Offer a draw, resign, or abort before both sides have moved. Takebacks only in games that don't move the chess rating.</li>
         <li>📈 Rated games (both logged in, a clock, no bots) move your rating, separately for each speed and variant. Everyone starts at 800; a "?" means the rating is still settling.</li>
         <li>🔍 After the game, tap Analyse: the engine marks each move and shows a better one.</li>
       </ul>

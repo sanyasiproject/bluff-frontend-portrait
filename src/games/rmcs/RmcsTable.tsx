@@ -257,7 +257,7 @@ function RmcsInner({ view, actions, bubbles, auth, rm }: PluggedTableProps & { r
   return (
     <main className={cx('table rm-table', `rm-${tone}`, rm.phase === 'guess' && playing && 'rm-guessing')}>
       <header className="topbar">
-        <span className="code-chip">{view.code}</span>
+        <span className={cx('code-chip', view.ranked && 'ranked-code')}>{view.code}</span>
         <span className="c7-chip rm-round-chip" aria-label={`Round ${rm.round} of ${rm.rounds}`}>
           👑<span>{` Round ${rm.round}/${rm.rounds}`}</span>
         </span>

@@ -192,7 +192,7 @@
   font-weight: 800;
 }
 
-/* lobby: the chip non-hosts see, and why Add a bot is off at a ranked table */
+/* lobby: the chip non-hosts see */
 .summary-chips span.ranked-chip {
   background: rgba(246, 196, 83, 0.18);
   box-shadow: inset 0 0 0 1px rgba(246, 196, 83, 0.5);
@@ -362,18 +362,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- ranked vs casual: at a glance in the lobby and the game ---------- */
-
-/* the host's choice under the game picker */
-.mode-seg {
-  margin-top: 0;
-}
-
-.mode-seg .option.on:last-child {
-  border-color: rgb(246, 196, 83);
-  background: linear-gradient(135deg, rgba(246, 196, 83, 0.22), rgba(246, 196, 83, 0.08));
-  box-shadow: 0 0 14px rgba(246, 196, 83, 0.25);
-}
+/* ---------- every game is ranked: at a glance in the lobby and the game ---------- */
 
 /* everyone's strip at the top of the lobby */
 .mode-banner {
@@ -401,15 +390,6 @@
 .mode-banner.ranked span {
   font-size: 13px;
   font-weight: 700;
-}
-
-.mode-banner.casual {
-  padding: 8px 14px;
-  background: rgba(255, 255, 255, 0.05);
-  color: var(--muted);
-  font-size: 13px;
-  font-weight: 600;
-  text-align: center;
 }
 
 /* a player's division in a ranked lobby row */

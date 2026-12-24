@@ -41,7 +41,6 @@ export const D: Dict = {
   'The host can be voted out only when 3 or more people are playing': 'होस्ट को वोट से तभी हटाया जा सकता है जब 3 या ज़्यादा लोग खेल रहे हों',
   'No vote is waiting for you': 'आपके लिए कोई वोट इंतज़ार में नहीं है',
   'Their last cards are still in play. Call them or let them stand first': 'उनके आख़िरी पत्ते अभी खेल में हैं। पहले उन पर Bluff बोलें या उन्हें टिकने दें',
-  "On staked and ranked tables the host can't remove a player mid-game": 'दांव वाली और रैंक्ड टेबल पर होस्ट गेम के बीच किसी खिलाड़ी को नहीं हटा सकता',
   '🗣️ Watchers can talk': '🗣️ देखने वाले बात कर सकते हैं',
   'Watchers can talk': 'देखने वाले बात कर सकते हैं',
   'Watchers can chat, send emoji and use live voice': 'देखने वाले चैट, इमोजी और लाइव आवाज़ इस्तेमाल कर सकते हैं',
@@ -54,8 +53,6 @@ export const D: Dict = {
   'Games of 15 seconds or more · one at a time': '15 सेकंड या ज़्यादा के गेम · एक बार में एक',
   'Every finished game counts, win or lose. Missions and secret cards need games of 15 seconds or more. Wrong Bluff calls, stopped games and guest games give no XP.':
     'हर पूरा गेम गिना जाता है, जीतें या हारें। मिशन और सीक्रेट कार्ड के लिए 15 सेकंड या ज़्यादा के गेम चाहिए। ग़लत Bluff कॉल, रुके गेम और मेहमान गेम से XP नहीं मिलता।',
-  'Only ranked Bluff tables count: logged-in players, no bots, games of 15 seconds or more. Where you finish counts, and so does who you beat. No daily limit. Points never go below 0.':
-    'सिर्फ़ रैंक्ड Bluff टेबल गिनी जाती हैं: लॉग इन खिलाड़ी, कोई बॉट नहीं, 15 सेकंड या ज़्यादा के गेम। आप किस नंबर पर रहे और किसे हराया, दोनों गिने जाते हैं। रोज़ की कोई सीमा नहीं। पॉइंट कभी 0 से नीचे नहीं।',
   'Games of 15 seconds or more count, win or lose · starts again at midnight': '15 सेकंड या ज़्यादा के गेम गिने जाते हैं, जीतें या हारें · आधी रात को फिर शुरू',
   '🤍 No games together yet. Finish a game of 15 seconds or more.': '🤍 अभी साथ में कोई गेम नहीं। 15 सेकंड या ज़्यादा का एक गेम पूरा करें।',
   'Play a game of 15 seconds or more with logged-in friends to get on the board.': 'लिस्ट में आने के लिए लॉग इन दोस्तों के साथ 15 सेकंड या ज़्यादा का एक गेम खेलें।',

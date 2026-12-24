@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { stopWords } from '../lib/fairPlay';
+import { leaveRank } from '../rank/stop';
 import { useTimeouts } from '../lib/useTimeouts';
 import { cx } from '../lib/cards';
 import { compactCoins, formatCoins } from '../lib/coins';
@@ -701,7 +702,7 @@ function RangTableInner({ view, actions, bubbles, auth }: TableProps) {
   return (
     <main className="table c7-table rg-table">
       <header className="topbar">
-        <span className="code-chip">{view.code}</span>
+        <span className={cx('code-chip', view.ranked && 'ranked-code')}>{view.code}</span>
         <span className="c7-chip rg-game-chip">
           🌈<span> Rang</span>
         </span>
@@ -1022,6 +1023,7 @@ function RangTableInner({ view, actions, bubbles, auth }: TableProps) {
               It counts as a loss
               {view.config.stake > 0 ? ` and you still pay your 🪙 ${formatCoins(view.config.stake)} stake` : ''}.
             </p>
+            {leaveRank(view) && <p className="muted">🏅 {leaveRank(view)}</p>}
             <div className="confirm-actions">
               <button className="btn ghost" onClick={() => setConfirmLeave(false)}>
                 Stay

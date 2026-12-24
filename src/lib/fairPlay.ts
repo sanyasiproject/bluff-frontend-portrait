@@ -1,9 +1,19 @@
 import { COIN_UI } from '../coins/text';
+import { withRank } from '../rank/stop';
 import type { RoomView } from '../types';
 import { formatCoins } from './coins';
 
-/** the Stop confirm's words: on staked and ranked tables Stop is the stopper's own forfeit and the rest play on */
-export function stopWords(view: RoomView): { title: string; body: string; action: string } {
+interface Words {
+  title: string;
+  body: string;
+  action: string;
+}
+
+/** the Stop confirm's words: whoever stops a game comes last in rank; with a stake or in a cup Stop is the stopper's own forfeit and the rest play on */
+export const stopWords = (view: RoomView): Words => withRank(view, plainWords(view), view.fee ? COIN_UI.priceBack : undefined);
+
+/** the same without the rank */
+function plainWords(view: RoomView): Words {
   // a staked table before anyone is 1st: Stop ends the game for everyone and every player loses the stake
   if (view.stopEndsAll)
     return {
@@ -14,7 +24,7 @@ export function stopWords(view: RoomView): { title: string; body: string; action
   return view.strict
     ? {
         title: 'Stop and forfeit?',
-        body: 'On staked and ranked tables, stopping counts as your forfeit: you lose this game and the others play on.',
+        body: 'With a stake or in a cup, stopping counts as your forfeit: you lose and the others play on.',
         action: 'Stop and forfeit',
       }
     : {

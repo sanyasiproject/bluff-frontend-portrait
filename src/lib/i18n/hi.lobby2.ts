@@ -107,12 +107,10 @@ export const P: Pattern[] = [
   [/^🎮 Let's play (.+)!$/, (m, tr) => `🎮 चलो ${tr(m[1])} खेलते हैं!`],
   // Rang's "last card" rule with the host's pick count
   [/^With 2 cards on your turn, tap 📢 Last card, then play\. Forget it and someone moves first: you pick (\d+) and miss a turn\.$/, 'अपनी बारी पर 2 पत्ते हों तो 📢 Last card दबाएँ, फिर चलें। भूले और कोई और पहले चला: आप $1 उठाएँगे और बारी छूटेगी।'],
-  [/^You: (.+) · win to climb$/, 'आप: $1 · ऊपर जाने के लिए जीतें'],
   [/^with (.+)$/, '$1 के साथ'],
   [/^(Normal|Hard|Expert) bots$/, (m) => `${{ Normal: 'आसान', Hard: 'मुश्किल', Expert: 'एक्सपर्ट' }[m[1]]} बॉट`],
   [/^(.+) play only free games$/, '$1 सिर्फ़ फ़्री गेम खेलते हैं'],
   [/^(.+) play for up to 🪙 (.+)$/, '$1 अधिकतम 🪙 $2 तक खेलते हैं'],
-  [/^Ranked games need everyone logged in: (.+)$/, 'रैंक्ड गेम में सबका लॉग इन ज़रूरी है: $1'],
   [/^(.+) must log in to play for coins$/, 'सिक्कों से खेलने के लिए $1 को लॉग इन करना होगा'],
   [/^(.+) (?:don't|doesn't) have 🪙 (.+)$/, '$1 के पास 🪙 $2 नहीं हैं'],
   [/^⏳ Waiting for (.+) to tap I'm ready$/, '⏳ $1 के तैयार दबाने का इंतज़ार'],

@@ -14,6 +14,13 @@
   background: var(--pc);
   pointer-events: none;
 }
+/* the division badge stays above the colour band, and the place ("1st") above both */
+.seat .seat-rank {
+  z-index: 1;
+}
+.seat > .badge {
+  z-index: 2;
+}
 .pc-tag {
   display: inline-flex;
   align-items: center;

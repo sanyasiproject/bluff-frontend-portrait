@@ -18,10 +18,12 @@ export function ChessEnd({ cv, me, nameOf, onAnalyse, onRematch, onDone, cupLeft
   const title = cupLeft ? (leftIsMe ? 'You left the game' : `${nameOf(cupLeft)} left the game`) : aborted ? 'Game aborted' : winner === null ? '½–½ Draw' : me ? (winner === me ? '🏆 You won!' : 'You lost') : `${winner === 'w' ? 'White' : 'Black'} wins`;
   const score = aborted ? '' : winner === null ? '½ – ½' : winner === 'w' ? '1 – 0' : '0 – 1';
   const side = me ?? 'w';
-  const before = cv.ratings?.[side]?.r;
+  const rating = cv.ratings?.[side]?.r;
   const diff = cv.ratingDiff?.[side];
-  const after = before !== undefined && diff !== undefined ? Math.round(before) + diff : undefined;
-  const shown = useCountUp(after ?? 0, 900, before !== undefined ? Math.round(before) : 0);
+  // with the change comes the new rating already
+  const before = rating !== undefined ? Math.round(rating) - (diff ?? 0) : undefined;
+  const after = before !== undefined && diff !== undefined ? before + diff : undefined;
+  const shown = useCountUp(after ?? 0, 900, before ?? 0);
   useEffect(() => {
     if (me && winner === me) confetti(window.innerWidth / 2, window.innerHeight * 0.35, { count: 50 });
   }, []);
@@ -33,14 +35,14 @@ export function ChessEnd({ cv, me, nameOf, onAnalyse, onRematch, onDone, cupLeft
         <p className="ch-end-reason">
           {cupLeft ? (leftIsMe ? 'In the cup it counts as your loss' : `In the cup it counts as ${nameOf(cupLeft)}'s loss`) : aborted ? 'Nobody wins, nothing counts' : <>{score && <b>{score}</b>} {r ? (END_REASON[r.reason] ?? r.reason) : ''}</>}
         </p>
-        <p className="muted small">{`${nameOf('w')} vs ${nameOf('b')} · ${perf.icon} ${perf.name}${cv.rated ? ' · Rated' : ' · Casual'}`}</p>
+        <p className="muted small">{`${nameOf('w')} vs ${nameOf('b')} · ${perf.icon} ${perf.name}${cv.rated ? ' · Rated' : ''}`}</p>
         {cv.rated && !aborted && before !== undefined && (
           <div className="ch-end-rating" aria-label="Rating change">
             {diff === undefined ? (
               <span className="muted">Updating rating…</span>
             ) : (
               <>
-                <span>{`${Math.round(before)} → `}</span>
+                <span>{`${before} → `}</span>
                 <b>{shown}</b>
                 <span className={cx('ch-rdiff big', diff >= 0 ? 'up' : 'down')}>{`${diff >= 0 ? '+' : ''}${diff}`}</span>
               </>

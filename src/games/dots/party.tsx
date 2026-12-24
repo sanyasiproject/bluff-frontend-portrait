@@ -174,7 +174,7 @@ export function PartyTopbar({ t, view, actions, chip }: { t: PartyTable; view: R
   return (
     <>
       <header className="topbar">
-        <span className="code-chip">{view.code}</span>
+        <span className={cx('code-chip', view.ranked && 'ranked-code')}>{view.code}</span>
         <span className="c7-chip ld-game-chip">{chip}</span>
         {view.config.stake > 0 && <span className="pot-chip">🪙 {compactCoins(pot)}</span>}
         <span className="grow" />

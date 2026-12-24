@@ -18,9 +18,8 @@ export type TrayTab = 'chat' | 'fun';
 function funParts(view: RoomView | undefined, s: PublicSettings | null): { big: boolean; sound: boolean; throwAll: boolean } {
   if (!view || watcherMuted(view)) return { big: false, sound: false, throwAll: false };
   const quick = talkOn(s, 'quick');
-  // cup matches, stakes, ranked Bluff and rated chess, and a fast game while it runs: no words over the board
-  const rated = view.phase === 'playing' && view.plugged?.kind === 'chess' && view.plugged.chess.rated;
-  const counts = !!view.cupMatch || view.config.stake > 0 || (view.config.ranked && (view.config.game ?? 'bluff') === 'bluff') || rated;
+  // cup matches, stakes, and a fast game while it runs: no words over the board
+  const counts = !!view.cupMatch || view.config.stake > 0;
   const fast = view.phase === 'playing' && !!gameInfo(view.config.game).realtime;
   return {
     big: talkOn(s, 'room') && !counts && !fast && extraPrice(s?.coins, 'big') > 0,

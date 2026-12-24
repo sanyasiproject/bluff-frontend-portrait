@@ -34,6 +34,8 @@ import { CupGameOverBar } from '../cups/CupGameOverBar';
 import { startCost } from '../coins/prices';
 import { COIN_UI } from '../coins/text';
 import { ownNameOf, payersOf, selfIdOf, selfResultOf, sharesSeat } from '../lib/seats';
+import { isLast, placeText } from '../rank/places';
+import { RankGain, RankWhy } from '../rank/RankResult';
 
 /** open popups, newest last: Escape closes only the top one */
 const openPopups: object[] = [];
@@ -326,28 +328,31 @@ export function GameOver({ view, onLobby, onRematch, startLevel, onPickSaza, onS
   }, []);
   // finishing order, then whoever still held cards, lowest card value first
   const ranked = [...view.players].sort((a, b) => (a.place ?? 99) - (b.place ?? 99));
-  const lost = (id: string) => view.loserIds.includes(id);
+  // the last place only; everyone above it shows their own
+  const lost = (p: PublicPlayer) => isLast(view, p);
   const won = (id: string) => view.winnerIds.includes(id);
-  // 2v2: the winning team wins and everyone else lost
+  // 2v2: the winning team wins and everyone else lost (🤝: a draw)
   const winnersOnly = !!view.teams;
   const medal = (p: PublicPlayer) =>
-    won(p.id) ? '🥇' : lost(p.id) || !p.place || winnersOnly ? '🙈' : (['🥇', '🥈', '🥉'][p.place - 1] ?? placeLabel(p.place));
+    won(p.id) ? '🥇' : winnersOnly && view.winnerIds.length === 0 && p.place ? '🤝' : lost(p) || !p.place || winnersOnly ? '🙈' : (['🥇', '🥈', '🥉'][p.place - 1] ?? placeLabel(p.place));
   // 4th and below show the place as a word, smaller than a medal so it stays on one line
-  const medalWord = (p: PublicPlayer) => !won(p.id) && !lost(p.id) && !winnersOnly && (p.place ?? 0) > 3;
+  const medalWord = (p: PublicPlayer) => !won(p.id) && !lost(p) && !winnersOnly && (p.place ?? 0) > 3;
   // still holding cards when it ended: ranked by their value (A 1 … K 13), or Rang card points
   const left = (p: PublicPlayer) => (p.cardCount > 0 && p.handValue !== null ? ` · ${p.handValue} ${view.rang ? 'pts' : 'value'}` : '');
+  // the last one's cards count only where cards decide the places; in Bluff they simply lost
+  const held = (p: PublicPlayer) => (lost(p) && !(view.endedEarly || view.crazy7 || view.rang) ? '' : left(p));
   const label = (p: PublicPlayer) =>
     won(p.id)
       ? `${p.place ? `${placeLabel(p.place)} · ` : ''}Winner`
-      : lost(p.id)
-        ? winnersOnly
-          ? 'Lost'
-          : p.cardCount > 0 && (view.endedEarly || view.crazy7 || view.rang)
-            ? `Lost${left(p)}`
-            : 'Loser'
+      : lost(p) && winnersOnly
+        ? 'Lost'
         : p.place
-          ? `${placeLabel(p.place)}${left(p)}`
-          : '';
+          ? placeText(p.place, lost(p), held(p))
+          : lost(p)
+            ? held(p)
+              ? `Lost${held(p)}`
+              : 'Loser'
+            : '';
   const winningTeam = view.teams && view.winnerIds.length > 0 ? (view.teams[0].includes(view.winnerIds[0]) ? '🔵' : '🟠') : null;
   // players who used Leave game are still part of this game's result
   const nameOf = (id: string) =>
@@ -369,13 +374,16 @@ export function GameOver({ view, onLobby, onRematch, startLevel, onPickSaza, onS
         )}
         <ol className="results">
           {ranked.map((p, i) => (
-            <li key={p.id} className={cx(lost(p.id) && 'loser', won(p.id) && 'winner')} style={{ '--i': i } as CSSProperties}>
+            <li key={p.id} className={cx(lost(p) && 'loser', won(p.id) && 'winner')} style={{ '--i': i } as CSSProperties}>
               <span className={cx('medal', medalWord(p) && 'medal-word')}>{medal(p)}</span>
               <span className="grow">
                 <span data-no-translate>{p.name}</span>
                 {p.id === view.meId && <span className="muted"> (you)</span>} <LevelBadge level={p.level} /> <SazaTag badge={p.saza} />
               </span>
-              <span className="muted">{label(p)}</span>
+              <span className="rk-end">
+                <RankGain view={view} player={p} />
+                <span className="muted">{label(p)}</span>
+              </span>
             </li>
           ))}
           {view.leftPlayers.map((p, i) => (
@@ -384,7 +392,10 @@ export function GameOver({ view, onLobby, onRematch, startLevel, onPickSaza, onS
               <span className="grow">
                 <span data-no-translate>{p.name}</span> <LevelBadge level={p.level} />
               </span>
-              <span className="muted">Left · Lost</span>
+              <span className="rk-end">
+                <RankGain view={view} player={p} />
+                <span className="muted">Left · Lost</span>
+              </span>
             </li>
           ))}
         </ol>
@@ -408,6 +419,7 @@ export function GameOver({ view, onLobby, onRematch, startLevel, onPickSaza, onS
           </div>
         )}
         {offline ? <p className="muted small off-over-note">📴 Offline game · no coins, XP or ratings</p> : <CoinSummary view={view} nameOf={nameOf} startLevel={startLevel ?? null} />}
+        {!offline && <RankWhy view={view} meId={selfIdOf(view)} />}
         {/* a cup match: the series score or the result and the way back to the cup, instead of rematch and lobby */}
         {view.cupMatch ? (
           <CupGameOverBar view={view} />

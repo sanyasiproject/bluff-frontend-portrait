@@ -270,7 +270,7 @@ function SnakesInner({ view, actions, bubbles, auth, sv }: PluggedTableProps & {
   return (
     <main className={cx('table ld-table sn-table', many && 'sn-many')}>
       <header className="topbar">
-        <span className="code-chip">{view.code}</span>
+        <span className={cx('code-chip', view.ranked && 'ranked-code')}>{view.code}</span>
         <span className="c7-chip ld-game-chip">
           🐍<span> Saanp Seedhi</span>
         </span>

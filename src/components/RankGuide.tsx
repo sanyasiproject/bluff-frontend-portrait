@@ -1,14 +1,8 @@
 import { cx } from '../lib/cards';
 import { formatCoins } from '../lib/coins';
-import { MIN_REWARD_GAME_LABEL, nextRankStep, RANK_DIVISIONS, RANK_PROTECTION, RANK_SEASON_DROP, rankName, SEASON_START_DELAY_DAYS, divisionOf, tierStarts, type RankDivisionId } from '../types';
+import { nextRankStep, RANK_DIVISIONS, RANK_PROTECTION, RANK_SEASON_DROP, rankName, SEASON_START_DELAY_DAYS, divisionOf, tierStarts, type RankDivisionId } from '../types';
 import { Backdrop } from './Overlays';
-
-const WAYS: [string, string, string][] = [
-  ['🏆', 'Win a ranked game', 'points up'],
-  ['💔', 'Lose a ranked game', 'fewer points down'],
-  ['💪', 'Beat stronger players', 'more points'],
-  ['🛡️', 'Rank Shield (coin shop)', 'next loss costs 0'],
-];
+import { RANK_UI, RANK_WAYS } from '../rank/text';
 
 /** how rank points move and every division on the way to Bluff Badshah; like the XP guide */
 export function RankGuide({ points, division, onClose }: { points: number; division?: RankDivisionId; onClose: () => void }) {
@@ -20,7 +14,7 @@ export function RankGuide({ points, division, onClose }: { points: number; divis
       <h3>Ranks & divisions</h3>
       <p className="label">How rank points move</p>
       <ul className="xp-ways">
-        {WAYS.map(([emoji, text, what]) => (
+        {RANK_WAYS.map(([emoji, text, what]) => (
           <li key={text}>
             <span>{emoji}</span>
             <span className="grow">{text}</span>
@@ -28,9 +22,7 @@ export function RankGuide({ points, division, onClose }: { points: number; divis
           </li>
         ))}
       </ul>
-      <p className="muted small">
-        {`Only ranked Bluff tables count: logged-in players, no bots, games of ${MIN_REWARD_GAME_LABEL} or more. Where you finish counts, and so does who you beat. No daily limit. Points never go below 0.`}
-      </p>
+      <p className="muted small">{RANK_UI.guide}</p>
 
       <p className="label">Divisions</p>
       <p className="xp-next">

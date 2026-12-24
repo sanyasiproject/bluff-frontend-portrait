@@ -54,7 +54,7 @@ interface SeatProps {
   tag?: ReactNode;
   /** extra class names for the seat */
   extra?: string;
-  /** a ranked table: the seat shows the player's division */
+  /** the seat shows the player's division; not given: whenever this game moves rank points */
   ranked?: boolean;
   /** turn timer: when this player's turn runs out (only on their turn) */
   turnEndsAt?: number | null;
@@ -66,7 +66,8 @@ interface SeatProps {
 
 export function Seat({ player, turn, passed, viewing, action, bubble, onClick, label, seatRef, team, partner, tag, extra, ranked, turnEndsAt, turnSec, style }: SeatProps) {
   // shared seats: the mic mark is on while anyone playing this seat talks
-  const voice = seatVoiceOf(useContext(RoomVoteContext)?.view, player);
+  const room = useContext(RoomVoteContext)?.view;
+  const voice = seatVoiceOf(room, player);
   // the shop aura everyone sees round this player's seat, drawn live (AuraCanvas)
   const aura = player.shop?.aura ?? undefined;
   const badge = player.place ? placeLabel(player.place) : !player.connected ? 'offline' : player.away ? '💤' : passed ? 'pass' : null;
@@ -92,7 +93,7 @@ export function Seat({ player, turn, passed, viewing, action, bubble, onClick, l
         <SazaTag badge={player.saza} className="seat-saza" />
         <LiveMark player={voice} />
         <MuteMark player={player} className="mute-mark seat-mute" />
-        {ranked && player.rank && <SeatRank rank={player.rank} />}
+        {(ranked ?? room?.ranked) && player.rank && <SeatRank rank={player.rank} />}
       </Avatar>
       <span className="seat-name" data-no-translate>
         {partner && '🤝 '}
