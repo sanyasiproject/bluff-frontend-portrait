@@ -22,7 +22,7 @@ export const FUN_UI = {
   /** the mark on a big message in the chat list (screen readers) */
   bigMark: 'Big message',
   bigHead: 'Big message',
-  bigNote: 'Your words fill every screen for 2 seconds',
+  bigNote: 'Your words fill every screen for 3 seconds',
   bigHint: 'Type your big message',
   bigSend: 'Show it to everyone',
   soundHead: (n: number) => `Sounds everyone hears · ${c(n)} each`,

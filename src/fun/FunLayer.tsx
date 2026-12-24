@@ -1,9 +1,9 @@
 // Over every screen of a room: sounds people play, big messages, and the chance to throw back. The same file in both apps.
 import { useEffect, useRef, useState } from 'react';
-import { BIG_MS, SOUNDS, type BigEvent, type RoomView, type SoundEvent } from '../types';
+import { BIG_MS, SOUNDS, gameInfo, type BigEvent, type RoomView, type SoundEvent } from '../types';
 import { BigMessage } from './BigMessage';
 import { centerOf, memberEl, mutedMember, onFunEvent, useFunRoom } from './kit';
-import { playFunSound } from './sounds';
+import { playFunSound, warmFunSounds } from './sounds';
 import { ThrowBack } from './ThrowBack';
 import '../styles/fun-layer.css';
 
@@ -47,6 +47,8 @@ export function FunLayer() {
   const live = useRef(view);
   live.current = view;
   const inRoom = view !== null;
+  // making sounds can hold the screen for a moment: never during a fast game
+  const calm = view !== null && !(view.phase === 'playing' && gameInfo(view.config.game).realtime);
   const [bubble, setBubble] = useState<Bubble | null>(null);
   const [big, setBig] = useState<(BigEvent & { key: number }) | null>(null);
 
@@ -81,6 +83,8 @@ export function FunLayer() {
       setBig(null);
     };
   }, [inRoom]);
+
+  useEffect(() => (calm ? warmFunSounds() : undefined), [calm]);
 
   return (
     <>

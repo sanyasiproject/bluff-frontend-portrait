@@ -1,11 +1,11 @@
 // Nim rules: three felt pictures (one pile, how many, the last coin), the short lines, the lobby options and the controls
-import { gameOpt, type GameConfig } from '../../types';
+import { gameOpt, NIM_ONE_PILE_TAKE, type GameConfig } from '../../types';
 import { MindRulesSheet, MiniPiles, RulePic } from '../mindkit/rules';
 
 /** the short rules; the take limit and the last-coin rule follow the lobby options */
 export function nimRuleLines(config?: GameConfig): string[] {
   const mine = config?.game === 'nim';
-  const take = mine ? Number(gameOpt<number>(config, 'take')) : 0;
+  const take = mine ? Number(gameOpt<number>(config, 'take')) || (gameOpt<number>(config, 'piles') === 1 ? NIM_ONE_PILE_TAKE : 0) : 0;
   const loses = mine && gameOpt<string>(config, 'last') === 'loses';
   return [
     'Two players take turns. On your turn, take coins from one pile only.',
@@ -16,9 +16,10 @@ export function nimRuleLines(config?: GameConfig): string[] {
 }
 
 export const NIM_OPTIONS = [
-  'Piles: 2 to 6 piles on the table.',
+  'Piles: 1 to 6 piles on the table.',
   'Pile size: Small is 1 to 7 coins a pile, Medium 1 to 12, Big 5 to 20.',
   'Take at most: Any number, or a limit of 2 to 5 coins a turn.',
+  'With one pile: Small is 10 to 15 coins, Medium 15 to 25, Big 25 to 40, and Any means up to 3 a turn.',
   'Last coin: Wins (take it to win) or Loses (whoever takes it loses).',
 ];
 

@@ -30,13 +30,19 @@ function NimInner(props: TableProps & { nv: NimView }) {
   const [sel, setSel] = useState<number | null>(null);
   const [count, setCount] = useState(1);
   const maxOf = (i: number) => Math.min(nv.piles[i] ?? 0, nv.maxTake ?? Infinity);
-  const max = sel === null ? 0 : maxOf(sel);
+  // a single pile is always the one picked
+  const one = nv.piles.length === 1;
+  const at = one ? (m.myTurn ? 0 : null) : sel;
+  const max = at === null ? 0 : maxOf(at);
 
   // a new turn starts clean
-  useEffect(() => setSel(null), [nv.moves, m.myTurn]);
+  useEffect(() => {
+    setSel(null);
+    setCount(1);
+  }, [nv.moves, m.myTurn]);
 
   const pickPile = (i: number) => {
-    if (!m.live || !nv.piles[i] || i === sel) return;
+    if (one || !m.live || !nv.piles[i] || i === sel) return;
     mindSfx.pick();
     setSel(i);
     setCount(1);
@@ -48,8 +54,8 @@ function NimInner(props: TableProps & { nv: NimView }) {
     setCount(Math.max(1, Math.min(maxOf(i), n)));
   };
   const go = async () => {
-    if (sel === null || !m.live) return;
-    if (await m.send({ kind: 'nim', move: { type: 'take', pile: sel, count } })) setSel(null);
+    if (at === null || !m.live) return;
+    if (await m.send({ kind: 'nim', move: { type: 'take', pile: at, count } })) setSel(null);
   };
 
   // a knockout deal's fresh piles don't show the old round's last move
@@ -58,21 +64,23 @@ function NimInner(props: TableProps & { nv: NimView }) {
   const piles: PileSpec[] = nv.piles.map((n, i) => ({
     key: i,
     n,
-    name: `Pile ${i + 1}`,
-    sel: sel === i,
-    can: m.live && n > 0,
-    pick: sel === i ? count : 0,
+    name: one ? (n === 1 ? 'coin left' : 'coins left') : `Pile ${i + 1}`,
+    aria: one ? (n === 1 ? '1 coin in the pile' : `${n} coins in the pile`) : undefined,
+    sel: at === i,
+    can: !one && m.live && n > 0,
+    pick: at === i ? count : 0,
     fly: m.fresh && last?.pile === i ? { key: last.seq, count: last.count, ...m.toward(last.playerId) } : null,
     mark: last && last.pile === i ? { text: `−${last.count}`, color: m.colorOf(last.playerId), seq: last.seq } : null,
     onTap: () => pickPile(i),
-    onCoin: (index) => pickCoin(i, index),
+    onCoin: one && !m.live ? undefined : (index) => pickCoin(i, index),
   }));
-  const lastLine = last ? `${m.name(last.playerId)} took ${last.count} from pile ${last.pile + 1}` : null;
+  const took = last && (one ? (last.count === 1 ? '1 coin' : `${last.count} coins`) : `${last.count} from pile ${last.pile + 1}`);
+  const lastLine = last ? `${m.name(last.playerId)} took ${took}` : null;
   const dock = m.myTurn ? (
-    sel === null ? (
+    at === null ? (
       <p className="mk-hint">Tap a pile to take from</p>
     ) : (
-      <CountDock count={count} max={max} onCount={setCount} sub={`of ${max}`} go={`Take ${count}`} onGo={go} onCancel={() => setSel(null)} busy={m.busy} />
+      <CountDock count={count} max={max} onCount={setCount} sub={`of ${max}`} go={`Take ${count}`} onGo={go} onCancel={one ? undefined : () => setSel(null)} busy={m.busy} />
     )
   ) : null;
 
@@ -85,10 +93,10 @@ function NimInner(props: TableProps & { nv: NimView }) {
       chip="🪙 Nim"
       foot={`🪙 ${total} coins left on the table · 🔁 ${nv.moves} moves`}
       rule={nimRule(nv)}
-      board={<PileBoard piles={piles} />}
+      board={one ? <PileBoard piles={piles} cap={20} most={58} /> : <PileBoard piles={piles} />}
       dock={dock}
       lastLine={lastLine}
-      prompt="Pick a pile, then how many to take"
+      prompt={!one ? 'Pick a pile, then how many to take' : maxOf(0) <= 1 ? 'Take 1 coin' : `Take 1 to ${maxOf(0)} coins`}
       winLine={nv.lastWins ? 'Took the last coin' : 'Made them take the last coin'}
       loseLine={nv.lastWins ? 'No coin left to take' : 'Had to take the last coin'}
     />
