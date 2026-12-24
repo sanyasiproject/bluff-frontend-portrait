@@ -25,6 +25,9 @@ export function loadGameLooks(level: number): GameLooks {
   return out;
 }
 
+/** something was picked in this app; until then it stays quiet, so looks picked in the other app (Wide ↔ Upright) stay on the seat */
+const picked = (): boolean => LOOK_GAMES.some((kind) => (GAME_LOOKS[kind] ?? []).some((s) => loadPref(keyOf(kind, s.slot)) !== null));
+
 /** pick a design for one slot (the caller checks it's unlocked); the room hears it at once */
 export function saveGameLook(kind: GameKind, slot: string, id: string): void {
   savePref(keyOf(kind, slot), id);
@@ -59,7 +62,7 @@ export function useSendGameLooks(roomKey: string | null, level: number, send: (l
   useEffect(() => {
     if (!roomKey) return;
     const fn = () => send(loadGameLooks(level));
-    fn();
+    if (picked()) fn();
     return onGameLookChange(fn);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [roomKey, level]);

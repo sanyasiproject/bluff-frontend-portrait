@@ -105,6 +105,7 @@ import { SazaTag } from './Saza';
 import { Backdrop } from './Overlays';
 import { PlayerSheet } from './PlayerSheet';
 import { QuickChat } from './QuickChat';
+import { OpenOther } from '../handoff/OpenOther';
 import { CardRules } from './CardRules';
 import { LessonOffer } from './tutorial/LessonOffer';
 import { TutorialPage } from './tutorial/TutorialPage';
@@ -1285,6 +1286,9 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
       </details>
 
       <VoicePicker sample={plugged ? 'Please mera goti mat kaato' : rang ? `${me?.name ?? 'Ravi'} played a red seven. Priya is skipped` : crazy7 ? `${me?.name ?? 'Ravi'} played seven of spades. Priya picks 2` : `${me?.name ?? 'Ravi'} played four Queens`} />
+
+      {/* the same login and seat in the other app */}
+      <OpenOther place="row" />
 
       {/* a note over the buttons (why Start waits, a nudge, what two dice cost) gets a solid bar behind it, so nothing reads through */}
       <div className={cx('lobby-actions', !payLogin && ((isHost && startBlock) || (!isHost && (buzzed || (parts && seated && !seated.ready)))) && 'has-note')}>

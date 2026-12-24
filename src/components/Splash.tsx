@@ -12,7 +12,7 @@ function statusLine(sec: number, status: ConnStatus): string {
 }
 
 /** intro shown while the app starts and the server wakes up; index.html has the same markup for the first paint */
-export function Splash({ status }: { status: ConnStatus }) {
+export function Splash({ status, line }: { status: ConnStatus; /** said first, instead of the usual line */ line?: string }) {
   const [sec, setSec] = useState(0);
   useEffect(() => {
     const start = Date.now();
@@ -35,7 +35,7 @@ export function Splash({ status }: { status: ConnStatus }) {
         <i />
       </div>
       <p className="splash-status" aria-live="polite">
-        {statusLine(sec, status)}
+        {line && sec < 3 ? line : statusLine(sec, status)}
       </p>
       {sec >= 60 && (
         <button className="btn small" onClick={() => location.reload()}>

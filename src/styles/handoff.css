@@ -1,0 +1,181 @@
+/* opening the other app (src/handoff): Home's pill, the lobby's icon, the row in Settings, the table menu's button,
+   and the card when this app is opened from the other one */
+.other-phone {
+  flex: none;
+  display: block;
+}
+.other-pill {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 0 11px 0 7px;
+  border: 1px solid rgba(62, 230, 255, 0.5);
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(62, 230, 255, 0.24), rgba(124, 77, 255, 0.42));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 14px rgba(5, 2, 20, 0.35);
+  color: #f2fdff;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+/* a small pill, a finger-sized target */
+.other-pill::after {
+  content: '';
+  position: absolute;
+  inset: -6px -3px;
+}
+.other-open {
+  display: none;
+}
+.other-pill:active {
+  transform: scale(0.95);
+}
+.other-pill:focus-visible {
+  outline: 2px solid #3ee6ff;
+  outline-offset: 2px;
+}
+a.other-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+/* the table menu's title, with the pill at its end */
+.other-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.other-title > h3 {
+  margin: 0;
+}
+/* in the table menu it looks like the buttons around it */
+a.btn.other-menu {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  color: #fff;
+  text-decoration: none;
+}
+.other-row .setting-row {
+  flex-wrap: wrap;
+  align-items: center;
+}
+/* a narrow column (Wide's Settings on big phones): the pill goes under the text */
+.other-row .grow {
+  flex: 1 1 120px;
+  min-width: 0;
+}
+/* the pill's colours, bigger: gold stays for a lobby's own buttons */
+.other-row .other-pill {
+  min-height: 42px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+
+/* the card on the intro: whose login came along */
+.handoff .splash-mark {
+  width: clamp(52px, 15vh, 104px);
+  height: clamp(52px, 15vh, 104px);
+}
+.handoff .splash-word {
+  width: min(78vw, calc(clamp(26px, 7vh, 44px) * 558 / 72));
+  height: auto;
+  overflow: visible;
+}
+.handoff-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: min(100%, 420px);
+  margin-top: 8px;
+  padding: 18px 18px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 24px;
+  background: linear-gradient(180deg, rgba(66, 45, 158, 0.92), rgba(34, 21, 92, 0.94));
+  box-shadow: 0 18px 44px rgba(5, 2, 20, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+.handoff-who {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  max-width: 100%;
+}
+.handoff-who > div {
+  min-width: 0;
+}
+.handoff-who p {
+  font-size: 13.5px;
+}
+.handoff-card h2 {
+  min-width: 0;
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.handoff-card p {
+  max-width: 36ch;
+  margin: 0;
+  color: #c9c1ee;
+  font-size: 14.5px;
+}
+.handoff-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 6px;
+}
+.handoff-actions .btn {
+  flex: 1 1 130px;
+  max-width: 250px;
+}
+.handoff-actions a.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+.handoff-turn {
+  display: none;
+}
+/* a phone held sideways: the buttons stay on the screen */
+@media (orientation: landscape) and (max-height: 400px) {
+  .splash.handoff {
+    gap: 4px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+  .splash.handoff .splash-mark {
+    display: none;
+  }
+  .handoff-card {
+    gap: 5px;
+    margin-top: 2px;
+    padding: 10px 16px 12px;
+  }
+  .splash.handoff .avatar {
+    width: 34px;
+    height: 34px;
+    font-size: 16px;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .handoff-turn {
+    display: block;
+  }
+}

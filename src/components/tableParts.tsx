@@ -16,6 +16,8 @@ import { SeatBubble } from './SeatBubble';
 import { Backdrop } from './Overlays';
 import { GiftRow, ThrowRow } from './PlayerActions';
 import { HowToPlay } from './HowToPlay';
+import { OpenOther } from '../handoff/OpenOther';
+import { loadTabSession } from '../lib/storage';
 import { SeatRank } from './Ranked';
 import { RoomVoteContext, VoteRemoveButton } from './RemoveVote';
 import { WatchTalkMenuRow } from './WatchTalk';
@@ -242,6 +244,8 @@ export function GameMenu({
         <button className="btn block" onClick={onToggleSound}>
           {sound ? '🔊 Sound on · tap to mute' : '🔇 Sound off · tap to turn on'}
         </button>
+        {/* only at a real table: a pass-and-play game has no seat to take along */}
+        {loadTabSession()?.code === view.code && <OpenOther place="menu" />}
         {onPeople && (
           <button className="btn block" onClick={onPeople}>
             👥 People in this room

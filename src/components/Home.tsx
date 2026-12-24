@@ -2,6 +2,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { clearInvite, inviteCode, invitePin } from '../lib/invite';
 import { PinSheet } from './PinSheet';
 import { loadName, loadSavedSession, loadTabSession } from '../lib/storage';
+import { OpenOther } from '../handoff/OpenOther';
 import type { Auth } from '../useAuth';
 import type { Actions, ConnStatus, PendingWatch, PinAsk } from '../useBluff';
 import { AccountCorner } from './AccountCorner';
@@ -236,8 +237,11 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
           {/* the name, and which of the two apps this is under it */}
           <span className="nt-brand-text">
             <BaithakWordmark size={22} className="nt-brand-word" title={APP_FULL_NAME} />
-            <span className="nt-edition" aria-hidden data-no-translate>
-              Upright
+            <span className="nt-edition-row">
+              <span className="nt-edition" aria-hidden data-no-translate>
+                Upright
+              </span>
+              <OpenOther place="pill" />
             </span>
           </span>
         </div>

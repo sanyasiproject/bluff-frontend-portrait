@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { setMyCoins } from './coins/wallet';
 import { TYPED_EXTRA_MS } from './lib/common';
+import { quietSeat } from './handoff/swap';
 import { inviteCode } from './lib/invite';
 import { pushPileReaction } from './lib/pileReactions';
 import { request, ServerError, setRejoining, socket } from './lib/socket';
@@ -196,7 +197,7 @@ export function useBluff() {
               viewRef.current = null;
               setView(null);
               if (hadGame) setLost({ priced: !!v?.fee });
-              else pushNote('error', err.message);
+              else if (v || !quietSeat) pushNote('error', err.message);
               return;
             }
             // no answer: try again with backoff, then start a fresh connection

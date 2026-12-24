@@ -71,6 +71,9 @@ export function saveLudoLook(change: Partial<LudoLookChoice>): void {
   listeners.forEach((fn) => fn());
 }
 
+/** something was picked in this app; until then it stays quiet, so looks picked in the other app (Wide ↔ Upright) stay on the seat */
+const picked = (): boolean => Object.values(KEYS).some((k) => loadPref(k) !== null);
+
 /** called whenever my picks change anywhere */
 export function onLudoLookChange(fn: () => void): () => void {
   listeners.add(fn);
@@ -100,7 +103,7 @@ export function useSendLudoLook(view: RoomView | null, connectionId: string | nu
   useEffect(() => {
     if (!code || !seated) return;
     const fn = () => send(loadLudoLook(level));
-    fn();
+    if (picked()) fn();
     return onLudoLookChange(fn);
   }, [code, connectionId, level, seated]);
 }

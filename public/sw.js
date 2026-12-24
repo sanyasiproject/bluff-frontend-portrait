@@ -66,7 +66,8 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     fetch(request)
       .then((response) => {
-        if (response.ok) event.waitUntil(remember(request, response.clone()));
+        // opened from the other app (?from=, src/handoff): the same page again, under an address with a one-time key
+        if (response.ok && !url.searchParams.has('from')) event.waitUntil(remember(request, response.clone()));
         return response;
       })
       .catch(async () => {
