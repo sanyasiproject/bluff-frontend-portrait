@@ -8,25 +8,40 @@
   place-items: center;
   width: 30px;
   height: 30px;
-  padding: 0;
-  border: 2px solid #fff;
-  border-radius: 50%;
-  background: linear-gradient(180deg, #59d0ff, #1f8fff);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  padding: 0 0 var(--lip);
+  border: 0;
+  border-radius: 34%;
+  background:
+    radial-gradient(130% 46% at 50% 0, rgba(255, 255, 255, 0.42), transparent 75%),
+    linear-gradient(155deg, #22b8f5, #7350ff 50%, #e545c8);
+  /* a glossy button with a darker lower edge, like Play */
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    inset 0 calc(-1 * var(--lip)) 0 #4a27b8,
+    0 2px 9px rgba(122, 92, 255, 0.6),
+    0 3px 8px rgba(0, 0, 0, 0.45);
   color: #fff;
-  font: italic 900 16px/1 Georgia, 'Times New Roman', serif;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
+  --lip: 3px;
+}
+.lx-i > svg {
+  display: block;
+  width: 68%;
+  height: auto;
+  filter: drop-shadow(0 1px 1.5px rgba(30, 5, 95, 0.75));
 }
 /* a bigger place to tap than what is drawn */
 .lx-i::after {
   position: absolute;
   inset: -8px;
-  border-radius: 50%;
+  border-radius: 34%;
   content: '';
 }
+/* pressed in */
 .lx-i:active {
-  transform: scale(0.92);
+  transform: translateY(1px) scale(0.94);
+  --lip: 1px;
 }
 /* on the smaller boxes of a picker: over the picture */
 .lx-i.on-art {
@@ -36,7 +51,6 @@
   left: 6px;
   width: 28px;
   height: 28px;
-  font-size: 15px;
 }
 /* the cup maker's small boxes: the picture's lower right corner (the picture is 16:9) */
 .lx-i.small {
@@ -46,7 +60,6 @@
   width: 26px;
   height: 26px;
   margin-top: calc(56.25% - 30px);
-  font-size: 14px;
 }
 /* beside a game's name: the play panel and the room's top bar */
 .lx-i.inline {
@@ -56,7 +69,6 @@
   flex: none;
   width: 26px;
   height: 26px;
-  font-size: 14px;
 }
 .lx-i.inline.end {
   margin-left: auto;
