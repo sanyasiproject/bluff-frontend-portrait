@@ -349,12 +349,9 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
             </button>
           </section>
           {/* the games show before the account; a link to a room keeps to that room */}
-          {!invite && (
-            <>
-              <FeaturedGame kind={featured} settings={settings} onPlay={pickLocked} />
-              <GameHub picked={null} settings={settings} onPick={pickLocked} />
-            </>
-          )}
+          {/* the same keys as in the other layout below: the list and an open ⓘ stay when the server wakes up */}
+          {!invite && <FeaturedGame key="featured" kind={featured} settings={settings} onPlay={pickLocked} />}
+          {!invite && <GameHub key="hub" picked={null} settings={settings} onPick={pickLocked} />}
         </>
       ) : invite ? (
         <section className="panel stack invite-card">
@@ -399,9 +396,9 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
           {settings && maint && <MaintenanceCard settings={settings} />}
 
           {/* the featured game's big Play picks it and opens the create card */}
-          <FeaturedGame kind={featured} settings={settings} user={auth.user} onPlay={pickGame} />
+          <FeaturedGame key="featured" kind={featured} settings={settings} user={auth.user} onPlay={pickGame} />
 
-          <GameHub picked={picked} settings={settings} auth={auth} onPick={pickGame} />
+          <GameHub key="hub" picked={picked} settings={settings} auth={auth} onPick={pickGame} />
 
           <section ref={createRef} key={picked ?? 'none'} className={cx('panel stack play-card', picked && 'create-picked')}>
             <h2 className="section-title play-card-title">Play with friends</h2>
