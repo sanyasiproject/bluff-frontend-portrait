@@ -1,0 +1,262 @@
+/* Home's game filter: the button and its pills in the chip row, and the sheet. The same file in both apps. */
+.hf-btn,
+.hf-pill {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.hf-btn {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  border: 1.5px solid #ffc531;
+  background: #2a1a4d;
+  color: #ffd75e;
+}
+.hf-btn.on {
+  background: linear-gradient(180deg, #ffe08a, #ffc531 55%, #f5a51d);
+  color: #3a1d00;
+}
+.hf-btn b {
+  display: grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  background: #3a1d00;
+  color: #ffe08a;
+  font-size: 11px;
+}
+.hf-search {
+  scroll-margin-top: 12px;
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  height: 36px;
+  padding: 0 4px 0 11px;
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.75);
+}
+.hf-search:focus-within {
+  border-color: #ffc531;
+}
+.hf-search svg {
+  flex: none;
+}
+/* 16px: a smaller one makes an iPhone zoom in */
+.hf-search input {
+  flex: 1;
+  width: 124px;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+}
+.hf-search input::placeholder {
+  color: rgba(255, 255, 255, 0.6);
+}
+.hf-search button {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 13px;
+}
+.hf-pill {
+  border: 1px solid rgba(255, 215, 94, 0.55);
+  background: rgba(255, 197, 49, 0.16);
+  color: #ffe9a3;
+}
+.hf-pill i {
+  font-size: 11px;
+  font-style: normal;
+  opacity: 0.8;
+}
+
+.hf-box {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: min(600px, calc(100vh - 72px));
+  max-height: min(600px, calc(100dvh - 72px));
+  box-sizing: border-box;
+  padding: 10px 14px 14px;
+  border: 1.5px solid rgba(255, 215, 94, 0.5);
+  border-radius: 22px;
+  background: linear-gradient(180deg, #3a1d72, #1d1145 60%);
+  box-shadow: 0 16px 50px rgba(0, 0, 0, 0.6);
+  color: #fff;
+  text-align: left;
+}
+.hf-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.hf-head h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 900;
+}
+.hf-x {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 16px;
+}
+.hf-body {
+  display: grid;
+  gap: 12px 20px;
+  min-height: 0;
+  padding: 2px 2px 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.hf-group h4 {
+  margin: 0 0 6px;
+  color: #ffd75e;
+  font-size: 13px;
+  font-weight: 800;
+}
+.hf-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.hf-choice {
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.07);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.hf-group.players .hf-choices {
+  display: grid;
+  grid-auto-columns: minmax(0, 56px);
+  grid-auto-flow: column;
+  gap: 5px;
+}
+.hf-group.players .hf-choice {
+  padding: 0;
+  font-size: 15px;
+  font-weight: 900;
+}
+.hf-choice.on {
+  border-color: #ffc531;
+  background: linear-gradient(180deg, #ffe08a, #ffc531 55%, #f5a51d);
+  color: #3a1d00;
+}
+.hf-foot {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  padding-top: 8px;
+}
+.hf-clear,
+.hf-show {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 14px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 900;
+  cursor: pointer;
+}
+.hf-clear {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+}
+.hf-clear:disabled {
+  opacity: 0.45;
+}
+.hf-show {
+  background: linear-gradient(135deg, #7b5cff, #ff4f9a);
+  color: #fff;
+}
+.hf-foot .hf-show {
+  flex: 1;
+}
+.hf-none {
+  display: grid;
+  gap: 10px;
+  place-content: center;
+  justify-items: center;
+  min-height: 110px;
+  padding: 12px;
+  color: #fff;
+  text-align: center;
+}
+
+/* a phone held sideways: a wide sheet with two columns */
+@media (orientation: landscape) and (max-height: 560px) {
+  .modal:has(> .hf-box) {
+    width: min(680px, 94vw);
+    max-width: 94vw;
+    padding: 0;
+  }
+  .hf-box {
+    max-height: calc(100vh - 20px);
+    max-height: calc(100dvh - 20px);
+    padding: 4px 14px 10px;
+  }
+  .hf-none {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    align-items: center;
+    justify-content: center;
+    gap: 4px 12px;
+    min-height: 0;
+    padding: 4px 8px;
+    font-size: 13px;
+  }
+  .hf-none .hf-show {
+    min-height: 36px;
+  }
+  .hf-body {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+  .hf-group.sort {
+    grid-column: 1 / -1;
+  }
+  .hf-foot {
+    padding-top: 4px;
+  }
+  .hf-clear,
+  .hf-show {
+    min-height: 40px;
+  }
+}

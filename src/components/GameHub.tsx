@@ -11,6 +11,9 @@ import { FEATURE_ROTATE_MS, useFeatureRotation, useFeatureSwipe } from '../lib/f
 import { loadLastPlayed } from '../lib/gamePick';
 import { gameListed, isNewGame, listedGames } from '../lib/appSettings';
 import { homeOrder } from '../lib/favGames';
+import { filterGames, filterGroups, NO_FILTER } from '../hub/filter';
+import { FilterBar, NoGameFits, SearchBox, useHindiNames } from '../hub/FilterBar';
+import { isOfflineKind } from '../offline/setupTypes';
 import { GAME_CATEGORIES, gameInfo, type GameCategory, type GameKind, type PublicSettings, type PublicUser } from '../types';
 import type { Auth } from '../useAuth';
 import { FavGameButton } from './FavGameButton';
@@ -92,6 +95,8 @@ export function FeaturedGame({ kind: start, settings = null, user = null, onPlay
 /** Home: every game as a tile; tapping one picks it for the next room */
 export function GameHub({ picked, settings = null, auth, onPick }: { picked: GameKind | null; settings?: PublicSettings | null; auth?: Auth; onPick: (kind: GameKind) => void }) {
   const [picks, setCat] = useState<GameCategory | 'all' | 'new' | 'free'>('all');
+  // for now only: a refresh shows every game again
+  const [filter, setFilter] = useState(NO_FILTER);
   // read once per visit to Home; hidden or switched-off games left out
   const lastPlayed = useMemo(loadLastPlayed, []);
   const recent = lastPlayed.filter((k) => gameListed(k, settings));
@@ -104,16 +109,31 @@ export function GameHub({ picked, settings = null, auth, onPick }: { picked: Gam
   const priced = anyPriced(settings);
   const free = priced ? listed.filter((g) => priceOf(settings, g.kind) === 0) : [];
   const cat = (picks === 'new' && fresh.length === 0) || (picks === 'free' && free.length === 0) ? 'all' : picks;
-  const games = cat === 'new' ? fresh : cat === 'free' ? free : listed.filter((g) => cat === 'all' || g.category === cat);
+  const facts = { settings, user, offline: isOfflineKind, hindi: useHindiNames(filter.text) };
+  const ofCat = cat === 'new' ? fresh : cat === 'free' ? free : listed.filter((g) => cat === 'all' || g.category === cat);
+  const games = filterGames(ofCat, filter, facts);
+
+  const change = (c: Partial<typeof filter>) => setFilter((f) => ({ ...f, ...c }));
 
   return (
     <section className="game-hub" aria-label="Games">
       <div className="hub-head">
         <h2 className="section-title nt-title">All games</h2>
-        <span className="muted small">{`${listed.length} to play`}</span>
+        <span className="muted small">{`${games.length} to play`}</span>
       </div>
 
+      <SearchBox
+        lift
+        text={filter.text}
+        onText={(text) => {
+          // a name is looked for in every category
+          if (text && !filter.text) setCat('all');
+          change({ text });
+        }}
+      />
+
       <div className="hub-chips" role="tablist" aria-label="Game type">
+        <FilterBar groups={filterGroups(listed, filter, facts, priced)} count={games.length} onChange={change} />
         {[
           { id: 'all' as const, name: 'All', emoji: '✨' },
           ...(fresh.length > 0 ? [{ id: 'new' as const, name: 'New', emoji: '🆕' }] : []),
@@ -140,44 +160,53 @@ export function GameHub({ picked, settings = null, auth, onPick }: { picked: Gam
         </div>
       )}
 
-      <div className="hub-grid">
-        {games.map((g, i) => (
-          // the tile and, for logged-in players, its favourite star (a separate button over the art)
-          <div key={g.kind} className={cx('hub-cell', favs.has(g.kind) && 'fav')}>
-          <button
-            type="button"
-            className={cx('hub-tile', picked === g.kind && 'on')}
-            aria-pressed={picked === g.kind}
-            style={{ '--from': g.colors[0], '--to': g.colors[1], '--i': Math.min(i, 8) } as CSSProperties}
-            onClick={() => onPick(g.kind)}
-          >
-            {/* art on top; badges sit on the art so they never cover the text */}
-            <span className="hub-art">
-              <GameArt kind={g.kind} />
-              {isNewGame(g, settings) && <span className="nt-badge new hub-new">New</span>}
-              {recent[0] === g.kind && !isNewGame(g, settings) && <span className="hub-last">Last played</span>}
-              {picked === g.kind && <span className="hub-tick" aria-hidden>✓</span>}
-              {priced && (
-                <span aria-hidden>
-                  <PriceTag s={settings} kind={g.kind} className="cn-on-art" />
-                </span>
-              )}
-            </span>
-            <span className="hub-body">
-              <b className="hub-name">{g.name}</b>
-              <span className="hub-tag">{g.tagline}</span>
-              <span className="hub-meta">
-                <Icon name="friends" size={14} />
-                {playersText(g.minPlayers, g.maxPlayers)}
+      {games.length === 0 ? (
+        <NoGameFits
+          onClear={() => {
+            setCat('all');
+            setFilter(NO_FILTER);
+          }}
+        />
+      ) : (
+        <div className="hub-grid">
+          {games.map((g, i) => (
+            // the tile and, for logged-in players, its favourite star (a separate button over the art)
+            <div key={g.kind} className={cx('hub-cell', favs.has(g.kind) && 'fav')}>
+            <button
+              type="button"
+              className={cx('hub-tile', picked === g.kind && 'on')}
+              aria-pressed={picked === g.kind}
+              style={{ '--from': g.colors[0], '--to': g.colors[1], '--i': Math.min(i, 8) } as CSSProperties}
+              onClick={() => onPick(g.kind)}
+            >
+              {/* art on top; badges sit on the art so they never cover the text */}
+              <span className="hub-art">
+                <GameArt kind={g.kind} />
+                {isNewGame(g, settings) && <span className="nt-badge new hub-new">New</span>}
+                {recent[0] === g.kind && !isNewGame(g, settings) && <span className="hub-last">Last played</span>}
+                {picked === g.kind && <span className="hub-tick" aria-hidden>✓</span>}
+                {priced && (
+                  <span aria-hidden>
+                    <PriceTag s={settings} kind={g.kind} className="cn-on-art" />
+                  </span>
+                )}
               </span>
-              {/* the price as words for screen readers (the tag on the art is only a number) */}
-              {priced && <span className="sr-only">{COIN_UI.costs(priceOf(settings, g.kind))}</span>}
-            </span>
-          </button>
-          {user && auth && <FavGameButton name={g.name} on={favs.has(g.kind)} onSet={(on) => auth.setFavGame(g.kind, on)} />}
-          </div>
-        ))}
-      </div>
+              <span className="hub-body">
+                <b className="hub-name">{g.name}</b>
+                <span className="hub-tag">{g.tagline}</span>
+                <span className="hub-meta">
+                  <Icon name="friends" size={14} />
+                  {playersText(g.minPlayers, g.maxPlayers)}
+                </span>
+                {/* the price as words for screen readers (the tag on the art is only a number) */}
+                {priced && <span className="sr-only">{COIN_UI.costs(priceOf(settings, g.kind))}</span>}
+              </span>
+            </button>
+            {user && auth && <FavGameButton name={g.name} on={favs.has(g.kind)} onSet={(on) => auth.setFavGame(g.kind, on)} />}
+            </div>
+          ))}
+        </div>
+      )}
     </section>
   );
 }
