@@ -17,6 +17,7 @@ import { AdminStats } from "./AdminStats";
 import { AdminSwitches } from "./AdminSwitches";
 import { AdminGames } from "./AdminGames";
 import { AdminEconomy } from "./AdminEconomy";
+import { AdminUsage, useUsageWarnings } from "../usage/AdminUsage";
 import "../styles/admin-ops.css";
 import { AdminCups } from "./AdminCups";
 import { AdminRooms, takeBackToRooms } from "./AdminRooms";
@@ -30,7 +31,7 @@ import { DAY_MS } from '../lib/common';
 
 type SwitchKey = "guestsAllowed" | "pushInvites";
 
-type AdminTab = "stats" | "users" | "switches" | "games" | "economy" | "rooms" | "cups";
+type AdminTab = "stats" | "users" | "switches" | "games" | "economy" | "rooms" | "cups" | "usage";
 const ADMIN_TABS: { id: AdminTab; icon: string; label: string }[] = [
   { id: "stats", icon: "📊", label: "Stats" },
   { id: "users", icon: "👥", label: "Users" },
@@ -39,6 +40,7 @@ const ADMIN_TABS: { id: AdminTab; icon: string; label: string }[] = [
   { id: "economy", icon: "🪙", label: "Economy" },
   { id: "rooms", icon: "🚪", label: "Rooms" },
   { id: "cups", icon: "🏆", label: "Cups" },
+  { id: "usage", icon: "📈", label: "Usage" },
 ];
 
 /** which day of the season it is (day 1 is the day it started); null when the server doesn't know */
@@ -317,6 +319,7 @@ export function AdminPanel({
   const [error, setError] = useState("");
   const [openId, setOpenId] = useState<string | null>(null);
   /** Stats first; Users is the search; back from watching a room, Rooms */
+  const warnings = useUsageWarnings(auth.token);
   const [tab, setTab] = useState<AdminTab>(() => (takeBackToRooms() ? "rooms" : "stats"));
   useBack(onBack);
 
@@ -364,6 +367,7 @@ export function AdminPanel({
           >
             <span aria-hidden>{t.icon}</span>
             <span>{t.label}</span>
+            {t.id === "usage" && warnings > 0 && <span className="hu-mark" data-no-translate>{warnings}</span>}
           </button>
         ))}
       </div>
@@ -374,6 +378,7 @@ export function AdminPanel({
       {tab === "economy" && <AdminEconomy auth={auth} onOpenUser={setOpenId} />}
       {tab === "rooms" && <AdminRooms auth={auth} onWatch={onWatch} />}
       {tab === "cups" && <AdminCups auth={auth} onLeave={onBack} />}
+      {tab === "usage" && <AdminUsage token={auth.token} />}
 
       {tab === "users" && (
         <>

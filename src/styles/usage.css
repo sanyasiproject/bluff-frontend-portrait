@@ -1,0 +1,229 @@
+/* admin Usage tab: how close hosting is to its limits (the same file in both apps) */
+.hu-page {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding-bottom: 16px;
+}
+.hu-page p,
+.hu-page h3,
+.hu-page h4 {
+  margin: 0;
+}
+.hu-top,
+.hu-btns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.hu-top > :first-child {
+  flex: 1;
+}
+.hu-small {
+  font-size: 12.5px;
+  line-height: 1.4;
+  opacity: 0.85;
+}
+.hu-sum {
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-weight: 700;
+  background: rgba(61, 220, 132, 0.16);
+}
+.hu-sum.soon {
+  background: rgba(255, 197, 49, 0.2);
+}
+.hu-sum.near {
+  background: rgba(255, 82, 82, 0.26);
+}
+.hu-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  align-items: start;
+  gap: 10px;
+}
+.hu-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 14px;
+  border-radius: 16px;
+}
+.hu-box h3 {
+  font-size: 16px;
+}
+.hu-box h3 small {
+  font-size: 12.5px;
+  font-weight: 500;
+  opacity: 0.75;
+}
+.hu-box h4 {
+  font-size: 13.5px;
+}
+.hu-bar {
+  --c: #3ddc84;
+}
+.hu-bar.soon {
+  --c: #ffc531;
+}
+.hu-bar.near {
+  --c: #ff5c5c;
+}
+.hu-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.hu-row > b {
+  flex: none;
+  font-size: 14px;
+}
+.hu-label {
+  min-width: 0;
+  font-size: 14px;
+}
+.hu-label em {
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 11px;
+  font-style: normal;
+}
+.hu-meter {
+  height: 10px;
+  margin: 5px 0 3px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.13);
+}
+.hu-meter i {
+  display: block;
+  min-width: 3px;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--c);
+}
+.hu-full {
+  color: var(--c);
+  opacity: 1;
+}
+.hu-link {
+  align-self: flex-start;
+  padding: 8px 0;
+  color: #ffd75e;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+.hu-split {
+  display: flex;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.13);
+}
+.hu-split i,
+.hu-list i {
+  background: #ff7ac0;
+}
+.hu-split i.api,
+.hu-list i.api {
+  background: #5cc8ff;
+}
+.hu-split i.db,
+.hu-list i.db {
+  background: #ffc531;
+}
+.hu-list,
+.hu-days {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13.5px;
+}
+.hu-list li,
+.hu-days li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hu-list i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.hu-list b {
+  margin-left: auto;
+}
+.hu-days li > :first-child {
+  flex: none;
+  width: 56px;
+}
+.hu-days b {
+  flex: none;
+  width: 72px;
+  text-align: right;
+}
+.hu-day {
+  flex: 1;
+}
+.hu-day i {
+  display: block;
+  min-width: 2px;
+  height: 8px;
+  border-radius: 99px;
+  background: #5cc8ff;
+}
+.hu-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 8px 16px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.hu-fields legend {
+  padding: 0 0 4px;
+  font-weight: 700;
+}
+.hu-fields label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13.5px;
+}
+.hu-fields input {
+  flex: none;
+  box-sizing: border-box;
+  width: 104px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.3);
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+}
+/* how many limits need a look, on the tab */
+.hu-mark {
+  display: inline-block;
+  min-width: 16px;
+  margin-left: 4px;
+  padding: 0 4px;
+  border-radius: 99px;
+  background: #ff5c5c;
+  color: #fff;
+  font-size: 11px;
+  line-height: 16px;
+  text-align: center;
+}

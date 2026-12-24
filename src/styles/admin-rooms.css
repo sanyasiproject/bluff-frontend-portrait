@@ -149,3 +149,18 @@
 .ar-watch-h {
   margin: 6px 0 2px;
 }
+
+/* eight tabs: two rows of four, so every name can be read */
+.admin .admin-tabs.admin-tabs-5 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-flow: row;
+}
+.admin .admin-tabs.admin-tabs-5 button {
+  position: relative;
+}
+.admin .admin-tabs .hu-mark {
+  position: absolute;
+  top: 3px;
+  right: 6px;
+  margin: 0;
+}
