@@ -26,7 +26,7 @@ export const D: Dict = {
   'Get ready: hide behind a crate when a side glows red!': 'तैयार हो जाओ: कोई तरफ़ लाल चमके तो बक्से के पीछे छिपो!',
   '📦 Get behind a crate, out of the red!': '📦 बक्से के पीछे जाओ, लाल से बाहर!',
   '🕹️ Drag anywhere to run · crates stop the spikes': '🕹️ दौड़ने के लिए कहीं भी उँगली खींचो · बक्से काँटे रोकते हैं',
-  "📦 A few crates sit in the arena all game. They're solid: you can't run through them.": '📦 मैदान में पूरे खेल कुछ बक्से रखे रहते हैं। वे ठोस हैं: उनके आर-पार नहीं दौड़ सकते।',
+  "📦 A few crates sit in the arena. They're solid: you can't run through them.": '📦 मैदान में कुछ बक्से रखे रहते हैं। वे ठोस हैं: उनके आर-पार नहीं दौड़ सकते।',
   '🔺 A whole side glows red with a 3-2-1 countdown: when it hits 0, spikes shoot out of that side along every row (or column) until they hit a crate.':
     '🔺 पूरी एक तरफ़ 3-2-1 गिनती के साथ लाल चमकती है: 0 होते ही उस तरफ़ से हर पंक्ति (या कॉलम) में काँटे निकलते हैं, जब तक किसी बक्से से न टकराएँ।',
   "💔 Caught in the red when it strikes? You lose a heart. Hide behind a crate, on the far side from the glowing edge. Everyone has 3; after a hit you're safe for a second.":

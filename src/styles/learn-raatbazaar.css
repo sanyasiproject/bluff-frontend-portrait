@@ -1,0 +1,370 @@
+/* Raat Bazaar's sample market ("See how to play"): the game's own board with bigger stalls and runners, the minutes on top, my runners below. The same file in both apps */
+.lxrb.rb-frame {
+  container: lxrb / inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 5px;
+  border-width: 5px;
+  border-radius: 16px;
+  overflow: clip;
+}
+.lxrb-field {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.lxrb .rb-board {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  aspect-ratio: auto;
+}
+.lxrb .rb-lanes line {
+  stroke: rgba(246, 233, 200, 0.42);
+  stroke-width: 4px;
+}
+.lxrb .rb-route {
+  stroke-width: 4.5px;
+  opacity: 1;
+}
+
+/* stalls, gates and runners */
+.lxrb .rb-stall {
+  width: clamp(28px, 13cqi, 48px);
+  height: clamp(28px, 13cqi, 48px);
+  color: #2a1c00;
+}
+.lxrb .rb-stall b {
+  font-size: clamp(16px, 7.6cqi, 27px);
+}
+.lxrb .rb-stall.open {
+  color: #10131a;
+  opacity: 1;
+}
+.lxrb .rb-stall.open b {
+  font-size: clamp(12.5px, 5.2cqi, 19px);
+  letter-spacing: -0.03em;
+}
+.lxrb .rb-x2 {
+  top: -10px;
+  right: -13px;
+  font-size: 12.5px;
+  line-height: 17px;
+}
+.lxrb .rb-gate {
+  width: clamp(20px, 9.4cqi, 34px);
+  height: clamp(20px, 9.4cqi, 34px);
+}
+.lxrb .rb-node {
+  width: clamp(12px, 5cqi, 18px);
+  height: clamp(12px, 5cqi, 18px);
+}
+.lxrb .rb-runner {
+  width: clamp(20px, 8.8cqi, 32px);
+  height: clamp(20px, 8.8cqi, 32px);
+  font-size: clamp(12px, 5cqi, 18px);
+  transform: translate(calc(-50% + var(--dx, 0px) * 1.9), calc(-50% + var(--dy, 0px) * 1.9));
+}
+.lxrb .rb-runner sub,
+.lxrb-chip sub {
+  position: absolute;
+  right: -6px;
+  bottom: -5px;
+  min-width: 14px;
+  border-radius: 999px;
+  background: #10131a;
+  color: #fff;
+  font-size: 11px;
+  line-height: 14px;
+  text-align: center;
+}
+/* a runner above its stall: its number on the outer side */
+.lxrb .rb-runner[style*='--dy: -11px'] sub {
+  top: -5px;
+  right: auto;
+  bottom: auto;
+  left: -6px;
+}
+.lxrb .rb-runner.working::after {
+  top: -13px;
+  left: -9px;
+  font-size: 16px;
+}
+.lxrb .rb-flag {
+  translate: -50% calc(-50% - clamp(18px, 9cqi, 30px));
+  font-size: 12px;
+}
+@container (max-width: 230px) {
+  .lxrb .rb-runner {
+    transform: translate(calc(-50% + var(--dx, 0px) * 1.5), calc(-50% + var(--dy, 0px) * 1.5));
+  }
+}
+
+/* the minutes */
+.lxrb-clock {
+  display: flex;
+  flex: none;
+  gap: 7px;
+  align-items: center;
+  height: 25px;
+  padding: 0 8px;
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.42);
+  color: #fff3c4;
+  font-size: 13px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.lxrb-ticks {
+  display: flex;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+.lxrb-ticks i {
+  flex: 1;
+  height: 10px;
+  border-radius: 2px;
+  background: #f6c453;
+}
+.lxrb-ticks .lxrb-gone {
+  background: rgba(255, 255, 255, 0.16);
+}
+.lxrb-left {
+  color: #ffd75e;
+}
+.lxrb-secs,
+.lxrb-done {
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: #f6c453;
+  color: #2a1c00;
+}
+.lxrb-done {
+  background: linear-gradient(180deg, #ffe08a, #f5a51d);
+}
+.lxrb-done.lxrb-on {
+  background: rgba(134, 227, 164, 0.28);
+  color: #c9f5d6;
+}
+
+/* coloured ways with their lanes counted, and the places of the signs */
+.lxrb-ways,
+.lxrb-signs {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.lxrb-ways polyline {
+  fill: none;
+  stroke-width: 10px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.75;
+  vector-effect: non-scaling-stroke;
+}
+.lxrb-signs b {
+  position: absolute;
+  min-width: 19px;
+  padding: 0 4px;
+  border: 2px solid #0a2a1e;
+  border-radius: 999px;
+  background: var(--pc);
+  color: #10131a;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 16px;
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+.lxrb-signs i {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  transform: translateY(-33px);
+}
+.lxrb-signs [data-side='<'] {
+  transform: translate(-27px, -33px);
+}
+.lxrb-signs [data-side='>'] {
+  transform: translate(27px, -33px);
+}
+.lxrb-signs [data-side='a'] {
+  transform: translate(-46px, -52px);
+}
+.lxrb-signs [data-side='b'] {
+  transform: translateY(-52px);
+}
+.lxrb-signs [data-side='c'] {
+  transform: translate(46px, -52px);
+}
+.lxrb-signs [data-side='^'] {
+  transform: translateY(-56px);
+}
+/* the upper row has the clock above it: signs go to the right */
+.lxrb-signs [data-side='up top'] {
+  transform: translateX(47px);
+}
+.lxrb-signs [data-side='< top'] {
+  transform: translate(62px, -14px);
+}
+.lxrb-signs [data-side='> top'] {
+  transform: translate(62px, 14px);
+}
+
+/* my two runners, as beside the real market */
+.lxrb-panel {
+  display: grid;
+  flex: none;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+.lxrb-chip {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  height: 37px;
+  padding: 0 4px 0 5px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.42);
+  color: #f6e9c8;
+}
+.lxrb-chip.lxrb-on {
+  background: rgba(246, 196, 83, 0.22);
+  box-shadow: inset 0 0 0 2px #f6c453;
+}
+.lxrb-chip > i {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--pc);
+  color: #10131a;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 900;
+  line-height: 1;
+}
+.lxrb-chip b {
+  display: block;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 14px;
+  white-space: nowrap;
+}
+.lxrb-chip b + b {
+  color: #ffd75e;
+  font-weight: 900;
+}
+
+/* 2 vs 2: what each team has */
+.lxrb-teams {
+  display: grid;
+  flex: none;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+.lxrb-teams span {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  border: 1.5px solid var(--pc);
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.42);
+  color: var(--pc);
+  font-size: 12px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.lxrb-teams i {
+  font-style: normal;
+}
+.lxrb-teams b {
+  color: #fff;
+  font-size: 15px;
+}
+
+/* a real market: many small stalls */
+.lxrb-real .lxrb-field {
+  margin: 8px 10px;
+}
+.lxrb-real .rb-stall {
+  width: clamp(20px, 8.4cqi, 34px);
+  height: clamp(20px, 8.4cqi, 34px);
+}
+.lxrb-real .rb-stall b {
+  font-size: clamp(12px, 5cqi, 19px);
+}
+.lxrb-real .rb-gate {
+  width: clamp(14px, 6cqi, 24px);
+  height: clamp(14px, 6cqi, 24px);
+}
+.lxrb-real .rb-node {
+  width: clamp(8px, 3.2cqi, 13px);
+  height: clamp(8px, 3.2cqi, 13px);
+}
+.lxrb-real .rb-runner {
+  width: clamp(16px, 6.6cqi, 26px);
+  height: clamp(16px, 6.6cqi, 26px);
+  border-width: 1.5px;
+  font-size: clamp(11px, 4.2cqi, 16px);
+  transform: translate(calc(-50% + var(--dx, 0px) * 1.35), calc(-50%));
+}
+
+/* a very small board: each runner's line in one row */
+@container lxrb (max-width: 250px) {
+  .lxrb-panel {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+  .lxrb-chip {
+    height: 24px;
+  }
+  .lxrb-chip > i {
+    width: 20px;
+    height: 20px;
+    font-size: 12px;
+  }
+  .lxrb-chip > span {
+    display: flex;
+    gap: 6px;
+  }
+  .lxrb-teams {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
+  .lxrb-teams span {
+    height: 20px;
+  }
+  .lxrb-teams b {
+    font-size: 14px;
+  }
+}
+
+/* a phone held upright has room below: the market keeps its size */
+@media (orientation: portrait) {
+  .lxrb-tall.rb-frame,
+  .lxrb.rb-frame:has(.lxrb-teams) {
+    aspect-ratio: 1 / 1.12;
+  }
+}
+@media (orientation: portrait) and (max-height: 700px) {
+  .lxrb-tall.rb-frame,
+  .lxrb.rb-frame:has(.lxrb-teams) {
+    aspect-ratio: 1 / 1.24;
+  }
+}

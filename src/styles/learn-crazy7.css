@@ -1,0 +1,166 @@
+/* Crazy 7's sample table ("See how to play"): the deck, the top card and what fits. The rest is in learn-bluff.css. The same file in both apps */
+.lxc7-deck,
+.lxc7-pile {
+  position: absolute;
+  top: 50%;
+  width: 14.6cqw;
+  height: 20.4cqw;
+  transform: translate(-50%, -50%);
+}
+.lxc7-deck {
+  left: 17%;
+}
+.lxc7-pile {
+  left: 47%;
+}
+.lxc7-deck .card,
+.lxc7-pile .card {
+  --cw: 14.6cqw;
+  position: absolute;
+  inset: 0 auto auto 0;
+}
+.lxc7-deck .lxbl-empty {
+  /* on a small board the word is wider than a card */
+  width: max(100%, 42px);
+  height: 100%;
+  align-items: start;
+  padding: 3cqw 0 0;
+}
+.lxc7-deck .lxbl-sum {
+  top: 100%;
+  left: 50%;
+  transform: translate(-50%, -112%);
+}
+/* below the open card, so its corner stays readable */
+.lxc7-pile .lxbl-sum {
+  top: 100%;
+  left: 50%;
+  transform: translate(-50%, -30%);
+}
+.lxc7-deck i {
+  position: absolute;
+  top: 28%;
+  right: -1.4cqw;
+  width: 1px;
+  height: 1px;
+}
+/* a 7 waits: this many must be picked */
+.lxc7-deck.hot .card {
+  box-shadow: 0 0 0 2px #ff5b55, 0 3px 8px rgba(0, 0, 0, 0.5);
+}
+.lxc7-pile > .card {
+  filter: brightness(0.72);
+}
+.lxc7-top {
+  position: absolute;
+  inset: 0;
+  transform: scale(1.14);
+}
+.lxc7-top .card {
+  box-shadow: 0 0 0 2px #ffd75e, 0 4px 12px rgba(0, 0, 0, 0.6);
+}
+.lxc7-top.new {
+  animation: lxbl-fly 0.5s ease-out;
+}
+.lxc7-side {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2cqw;
+  align-items: center;
+  width: max(30cqw, 76px);
+  transform: translateY(-50%);
+}
+.lxc7-side .lxbl-chip {
+  align-items: center;
+}
+.lxc7-side .lxbl-chip.hot {
+  background: #e5484d;
+  box-shadow: 0 2px 0 #9c1f26;
+  animation: lxbl-say 0.3s ease-out;
+}
+.lxc7-side .lxbl-chip.hot b {
+  color: #fff;
+}
+.lxc7-side .lxbl-chip.hot small {
+  opacity: 1;
+  white-space: nowrap;
+}
+.lxc7-fit {
+  display: flex;
+  gap: 1.4cqw;
+  align-items: center;
+}
+.lxc7-fit em {
+  color: #f2f7f4;
+  font-size: max(11px, 3.6cqw);
+  font-style: normal;
+  font-weight: 800;
+}
+/* the suit on a small white tile, as on a card */
+.lxc7-fit .suit {
+  width: 6cqw;
+  height: 6cqw;
+  padding: 0.7cqw;
+  border-radius: 1.4cqw;
+  background: #fffdf6;
+}
+.lxc7 .red .suit {
+  fill: #d3192b;
+}
+.lxc7 .black .suit {
+  fill: #17171d;
+}
+.lxc7-dir {
+  color: #7fd6ff;
+  font-size: 9cqw;
+  font-weight: 900;
+  line-height: 0.9;
+  animation: lxc7-turn 0.6s ease-out;
+}
+.lxc7-suits {
+  grid-template-columns: repeat(4, 1fr);
+  width: 70cqw;
+}
+.lxc7-suits span {
+  display: grid;
+  place-items: center;
+  background: #fffdf6;
+}
+.lxc7-suits .suit {
+  width: 8cqw;
+  height: 8cqw;
+}
+.lxc7 .lxbl-said.gold {
+  --b: #f6c453;
+}
+.lxc7 .lxbl-said.late {
+  --b: #7b4fd6;
+  color: #fff;
+}
+/* who plays 1st, 2nd, 3rd: blue as the arrow */
+.lxc7 .lxbl-said.order {
+  --b: #7fd6ff;
+}
+.lxc7 .lxbl-me .lxbl-seat .lxbl-said + .lxbl-plus {
+  left: calc(100% + max(45cqw, 106px));
+}
+/* your turn: the cards that fit stand up */
+.lxc7 .lxbl-hand .card.fits {
+  box-shadow: 0 0 0 3px #3ccf91, 0 6px 12px rgba(0, 0, 0, 0.45);
+  transform: translateY(-3cqw);
+}
+.lxc7 .lxbl-hand .card.dim {
+  filter: brightness(0.62);
+}
+.lxc7 .lxbl-hand .card.fits.fresh {
+  box-shadow: 0 0 0 3px #3ccf91, 0 0 0 5px #4dc3ff, 0 6px 12px rgba(0, 0, 0, 0.45);
+}
+@keyframes lxc7-turn {
+  from {
+    transform: rotate(-200deg);
+  }
+}

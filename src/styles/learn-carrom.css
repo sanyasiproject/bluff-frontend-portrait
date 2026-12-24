@@ -1,0 +1,253 @@
+/* Carrom's sample board ("See how to play"): the game's birch board and dark frame, small. The same file in both apps */
+.lxcar {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+}
+.lxcar > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
+}
+
+/* ---------- the way each piece took ---------- */
+.lxcar-ways {
+  animation: lxcar-in 0.35s var(--after) backwards;
+}
+.lxcar-ways path {
+  fill: none;
+  stroke: var(--w);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  stroke-dasharray: 0.1 2.3;
+}
+.lxcar-ways circle {
+  fill: none;
+  stroke: var(--w);
+  stroke-width: 0.6;
+  stroke-dasharray: 1.4 1.1;
+}
+.lxcar-ways .k-s { --w: #3f6fb5; }
+.lxcar-ways .k-w { --w: #9a6b22; }
+.lxcar-ways .k-b { --w: #2a211b; }
+.lxcar-ways .k-q { --w: #d8202b; }
+
+/* a coin that the rules put back */
+.lxcar-back {
+  animation: lxcar-pop 0.45s var(--after) backwards;
+}
+
+/* ---------- names on the frame ---------- */
+.lxcar-seat {
+  position: absolute;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  height: 6.4%;
+  color: #ffe9c4;
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.lxcar-seat b {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+  padding: 1.5px 6px 1.5px 4px;
+  border-radius: 99px;
+  font-weight: 800;
+}
+.lxcar-seat.s-0 { left: 6%; bottom: 0.3%; }
+.lxcar-seat.s-2 { left: 6%; top: 0.3%; }
+.lxcar-seat.s-1 { left: 3.5%; top: 50%; transform: translate(-50%, -50%) rotate(-90deg); }
+.lxcar-seat.s-3 { left: 96.5%; top: 50%; transform: translate(-50%, -50%) rotate(90deg); }
+.lxcar-seat.k-turn b {
+  background: #ffd54f;
+  color: #3b1c0b;
+  animation: lxcar-turn 0.3s var(--after) backwards;
+}
+.lxcar-seat.k-gone {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+.lxcar-pot {
+  display: inline-flex;
+}
+.lxcar-mini {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 0.7px rgba(0, 0, 0, 0.65);
+}
+.lxcar-pot .lxcar-mini + .lxcar-mini {
+  margin-left: -1px;
+}
+.lxcar-mini.k-w { background: radial-gradient(circle at 36% 30%, #fffdf5, #f0dfbd 50%, #bf9e6b); }
+.lxcar-mini.k-b { background: radial-gradient(circle at 36% 30%, #8d7a6b, #2a211b 55%, #0b0806); box-shadow: 0 0 0 0.8px #b39c86; }
+.lxcar-mini.k-q { background: radial-gradient(circle at 36% 30%, #ffa0a0, #d8202b 50%, #7c0b12); }
+.lxcar-mini.k-new {
+  animation: lxcar-pop 0.4s var(--fell) backwards;
+}
+
+/* ---------- controls ---------- */
+.lxcar-shoot {
+  position: absolute;
+  right: 5%;
+  bottom: -0.6%;
+  z-index: 2;
+  padding: 4px 9px;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #ffe082, #ffb300);
+  box-shadow: 0 2px 0 #a86a00, 0 4px 10px rgba(0, 0, 0, 0.5);
+  color: #3b1c0b;
+  font-size: 12px;
+  font-weight: 900;
+  line-height: 1.1;
+}
+.lxcar-shoot.k-done {
+  filter: saturate(0.55) brightness(0.8);
+}
+/* where the finger points: small, so that the hand stays on the board and off the words */
+.lxcar-shoot em {
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  width: 2px;
+  height: 2px;
+}
+.lxcar-at {
+  position: absolute;
+  width: 11%;
+  height: 11%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.lxcar-at.k-dot {
+  width: 2px;
+  height: 2px;
+}
+.lxcar-hand {
+  position: absolute;
+  z-index: 3;
+  font-size: 30px;
+  line-height: 1;
+  transform: translate(-42%, -8%);
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6));
+}
+/* on the ring: a little lower, so that its cross stays in sight */
+.lxcar-hand.k-off {
+  margin: 9px 0 0 9px;
+}
+.lxcar-pull {
+  fill: none;
+  stroke: #2a1608;
+  stroke-width: 0.9;
+  stroke-opacity: 0.6;
+  stroke-dasharray: 2 1.4;
+}
+.lxcar-ring {
+  fill: rgba(255, 255, 255, 0.35);
+  stroke: #2a1608;
+  stroke-width: 1.3;
+  stroke-opacity: 0.6;
+}
+.lxcar-worth {
+  position: absolute;
+  z-index: 1;
+  padding: 1.5px 6px;
+  border-radius: 99px;
+  background: rgba(24, 12, 4, 0.86);
+  color: #ffd54f;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1.1;
+  transform: translate(-50%, -50%);
+}
+.lxcar-chip {
+  position: absolute;
+  top: 12.6%;
+  left: 50%;
+  z-index: 2;
+  padding: 5px 11px;
+  border-radius: 99px;
+  background: rgba(24, 12, 4, 0.86);
+  box-shadow: 0 0 0 1px rgba(255, 213, 79, 0.45);
+  color: #ffe9c4;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.1;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+
+/* the small buttons under the real board, at the board's lower edge */
+.lxcar-dock {
+  position: absolute;
+  top: 89%;
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #3a2210, #1e1108);
+  box-shadow: 0 0 0 1px rgba(255, 213, 79, 0.45), 0 3px 8px rgba(0, 0, 0, 0.4);
+  color: #fff3dc;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 22px;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+.lxcar-dock span {
+  min-width: 24px;
+  padding: 0 7px;
+  border-radius: 7px;
+  text-align: center;
+}
+.lxcar-dock .k-sign {
+  padding: 0 2px;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 18px;
+}
+.lxcar-dock .k-sign:last-child {
+  background: rgba(255, 82, 82, 0.35);
+}
+.lxcar-dock .k-on:not(.k-tick) {
+  background: #ffd54f;
+  color: #3a2208;
+}
+/* the real one is a box to tick */
+.lxcar-dock .k-tick::before {
+  content: '✓';
+  display: inline-block;
+  width: 16px;
+  margin-right: 5px;
+  border-radius: 4px;
+  background: #ffb300;
+  color: #fff;
+  line-height: 16px;
+}
+
+@keyframes lxcar-in {
+  from { opacity: 0; }
+}
+@keyframes lxcar-turn {
+  from { background: transparent; color: #ffe9c4; }
+}
+@keyframes lxcar-pop {
+  0% { opacity: 0; transform: scale(0.2); }
+  60% { opacity: 1; transform: scale(1.25); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lxcar-ways,
+  .lxcar-back,
+  .lxcar-mini.k-new,
+  .lxcar-seat.k-turn b {
+    animation: none;
+  }
+}

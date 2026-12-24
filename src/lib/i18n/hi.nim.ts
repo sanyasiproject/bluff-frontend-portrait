@@ -73,7 +73,7 @@ export const D: Dict = {
   'Last coin loses': 'आख़िरी सिक्का हारता है',
   'Take it to win': 'उसे उठाओ और जीतो',
   'Leave it for them': 'उसे उनके लिए छोड़ो',
-  'Two players take turns. On your turn, take coins from one pile only.': 'दो खिलाड़ी बारी-बारी खेलते हैं। अपनी बारी पर सिर्फ़ एक ढेर से सिक्के उठाओ।',
+  'Players take turns. On your turn, take coins from one pile only.': 'खिलाड़ी बारी-बारी खेलते हैं। अपनी बारी पर सिर्फ़ एक ढेर से सिक्के उठाओ।',
   'Take as many coins as you like from that pile, even all of it.': 'उस ढेर से जितने चाहो उतने सिक्के उठाओ, चाहे पूरा ढेर।',
   "You can't skip a turn, and you must take at least one coin.": 'बारी छोड़ नहीं सकते, और कम से कम एक सिक्का उठाना ज़रूरी है।',
   'Whoever takes the last coin loses.': 'जो आख़िरी सिक्का उठाए, वो हारे।',

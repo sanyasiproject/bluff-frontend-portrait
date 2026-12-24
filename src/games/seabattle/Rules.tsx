@@ -7,7 +7,7 @@ export function SeaRules() {
   const sold = useExtraCost('radar').price > 0;
   return (
     <ul className="ludo-rules">
-      <li>2–4 players. Each has a 10 × 10 sea and 5 ships (5, 4, 3, 3 and 2 cells long).</li>
+      <li>2–8 players. Each has a 10 × 10 sea and 5 ships (5, 4, 3, 3 and 2 cells long).</li>
       <li>⚓ Place your ships in 60 seconds: drag them, tap to turn, or Shuffle. Ships can't touch, not even corner to corner. Tap Ready when done; anything left is placed for you.</li>
       <li>🎯 On your turn pick any rival still afloat and fire at a cell. A hit or a sink fires again; a miss ends your turn.</li>
       <li>Everyone sees every shot on every sea, but nobody sees ships that haven't been hit.</li>

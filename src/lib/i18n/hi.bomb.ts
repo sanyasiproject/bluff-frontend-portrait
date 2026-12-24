@@ -31,7 +31,7 @@ export const D: Dict = {
   '💣 Game recap': '💣 खेल का सार',
   '🏆 Last one standing:': '🏆 आख़िर तक बचे:',
   '💥 blown up': '💥 उड़ गए',
-  '2–4 players, 2 or 3 ❤️ each. A lit bomb starts with someone; nobody knows how long its fuse is.': '2–4 खिलाड़ी, हर किसी के 2 या 3 ❤️। जलता बम किसी के पास से शुरू होता है; फ़्यूज़ कितना लंबा है, कोई नहीं जानता।',
+  '2–8 players, 2 or 3 ❤️ each. A lit bomb starts with someone; nobody knows how long its fuse is.': '2–8 खिलाड़ी, हर किसी के 2 या 3 ❤️। जलता बम किसी के पास से शुरू होता है; फ़्यूज़ कितना लंबा है, कोई नहीं जानता।',
   '💣 Holding it? Solve the quick task (a sum, the bigger number, the ink colour, the odd one out, count the dots, the arrow) with one tap and the bomb flies to the next player.':
     '💣 बम आपके पास? छोटा सवाल (जोड़, बड़ी संख्या, स्याही का रंग, अलग वाला, बिंदु गिनो, तीर) एक टैप में हल करो और बम अगले खिलाड़ी के पास उड़ जाता है।',
   'Wrong answer: the bomb shakes and stays with you; a new task comes at once.': 'ग़लत जवाब: बम हिलता है और आपके पास रहता है; तुरंत नया सवाल आता है।',

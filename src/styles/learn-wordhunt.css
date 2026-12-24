@@ -1,0 +1,548 @@
+/* Word Grid Hunt's sample board ("See how to play"): the wooden letters in their tray, as in the game. The same file in both apps */
+.lxwh {
+  container-type: inline-size;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 16px;
+  background:
+    radial-gradient(60% 60% at 50% 50%, rgba(255, 214, 140, 0.2), transparent 72%),
+    linear-gradient(180deg, #14413f 0%, #071817 100%);
+  color: #fff;
+  font-weight: 800;
+}
+.lxwh.play {
+  display: grid;
+  grid-template-rows: 15% 73% 12%;
+  justify-items: center;
+}
+.lxwh-name {
+  color: var(--c);
+}
+
+/* ---------- above the letters: the others, the word, the clock ---------- */
+.lxwh-top {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 1.5cqw;
+  align-items: center;
+  width: 100%;
+  padding: 0 1.6cqw;
+}
+.lxwh-others {
+  display: grid;
+  gap: 0.4cqw;
+  justify-self: start;
+  padding: 0.6cqw 1.6cqw;
+  font-size: max(11px, 4.3cqw);
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.lxwh-others > span {
+  display: grid;
+  grid-template-columns: auto auto 1fr;
+  gap: 1cqw;
+}
+.lxwh-others i {
+  font-size: 0.85em;
+  font-style: normal;
+}
+.lxwh-word {
+  position: relative;
+  display: grid;
+  padding: 1cqw 4cqw;
+  border-radius: 3cqw;
+  background: #ffb300;
+  color: #3a2200;
+  line-height: 1.1;
+  text-align: center;
+  white-space: nowrap;
+}
+.lxwh-word b {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 7.4cqw;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+}
+.lxwh-word small {
+  font-size: max(11px, 4.2cqw);
+  font-weight: 800;
+}
+.lxwh-word:has(small) {
+  padding-block: 0.4cqw;
+}
+.lxwh-word:has(small) b {
+  font-size: 5.8cqw;
+}
+.lxwh-word.ok {
+  background: #2e7d32;
+  color: #fff;
+}
+.lxwh-word.bad {
+  background: #c62828;
+  color: #fff;
+}
+.lxwh-word.again {
+  background: #616161;
+  color: #fff;
+}
+/* where the points of a word start to fly: right of the word */
+.lxwh-word u {
+  position: absolute;
+  top: 50%;
+  right: -7.5cqw;
+  width: 1px;
+  height: 1px;
+}
+.lxwh-clock {
+  grid-column: 3;
+  justify-self: end;
+  padding: 0.8cqw 2.4cqw;
+  border: 0.9cqw solid #ffca28;
+  border-radius: 99px;
+  background: rgba(10, 30, 28, 0.8);
+  font-size: max(12px, 4.8cqw);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+.lxwh-clock.low {
+  border-color: #ff5252;
+  color: #ff9a94;
+}
+
+/* ---------- the letters ---------- */
+.lxwh-tray {
+  width: 73cqw;
+  height: 73cqw;
+  padding: 3.6cqw;
+  border-radius: 5cqw;
+  background: linear-gradient(160deg, #1f5e4b 0%, #164638 100%);
+  box-shadow:
+    inset 0 0 0 1.5cqw #9b6a3a,
+    inset 0 0 0 2.1cqw #6b4220,
+    0 2cqw 5cqw rgba(0, 0, 0, 0.55);
+}
+.lxwh-grid {
+  position: relative;
+  display: grid;
+  grid-template: repeat(var(--n), minmax(0, 1fr)) / repeat(var(--n), minmax(0, 1fr));
+  gap: 3.2%;
+  width: 100%;
+  height: 100%;
+}
+.lxwh-block {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  place-items: center;
+  border-radius: 16%;
+  background:
+    radial-gradient(120% 90% at 30% 15%, rgba(255, 255, 255, 0.6), transparent 55%),
+    linear-gradient(170deg, #fbe7bf 0%, #f0cf93 60%, #e2b873 100%);
+  box-shadow:
+    inset 0 -1.2cqw 0 rgba(150, 95, 35, 0.55),
+    inset 0 0.5cqw 0 rgba(255, 255, 255, 0.7),
+    0 1cqw 1.6cqw rgba(0, 0, 0, 0.35);
+  color: #4a2a0c;
+}
+.lxwh-block b {
+  position: relative;
+  z-index: 3;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 9cqw;
+  font-weight: 900;
+  line-height: 1;
+}
+.n5 .lxwh-block b {
+  font-size: 7cqw;
+}
+.lxwh-block b.two {
+  font-size: 7.4cqw;
+}
+.lxwh-block.covered {
+  background: linear-gradient(170deg, #c9a26a 0%, #a77a3f 100%);
+}
+/* a letter in the word lights up when the finger reaches it */
+.lxwh-block.on::before {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(170deg, #fff3bd 0%, #ffcf5a 100%);
+  box-shadow: 0 0 0 0.9cqw #ffb300, 0 0 4cqw 0.6cqw rgba(255, 193, 7, 0.6);
+  content: '';
+}
+.lxwh-block.drag::before,
+.lxwh-block.drag .nr {
+  animation: lxwh-in 0.2s calc(var(--k) * var(--slide)) ease-out backwards;
+}
+.lxwh-block.ok::before {
+  background: linear-gradient(170deg, #dcf7d3 0%, #a5dc94 100%);
+  box-shadow: 0 0 0 0.9cqw #4caf50, 0 0 4cqw 0.6cqw rgba(76, 175, 80, 0.6);
+}
+.lxwh-block.bad::before {
+  background: linear-gradient(170deg, #ffe0d8 0%, #ffaa9c 100%);
+  box-shadow: 0 0 0 0.9cqw #ff5252, 0 0 4cqw 0.6cqw rgba(255, 82, 82, 0.55);
+}
+.lxwh-block.again::before {
+  background: linear-gradient(170deg, #ececec 0%, #c4c4c4 100%);
+  box-shadow: 0 0 0 0.9cqw #9e9e9e;
+}
+/* a letter the finger touched and left again */
+.lxwh-block.back::before {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(170deg, #fff3bd 0%, #ffcf5a 100%);
+  box-shadow: 0 0 0 0.9cqw #ffb300;
+  content: '';
+  opacity: 0;
+  animation: lxwh-touch calc(var(--slide) * 1.3) calc(var(--k) * var(--slide)) linear;
+}
+.lxwh-block.back .no {
+  animation: lxwh-in 0.2s calc(var(--k) * var(--slide) + var(--slide)) ease-out backwards;
+}
+/* the order of the letters */
+.lxwh-block .nr {
+  position: absolute;
+  z-index: 4;
+  top: -1.7cqw;
+  left: -1.7cqw;
+  display: grid;
+  width: max(14px, 5cqw);
+  height: max(14px, 5cqw);
+  place-items: center;
+  border-radius: 50%;
+  background: #3a2200;
+  color: #ffe08a;
+  font-size: max(11px, 3.7cqw);
+  font-style: normal;
+  font-weight: 900;
+  line-height: 1;
+}
+.lxwh-block .yes {
+  position: absolute;
+  z-index: 4;
+  right: 6%;
+  bottom: 10%;
+  width: 4.2cqw;
+  height: 4.2cqw;
+  border: 0.6cqw solid #fff;
+  border-radius: 50%;
+  background: #1f9d55;
+}
+.lxwh-block .no {
+  position: absolute;
+  z-index: 4;
+  right: 2%;
+  bottom: 4%;
+  color: #d32626;
+  font-size: max(13px, 6cqw);
+  font-style: normal;
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 0 2px #fff, 0 0 3px #fff;
+}
+.lxwh-line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+/* the line runs over the blocks but under their letters */
+.lxwh-line {
+  z-index: 2;
+}
+.lxwh-line path {
+  fill: none;
+  stroke: rgba(240, 140, 0, 0.72);
+  stroke-width: 4.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+}
+.lxwh-line.drag path {
+  animation: lxwh-draw calc(var(--len) * var(--slide)) linear backwards;
+}
+.lxwh-line.ok path {
+  stroke: rgba(46, 125, 50, 0.6);
+}
+.lxwh-line.bad path {
+  stroke: rgba(211, 47, 47, 0.6);
+}
+.lxwh-line.again path {
+  stroke: rgba(110, 110, 110, 0.6);
+}
+/* the finger points beside the middle of a letter, so that it stays readable */
+.lxwh-finger {
+  position: absolute;
+  z-index: 5;
+  margin: 3cqw 0 0 0.6cqw;
+  font-size: 10.5cqw;
+  font-style: normal;
+  line-height: 1;
+  pointer-events: none;
+}
+.lxwh-grid em {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 34cqw;
+  font-style: normal;
+  font-weight: 900;
+  text-shadow: 0 1cqw 4cqw #000;
+}
+
+/* ---------- your words under the letters ---------- */
+.lxwh-mine {
+  display: flex;
+  gap: 1.6cqw;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 0 1cqw;
+}
+.lxwh-mine > span {
+  display: inline-flex;
+  gap: 1.2cqw;
+  align-items: baseline;
+  padding: 1cqw 2cqw;
+  border-radius: 2.4cqw;
+  background: rgba(76, 175, 80, 0.28);
+  color: #d8fbdc;
+  font-size: max(11px, 4.2cqw);
+  line-height: 1.2;
+}
+.lxwh-mine small {
+  color: #7ee787;
+  font-size: 1em;
+  font-weight: 900;
+}
+
+/* ---------- the end of a round: everyone's words ---------- */
+.lxwh-lists {
+  position: relative;
+  display: flex;
+  gap: 2.4cqw;
+  height: 100%;
+  padding: 4cqw 3cqw;
+}
+.lxwh-lists.n3 {
+  gap: 1.4cqw;
+  padding: 4cqw 1.6cqw;
+}
+.lxwh-lists section {
+  flex: 1;
+  min-width: 0;
+  padding: 2.6cqw 2.6cqw 0;
+  border-radius: 4cqw;
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 1.2cqw 0 var(--c);
+}
+.lxwh-lists.n3 section {
+  padding-inline: 1.4cqw;
+}
+.lxwh-lists h5 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 1cqw 0 2cqw;
+  font-size: max(13px, 5.6cqw);
+  font-weight: 900;
+  line-height: 1.2;
+}
+.lxwh-lists.n3 h5 {
+  font-size: max(12px, 4.8cqw);
+}
+.lxwh-lists h5 b {
+  color: #fff;
+}
+.lxwh-lists p {
+  display: flex;
+  gap: 1cqw;
+  align-items: center;
+  margin: 0 0 1.8cqw;
+  padding: 1.5cqw 1.8cqw;
+  border-radius: 2.4cqw;
+  background: rgba(0, 0, 0, 0.28);
+  font-size: max(11px, 4.6cqw);
+  line-height: 1.25;
+}
+.lxwh-lists.n3 p {
+  padding-inline: 1.2cqw;
+  font-size: max(11px, 4cqw);
+}
+.lxwh-lists p i {
+  color: #ffd54f;
+  font-style: normal;
+}
+.lxwh-lists p small {
+  margin-left: auto;
+  font-size: 1em;
+}
+/* a word only one player has: gold, as in the game */
+.lxwh-lists p.only {
+  background: rgba(255, 193, 7, 0.2);
+  color: #ffe082;
+}
+
+/* ---------- the 3 rounds ---------- */
+.lxwh-rounds {
+  display: grid;
+  align-content: center;
+  gap: 2.6cqw;
+  height: 100%;
+  padding: 0 3cqw;
+}
+.lxwh-rounds p {
+  display: grid;
+  grid-template-columns: 1.9fr 1fr 1fr 1fr 1.25fr;
+  align-items: center;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: max(13px, 5.4cqw);
+  text-align: center;
+}
+.lxwh-rounds p > span {
+  padding-left: 2.4cqw;
+  text-align: left;
+  white-space: nowrap;
+}
+.lxwh-rounds i,
+.lxwh-rounds em {
+  font-style: normal;
+}
+.lxwh-rounds .row {
+  min-height: 17cqw;
+  border-radius: 4cqw;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 1.2cqw 0 0 var(--c);
+  color: #fff;
+  font-size: max(15px, 6.6cqw);
+  font-weight: 900;
+}
+.lxwh-rounds .row .lxwh-name {
+  font-size: max(13px, 5.6cqw);
+}
+.lxwh-rounds .row b {
+  color: #ffd75e;
+  font-size: max(18px, 8.4cqw);
+}
+.lxwh-rounds .row em {
+  margin-left: 1cqw;
+}
+.lxwh-rounds .out {
+  opacity: 0.55;
+}
+
+@keyframes lxwh-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes lxwh-touch {
+  10%,
+  80% {
+    opacity: 1;
+  }
+}
+@keyframes lxwh-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+/* the finger moves only where movement is welcome */
+@media (prefers-reduced-motion: reduce) {
+  .lxwh-finger {
+    display: none;
+  }
+}
+
+/* ---------- the points by length, the players: in the place of your words ---------- */
+.lxwh-scale {
+  grid-row: 3;
+  grid-column: 1;
+  display: grid;
+  grid-template-columns: auto repeat(5, 11cqw);
+  gap: 1cqw;
+  align-self: center;
+  text-align: center;
+}
+.lxwh-scale p {
+  display: grid;
+  margin: 0;
+  border-radius: 1.8cqw;
+  background: rgba(255, 255, 255, 0.1);
+  font-size: max(11px, 4cqw);
+  line-height: 1.25;
+}
+.lxwh-scale p:first-child {
+  padding-right: 1cqw;
+  background: none;
+  text-align: right;
+}
+.lxwh-scale b {
+  color: #ffd75e;
+}
+.lxwh-scale .on {
+  background: #ffc53d;
+  box-shadow: 0 0 3cqw rgba(255, 197, 61, 0.7);
+  color: #3a2200;
+}
+.lxwh-scale .on b {
+  color: #3a2200;
+}
+.lxwh-people {
+  grid-row: 3;
+  grid-column: 1;
+  display: flex;
+  gap: 2.4cqw;
+  align-items: center;
+  align-self: center;
+  padding: 1.6cqw 3cqw;
+}
+.lxwh-people i {
+  position: relative;
+  width: 6.4cqw;
+  height: 6.4cqw;
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 0 0.6cqw rgba(255, 255, 255, 0.85);
+}
+.lxwh-people .more {
+  opacity: 0.55;
+  box-shadow: 0 0 0 0.6cqw rgba(255, 255, 255, 0.35);
+}
+.lxwh.play .lxwh-mine {
+  grid-row: 3;
+  grid-column: 1;
+}
+
+/* words nobody found, under the lists */
+.lxwh-lists.low {
+  padding-bottom: 14cqw;
+}
+.lxwh-lists footer {
+  position: absolute;
+  bottom: 2.4cqw;
+  left: 50%;
+  display: flex;
+  gap: 1.6cqw;
+  align-items: baseline;
+  width: max-content;
+  padding: 1cqw 2.4cqw;
+  transform: translateX(-50%);
+  font-size: max(11px, 4.2cqw);
+}
+.lxwh-lists footer b {
+  padding: 0.6cqw 2.4cqw;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.14);
+}

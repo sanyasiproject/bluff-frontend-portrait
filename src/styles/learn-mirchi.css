@@ -1,0 +1,187 @@
+/* Mirchi Maidan's sample field: the game's own field (styles of the game), plus what the samples lay over it. The same file in both apps */
+
+.lxmir {
+  color: #f6e9c8;
+}
+
+.lxmir-field {
+  position: relative;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* room for the buttons: the whole picture stays square */
+.lxmir.has-bar .lxmir-field {
+  width: calc(100% - 44px);
+}
+
+.lxmir .mz-frame {
+  --mz-w: 100%;
+  padding: 4px;
+  border-width: 5px;
+  border-radius: 14px;
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.5);
+}
+
+.lxmir .mz-field {
+  gap: 3px;
+}
+
+/* the player's plain buttons would make the numbers small and thin */
+.lxmir .mz-cell {
+  font-weight: 900;
+  font-size: calc(55cqi / var(--n));
+  line-height: 1;
+}
+
+/* baskets on the ground and sniffed signs, bigger than in the game */
+.lxmir .mz-drop {
+  z-index: 3;
+  bottom: -4px;
+  left: -3px;
+  gap: 1px;
+  padding: 0 4px 0 2px;
+  border-radius: 7px;
+  background: #4a2a08;
+  color: #fff;
+  font-size: max(11px, calc(26cqi / var(--n)));
+  line-height: 1.2;
+}
+
+.lxmir .mz-drop svg {
+  width: 1.2em;
+  height: 1.2em;
+}
+
+.lxmir .mz-sniff {
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: calc(62cqi / var(--n));
+  text-shadow: 0 0 2px #000, 0 1px 3px #000;
+}
+
+.lxmir .mz-sniff.hot {
+  color: #ff8a80;
+}
+
+/* over the squares, the same grid */
+.lxmir-top {
+  position: absolute;
+  inset: 9px;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: 3px;
+  container-type: inline-size;
+  pointer-events: none;
+}
+
+.lxmir-top > span {
+  position: relative;
+}
+
+.lxmir-top > span > i {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+}
+
+.lxmir-top [data-spot='tl'] { left: 20%; top: 14%; }
+.lxmir-top [data-spot='tr'] { left: 82%; top: 14%; }
+.lxmir-top [data-spot='low'] { left: 50%; top: 94%; }
+.lxmir-top [data-spot='bag'] { left: 60%; top: 0; width: 40%; height: 38%; }
+
+/* orders: light, so the small pictures are easy to see */
+.lxmir-top .mz-mark {
+  background: #fff3c4;
+  color: #2a1700;
+}
+
+/* a second order on the same square */
+.lxmir-top .lxmir-second {
+  top: auto;
+  right: auto;
+  bottom: 2%;
+  left: 3%;
+}
+
+/* a chilli seen through the green */
+.lxmir-see {
+  position: absolute;
+  inset: 8%;
+  display: grid;
+  place-items: center;
+  border: 2px dotted #fff;
+  border-radius: 50%;
+  background: rgba(20, 8, 4, 0.45);
+}
+
+.lxmir-see .mz-chilli-ic {
+  width: 74%;
+  height: 74%;
+}
+
+/* the diggers' ways: over the squares, under the diggers */
+.lxmir-ways {
+  position: absolute;
+  inset: 9px;
+  z-index: 1;
+  width: calc(100% - 18px);
+  height: calc(100% - 18px);
+  pointer-events: none;
+}
+
+.lxmir-way {
+  animation: lxmir-go 0.7s linear infinite;
+}
+
+@keyframes lxmir-go {
+  to { stroke-dashoffset: -0.21; }
+}
+
+/* the buttons under the field, smaller than in the game */
+.lxmir-bar {
+  display: flex;
+  gap: 5px;
+  height: 38px;
+  margin-top: 6px;
+}
+
+.lxmir-bar .mz-tab {
+  flex: 1 1 0;
+  flex-direction: row;
+  gap: 5px;
+  min-height: 0;
+  height: 38px;
+  font-size: 12px;
+}
+
+.lxmir-bar .mz-btn {
+  display: grid;
+  flex: 1 1 0;
+  place-items: center;
+  min-height: 0;
+  height: 38px;
+  font-size: 12.5px;
+}
+
+.lxmir-bar .off {
+  opacity: 0.45;
+}
+
+/* "5 of 5 planted" */
+.lxmir-note {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 13px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lxmir-way {
+    animation: none;
+  }
+}

@@ -1,0 +1,44 @@
+/* Wythoff's sample board ("See how to play"): the Both button between Nim's coin piles (learn-nim.css). The same file in both apps */
+.lxwyt-mid {
+  position: relative;
+  flex: none;
+  align-self: flex-end;
+  /* the button stands beside the coins, over the numbers */
+  margin-bottom: calc(var(--u) * 46);
+}
+.lxwyt-mid .mk-both {
+  width: calc(var(--u) * 58);
+  height: calc(var(--u) * 58);
+  gap: calc(var(--u) * 1);
+  align-content: center;
+  margin: 0;
+  padding: 0;
+  color: #ffe6a6;
+  font-weight: 800;
+}
+.lxwyt-mid .mk-both.on {
+  color: #fff;
+}
+.lxwyt-mid .mk-both i {
+  font-size: calc(var(--u) * 20);
+  line-height: 1;
+}
+.lxwyt-mid .mk-both span {
+  font-size: max(11px, calc(var(--u) * 12.5));
+  line-height: 1.1;
+}
+.lxwyt-tip {
+  position: absolute;
+  top: 82%;
+  left: 88%;
+  width: 1px;
+  height: 1px;
+}
+/* a short shadow: the felt's long one darkens the line under the board */
+.lxnim-felt.mk-felt:has(.lxwyt-mid) {
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.5),
+    inset 0 0 50px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 214, 160, 0.18),
+    0 5px 9px rgba(0, 0, 0, 0.5);
+}

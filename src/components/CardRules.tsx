@@ -36,7 +36,7 @@ export function CardRules({ config }: { config: GameConfig }) {
           A 7 makes the next player pick 2 and miss their turn
           {config.stack7 ? ', unless they answer with their own 7 (then 4, 6…). Hit by a 7? Tap Pick 2 (or play a 7)' : ''}.
         </li>
-        {config.c7Power && <li>⚡ Power cards: J goes on anything and you name the next suit · 8 skips the next player · A reverses the direction · 2 makes the next player pick 2 (answer it with a 2 or a 7).</li>}
+        {config.c7Power && <li>⚡ Power cards: J goes on anything (but not when you must pick 2 or more) and you name the next suit · 8 skips the next player · A reverses the direction · 2 makes the next player pick 2 (answer it with a 2 or a 7).</li>}
         <li>
           With 2 cards on your turn, tap 📢 Last card, then play. Forget it and someone moves before you say it: you pick 1 and miss your next
           turn.

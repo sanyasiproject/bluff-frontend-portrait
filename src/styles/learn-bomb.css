@@ -1,0 +1,513 @@
+/* Bomb Pass's sample board ("See how to play"). The same file in both apps: orange cards as in Upright, purple ones on a wide screen as in Wide */
+.lxbm {
+  --felt: radial-gradient(circle at 45% 40%, #2e7d32, #1b5e20 70%, #10391a);
+  --wood: #6d3b1f;
+  --card: linear-gradient(180deg, #fff8e1, #ffe0b2);
+  --ink: #3e2723;
+  --head: #8a4b00;
+  --k1: #ff7043;
+  --k2: #e64a19;
+  --k3: #a5300f;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 6px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: radial-gradient(60% 50% at 50% 34%, rgba(255, 170, 90, 0.26), transparent 75%), linear-gradient(180deg, #2a1838, #1a0f26 60%, #0e0716);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 190, 130, 0.25), 0 12px 28px rgba(0, 0, 0, 0.5);
+  color: #fff;
+  container-type: inline-size;
+}
+@media (orientation: landscape) {
+  .lxbm {
+    --felt: radial-gradient(circle at 45% 40%, #a04633, #6b2a1d 70%, #451910);
+    --wood: #4a2a14;
+    --card: linear-gradient(180deg, #ffffff, #ece6ff);
+    --ink: #2a1a6e;
+    --head: #5a49c4;
+    --k1: #7c4dff;
+    --k2: #5e35b1;
+    --k3: #3b1f80;
+  }
+}
+.lxbm i,
+.lxbm em {
+  font-style: normal;
+}
+.lxbm-table {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.lxbm-felt {
+  position: absolute;
+  inset: 13% 15%;
+  border-radius: 50%;
+  background: var(--felt);
+  box-shadow: 0 0 0 2.6cqw var(--wood), 0 0 0 3.4cqw rgba(0, 0, 0, 0.4), inset 0 3px 16px rgba(0, 0, 0, 0.5);
+}
+.lxbm-round {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0.8cqw 2.4cqw;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  font-weight: 800;
+  font-size: max(11px, 3.9cqw);
+  white-space: nowrap;
+}
+
+/* the players */
+.lxbm-seat {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  gap: 1.4cqw;
+  align-items: center;
+  box-sizing: border-box;
+  min-width: 29cqw;
+  padding: 1.1cqw 1.8cqw 1.1cqw 1.2cqw;
+  border-radius: 3.6cqw;
+  background: rgba(18, 9, 32, 0.88);
+  box-shadow: inset 0 0 0 1.5px var(--pc);
+  transform: translate(-50%, -50%);
+}
+.lxbm-seat.holds {
+  background: #5a2a00;
+  box-shadow: inset 0 0 0 2.5px #ffd54a, 0 0 16px 3px rgba(255, 170, 40, 0.75);
+  animation: lxbm-nod 0.6s ease-in-out infinite;
+}
+.lxbm-face {
+  flex: none;
+  width: 9.6cqw;
+  height: 9.6cqw;
+  fill: var(--pc);
+}
+.lxbm-seat.out {
+  background: rgba(18, 9, 32, 0.7);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.16);
+}
+.lxbm-seat.out .lxbm-face {
+  fill: #8b8797;
+}
+.lxbm-seat.out b {
+  color: #aaa5b8;
+}
+.lxbm-who {
+  display: grid;
+  gap: 0.3cqw;
+}
+.lxbm-who b {
+  font-weight: 800;
+  font-size: max(11px, 4.3cqw);
+  line-height: 1.15;
+  white-space: nowrap;
+}
+.lxbm-hearts {
+  display: flex;
+  font-size: max(10px, 3.8cqw);
+  line-height: 1.15;
+}
+.lxbm-hearts .lost {
+  filter: grayscale(1) brightness(0.62);
+}
+.lxbm-seat.mini {
+  flex-direction: column;
+  gap: 0;
+  min-width: 0;
+  padding: 0.7cqw;
+}
+.lxbm-seat.mini .lxbm-face {
+  width: 7.4cqw;
+  height: 7.4cqw;
+}
+.lxbm-seat.mini .lxbm-hearts {
+  font-size: 2.9cqw;
+}
+.lxbm-sign {
+  position: absolute;
+  top: -2.6cqw;
+  right: -2cqw;
+  font-weight: 900;
+  font-size: max(15px, 6cqw);
+  line-height: 1.1;
+}
+.lxbm-sign.word {
+  /* a longer word grows outwards, off the name */
+  right: auto;
+  left: calc(100% - 8cqw);
+  padding: 0.4cqw 1.8cqw;
+  white-space: nowrap;
+  border-radius: 999px;
+  background: #ffd54a;
+  color: #3b1f00;
+  font-size: max(11px, 3.8cqw);
+}
+/* the free place beside a seat: signs start here */
+.lxbm-at {
+  position: absolute;
+  top: calc(50% - 4px);
+  left: calc(100% + 5cqw);
+  width: 8px;
+  height: 8px;
+}
+.lxbm-seat.side .lxbm-at {
+  top: calc(100% + 4cqw);
+  left: calc(50% - 4px);
+}
+.lxbm-rest {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  transform: translate(-50%, -50%);
+}
+
+/* the bomb */
+.lxbm-bomb {
+  position: absolute;
+  z-index: 3;
+  width: 17cqw;
+  aspect-ratio: 124 / 146;
+  transform: translate(-50%, -54%);
+}
+.lxbm-bomb.fly {
+  animation: lxbm-fly 0.75s cubic-bezier(0.4, 0.1, 0.4, 1) both;
+}
+.lxbm-bomb.big {
+  width: 25cqw;
+}
+.lxbm-bomb em {
+  position: absolute;
+  right: -14%;
+  bottom: -4%;
+  font-size: 6cqw;
+  line-height: 1;
+}
+.lxbm-ball {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.6));
+  transform-origin: 50% 70%;
+  animation: lxbm-wobble 1.1s ease-in-out infinite;
+}
+.lxbm-ball.heat-1 {
+  animation-duration: 0.7s;
+}
+.lxbm-ball.heat-2 {
+  filter: drop-shadow(0 0 7px rgba(255, 120, 0, 0.8));
+  animation-duration: 0.4s;
+}
+.lxbm-ball.heat-3 {
+  filter: drop-shadow(0 0 11px rgba(255, 70, 0, 1));
+  animation-duration: 0.22s;
+}
+.lxbm-bomb.shakes .lxbm-ball {
+  animation: lxbm-shake 0.18s linear infinite;
+}
+.lxbm-ticks path {
+  fill: none;
+  stroke: #ffd54a;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.lxbm-spark {
+  animation: lxbm-spark 0.2s steps(2) infinite;
+}
+/* the ball's face is Wide's */
+.lxbm-smile {
+  display: none;
+}
+@media (orientation: landscape) {
+  .lxbm-smile {
+    display: inline;
+  }
+}
+.lxbm-blast {
+  position: absolute;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 26cqw;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  animation: lxbm-blast 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+.lxbm-blast svg {
+  position: absolute;
+  inset: 0;
+}
+.lxbm-blast b {
+  position: relative;
+  color: #b71c1c;
+  font-weight: 900;
+  font-size: max(11px, 4.6cqw);
+}
+.lxbm-ring {
+  position: absolute;
+  inset: 17% 0;
+  width: 100%;
+  height: 66%;
+}
+.lxbm-ring path {
+  fill: none;
+  stroke: #ffe082;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* the task card */
+.lxbm-card {
+  display: grid;
+  flex: none;
+  grid-template-rows: auto 1fr;
+  gap: 1.2cqw;
+  box-sizing: border-box;
+  height: 38cqw;
+  padding: 1.6cqw 2.6cqw 3cqw;
+  border-radius: 4.4cqw;
+  background: var(--card);
+  color: var(--ink);
+}
+.lxbm-card.theirs .lxbm-task {
+  opacity: 0.55;
+}
+.lxbm-card.no {
+  box-shadow: inset 0 0 0 3px #ff5252;
+  animation: lxbm-shake 0.2s linear 4;
+}
+.lxbm-card small {
+  color: var(--head);
+  font-weight: 900;
+  font-size: max(11px, 4.2cqw);
+  line-height: 1.25;
+  text-align: center;
+  white-space: nowrap;
+}
+.lxbm-task {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 2.6cqw;
+  align-items: stretch;
+  min-height: 0;
+}
+.lxbm-task.wide {
+  grid-template-columns: 1fr;
+}
+.lxbm-sum,
+.lxbm-word,
+.lxbm-way {
+  align-self: center;
+  justify-self: center;
+  font-weight: 900;
+  font-size: 8.4cqw;
+  line-height: 1;
+  white-space: nowrap;
+}
+.lxbm-word {
+  padding: 2cqw 2.6cqw;
+  border-radius: 2.4cqw;
+  background: #1b1535;
+  font-size: 7cqw;
+  letter-spacing: 0.04em;
+}
+.lxbm-way .lxbm-arrow {
+  display: block;
+  width: 21cqw;
+  height: 21cqw;
+}
+.lxbm-dots {
+  position: relative;
+  border-radius: 3cqw;
+  background: #1b1535;
+}
+.lxbm-dots i {
+  position: absolute;
+  width: 4.4cqw;
+  height: 4.4cqw;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff59d, #ffb300);
+  transform: translate(-50%, -50%);
+}
+.lxbm-picks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2cqw;
+  min-height: 0;
+}
+.lxbm-task.wide .n4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+.lxbm-pick {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  border-radius: 3cqw;
+  background: linear-gradient(180deg, var(--k1), var(--k2));
+  box-shadow: 0 0.9cqw 0 var(--k3);
+  color: #fff;
+  font-size: max(13px, 6cqw);
+  line-height: 1;
+}
+.lxbm-pick b {
+  font-weight: 900;
+  white-space: nowrap;
+}
+.k-colour .lxbm-pick {
+  font-size: max(11px, 4.5cqw);
+}
+.lxbm-task.wide .lxbm-pick {
+  font-size: 10.5cqw;
+}
+.k-odd .lxbm-pick {
+  background: linear-gradient(180deg, #fffde7, #fff59d);
+  box-shadow: 0 0.9cqw 0 #c0a800;
+}
+.lxbm-pick .lxbm-arrow {
+  width: 7cqw;
+  height: 7cqw;
+}
+.lxbm-pick.good {
+  background: linear-gradient(180deg, #2fbf5b, #0f8a3a);
+  box-shadow: 0 0.9cqw 0 #0a5c26, 0 0 0 2.5px #fff, 0 0 12px 2px rgba(60, 230, 120, 0.9);
+}
+.lxbm-pick.bad {
+  background: linear-gradient(180deg, #ff6b6b, #c62828);
+  box-shadow: 0 0.9cqw 0 #7f1414, 0 0 0 2.5px #fff;
+}
+.lxbm-pick em {
+  position: absolute;
+  left: 7%;
+  font-weight: 900;
+  font-size: max(12px, 5cqw);
+}
+/* the finger taps here, beside the number */
+.lxbm-pick > i {
+  position: absolute;
+  top: 62%;
+  left: 92%;
+  width: 4px;
+  height: 4px;
+}
+
+.k-colour .lxbm-pick > i,
+.k-odd .lxbm-pick > i {
+  top: 86%;
+  left: 94%;
+}
+.k-odd .lxbm-pick em {
+  top: 4%;
+}
+
+/* dark cards: the hidden timer, the offer, a few words */
+.lxbm-card.dark {
+  grid-template-rows: auto 1fr auto;
+  background: rgba(8, 4, 16, 0.72);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+.lxbm-card.dark small {
+  color: #ffd54a;
+}
+.lxbm-card.dark .lxbm-hint {
+  color: #fff;
+}
+.lxbm-cord {
+  align-self: center;
+  width: 100%;
+  min-height: 0;
+  max-height: 100%;
+  overflow: visible;
+}
+.lxbm-cord path {
+  fill: none;
+  stroke-linecap: round;
+}
+.lxbm-cord .ash {
+  stroke: rgba(255, 255, 255, 0.28);
+  stroke-width: 3;
+  stroke-dasharray: 1 8;
+}
+.lxbm-cord .cord {
+  stroke: #d2ab6e;
+  stroke-width: 7;
+}
+.lxbm-cord .twist {
+  stroke: #6d4c2a;
+  stroke-width: 7;
+  stroke-dasharray: 2 6;
+  stroke-linecap: butt;
+}
+.lxbm-cord .lxbm-spark path {
+  stroke: none;
+}
+.lxbm-note {
+  grid-row: 1 / -1;
+  place-self: center;
+  font-weight: 900;
+  font-size: max(13px, 5.6cqw);
+  text-align: center;
+}
+.lxbm-card.offer {
+  box-shadow: inset 0 0 0 2px #ff5c7a;
+}
+.lxbm-card.offer .lxbm-pick {
+  place-self: center;
+  width: 62%;
+  height: 78%;
+  font-size: max(13px, 5.2cqw);
+}
+
+@keyframes lxbm-fly {
+  from {
+    top: var(--fy);
+    left: var(--fx);
+  }
+  50% {
+    scale: 1.35;
+  }
+}
+@keyframes lxbm-wobble {
+  25% {
+    transform: rotate(-6deg);
+  }
+  75% {
+    transform: rotate(6deg);
+  }
+}
+@keyframes lxbm-shake {
+  25% {
+    transform: translateX(-5px);
+  }
+  75% {
+    transform: translateX(5px);
+  }
+}
+@keyframes lxbm-nod {
+  50% {
+    margin-top: -2px;
+  }
+}
+@keyframes lxbm-spark {
+  50% {
+    transform: scale(1.3) rotate(22deg);
+  }
+}
+@keyframes lxbm-blast {
+  from {
+    opacity: 0;
+    scale: 0.2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lxbm * {
+    animation: none !important;
+  }
+}

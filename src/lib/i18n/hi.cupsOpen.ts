@@ -74,7 +74,7 @@ export const D: Dict = {
   'Then we have a winner': 'फिर विजेता पता चलेगा',
   'Closes in': 'बंद होने में',
   'Your evening': 'आपकी शाम',
-  Place: 'नंबर',
+  'Your place': 'आपका नंबर',
   '1 more game to win coins': 'सिक्के जीतने के लिए 1 गेम और',
   'If it closed now you win': 'अभी बंद हो तो आप जीतेंगे',
   'If it ends like this you win': 'ऐसे ही ख़त्म हो तो आप जीतेंगे',

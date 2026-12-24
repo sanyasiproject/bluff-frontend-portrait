@@ -27,14 +27,14 @@ export const D: Dict = {
   '🏆 Make a line of 5 or more of your stones, in a row, a column or a diagonal, and you win at once.': '🏆 अपनी 5 या ज़्यादा गोटियों की लाइन बनाओ, पंक्ति, कॉलम या तिरछी, और तुरंत जीत।',
   '🛡️ Watch the others: block an open three or a four before it becomes five.': '🛡️ बाक़ियों पर नज़र रखो: खुली तीन या चार को पाँच बनने से पहले रोको।',
   'With 3 or 4 players the first five wins; everyone else is placed by their longest line. A full board is a draw.': '3 या 4 खिलाड़ियों में पहले पाँच वाला जीतता है; बाक़ी अपनी सबसे लंबी लाइन से रैंक होते हैं। बोर्ड भरा तो ड्रॉ।',
-  '✌️ Tap a point to see your stone, tap again (or Place) to put it down. Pinch or double-tap to zoom. ⏰ About 30 seconds a turn; time up plays next to your best line.':
-    '✌️ बिंदु टैप करो तो गोटी दिखेगी, फिर टैप करो (या रखो) तो रख दी जाएगी। ज़ूम के लिए पिंच या डबल-टैप। ⏰ हर बारी लगभग 30 सेकंड; समय ख़त्म तो आपकी सबसे अच्छी लाइन के पास अपने आप।',
+  '✌️ Tap a point to see your stone, tap again (or Place) to put it down. Pinch or double-tap to zoom. ⏰ About 30 seconds a turn; time up plays a good stone for you.':
+    '✌️ बिंदु टैप करो तो गोटी दिखेगी, फिर टैप करो (या रखो) तो रख दी जाएगी। ज़ूम के लिए पिंच या डबल-टैप। ⏰ हर बारी लगभग 30 सेकंड; समय ख़त्म तो आपकी तरफ़ से एक अच्छी गोटी रख दी जाती है।',
   'One stone a turn, anywhere empty': 'हर बारी एक गोटी, कहीं भी ख़ाली जगह',
   'Block their threes and fours': 'उनकी तीन और चार को रोको',
   'Five in a line wins': 'एक लाइन में पाँच जीतते हैं',
   '🏆 Five in a row:': '🏆 पाँच एक लाइन में:',
   'The board is full. It’s a draw 🤝': 'बोर्ड भर गया। ड्रॉ 🤝',
-  'Five in a Row needs 2 to 4 players': 'पाँच एक लाइन में के लिए 2 से 4 खिलाड़ी चाहिए',
+  'Five in a Row needs 2 to 8 players': 'पाँच एक लाइन में के लिए 2 से 8 खिलाड़ी चाहिए',
   'Pick a point on the board': 'बोर्ड पर कोई बिंदु चुनो',
   'That point is taken': 'वो बिंदु भरा है',
   'The first stone goes on the centre point': 'पहली गोटी बीच के बिंदु पर जाती है',

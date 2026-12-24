@@ -1,0 +1,185 @@
+/* Bandar Aaya!'s sample board ("See how to play"): the game's own courtyard, sized to the board (cqw). The same file in both apps */
+.lxbn {
+  container-type: inline-size;
+  width: 100%;
+}
+.lxbn-in {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2cqw;
+  align-items: center;
+}
+.lxbn .bn-frame {
+  box-sizing: border-box;
+  width: 96cqw;
+  padding: 1.6cqw;
+  border-width: 2.2cqw;
+  border-radius: 6cqw;
+}
+/* room for the buttons under the yard */
+.lxbn .keyed .bn-frame {
+  width: 84cqw;
+}
+.lxbn-yard {
+  position: relative;
+}
+.lxbn .bn-cell:disabled {
+  opacity: 1;
+}
+.lxbn .bn-cell.can:not(.sel) {
+  box-shadow: inset 0 0 0 2px rgba(246, 196, 83, 0.8);
+}
+.lxbn .bn-cell.pin {
+  background-image: linear-gradient(rgba(255, 224, 102, 0.3), rgba(255, 224, 102, 0.3));
+}
+.lxbn .bn-cell.ghost::after {
+  border-width: 2.5px;
+  border-color: #ffcf8f;
+}
+.lxbn .bn-mango {
+  font-size: calc(100cqi / var(--n) * 0.5);
+}
+/* the big yards: letters stay readable */
+.lxbn .bn-kid .bn-kidface {
+  font-size: max(11px, calc(100cqi / var(--n) * 0.36));
+}
+.lxbn .big .bn-kid .bn-kidface {
+  width: 92%;
+  height: 92%;
+  border-width: 1px;
+}
+.lxbn .bn-pin,
+.lxbn .bn-arrow {
+  height: auto;
+  padding: 1px 4px;
+  font-size: max(11px, calc(100cqi / var(--n) * 0.27));
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+/* ---------- lines and the places of signs ---------- */
+.lxbn-yard {
+  container-type: inline-size;
+}
+/* a mango under two pieces: nobody gets it */
+.lxbn-top {
+  position: absolute;
+  z-index: 1;
+  font-size: calc(100cqi / var(--n) * 0.42);
+  font-style: normal;
+  line-height: 1;
+  transform: translate(-50%, 8%);
+  filter: drop-shadow(0 0 3px #000);
+}
+.lxbn-lines {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.lxbn-lines path {
+  fill: none;
+  stroke: #ffd257;
+  stroke-width: 0.085;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lxbn-lines path.far {
+  stroke: #b9c4c0;
+  stroke-width: 0.06;
+  stroke-dasharray: 0.12 0.14;
+}
+.lxbn-over {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--n), minmax(0, 1fr));
+  pointer-events: none;
+}
+.lxbn-over span {
+  position: relative;
+}
+.lxbn-over i {
+  position: absolute;
+  top: -4%;
+  left: 50%;
+  width: 1px;
+  height: 1px;
+}
+.lxbn-over i.l {
+  left: -6%;
+}
+.lxbn-over i.r {
+  left: 106%;
+}
+
+/* ---------- the clock and the buttons ---------- */
+.lxbn-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2cqw;
+  align-items: stretch;
+  justify-content: center;
+  width: 100%;
+}
+.lxbn-keys.done {
+  opacity: 0.4;
+}
+.lxbn-key,
+.lxbn-clock {
+  display: grid;
+  place-items: center;
+  min-height: 10.5cqw;
+  padding: 0 3.6cqw;
+  border-radius: 3.4cqw;
+  font-size: max(11px, 4.4cqw);
+  font-weight: 900;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.lxbn-clock {
+  background: #1b1430;
+  color: #ffe08a;
+}
+.lxbn-key.ready {
+  background: #1b1430;
+  box-shadow: inset 0 0 0 1.5px #ffe066;
+  color: #ffe066;
+}
+.lxbn-key.on {
+  background: #ffe066;
+  color: #2a1c00;
+}
+.lxbn-key.go {
+  background: linear-gradient(180deg, #ffe08a, #ffc531 55%, #f5a51d);
+  color: #3a1d00;
+}
+
+/* ---------- 2 vs 2: the teams' mangoes ---------- */
+.lxbn-bank {
+  display: flex;
+  justify-content: space-between;
+  width: 84cqw;
+}
+.lxbn-in:has(.lxbn-bank) .bn-frame {
+  width: 86cqw;
+}
+.lxbn-bank span {
+  padding: 0.6cqw 2.6cqw;
+  border-radius: 999px;
+  background: #0b0720;
+  box-shadow: inset 0 0 0 1.5px var(--pc);
+  color: var(--pc);
+  font-size: max(11px, 4cqw);
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.lxbn-bank .lxbn-sum {
+  color: #fff;
+  font-size: 1.15em;
+}

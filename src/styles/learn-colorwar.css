@@ -1,0 +1,207 @@
+/* Colour Wars's sample board ("See how to play"): dark glass, glossy cells and white dots like the game's own. The same file in both apps */
+.lxcw {
+  --rim: rgba(255, 255, 255, 0.34);
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 6%;
+  background: radial-gradient(80% 60% at 30% 0%, rgba(255, 255, 255, 0.14), transparent 60%), linear-gradient(160deg, #2b2058 0%, #150c33 100%);
+  box-shadow: inset 0 0 0 3px var(--rim), 0 0 0 3px #0b0620, 0 12px 28px rgba(0, 0, 0, 0.6);
+}
+.lxcw-in {
+  position: absolute;
+  inset: 3%;
+}
+.lxcw-spot,
+.lxcw-fly,
+.lxcw-boom,
+.lxcw-no {
+  position: absolute;
+  top: calc(var(--r) * 100% / var(--n));
+  left: calc(var(--c) * 100% / var(--n));
+  width: calc(100% / var(--n));
+  height: calc(100% / var(--n));
+}
+
+.lxcw-cell {
+  position: absolute;
+  inset: 0;
+}
+
+/* a cell: dark glass when empty, its player's bright colour when held */
+.lxcw-tile {
+  position: absolute;
+  inset: 4%;
+  border-radius: 20%;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.05) 100%);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.15), inset 0 -3px 0 rgba(0, 0, 0, 0.3);
+}
+.lxcw-cell.owned .lxcw-tile {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.4) 0%, rgba(255, 255, 255, 0) 45%),
+    radial-gradient(90% 90% at 50% 100%, color-mix(in srgb, var(--pc) 70%, #000), transparent),
+    var(--pc);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.35), inset 0 -4px 0 rgba(0, 0, 0, 0.25);
+}
+
+/* 3 dots: one more and it bursts */
+.lxcw-cell.hot .lxcw-tile {
+  box-shadow: 0 0 0 2.5px #ffe08a, 0 0 13px 4px rgba(255, 120, 40, 0.85), inset 0 -4px 0 rgba(0, 0, 0, 0.25);
+}
+/* 4 dots: now it bursts */
+.lxcw-cell.full {
+  z-index: 1;
+  animation: lxcw-shake 0.16s ease-in-out 12 alternate;
+}
+.lxcw-cell.full .lxcw-tile {
+  box-shadow: 0 0 0 3px #fff, 0 0 18px 7px rgba(255, 200, 60, 0.95), inset 0 -4px 0 rgba(0, 0, 0, 0.25);
+}
+@keyframes lxcw-shake {
+  from { transform: translate(-1.5px, 0.5px) scale(1.05); }
+  to { transform: translate(1.5px, -0.5px) scale(0.98); }
+}
+/* a cell you may tap */
+.lxcw-cell.live .lxcw-tile {
+  box-shadow: 0 0 0 3px #fff, 0 0 12px 3px rgba(255, 240, 150, 0.85), inset 0 -4px 0 rgba(0, 0, 0, 0.25);
+}
+
+/* a dot: white and glossy, easy to count */
+.lxcw-dot {
+  position: absolute;
+  width: 27%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 22%, #f1eefc 45%, #c9c2e6 100%);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.45), 0 0 7px rgba(255, 255, 255, 0.5);
+  transform: translate(-50%, -50%);
+}
+.lxcw-cell.full .lxcw-dot {
+  width: 25%;
+}
+.lxcw.small .lxcw-dot {
+  width: 31%;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+.lxcw-cell.tap {
+  animation: lxcw-pop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.6);
+}
+@keyframes lxcw-pop {
+  from { transform: scale(0.7); }
+}
+.lxcw-cell.tap.full {
+  animation: lxcw-pop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.6), lxcw-shake 0.16s 0.35s ease-in-out 12 alternate;
+}
+/* while the dots fly the old cell stays; when they land it changes its colour, or only gets the dot */
+.lxcw-cell.was {
+  opacity: 0;
+  animation: lxcw-was 0.36s;
+}
+@keyframes lxcw-was {
+  from { opacity: 1; }
+  to { opacity: 1; }
+}
+.lxcw-cell.flip {
+  animation: lxcw-flip 0.4s 0.35s ease-out backwards;
+}
+@keyframes lxcw-flip {
+  from { transform: scale(0.6) rotate(-20deg); opacity: 0; }
+  60% { transform: scale(1.12); opacity: 1; }
+}
+.lxcw-cell.land {
+  animation: lxcw-land 0.3s 0.35s ease-out backwards;
+}
+@keyframes lxcw-land {
+  from { transform: scale(0.94); opacity: 0; }
+  40% { transform: scale(1.08); opacity: 1; }
+}
+.lxcw-cell.full.flip {
+  animation: lxcw-flip 0.4s 0.35s ease-out backwards, lxcw-shake 0.16s 0.75s ease-in-out 12 alternate;
+}
+.lxcw-cell.full.land {
+  animation: lxcw-land 0.3s 0.35s ease-out backwards, lxcw-shake 0.16s 0.65s ease-in-out 12 alternate;
+}
+
+/* a burst: a flash where the cell was, one dot to each side, and arrows that stay */
+.lxcw-boom {
+  z-index: 2;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 18%, rgba(255, 230, 110, 0.9) 30%, rgba(255, 140, 0, 0) 68%);
+  opacity: 0;
+  animation: lxcw-boom 0.5s ease-out;
+}
+@keyframes lxcw-boom {
+  from { transform: scale(0.3); opacity: 1; }
+  to { transform: scale(1.9); opacity: 0; }
+}
+.lxcw-fly {
+  z-index: 3;
+  pointer-events: none;
+}
+.lxcw-arrow {
+  position: absolute;
+  top: calc(50% + var(--dy) * 47%);
+  left: calc(50% + var(--dx) * 47%);
+  width: 30%;
+  height: 30%;
+  fill: #ffe066;
+  stroke: #1a1040;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  paint-order: stroke;
+  transform: translate(-50%, -50%) rotate(var(--rot));
+}
+.lxcw-move {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: lxcw-move 0.42s cubic-bezier(0.3, 0.6, 0.5, 1);
+}
+.lxcw-move .lxcw-dot {
+  top: 50%;
+  left: 50%;
+  width: 32%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 30%, var(--pc) 100%);
+  box-shadow: 0 0 10px 3px var(--pc);
+}
+@keyframes lxcw-move {
+  from { transform: none; opacity: 1; }
+  to { transform: translate(calc(var(--dx) * 100%), calc(var(--dy) * 100%)); opacity: 1; }
+}
+
+/* where the +1 and −1 signs start: at the edge of a cell, clear of its dots */
+.lxcw-sign {
+  position: absolute;
+  top: -2%;
+  left: 84%;
+  width: 1px;
+  height: 1px;
+}
+.lxcw-sign.low {
+  top: 102%;
+}
+
+/* not here: in the middle of an empty cell, in the corner of one with dots */
+.lxcw-no {
+  z-index: 3;
+  display: grid;
+  place-items: center;
+}
+.lxcw-no b {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border-radius: 50%;
+  background: #e0352b;
+  box-shadow: 0 0 0 2px #fff, 0 2px 5px rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1;
+}
+.lxcw-no.on b {
+  position: absolute;
+  top: 14%;
+  left: 86%;
+  transform: translate(-50%, -50%);
+}

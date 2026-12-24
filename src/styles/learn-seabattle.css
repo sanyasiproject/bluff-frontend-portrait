@@ -1,0 +1,332 @@
+/* Sea Battle's sample board ("See how to play"). The same file in both apps */
+.lxsb {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  aspect-ratio: 1;
+  padding: 4px 6px 6px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: radial-gradient(70% 60% at 50% 45%, rgba(80, 180, 255, 0.28), transparent 75%), linear-gradient(180deg, #0b2440, #081a30 60%, #050f1e);
+  box-shadow: inset 0 0 0 1.5px rgba(150, 215, 255, 0.28), 0 12px 28px rgba(0, 0, 0, 0.5);
+  container-type: inline-size;
+}
+.lxsb-sea {
+  display: block;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  overflow: visible;
+}
+.lxsb-water {
+  fill: #0e5a8f;
+  stroke: #072b45;
+  stroke-width: 0.1;
+}
+.lxsb-waves path {
+  fill: none;
+  stroke: #cdeeff;
+  stroke-opacity: 0.17;
+  stroke-width: 0.06;
+}
+.lxsb-lines {
+  fill: none;
+  stroke: #bfe9ff;
+  stroke-opacity: 0.34;
+  stroke-width: 0.03;
+}
+.lxsb-names text {
+  fill: #d6f0ff;
+  font: 800 0.42px system-ui, sans-serif;
+}
+.lxsb-names.whole text {
+  font-size: 0.56px;
+}
+
+/* ships */
+.lxsb-hull {
+  fill: #90a4ae;
+  stroke: #263238;
+  stroke-width: 0.05;
+}
+.lxsb-house {
+  fill: #607d8b;
+  stroke: #37474f;
+  stroke-width: 0.02;
+}
+.lxsb-ship.sunk .lxsb-hull {
+  fill: #46545c;
+  stroke: #11181c;
+}
+.lxsb-ship.sunk .lxsb-house {
+  fill: #37444b;
+}
+.lxsb-ship.bad .lxsb-hull {
+  fill: #ef5350;
+  stroke: #b71c1c;
+}
+.lxsb-ship.bad .lxsb-house {
+  fill: #c62828;
+}
+.lxsb-len circle {
+  fill: #fff;
+  stroke: #0b2440;
+  stroke-width: 0.06;
+}
+.lxsb-len text {
+  fill: #0b2440;
+  font: 900 0.7px system-ui, sans-serif;
+  text-anchor: middle;
+}
+.lxsb-slide {
+  animation: lxsb-slide 0.8s cubic-bezier(0.3, 0.1, 0.2, 1) both;
+}
+.lxsb-turn {
+  animation: lxsb-turn 0.6s cubic-bezier(0.3, 0.1, 0.2, 1.2) both;
+}
+
+/* shots */
+.lxsb-last {
+  fill: rgba(255, 224, 80, 0.22);
+  stroke: #ffe050;
+  stroke-width: 0.06;
+}
+.lxsb-miss {
+  fill: rgba(255, 255, 255, 0.55);
+  stroke: #fff;
+  stroke-width: 0.07;
+}
+.lxsb-glow {
+  fill: #ff6d00;
+  opacity: 0.45;
+}
+.lxsb-flame {
+  fill: #ff7043;
+  stroke: #ffd54a;
+  stroke-width: 0.045;
+}
+.lxsb-hit.sunk .lxsb-glow {
+  fill: #000;
+  opacity: 0.42;
+}
+.lxsb-hit.sunk .lxsb-flame {
+  fill: #a1887f;
+  stroke: none;
+}
+.lxsb-splash,
+.lxsb-boom {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 0.09;
+  opacity: 0;
+  animation: lxsb-ring 0.8s ease-out both;
+}
+.lxsb-boom {
+  fill: #ffd54a;
+  stroke: none;
+}
+.lxsb-no {
+  fill: none;
+  stroke: #ffb3ad;
+  stroke-width: 0.1;
+  stroke-linecap: round;
+}
+
+/* powers on the sea */
+.lxsb-aim circle {
+  fill: rgba(255, 82, 82, 0.3);
+  stroke: #ff5252;
+  stroke-width: 0.08;
+}
+.lxsb-aim path {
+  stroke: #fff;
+  stroke-width: 0.08;
+  stroke-linecap: round;
+}
+.lxsb-row rect {
+  fill: rgba(255, 213, 74, 0.24);
+  stroke: #ffd54a;
+  stroke-width: 0.05;
+}
+.lxsb-row path {
+  fill: none;
+  stroke: #ffd54a;
+  stroke-width: 0.12;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lxsb-radar rect {
+  fill: rgba(105, 240, 174, 0.18);
+  stroke: #69f0ae;
+  stroke-width: 0.08;
+  stroke-dasharray: 0.24 0.14;
+}
+.lxsb-radar circle {
+  fill: #06301f;
+  stroke: #69f0ae;
+  stroke-width: 0.05;
+}
+.lxsb-radar text {
+  fill: #b9f6ca;
+  font: 900 1px system-ui, sans-serif;
+  text-anchor: middle;
+}
+
+/* the bar under the sea: whose it is, whose turn, the powers, the buttons while placing */
+.lxsb-bar {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+.lxsb-bar i,
+.lxsb-mini figcaption i {
+  font-style: normal;
+}
+.lxsb-bar b {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+}
+.lxsb-name,
+.lxsb-turn-of {
+  background: rgba(5, 15, 30, 0.8);
+  box-shadow: inset 0 0 0 1.5px var(--pc);
+}
+.lxsb-bar .lxsb-btn {
+  background: linear-gradient(180deg, #37516b, #1d3247);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.24);
+}
+.lxsb-bar .lxsb-btn.go {
+  background: linear-gradient(180deg, #00b34a, #00803a);
+}
+.lxsb-bar .lxsb-btn.on {
+  background: linear-gradient(180deg, #ffd54a, #ff9100);
+  color: #3b1f00;
+}
+.lxsb-clock {
+  background: rgba(5, 15, 30, 0.8);
+  font-size: 14px;
+}
+.lxsb-clock.low {
+  background: #c62828;
+}
+.lxsb-none {
+  color: #a9c7dd;
+}
+
+/* a few small seas */
+.lxsb-grid {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 8px;
+  align-content: center;
+  min-height: 0;
+}
+.lxsb-mini {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin: 0;
+  padding: 3px 4px 4px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.25);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+/* three players: the third in the middle */
+.lxsb-mini:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: calc(50% - 4px);
+}
+.lxsb-mini.aimed {
+  box-shadow: inset 0 0 0 2.5px #ff5252;
+}
+.lxsb-mini.gone .lxsb-sea {
+  opacity: 0.25;
+}
+.lxsb-mini figcaption {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: space-between;
+  height: 20px;
+  padding: 0 3px;
+  color: var(--pc);
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+.lxsb-mini figcaption i {
+  font-size: 16px;
+}
+
+/* small boards: smaller words */
+@container (max-width: 255px) {
+  .lxsb-names.whole {
+    display: none;
+  }
+  .lxsb-bar {
+    gap: 4px;
+    font-size: 11px;
+  }
+  .lxsb-bar b {
+    gap: 3px;
+    padding: 0 6px;
+  }
+  .lxsb-grid {
+    gap: 3px 6px;
+  }
+  .lxsb-mini {
+    padding: 2px 3px;
+  }
+  .lxsb-mini figcaption {
+    height: 16px;
+    font-size: 11.5px;
+  }
+  .lxsb-mini figcaption i {
+    font-size: 13px;
+  }
+}
+
+@keyframes lxsb-slide {
+  from {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+@keyframes lxsb-turn {
+  from {
+    transform: rotate(-90deg);
+  }
+}
+@keyframes lxsb-ring {
+  from {
+    opacity: 1;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.2);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lxsb-slide,
+  .lxsb-turn,
+  .lxsb-splash,
+  .lxsb-boom {
+    animation: none;
+  }
+}

@@ -120,6 +120,12 @@
 .lx-seats.has {
   min-height: 54px;
 }
+@media (orientation: portrait) and (max-width: 480px) {
+  .lx-seats.more {
+    align-content: flex-start;
+    min-height: 91px;
+  }
+}
 .lx-seat {
   display: inline-flex;
   align-items: center;
@@ -150,11 +156,38 @@
   font-weight: 900;
   animation: lx-in 0.35s ease-out both;
 }
-.lx-seat.down em {
+.lx-seat.down em,
+.lx-seats.fewer .lx-seat.up em {
   color: #ff9a94;
+}
+.lx-seats.fewer .lx-seat.down em {
+  color: #6fe3a1;
 }
 .lx-seat.up {
   animation: lx-bump 0.5s ease-out;
+}
+/* small phones: three players and their "+2" stay on one row, four on two, so the board does not jump */
+@media (max-width: 400px) {
+  .lx-seats:has(> .lx-seat:nth-of-type(3)) .lx-seat {
+    gap: 4px;
+    padding: 0 7px;
+  }
+  .lx-seats:has(> .lx-seat:nth-of-type(3)) .lx-seat em {
+    font-size: 12.5px;
+  }
+}
+@media (max-width: 370px) {
+  .lx-seats:has(> .lx-seat:nth-of-type(3)) {
+    gap: 5px;
+  }
+  .lx-seats:has(> .lx-seat:nth-of-type(3)) .lx-seat {
+    gap: 3px;
+    padding: 0 6px;
+    font-size: 13px;
+  }
+  .lx-seats:has(> .lx-seat:nth-of-type(3)) .lx-seat b {
+    font-size: 16px;
+  }
 }
 .lx-stage {
   position: relative;
@@ -187,6 +220,8 @@
   width: 74%;
 }
 .lx-words {
+  /* above the board's long shadow */
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;

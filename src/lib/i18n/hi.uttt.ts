@@ -22,7 +22,7 @@ export const D: Dict = {
   '🆓 If that board is already won or full, they get a free move in any open board.': '🆓 अगर वो बोर्ड जीता जा चुका या भरा है, तो उन्हें किसी भी खुले बोर्ड में खुली चाल मिलती है।',
   '✕ Three in a row in a small board wins it and stamps it with your mark. A full small board with no line counts for nobody.': '✕ छोटे बोर्ड में तीन एक लाइन में तो वो बोर्ड आपका, उस पर आपका निशान। भरा बोर्ड बिना लाइन के किसी का नहीं।',
   "🏆 Win three small boards in a line on the big board. If every board is decided with no big line, it's a draw.": '🏆 बड़े बोर्ड पर एक लाइन में तीन छोटे बोर्ड जीतो। सारे बोर्ड तय हों और बड़ी लाइन न बने तो ड्रॉ।',
-  '👆 Hold a cell to see where it sends them, lift to play, slide off to cancel. ⏰ About 25 seconds a move.': '👆 खाना दबाए रखो तो दिखेगा कहाँ भेजेगा, उंगली उठाओ तो चाल, हटाकर खिसकाओ तो रद्द। ⏰ हर चाल लगभग 25 सेकंड।',
+  '👆 Hold a cell to see where it sends them, lift to play, slide off to cancel. ⏰ With the turn timer on you have 15, 30 or 45 seconds a move.': '👆 खाना दबाए रखो तो दिखेगा कहाँ भेजेगा, उंगली उठाओ तो चाल, हटाकर खिसकाओ तो रद्द। ⏰ टर्न टाइमर चालू हो तो हर चाल के लिए 15, 30 या 45 सेकंड मिलते हैं।',
   'Nine small boards in one big one': 'एक बड़े में नौ छोटे बोर्ड',
   'Your cell sends them to that board': 'आपका खाना उन्हें उसी बोर्ड में भेजता है',
   'Closed board? Free move': 'बोर्ड बंद? खुली चाल',

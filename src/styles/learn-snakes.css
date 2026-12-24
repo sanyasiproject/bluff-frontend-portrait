@@ -1,0 +1,156 @@
+/* Saanp Seedhi's sample board ("See how to play"): the real board's colours. The same file in both apps */
+.lxsn {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.lxsn-red {
+  --c: #e53935;
+  --l: #ff9a8f;
+  --d: #7f0f0c;
+}
+.lxsn-blue {
+  --c: #1e88e5;
+  --l: #9fd2ff;
+  --d: #0b3f85;
+}
+.lxsn-green {
+  --c: #43a047;
+  --l: #a5ec9f;
+  --d: #185c1b;
+}
+.lxsn-yellow {
+  --c: #f4c20d;
+  --l: #fff6a8;
+  --d: #8a6400;
+}
+.lxsn-purple {
+  --c: #9c5ce6;
+  --l: #dcc0ff;
+  --d: #45207a;
+}
+.lxsn-orange {
+  --c: #fb8c00;
+  --l: #ffd08a;
+  --d: #8a4300;
+}
+.lxsn-pink {
+  --c: #ec5f9a;
+  --l: #ffc2db;
+  --d: #7d1d4a;
+}
+.lxsn-white {
+  --c: #e6e6e6;
+  --l: #ffffff;
+  --d: #6f6f6f;
+}
+.lxsn text {
+  font-weight: 900;
+}
+.lxsn .lxld-ask {
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.lxsn-frame {
+  fill: #2a1450;
+}
+.lxsn-num {
+  fill: #fff;
+  font-size: 0.36px;
+  paint-order: stroke;
+  stroke: rgba(40, 15, 60, 0.75);
+  stroke-width: 0.09px;
+}
+.lxsn.all .lxsn-num {
+  font-size: 0.4px;
+}
+.lxsn-goal {
+  font-size: 0.5px;
+  text-anchor: middle;
+}
+/* wooden ladders */
+.lxsn-ladder path {
+  fill: none;
+  stroke-linecap: round;
+}
+.lxsn-ladder .rung-edge {
+  stroke: #4a2508;
+  stroke-width: 0.12;
+}
+.lxsn-ladder .rung {
+  stroke: #e0a060;
+  stroke-width: 0.07;
+}
+.lxsn-ladder .rail-edge {
+  stroke: #4a2508;
+  stroke-width: 0.17;
+}
+.lxsn-ladder .rail {
+  stroke: #d08a45;
+  stroke-width: 0.11;
+}
+/* snakes */
+.lxsn-shade {
+  fill: rgba(30, 10, 40, 0.35);
+}
+.lxsn-body {
+  stroke: rgba(30, 10, 40, 0.75);
+  stroke-width: 0.045;
+  stroke-linejoin: round;
+}
+.lxsn-belly {
+  fill: none;
+  stroke-width: 0.05;
+  stroke-linecap: round;
+  stroke-dasharray: 0.12 0.1;
+  opacity: 0.55;
+}
+.lxsn-tongue {
+  fill: none;
+  stroke: #e53950;
+  stroke-width: 0.035;
+  stroke-linecap: round;
+}
+/* the numbers a goti counts */
+.lxsn-way circle {
+  fill: rgba(33, 18, 74, 0.9);
+  stroke: #fff;
+  stroke-width: 0.04;
+}
+.lxsn-way text {
+  fill: #fff;
+  font-size: 0.4px;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.lxsn-way.last circle {
+  fill: #ffd75e;
+  stroke: #6b3f1d;
+}
+.lxsn-way.last text {
+  fill: #2a1700;
+}
+/* below the board: whose turn, the dice, and where gotis wait */
+.lxsn-dock {
+  fill: rgba(8, 4, 24, 0.55);
+  stroke: var(--c);
+  stroke-width: 0.07;
+}
+.lxsn-who {
+  fill: #fff;
+  font-size: 0.48px;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.lxsn-clock {
+  fill: #ffe08a;
+  font-size: 0.75px;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.lxsn-hall {
+  fill: rgba(255, 255, 255, 0.08);
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 0.05;
+  stroke-dasharray: 0.16 0.12;
+}

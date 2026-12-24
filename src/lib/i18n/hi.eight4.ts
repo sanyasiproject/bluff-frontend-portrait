@@ -18,8 +18,8 @@ export const D: Dict = {
   // rules
   '2 to 8 players, one stone colour each. 2 players play on a 15 × 15 board; 3 or more on 19 × 19.':
     '2 से 8 खिलाड़ी, हर एक का एक पत्थर का रंग। 2 खिलाड़ी 15 × 15 बोर्ड पर खेलते हैं; 3 या ज़्यादा 19 × 19 पर।',
-  'With 3 or more players the first five wins; the others are placed by their longest line, then by turn order.':
-    '3 या ज़्यादा खिलाड़ियों में पहले पाँच वाला जीतता है; बाक़ी का स्थान सबसे लंबी लाइन से, फिर बारी के क्रम से।',
+  'With 3 or more players the first five wins; the others are placed by their longest line, then by seat.':
+    '3 या ज़्यादा खिलाड़ियों में पहले पाँच वाला जीतता है; बाक़ी का स्थान सबसे लंबी लाइन से, फिर सीट के क्रम से।',
   'With 6 or more players the board gets crowded, so four in a row wins instead of five.':
     '6 या ज़्यादा खिलाड़ियों में बोर्ड भर जाता है, इसलिए पाँच की जगह चार एक लाइन में जीतते हैं।',
   '👥 With 6 or more players the board gets crowded, so four in a row wins instead of five.':
@@ -28,10 +28,10 @@ export const D: Dict = {
     '2–8 खिलाड़ी। दो हों तो 15 × 15 बोर्ड, तीन या ज़्यादा हों तो 19 × 19। हर किसी की गोटी का अपना रंग।',
   'With 3 or more players the first five wins; everyone else is placed by their longest line. A full board is a draw.':
     '3 या ज़्यादा खिलाड़ियों में पहले पाँच वाला जीतता है; बाक़ी अपनी सबसे लंबी लाइन से रैंक होते हैं। बोर्ड भरा तो ड्रॉ।',
-  '2 to 8 players. The board is a grid of dots: 4 × 4, 5 × 5 or 6 × 6 boxes (host picks).':
-    '2 से 8 खिलाड़ी। बोर्ड बिंदुओं का जाल है: 4 × 4, 5 × 5 या 6 × 6 डिब्बे (होस्ट चुनें)।',
-  "2–8 players on a grid of dots (4×4, 5×5 or 6×6 boxes, host's choice). Turns go round the table.":
-    '2–8 खिलाड़ी, बिंदुओं का जाल (4×4, 5×5 या 6×6 बॉक्स, होस्ट की पसंद)। बारी गोल घूमती है।',
+  '2 to 8 players. The board is a grid of dots: 4 × 4, 5 × 5, 6 × 6, 8 × 8 or 10 × 10 boxes (host picks).':
+    '2 से 8 खिलाड़ी। बोर्ड बिंदुओं का जाल है: 4 × 4, 5 × 5, 6 × 6, 8 × 8 या 10 × 10 डिब्बे (होस्ट चुनें)।',
+  "2–8 players on a grid of dots (4×4, 5×5, 6×6, 8×8 or 10×10 boxes, host's choice). Turns go round the table.":
+    '2–8 खिलाड़ी, बिंदुओं का जाल (4×4, 5×5, 6×6, 8×8 या 10×10 बॉक्स, होस्ट की पसंद)। बारी गोल घूमती है।',
   'With 6 or more players the board is at least 6 × 6.': '6 या ज़्यादा खिलाड़ियों में बोर्ड कम से कम 6 × 6 होता है।',
   '👥 With 6 or more players the board is at least 6 × 6.': '👥 6 या ज़्यादा खिलाड़ियों में बोर्ड कम से कम 6 × 6 होता है।',
   'A full board is a draw with 2 players; with 3 or more the longest line wins.':

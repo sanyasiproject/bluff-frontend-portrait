@@ -36,7 +36,7 @@ export const D: Dict = {
   '🌊 All fleets': '🌊 सारे बेड़े',
   '🌊 All sunk': '🌊 सब डूब गए',
   You: 'आप',
-  '2–4 players. Each has a 10 × 10 sea and 5 ships (5, 4, 3, 3 and 2 cells long).': '2–4 खिलाड़ी। हर किसी के पास 10 × 10 समुद्र और 5 जहाज़ (5, 4, 3, 3 और 2 खाने लंबे)।',
+  '2–8 players. Each has a 10 × 10 sea and 5 ships (5, 4, 3, 3 and 2 cells long).': '2–8 खिलाड़ी। हर किसी के पास 10 × 10 समुद्र और 5 जहाज़ (5, 4, 3, 3 और 2 खाने लंबे)।',
   "⚓ Place your ships in 60 seconds: drag them, tap to turn, or Shuffle. Ships can't touch, not even corner to corner. Tap Ready when done; anything left is placed for you.":
     '⚓ 60 सेकंड में जहाज़ रखो: खींचो, टैप करके घुमाओ, या फेंटो। जहाज़ छू नहीं सकते, कोनों से भी नहीं। हो जाए तो तैयार दबाओ; बचे हुए अपने आप रखे जाएँगे।',
   '🎯 On your turn pick any rival still afloat and fire at a cell. A hit or a sink fires again; a miss ends your turn.': '🎯 अपनी बारी पर कोई भी तैरता विरोधी चुनो और एक खाने पर फ़ायर करो। निशाना लगे या डूबे तो फिर फ़ायर; चूके तो बारी ख़त्म।',

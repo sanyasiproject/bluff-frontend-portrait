@@ -2,7 +2,7 @@
 import { MindRulesSheet, MiniPiles, RulePic } from '../mindkit/rules';
 
 export const FIBNIM_LINES = [
-  'There is one pile of coins. Two players take turns.',
+  'There is one pile of coins. Players take turns.',
   'The first take can be any number, but not the whole pile.',
   'After that, take at least 1 and at most twice what the other player just took.',
   'Whoever takes the last coin wins.',

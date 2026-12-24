@@ -46,6 +46,7 @@ export const D: Dict = {
   'Which pan is heaviest?': 'कौन-सा पलड़ा सबसे भारी?',
   'Which pan is in the middle?': 'कौन-सा पलड़ा बीच में?',
   Heavy: 'भारी',
+  '▼ Light': '▼ हल्का',
   'Two pans': 'दो पलड़े',
   'Heaviest?': 'सबसे भारी?',
   'Middle?': 'बीच वाला?',

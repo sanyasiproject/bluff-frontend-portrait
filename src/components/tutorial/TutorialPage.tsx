@@ -26,7 +26,13 @@ interface Props {
   onClose: () => void;
 }
 
-/** a practice lesson, or a registry game's illustrated rules sheet when it has no lesson */
+/** games with a 1-minute practice round */
+export const hasPractice = (kind: GameKind): boolean => LESSONS[kind].length > 0;
+
+/** the practice round alone */
+export const PracticePage = (props: Props) => <LessonPage {...props} />;
+
+/** the help of a game: its played examples; without them a practice lesson, or a registry game's illustrated rules sheet */
 export function TutorialPage(props: Props) {
   if (hasLearn(props.game)) return <LearnPage kind={props.game} onClose={props.onDone} />;
   if (props.game === 'rang') return <HowToPlay config={RANG_RULES} onClose={props.onDone} />;

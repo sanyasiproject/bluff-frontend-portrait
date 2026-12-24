@@ -1,0 +1,649 @@
+/* Rang's sample table ("See how to play"): sizes in hundredths of the board (cqw); the cards' look comes from rang.css. The same file in both apps */
+.lxrg {
+  position: relative;
+  /* own layers, so the glow and the finger stay above the sheet */
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 1;
+  container-type: inline-size;
+  color: #fff;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.lxrg-felt {
+  position: absolute;
+  inset: 6cqw 2cqw 37cqw;
+  border: 2cqw solid #6d4222;
+  border-radius: 27cqw;
+  background: radial-gradient(90% 90% at 50% 40%, #1c8058 0%, #0f5a3d 55%, #07351f 100%);
+  box-shadow: inset 0 0 0 0.5cqw rgba(255, 214, 120, 0.35), inset 0 2cqw 5cqw rgba(0, 0, 0, 0.45), 0 2cqw 6cqw rgba(0, 0, 0, 0.45);
+}
+
+/* the way play goes round */
+.lxrg-way {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.32);
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lxrg-way.back {
+  transform: scaleX(-1);
+  transform-origin: 48.5% 50%;
+}
+.lxrg-way.bright {
+  stroke: #ffd75e;
+  stroke-width: 1.8;
+}
+.lxrg-way.bright path:first-child {
+  stroke-dasharray: 5 3;
+  animation: lxrg-go 0.8s linear infinite;
+}
+
+/* ---------- the deck and the pile ---------- */
+.lxrg-deck,
+.lxrg-pile {
+  --cw: 17cqw;
+  position: absolute;
+  width: 17cqw;
+  height: 23.8cqw;
+  margin: -11.9cqw 0 0 -8.5cqw;
+}
+.lxrg-back {
+  position: absolute;
+  inset: 0;
+  border: 0.9cqw solid #fff;
+  border-radius: 2.2cqw;
+  background: repeating-linear-gradient(45deg, #b3202c 0 1.2cqw, #d5394a 1.2cqw 2.4cqw);
+  box-shadow: 0 0.6cqw 1.6cqw rgba(0, 0, 0, 0.45);
+}
+.lxrg-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border: 0.7cqw dashed rgba(255, 255, 255, 0.5);
+  border-radius: 2.2cqw;
+  font-size: max(11px, 4cqw);
+  font-weight: 800;
+}
+.lxrg-deck > em {
+  position: absolute;
+  z-index: 2;
+  bottom: -2.4cqw;
+  left: 50%;
+  padding: 0.6cqw 2.4cqw;
+  border-radius: 99px;
+  background: #35c98b;
+  box-shadow: 0 0.6cqw 1.6cqw rgba(0, 0, 0, 0.5);
+  color: #04150d;
+  font-size: max(11px, 4cqw);
+  font-style: normal;
+  font-weight: 900;
+  line-height: 1.25;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.lxrg-deck > em.hit {
+  background: #e5393f;
+  color: #fff;
+  font-size: max(12px, 4.8cqw);
+}
+.lxrg-n {
+  position: absolute;
+  z-index: 3;
+  top: -2.6cqw;
+  right: -2.6cqw;
+  min-width: 7cqw;
+  padding: 0.4cqw 1.4cqw;
+  border-radius: 99px;
+  background: rgba(0, 0, 0, 0.86);
+  box-shadow: inset 0 0 0 0.4cqw rgba(246, 196, 83, 0.7);
+  font-size: max(12px, 4.6cqw);
+  font-weight: 900;
+  line-height: 1.25;
+  text-align: center;
+}
+/* the place to point at: the cards with their label */
+.lxrg-box {
+  position: absolute;
+  inset: -3.4cqw -2.8cqw -4cqw -3cqw;
+}
+.lxrg-pile > .lxrg-box {
+  inset: -3.6cqw -3.2cqw -8.4cqw;
+}
+.lxrg-under,
+.lxrg-top {
+  position: absolute;
+  inset: 0;
+}
+.lxrg-under {
+  filter: brightness(0.72);
+}
+.lxrg-top::before {
+  position: absolute;
+  inset: -1.9cqw;
+  border-radius: 4cqw;
+  box-shadow: 0 0 0 1.2cqw var(--now), 0 0 5cqw 1cqw var(--now);
+  content: '';
+}
+.lxrg-color {
+  position: absolute;
+  z-index: 2;
+  bottom: -7cqw;
+  left: 50%;
+  padding: 0.5cqw 2.6cqw;
+  border-radius: 99px;
+  background: var(--rg);
+  box-shadow: 0 0 0 0.5cqw rgba(255, 255, 255, 0.85), 0 0.6cqw 1.6cqw rgba(0, 0, 0, 0.5);
+  color: var(--rg-ink);
+  font-size: max(11px, 4cqw);
+  font-style: normal;
+  font-weight: 900;
+  line-height: 1.25;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+/* ---------- the others ---------- */
+.lxrg-seat {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: max-content;
+  transform: translate(-50%, -6cqw);
+}
+.lxrg-face {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.lxrg-face > i {
+  display: grid;
+  place-items: center;
+  width: 12cqw;
+  height: 12cqw;
+  border: 0.8cqw solid var(--sc);
+  border-radius: 50%;
+  background: #23323f;
+  color: var(--sc);
+  font-size: 6.4cqw;
+  font-style: normal;
+  font-weight: 900;
+  line-height: 1;
+}
+/* 2 vs 2: you and the player opposite are blue */
+.teams .lxrg-tag:first-child {
+  box-shadow: inset 0 0 0 0.7cqw #4f9bff;
+}
+.teams .lxrg-face > i {
+  background: var(--sc);
+  color: #10202c;
+}
+.lxrg-face > b {
+  margin-top: -1.6cqw;
+  padding: 0.3cqw 1.8cqw;
+  border-radius: 99px;
+  background: rgba(6, 18, 14, 0.92);
+  font-size: max(11px, 4cqw);
+  font-weight: 800;
+  line-height: 1.25;
+}
+.lxrg-face > u {
+  position: absolute;
+  top: -3cqw;
+  left: calc(50% + 1.6cqw);
+  rotate: 24deg;
+  font-size: 6.4cqw;
+  line-height: 1;
+  text-decoration: none;
+}
+.lxrg-seat.turn .lxrg-face > i {
+  box-shadow: 0 0 0 0.9cqw #ffd75e, 0 0 4cqw 1.2cqw rgba(255, 215, 94, 0.85);
+}
+.lxrg-seat.turn .lxrg-face > b {
+  background: #ffd75e;
+  color: #2a1700;
+}
+.lxrg-seat.gone {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+.lxrg-left {
+  display: flex;
+  gap: 1cqw;
+  align-items: center;
+  margin-top: 1.7cqw;
+}
+.lxrg-left > span {
+  position: relative;
+  display: block;
+  height: 6.6cqw;
+}
+.lxrg-left .lxrg-back {
+  inset: 0 auto auto 0;
+  width: 5cqw;
+  height: 6.6cqw;
+  border-width: 0.5cqw;
+  border-radius: 0.9cqw;
+}
+.lxrg-left > b {
+  font-size: max(13px, 5cqw);
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 0.4cqw 1cqw #000;
+}
+.lxrg-left > u {
+  font-size: max(12px, 4.6cqw);
+  line-height: 1;
+  text-decoration: none;
+}
+/* 8 players: one little card and the number */
+.many .lxrg-left > span {
+  width: 5cqw !important;
+}
+.many .lxrg-left .lxrg-back + .lxrg-back {
+  display: none;
+}
+.lxrg-shown {
+  --cw: 9.4cqw;
+  display: flex;
+  justify-content: center;
+  width: 0;
+  margin-top: 0.8cqw;
+}
+.lxrg-shown > span {
+  flex: none;
+}
+.lxrg-seat.mid .lxrg-shown {
+  position: absolute;
+  top: 0;
+  left: calc(100% + 1.4cqw);
+  justify-content: flex-start;
+  margin: 0;
+}
+.lxrg-shown > span:not(:last-child) {
+  margin-right: 0.6cqw;
+}
+.lxrg-shown .rg-corner {
+  display: none;
+}
+.lxrg-beside {
+  position: absolute;
+  top: 5cqw;
+  width: 4cqw;
+  height: 4cqw;
+}
+.lxrg-rank {
+  flex: none;
+  margin-top: 0.6cqw;
+  padding: 0.3cqw 2.4cqw;
+  border-radius: 99px;
+  background: #ffd75e;
+  color: #2a1700;
+  font-size: max(11px, 4.2cqw);
+  font-style: normal;
+  font-weight: 900;
+  line-height: 1.3;
+}
+.lxrg-rank.last {
+  background: #e5393f;
+  color: #fff;
+}
+
+/* ---------- your hand ---------- */
+.lxrg-mine {
+  --cw: 17cqw;
+  position: absolute;
+  z-index: 2;
+  top: 65.5cqw;
+  width: 17cqw;
+  height: 23.8cqw;
+  transition: left 0.2s ease-out;
+}
+/* where the card was that you played */
+.lxrg-gap {
+  position: absolute;
+  top: 63cqw;
+  width: 17cqw;
+  height: 23.8cqw;
+  border: 0.6cqw dashed rgba(255, 255, 255, 0.3);
+  border-radius: 2.4cqw;
+}
+.lxrg-gap.unseen {
+  border-color: transparent;
+}
+.lxrg-gap.low {
+  top: 77cqw;
+}
+.lxrg-gone {
+  visibility: hidden;
+}
+.lxrg-mine.dim {
+  filter: brightness(0.5) saturate(0.75);
+}
+.lxrg-mine.ok {
+  top: 63cqw;
+}
+.lxrg-mine.ok .card {
+  box-shadow: 0 0 0 0.9cqw #3ccf91, 0 0 3.4cqw rgba(60, 207, 145, 0.9);
+}
+.lxrg-mine .fresh {
+  position: relative;
+}
+.lxrg-mine .fresh::after {
+  position: absolute;
+  top: -2.4cqw;
+  right: -1cqw;
+  z-index: 1;
+  width: 4.6cqw;
+  height: 4.6cqw;
+  border: 0.7cqw solid #fff;
+  border-radius: 50%;
+  background: #35c98b;
+  content: '';
+}
+/* a sign with the card's points goes over the card, not on its number */
+.lxrg-cost {
+  position: absolute;
+  top: -4cqw;
+  left: 7.5cqw;
+  width: 2cqw;
+  height: 2cqw;
+}
+.lxrg-hand {
+  position: absolute;
+  top: 63.5cqw;
+  height: 27.5cqw;
+}
+.lxrg-win {
+  position: absolute;
+  top: 62cqw;
+  right: 0;
+  left: 0;
+  margin: 0;
+  color: #ffd75e;
+  font-size: 10cqw;
+  font-weight: 900;
+  line-height: 1.6;
+  text-align: center;
+  text-shadow: 0 0.6cqw 2cqw #000;
+}
+
+/* ---------- whose turn, and the buttons ---------- */
+.lxrg-bar {
+  position: absolute;
+  right: 1cqw;
+  bottom: 0;
+  left: 1cqw;
+  display: flex;
+  gap: 1.4cqw;
+  align-items: center;
+  height: 8.4cqw;
+}
+.lxrg-grow {
+  flex: 1;
+}
+.lxrg-tag,
+.lxrg-btn {
+  display: inline-grid;
+  place-items: center;
+  height: 7.6cqw;
+  padding: 0 2cqw;
+  border-radius: 99px;
+  background: rgba(0, 0, 0, 0.5);
+  font-size: max(11px, 3.9cqw);
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+.lxrg-tag.mine {
+  background: #ffd75e;
+  color: #2a1700;
+}
+.lxrg-tag.clock {
+  background: #e5393f;
+}
+.lxrg-tag.said {
+  background: #1f7d52;
+}
+.lxrg-tag.late {
+  background: #a3262c;
+}
+.lxrg-btn {
+  border-radius: 2.4cqw;
+  background: linear-gradient(180deg, #ffffff, #d5d9e2);
+  box-shadow: 0 0.7cqw 0 rgba(0, 0, 0, 0.45);
+  color: #17202a;
+  font-weight: 900;
+}
+.lxrg-btn.call {
+  background: linear-gradient(180deg, #ffe08a, #ffb52e);
+  color: #3a1d00;
+}
+.lxrg-btn.urgent {
+  background: linear-gradient(180deg, #ff7a6b, #e5393f);
+  color: #fff;
+}
+.lxrg-btn.hit {
+  background: linear-gradient(180deg, #ff6f73, #d3282f);
+  color: #fff;
+}
+.lxrg-btn.doubt {
+  background: linear-gradient(180deg, #b9a4ff, #7c5cf0);
+  color: #fff;
+}
+/* where the finger taps a wide button: at its end, not on the words */
+.lxrg-btn.go > i {
+  position: absolute;
+  left: 9cqw;
+  width: 6cqw;
+  height: 6cqw;
+}
+.lxrg-btn.go {
+  background: linear-gradient(180deg, #ffe08a, #ffb52e);
+  color: #3a1d00;
+}
+
+/* ---------- a sheet over the table ---------- */
+.lxrg-sheet {
+  position: absolute;
+  z-index: 4;
+  top: 13cqw;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  gap: 2cqw;
+  width: 74cqw;
+  padding: 2.6cqw 3cqw 3cqw;
+  border-radius: 4cqw;
+  background: #231a4d;
+  box-shadow: 0 0 0 0.6cqw rgba(255, 255, 255, 0.28), 0 3cqw 9cqw rgba(0, 0, 0, 0.75);
+  transform: translateX(-50%);
+}
+.lxrg-sheet h5 {
+  margin: 0;
+  font-size: max(12px, 4.8cqw);
+  font-weight: 900;
+  line-height: 1.2;
+  text-align: center;
+}
+.lxrg-paints {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2cqw;
+}
+.lxrg-paints:has(.on) {
+  grid-template-columns: repeat(auto-fit, minmax(18cqw, 1fr));
+}
+.lxrg-paints > span {
+  display: grid;
+  place-content: center;
+  min-height: 15.5cqw;
+  border-radius: 3cqw;
+  background: linear-gradient(160deg, var(--rg-light), var(--rg) 55%, var(--rg-deep));
+  color: var(--rg-ink);
+  line-height: 1.2;
+  text-align: center;
+}
+.lxrg-paints:has(.on) > span {
+  min-height: 8.6cqw;
+  opacity: 0.55;
+}
+.lxrg-paints:has(.on) > .on {
+  box-shadow: 0 0 0 0.9cqw #fff;
+  opacity: 1;
+}
+.lxrg-paints b {
+  font-size: max(12px, 5cqw);
+  font-weight: 900;
+}
+.lxrg-paints small {
+  font-size: max(11px, 3.6cqw);
+  font-weight: 700;
+}
+.lxrg-sheet .lxrg-btn {
+  height: 9.4cqw;
+  font-size: max(12px, 4.4cqw);
+}
+.lxrg-who {
+  display: flex;
+  gap: 3cqw;
+  align-items: center;
+  height: 13cqw;
+  padding: 0 3cqw;
+  border-radius: 3cqw;
+  background: rgba(255, 255, 255, 0.13);
+}
+.lxrg-who > i {
+  display: grid;
+  place-items: center;
+  width: 9cqw;
+  height: 9cqw;
+  border-radius: 50%;
+  color: #17202a;
+  font-size: 5cqw;
+  font-style: normal;
+  font-weight: 900;
+}
+.lxrg-who > b {
+  flex: 1;
+  font-size: max(13px, 5cqw);
+}
+.lxrg-who > small {
+  font-size: max(12px, 4.4cqw);
+  font-weight: 800;
+}
+.lxrg-same {
+  --cw: 12cqw;
+  display: flex;
+  gap: 2.6cqw;
+  justify-content: center;
+}
+.lxrg-same > span {
+  position: relative;
+}
+.lxrg-same .rg-corner {
+  display: none;
+}
+.lxrg-same em {
+  position: absolute;
+  top: -1.6cqw;
+  left: -1.8cqw;
+  display: grid;
+  place-items: center;
+  width: 5.6cqw;
+  height: 5.6cqw;
+  min-width: 15px;
+  min-height: 15px;
+  border-radius: 50%;
+  background: #fff;
+  color: #222;
+  font-size: max(11px, 4cqw);
+  font-style: normal;
+  font-weight: 900;
+}
+
+/* ---------- the lobby's settings ---------- */
+.lxrg-lobby > div {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6cqw;
+  justify-content: center;
+  height: 23cqw;
+  margin-bottom: 2.4cqw;
+  padding: 0 4cqw;
+  border-radius: 4cqw;
+  background: rgba(255, 255, 255, 0.1);
+}
+.lxrg-lobby b,
+.lxrg-lobby i {
+  font-size: max(12px, 4.8cqw);
+  font-style: normal;
+  font-weight: 800;
+}
+.lxrg-choices {
+  display: flex;
+  gap: 2cqw;
+}
+.lxrg-choices em {
+  min-width: 13cqw;
+  padding: 1cqw 3cqw;
+  border-radius: 2.4cqw;
+  background: rgba(0, 0, 0, 0.4);
+  font-size: max(12px, 4.6cqw);
+  font-style: normal;
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: center;
+}
+.lxrg-choices .on {
+  background: #ffd75e;
+  color: #2a1700;
+}
+
+/* ---------- cards that fly ---------- */
+.lxrg-top.land {
+  animation: lxrg-land 0.6s cubic-bezier(0.3, 0.1, 0.2, 1) both;
+}
+.lxrg-mine .fresh {
+  animation: lxrg-land 0.55s cubic-bezier(0.3, 0.1, 0.2, 1) both;
+}
+.lxrg-fly {
+  z-index: 3;
+  inset: auto;
+  width: 9cqw;
+  height: 12.6cqw;
+  margin: -6.3cqw 0 0 -4.5cqw;
+  opacity: 0;
+  animation: lxrg-fly 0.7s cubic-bezier(0.3, 0.1, 0.4, 1) both;
+}
+@keyframes lxrg-land {
+  from {
+    transform: translate(var(--dx), var(--dy)) rotate(-14deg);
+  }
+}
+@keyframes lxrg-fly {
+  from {
+    opacity: 1;
+    transform: translate(var(--dx), var(--dy));
+  }
+  85% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes lxrg-go {
+  to {
+    stroke-dashoffset: -8;
+  }
+}

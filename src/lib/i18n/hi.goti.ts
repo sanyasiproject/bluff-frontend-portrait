@@ -64,7 +64,7 @@ export const D: Dict = {
   'International 10 × 10: 20 each, men capture backward, flying kings, and you must take the most pieces you can.': 'इंटरनेशनल 10 × 10: दोनों की 20, गोटियाँ पीछे भी काटती हैं, राजा उड़ते हैं, और जितनी ज़्यादा हो सकें उतनी काटनी पड़ती हैं।',
   '⚠️ Must capture: Yes means a capture must be taken. The glowing orange gotis can capture.': '⚠️ काटना ज़रूरी: हाँ, यानी काट सकते हो तो काटना पड़ेगा। नारंगी चमकती गोटियाँ काट सकती हैं।',
   "🚫 You lose when you can't move.": '🚫 कोई चाल न बचे तो आप हारे।',
-  '🤝 Draw by agreement, the same position three times, or 40 moves each with no capture (International: 25).': '🤝 ड्रॉ: दोनों की सहमति से, तीन बार वही हालत से, या दोनों की 40 चालें बिना काटे (इंटरनेशनल: 25)।',
+  '🤝 Draw by agreement, the same position three times, or 40 moves each with only kings moving and no capture (International: 25).': '🤝 ड्रॉ: दोनों की सहमति से, तीन बार वही हालत से, या दोनों की 40-40 चालें जिनमें सिर्फ़ राजा चलें और कुछ न कटे (इंटरनेशनल: 25)।',
   '🔁 Host plays Random: on Play again the loser plays White.': '🔁 होस्ट खेलेंगे: कोई भी, तो फिर से खेलने पर हारने वाला सफ़ेद से खेलेगा।',
   '👆 Tap a glowing goti, then tap where it lands (tap each landing in a chain), or drag it.': '👆 चमकती गोटी टैप करो, फिर जहाँ उतरे वहाँ टैप करो (लड़ी में हर उतरने की जगह), या खींचकर ले जाओ।',
   // tutorial pictures and profile

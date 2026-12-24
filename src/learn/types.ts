@@ -46,6 +46,8 @@ export interface LearnCase<S> {
   group: string;
   /** what the numbers beside the names are here: "Total points" */
   count?: string;
+  /** fewer is better here (darts to go, points of the cards in hand): the colours of + and − change places */
+  fewer?: true;
   steps: LearnStep<S>[];
 }
 

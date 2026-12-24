@@ -1,0 +1,52 @@
+/* Imli Daana's sample ring ("See how to play"): the game's own ring with bigger numbers. The same file in both apps */
+.lxim {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+}
+.lxim .im-count {
+  font-size: 7px;
+  transform: translateY(1.7px);
+}
+.lxim .im-center-big {
+  font-size: 12px;
+}
+.lxim .im-center-small {
+  font-size: 4.9px;
+}
+.lxim .im-badge {
+  font-size: 6px;
+}
+.lxim .im-step {
+  font-size: 6.4px;
+}
+.lxim-spots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.lxim-spots > i {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+}
+/* the game's Sow button */
+.lxim-sow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  padding: 7px 12px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #ffe08a, #ffc531 55%, #f5a51d);
+  box-shadow: 0 3px 0 #9a5d08;
+  color: #3a1d00;
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1.15;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+/* pits are round, so what glows is round too */
+.lx-play:has(.lxim) .lx-glow {
+  border-radius: 50%;
+}

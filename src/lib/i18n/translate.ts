@@ -1,4 +1,5 @@
 import { HI_DICT, HI_PATTERNS } from './hi';
+import type { Dict, Pattern } from './types';
 
 const LETTERS = /[A-Za-z]/;
 const PAD = /^(\s*)([\s\S]*?)(\s*)$/;
@@ -6,6 +7,16 @@ const PAD = /^(\s*)([\s\S]*?)(\s*)$/;
 const EDGE = /^([^\p{L}\p{N}]*)([\s\S]*?)([^\p{L}\p{N}]*)$/u;
 const SPLIT = / · |\. (?=\S)/;
 const cache = new Map<string, string | null>();
+const joined = new Set<Dict>();
+
+/** more lines while the app runs: a game's samples bring their own. The app's own lines stay first */
+export function addHindi(more: Dict, patterns: Pattern[]): void {
+  if (joined.has(more)) return;
+  joined.add(more);
+  for (const [en, hi] of Object.entries(more)) if (!HI_DICT.has(en)) HI_DICT.set(en, hi);
+  HI_PATTERNS.unshift(...patterns);
+  cache.clear();
+}
 
 // the app writes these in place of a name
 export const who = (name: string) => (name === 'You' ? 'आप' : name === 'Someone' ? 'कोई' : name);

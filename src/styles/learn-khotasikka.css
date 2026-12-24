@@ -1,0 +1,269 @@
+/* Khota Sikka's sample board ("See how to play"): the table's own parts, sized to the board (cqw). The same file in both apps */
+.lxks {
+  container-type: inline-size;
+  width: 100%;
+}
+.lxks-in {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5cqw;
+  align-items: center;
+}
+
+/* ---------- the balance ---------- */
+.lxks-scale {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.lxks-beam {
+  transform-box: view-box;
+  transform-origin: 150px 34px;
+}
+.lxks-beam,
+.lxks-hang {
+  transition: transform 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.lxks .ks-pcoin text {
+  font-size: 14.5px;
+}
+.lxks .ks-pcoin.fake circle {
+  fill: #241c14;
+  stroke: var(--fc);
+  stroke-width: 2.5;
+}
+.lxks .ks-pcoin.fake text {
+  fill: var(--fc);
+}
+.lxks .ks-pcoin .lxks-dir {
+  fill: #fff3c4;
+  stroke: #0e0826;
+  stroke-width: 3px;
+  font-size: 12.5px;
+  paint-order: stroke;
+}
+.lxks .ks-pan-letter {
+  font-size: 15px;
+}
+.lxks .ks-read {
+  position: relative;
+  margin-top: -3cqw;
+  padding: 0.8cqw 4cqw;
+  background: #2a2140;
+  font-size: max(11px, 4.4cqw);
+  line-height: 1.3;
+}
+.lxks .ks-read.shown {
+  background: #f6c453;
+  animation: none;
+}
+
+/* ---------- the tray ---------- */
+.lxks-tray {
+  position: relative;
+}
+.lxks .ks-felt {
+  padding: 2cqw;
+  border-width: 1.7cqw;
+  border-radius: 5cqw;
+}
+.lxks .ks-tray,
+.lxks-over {
+  --coin: calc((100cqw - 7.4cqw - (var(--cols) - 1) * 1.7cqw) / var(--cols));
+  gap: 1.7cqw;
+}
+/* 15 coins lie in three rows, as on the table */
+.lxks .five .ks-tray,
+.five .lxks-over {
+  --coin: 10.5cqw;
+}
+.lxks .five .ks-coin b {
+  font-size: max(11px, 4.6cqw);
+}
+.lxks .five .ks-coin small {
+  font-size: max(10px, 3.4cqw);
+}
+/* the player's own button styles would make the numbers white */
+.lxks .ks-coin:not(.fake) {
+  color: #2a1c00;
+}
+.lxks .ks-coin:disabled {
+  opacity: 1;
+}
+.lxks .ks-coin b {
+  font-size: max(11px, 5.4cqw);
+}
+.lxks .ks-coin small {
+  font-size: max(11px, 3.9cqw);
+}
+.lxks .ks-coin.dealt {
+  box-shadow: inset 0 -3px 0 rgba(90, 60, 10, 0.45), 0 0 0 max(2px, 0.9cqw) #40c4ff, 0 3px 6px rgba(0, 0, 0, 0.45);
+}
+.lxks .ks-coin.sel {
+  box-shadow: 0 0 0 max(3px, 1.1cqw) #fff, 0 0 16px rgba(246, 196, 83, 0.95);
+}
+.lxks .ks-note {
+  top: -1.6cqw;
+  right: -1.6cqw;
+  width: max(15px, 6cqw);
+  height: max(15px, 6cqw);
+  font-size: max(11px, 3.9cqw);
+  line-height: 1;
+}
+/* where signs stand: above the first row, below the others */
+.lxks-over {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), var(--coin));
+  grid-auto-rows: var(--coin);
+  padding: 3.7cqw;
+  pointer-events: none;
+}
+.lxks-over span {
+  position: relative;
+}
+.lxks-over i {
+  position: absolute;
+  bottom: -2.4cqw;
+  left: 50%;
+  width: 1px;
+  height: 1px;
+}
+.lxks-over i.top {
+  top: -2.4cqw;
+  bottom: auto;
+}
+/* the middle one of three rows: beside the tray */
+.lxks-over i.mid {
+  top: 50%;
+  left: -7.5cqw;
+}
+.lxks-over i.l {
+  left: 4%;
+}
+.lxks-over i.r {
+  left: 96%;
+}
+.lxks-over i.tap {
+  top: 92%;
+  bottom: auto;
+  left: 100%;
+}
+
+/* ---------- answers, buttons, the book ---------- */
+.lxks .ks-claims {
+  gap: 1cqw;
+  justify-content: center;
+}
+.lxks .ks-claim {
+  gap: 1.1cqw;
+  padding: 0.3cqw 2cqw;
+  background: #1b1430;
+  color: #fff;
+  font-size: max(11px, 4cqw);
+  white-space: nowrap;
+  animation: none;
+}
+.lxks .ks-claim b {
+  color: var(--pc);
+}
+.lxks-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.3cqw;
+  align-items: stretch;
+  justify-content: center;
+  width: 100%;
+}
+.lxks-keys.done {
+  opacity: 0.38;
+}
+.lxks .lxks-key {
+  display: grid;
+  place-items: center;
+  flex: none;
+  min-height: 11cqw;
+  padding: 0 2.5cqw;
+  border-radius: 3.4cqw;
+  font-size: max(11px, 4.1cqw);
+  font-weight: 900;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.lxks .lxks-go {
+  background: linear-gradient(180deg, #ffe08a, #ffc531 55%, #f5a51d);
+  color: #3a1d00;
+}
+.lxks .lxks-key.wait {
+  opacity: 0.55;
+}
+.lxks .ks-clock {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  min-height: 0;
+  padding: 1cqw 2.6cqw;
+  border-radius: 999px;
+  font-size: max(11px, 4.4cqw);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.lxks .lxks-book {
+  align-self: stretch;
+  gap: 2cqw;
+  padding: 3cqw 3.4cqw;
+  background: #1b1430;
+}
+.lxks .lxks-book > b {
+  color: #f6c453;
+  font-size: max(11px, 4.6cqw);
+}
+.lxks .ks-hist {
+  gap: 1.6cqw;
+}
+.lxks .ks-hist li {
+  gap: 0.6cqw 2.2cqw;
+  padding: 1.4cqw 1.6cqw;
+  border-radius: 2.4cqw;
+  font-size: max(11px, 4.4cqw);
+}
+.lxks .ks-hist li.hot {
+  background: rgba(246, 196, 83, 0.2);
+  box-shadow: inset 0 0 0 1.5px #f6c453;
+}
+
+/* ---------- the clock and, in 2 vs 2, the teams' points: in the free corners over the beam ---------- */
+.lxks-in {
+  position: relative;
+}
+.lxks-bank {
+  position: absolute;
+  z-index: 1;
+  top: -0.8cqw;
+  right: 0;
+  left: 0;
+  display: flex;
+  justify-content: space-between;
+}
+.lxks-bank span {
+  padding: 0.6cqw 2.4cqw;
+  border-radius: 999px;
+  background: #0b0720;
+  box-shadow: inset 0 0 0 1.5px var(--pc);
+  color: var(--pc);
+  font-size: max(11px, 3.9cqw);
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.lxks-bank .lxks-sum {
+  color: #fff;
+  font-size: 1.15em;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lxks-beam,
+  .lxks-hang {
+    transition: none;
+  }
+}

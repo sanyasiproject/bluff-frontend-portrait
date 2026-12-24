@@ -1,0 +1,366 @@
+/* Kanche Jhatka's sample tray ("See how to play"): the game's rosewood tray, glass marbles and gold locks, small. The same file in both apps */
+.lxkan {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+}
+.lxkan-tray {
+  position: absolute;
+  inset: 9.6%;
+  border-radius: 6%;
+  background:
+    repeating-linear-gradient(88deg, rgba(0, 0, 0, 0.12) 0 2px, transparent 2px 9px, rgba(255, 200, 150, 0.05) 9px 11px, transparent 11px 19px),
+    linear-gradient(150deg, #8a4a24 0%, #5a2a12 45%, #3b1a09 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 214, 170, 0.35), inset 0 -3px 0 rgba(0, 0, 0, 0.45), 0 4px 0 #2a1206, 0 10px 20px rgba(0, 0, 0, 0.6);
+}
+.lxkan-floor {
+  position: absolute;
+  inset: 4.4%;
+  border-radius: 4%;
+  background:
+    radial-gradient(90% 70% at 30% 18%, rgba(255, 232, 190, 0.32), transparent 62%),
+    repeating-linear-gradient(91deg, rgba(90, 45, 12, 0.14) 0 3px, transparent 3px 11px, rgba(90, 45, 12, 0.07) 11px 13px, transparent 13px 23px),
+    linear-gradient(160deg, #c98b4c 0%, #a5652f 55%, #87501f 100%);
+  box-shadow: inset 0 0 0 1px rgba(40, 15, 2, 0.6), inset 0 3px 6px rgba(30, 10, 0, 0.55), inset 0 0 18px rgba(30, 10, 0, 0.45);
+}
+/* the tray tips to the side of the arrow while the marbles roll */
+.lxkan-tray.k-tip-up { --tip: rotateX(9deg); }
+.lxkan-tray.k-tip-down { --tip: rotateX(-9deg); }
+.lxkan-tray.k-tip-left { --tip: rotateY(-9deg); }
+.lxkan-tray.k-tip-right { --tip: rotateY(9deg); }
+.lxkan-tray.k-tip {
+  animation: lxkan-tip 0.7s ease-in-out;
+}
+
+/* ---------- the arrows at the sides ---------- */
+.lxkan-arrow {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  width: 8.8%;
+  height: 8.8%;
+  border-radius: 999px;
+  background: rgba(255, 240, 215, 0.14);
+  color: rgba(255, 240, 215, 0.55);
+  font-size: 12px;
+  line-height: 1;
+  transform: translate(-50%, -50%);
+}
+.lxkan-arrow svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+}
+.lxkan-arrow i {
+  font-style: normal;
+  font-weight: 900;
+}
+.lxkan-arrow.k-up { top: 4.6%; left: 50%; }
+.lxkan-arrow.k-down { top: 95.4%; left: 50%; }
+.lxkan-arrow.k-left { top: 50%; left: 4.6%; }
+.lxkan-arrow.k-right { top: 50%; left: 95.4%; }
+.lxkan-arrow.k-live {
+  background: radial-gradient(circle at 40% 30%, #fffaf0, #f3d9a6 60%, #c9a061);
+  box-shadow: 0 0 0 1.5px #8a5a1e, 0 2px 0 #5c3a10, 0 4px 8px rgba(0, 0, 0, 0.5);
+  color: #4a2a08;
+}
+/* the tilt that was just made, ringed in its player's colour */
+.lxkan-arrow.k-done {
+  background: radial-gradient(circle at 40% 30%, #fff6d8, #ffd54f 60%, #e0a21f);
+  box-shadow: 0 0 0 2.5px var(--c), 0 0 12px 3px color-mix(in srgb, var(--c) 60%, transparent);
+  color: #4a2a08;
+}
+.lxkan-arrow.k-go {
+  width: 27%;
+  background: linear-gradient(180deg, #5fd97a, #22a347 55%, #157a33);
+  box-shadow: 0 0 0 1.5px #e8ffe9, 0 2px 0 #0d5a23, 0 4px 10px rgba(0, 0, 0, 0.55);
+  color: #fff;
+}
+.lxkan-arrow.k-go.k-left,
+.lxkan-arrow.k-go.k-right {
+  flex-direction: column;
+  width: 8.8%;
+  height: 21%;
+}
+.lxkan-arrow.k-go.k-gift {
+  background: linear-gradient(180deg, #ff6b6b, #d32f2f 55%, #9a1b1b);
+  box-shadow: 0 0 0 1.5px #ffe0e0, 0 2px 0 #6d1010, 0 4px 10px rgba(0, 0, 0, 0.55);
+}
+.lxkan-chip {
+  position: absolute;
+  z-index: 2;
+  top: 4.6%;
+  left: 1%;
+  padding: 3px 9px;
+  border-radius: 9px;
+  background: rgba(24, 10, 3, 0.78);
+  box-shadow: inset 0 0 0 1px rgba(255, 214, 150, 0.35);
+  color: #fff4e0;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  transform: translateY(-50%);
+}
+/* where the finger points: over the lower arrow, so that it stays on the screen and off the words */
+.lxkan-arrow em,
+.lxkan-undo em {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2px;
+  height: 2px;
+}
+.lxkan-arrow.k-down em {
+  top: -4px;
+}
+.lxkan-undo em {
+  top: -6px;
+  left: 92%;
+}
+/* the real button sits under the tray too */
+.lxkan-undo {
+  top: 95.4%;
+  background: linear-gradient(180deg, #fffaf0, #e6c88f);
+  box-shadow: 0 0 0 1.5px #8a5a1e, 0 2px 0 #5c3a10;
+  color: #4a2a08;
+}
+
+/* ---------- squares: a round well, an open edge square, a stone pillar ---------- */
+.lxkan-well,
+.lxkan-m,
+.lxkan-bed,
+.lxkan-start,
+.lxkan-way {
+  position: absolute;
+}
+.lxkan-well::before {
+  position: absolute;
+  inset: 13%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 46% 36%, rgba(25, 8, 0, 0.62), rgba(40, 15, 2, 0.3) 62%, rgba(255, 220, 170, 0.16) 100%);
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 226, 185, 0.3);
+  content: '';
+}
+.lxkan-well.k-open::before {
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.55), 0 0 0 2.5px #ffb0b0, 0 0 10px 3px rgba(255, 82, 82, 0.75);
+  animation: lxkan-breathe 0.9s ease-in-out infinite alternate;
+}
+.lxkan-well.k-pillar::before {
+  inset: 5%;
+  border-radius: 24%;
+  background:
+    radial-gradient(70% 60% at 32% 26%, rgba(255, 255, 255, 0.42), transparent 70%),
+    repeating-linear-gradient(35deg, rgba(0, 0, 0, 0.07) 0 2px, transparent 2px 6px),
+    linear-gradient(160deg, #b9b2a7, #7b746a 60%, #5e584f);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.14), 0 3px 0 #48423b, 0 6px 8px rgba(20, 8, 0, 0.55);
+}
+
+/* ---------- a glass marble: its colour, a light, and a mark for people who mix up colours ---------- */
+.lxkan-m {
+  z-index: 3;
+}
+.lxkan-m > i {
+  position: absolute;
+  inset: 9%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 33% 27%, rgba(255, 255, 255, 0.98) 0 7%, rgba(255, 255, 255, 0.35) 13%, transparent 26%),
+    radial-gradient(circle at 70% 80%, color-mix(in srgb, var(--c) 40%, #fff) 0, transparent 34%),
+    radial-gradient(circle at 48% 52%, color-mix(in srgb, var(--c) 85%, #fff) 0, var(--c) 46%, color-mix(in srgb, var(--c) 50%, #000) 100%);
+  box-shadow: inset 0 -2px 4px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+.lxkan-m u {
+  position: absolute;
+  inset: 16%;
+  border-radius: 50%;
+  background: conic-gradient(from 20deg, transparent 0 14%, color-mix(in srgb, var(--c) 35%, #fff) 20%, transparent 27% 64%, color-mix(in srgb, var(--c) 45%, #000) 70%, transparent 77%);
+  opacity: 0.55;
+}
+.lxkan-m s {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: 26%;
+  height: 26%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.95);
+}
+.lxkan-m.k-ring s {
+  width: 42%;
+  height: 42%;
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  background: none;
+}
+.lxkan-m.k-stripe s {
+  width: 64%;
+  height: 15%;
+  border-radius: 99px;
+}
+.lxkan-m.k-star s {
+  width: 46%;
+  height: 46%;
+  border-radius: 0;
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+.lxkan-m.k-grey > i {
+  background: radial-gradient(circle at 40% 35%, #c4c4c4, #8a8a8a 60%, #616161);
+}
+.lxkan-m.k-grey u,
+.lxkan-m.k-grey s {
+  display: none;
+}
+/* rings round a marble: dropped now, one tilt from locking, will lock for you, will lock for someone else */
+.lxkan-m::after {
+  position: absolute;
+  inset: 3%;
+  border-radius: 50%;
+  content: '';
+}
+.lxkan-m.k-placed::after {
+  border: 2.5px solid #fff;
+  box-shadow: 0 0 9px 2px rgba(255, 255, 255, 0.8);
+}
+.lxkan-m.k-hot::after {
+  box-shadow: 0 0 0 3px #ff9100, 0 0 12px 4px rgba(255, 120, 0, 0.9);
+  animation: lxkan-ring 0.75s ease-in-out infinite alternate;
+}
+.lxkan-m.k-leaving {
+  opacity: 0.32;
+}
+.lxkan-m.k-ghost {
+  z-index: 4;
+  opacity: 0.9;
+}
+.lxkan-m.k-ghost::after {
+  border: 2px dashed rgba(255, 255, 255, 0.95);
+}
+.lxkan-m.k-win::after {
+  border: 0;
+  box-shadow: 0 0 0 3px #ffd54f, 0 0 14px 4px rgba(255, 200, 60, 0.95);
+}
+.lxkan-m.k-give::after {
+  border: 0;
+  box-shadow: 0 0 0 3px #ff3d3d, 0 0 14px 4px rgba(255, 40, 40, 0.9);
+}
+.lxkan-m.k-locked > i {
+  box-shadow: inset 0 -2px 4px rgba(0, 0, 0, 0.35), 0 0 0 1.5px #ffd54f;
+}
+.lxkan.k-over .lxkan-m:not(.k-locked) {
+  opacity: 0.25;
+}
+
+/* ---------- locked marbles of one colour are one piece: a gold rim, then the colour ---------- */
+.lxkan-bed {
+  z-index: 2;
+}
+.lxkan-bed::before {
+  position: absolute;
+  background: linear-gradient(150deg, #fff1b8, #f2b630 55%, #b77a12);
+  content: '';
+}
+.lxkan-bed.k-rim.k-bed::before {
+  inset: 2%;
+  border-radius: 30%;
+}
+.lxkan-bed.k-rim.k-h::before { inset: 22% 0; }
+.lxkan-bed.k-rim.k-v::before { inset: 0 22%; }
+.lxkan-bed.k-tint::before {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c) 55%, #3a1a05), color-mix(in srgb, var(--c) 35%, #1a0a02));
+}
+.lxkan-bed.k-tint.k-bed::before {
+  inset: 9%;
+  border-radius: 25%;
+}
+.lxkan-bed.k-tint.k-h::before { inset: 29% 0; }
+.lxkan-bed.k-tint.k-v::before { inset: 0 29%; }
+
+/* ---------- the way a marble rolled (or would roll): a dotted line from an empty ring ---------- */
+.lxkan-way {
+  z-index: 2;
+}
+.lxkan-way.k-h {
+  border-top: 3px dotted color-mix(in srgb, var(--c) 55%, #fff);
+  transform: translateY(-1.5px);
+}
+.lxkan-way.k-v {
+  border-left: 3px dotted color-mix(in srgb, var(--c) 55%, #fff);
+  transform: translateX(-1.5px);
+}
+.lxkan-start {
+  z-index: 2;
+}
+.lxkan-start::before {
+  position: absolute;
+  inset: 24%;
+  border: 2px dashed color-mix(in srgb, var(--c) 55%, #fff);
+  border-radius: 50%;
+  content: '';
+}
+
+/* ---------- movement ---------- */
+.lxkan-m.k-placed > i {
+  animation: lxkan-drop 0.42s ease-out both;
+}
+.lxkan-m.k-roll {
+  animation: lxkan-roll 0.62s cubic-bezier(0.5, 0, 0.8, 0.95) 0.12s both;
+}
+.lxkan-m.k-fresh > i {
+  animation: lxkan-lock 0.5s ease-out 0.75s both;
+}
+.lxkan-bed.k-fresh {
+  animation: lxkan-in 0.35s ease-out 0.7s both;
+}
+@keyframes lxkan-tip {
+  22%,
+  62% {
+    transform: perspective(900px) var(--tip);
+  }
+}
+@keyframes lxkan-roll {
+  from {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+@keyframes lxkan-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-70%) scale(1.35);
+  }
+}
+@keyframes lxkan-lock {
+  40% {
+    box-shadow: 0 0 0 3px #ffe082, 0 0 20px 8px rgba(255, 200, 60, 0.95);
+    transform: scale(1.2);
+  }
+}
+@keyframes lxkan-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes lxkan-ring {
+  from {
+    opacity: 0.5;
+    transform: scale(0.95);
+  }
+}
+@keyframes lxkan-breathe {
+  from {
+    opacity: 0.65;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lxkan *,
+  .lxkan *::before,
+  .lxkan *::after {
+    animation: none !important;
+  }
+}

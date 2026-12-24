@@ -1,0 +1,215 @@
+/* Row of Piles' sample table ("See how to play"): the game's dark teal table in a wooden frame. The same file in both apps */
+.lxstn {
+  container: lxstn / inline-size;
+  width: 100%;
+  padding: 6px;
+  border: 6px solid #5b361a;
+  border-radius: 18px;
+  background:
+    radial-gradient(60% 55% at 50% 30%, rgba(255, 210, 120, 0.2), transparent 70%),
+    linear-gradient(180deg, #17474d 0%, #0e2e32 55%, #081b1e 100%);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+}
+.lxstn-table {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 0.92;
+}
+/* points for the finger and the flying signs */
+.lxstn-at {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+}
+.lxstn .stn-board {
+  --step: var(--lxstn-step) !important;
+}
+.lxstn-table.plain .stn-band,
+.lxstn-table.plain .stn-nth,
+.lxstn-table.plain .stn-panel {
+  visibility: hidden;
+}
+/* the coin of a taken pile rises, then its sign flies on to the player */
+.lxstn .stn-fly {
+  animation: lxstn-up 0.7s ease-out both;
+}
+@keyframes lxstn-up {
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(var(--lxstn-up)) scale(0.7);
+    opacity: 0;
+  }
+}
+/* whose turn it is, in the place of the buttons */
+.lxstn .lxstn-info {
+  margin: 4px 0 0;
+  padding: 5px 16px;
+  border-radius: 999px;
+  background: var(--c);
+  color: #10131a;
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1.2;
+}
+/* big words: over the piles, or under the count */
+.lxstn .lxstn-line {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  left: 0;
+  margin: 0;
+  color: #ffe9a8;
+  font-size: 23px;
+  font-weight: 900;
+  line-height: 1.25;
+  text-align: center;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+}
+.lxstn .lxstn-line.low {
+  top: auto;
+  bottom: 10px;
+}
+/* the limit in two short lines, and a smaller button */
+.lxstn .stn-panel {
+  gap: 5px;
+  padding-top: 2px;
+}
+.lxstn .stn-limit {
+  flex-direction: column;
+  gap: 0;
+  align-items: center;
+  padding: 3px 16px 4px;
+  border-radius: 14px;
+  line-height: 1.2;
+}
+.lxstn .stn-limit b {
+  font-size: 15px;
+}
+.lxstn .stn-limit small {
+  font-size: 12px;
+  opacity: 0.9;
+}
+.lxstn .stn-hint {
+  font-size: 13px;
+}
+.lxstn .stn-go {
+  flex-wrap: nowrap;
+}
+.lxstn .stn-take,
+.lxstn .stn-x {
+  width: auto;
+  min-height: 38px;
+  padding: 0 14px;
+  font-size: 15px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.lxstn .stn-x {
+  min-width: 38px;
+  padding: 0;
+}
+/* the end: everyone's piles, their coins and the medal */
+.lxstn-ends {
+  position: absolute;
+  inset: 4px 0 auto;
+  display: grid;
+  gap: 6px;
+}
+.lxstn .lxstn-end {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-height: 38px;
+  margin: 0;
+  padding: 3px 8px;
+  border-left: 5px solid var(--c);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.42);
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.2;
+}
+.lxstn .lxstn-end.first {
+  box-shadow: inset 0 0 0 1.5px rgba(255, 213, 79, 0.75);
+}
+.lxstn .lxstn-end b {
+  min-width: 38px;
+  font-weight: 800;
+}
+.lxstn .lxstn-end span {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  min-width: 0;
+}
+.lxstn .lxstn-end em {
+  flex: 0 1 23px;
+  min-width: 0;
+  padding: 2px 0;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #ffe58a, #d79b00);
+  color: #3d2600;
+  font-style: normal;
+  font-weight: 900;
+  text-align: center;
+}
+.lxstn .lxstn-end strong {
+  font-size: 19px;
+  font-weight: 900;
+}
+.lxstn .lxstn-end i {
+  font-size: 18px;
+  font-style: normal;
+}
+/* only 2 players: more room for each */
+.lxstn .two .lxstn-end {
+  min-height: 52px;
+  font-size: 16px;
+}
+.lxstn .two .lxstn-end em {
+  flex-basis: 26px;
+  padding: 3px 0;
+}
+.lxstn .two .lxstn-end strong {
+  font-size: 22px;
+}
+/* a very small screen */
+@container lxstn (max-width: 210px) {
+  .lxstn-table {
+    aspect-ratio: 1 / 1;
+  }
+  .lxstn .stn-limit b,
+  .lxstn .stn-take {
+    font-size: 13px;
+  }
+  .lxstn .stn-limit small {
+    font-size: 11px;
+  }
+  .lxstn .stn-limit {
+    padding: 2px 8px 3px;
+  }
+  .lxstn .stn-take {
+    padding: 0 9px;
+  }
+  .lxstn .stn-hint {
+    font-size: 11px;
+  }
+  .lxstn .lxstn-ends .lxstn-end {
+    gap: 4px;
+    min-height: 30px;
+    padding: 2px 5px;
+    font-size: 12px;
+  }
+  .lxstn .lxstn-ends .lxstn-end b {
+    min-width: 30px;
+  }
+  .lxstn .lxstn-ends .lxstn-end em {
+    flex-basis: 19px;
+    padding: 1px 0;
+  }
+  .lxstn .lxstn-ends .lxstn-end strong {
+    font-size: 15px;
+  }
+}

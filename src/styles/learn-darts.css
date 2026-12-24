@@ -1,0 +1,196 @@
+/* Darts' sample board ("See how to play"): the wooden cabinet, the board, the aiming lines. The same file in both apps */
+.lxdar {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 16px;
+  background:
+    radial-gradient(60% 50% at 50% 42%, rgba(255, 230, 185, 0.3), transparent 75%),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.13) 0 2px, transparent 2px 22px),
+    linear-gradient(180deg, #6a4125, #33200f);
+  box-shadow: inset 0 0 0 4px #7a4d2c, inset 0 0 0 6px #3b2212;
+  overflow: hidden;
+}
+.lxdar > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.lxdar text {
+  fill: #fff;
+  font-weight: 900;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.lxdar path.dim,
+.lxdar circle.dim {
+  opacity: 0.2;
+}
+.lxdar text.dim {
+  opacity: 0.45;
+}
+.lxdar text.lit {
+  fill: #ffd740;
+}
+.lxdar-lit {
+  fill: #ffd740;
+  fill-opacity: 0.26;
+  stroke: #ffd740;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+/* ---------- the aiming lines ---------- */
+.lxdar-aim path {
+  stroke: #000;
+  stroke-opacity: 0.7;
+  stroke-width: 6;
+  stroke-linecap: round;
+}
+.lxdar-aim path + path {
+  stroke: #fff;
+  stroke-opacity: 1;
+  stroke-width: 3;
+}
+.lxdar-aim.runs path + path {
+  stroke: #ffe14d;
+  stroke-width: 3.6;
+}
+.lxdar-aim path:nth-child(3) {
+  fill: #ffe14d;
+  stroke: #000;
+  stroke-width: 1.5;
+}
+.lxdar.bust .lxdar-darts {
+  filter: grayscale(1) brightness(0.75);
+}
+/* ---------- the bull-off ---------- */
+.lxdar-bull {
+  fill: none;
+  stroke: #ffd740;
+  stroke-width: 3;
+}
+.lxdar-far {
+  stroke-width: 2.4;
+  stroke-dasharray: 5 4;
+}
+.lxdar-mm rect {
+  fill: rgba(10, 6, 20, 0.88);
+  stroke: var(--c);
+  stroke-width: 2;
+}
+.lxdar-mm.best rect {
+  stroke: #ffd740;
+}
+.lxdar-mm text {
+  font-size: 15px;
+}
+.lxdar-mm .who {
+  fill: var(--c);
+}
+/* ---------- over the board ---------- */
+/* in the half without the newest dart */
+.lxdar-stamp {
+  position: absolute;
+  top: 69%;
+  left: 50%;
+  padding: 2px 16px;
+  border: 5px solid #ff4b4b;
+  border-radius: 12px;
+  background: rgba(30, 0, 0, 0.72);
+  color: #ff5c5c;
+  font-size: clamp(22px, calc(var(--lx-board, 300px) * 0.1), 34px);
+  font-weight: 900;
+  letter-spacing: 2px;
+  line-height: 1.2;
+  transform: translate(-50%, -50%) rotate(-10deg);
+}
+.lxdar-stamp.top {
+  top: 32%;
+}
+.lxdar-clock,
+.lxdar-again {
+  position: absolute;
+  border-radius: 999px;
+  background: rgba(10, 6, 20, 0.9);
+  color: #fff;
+  font-weight: 900;
+  line-height: 1;
+}
+.lxdar-clock {
+  top: 6px;
+  right: 6px;
+  padding: 0.3em 0.55em;
+  font-size: clamp(12px, calc(var(--lx-board, 300px) * 0.047), 15px);
+}
+.lxdar-clock.low {
+  background: #c4202c;
+}
+.lxdar-again {
+  bottom: 30%;
+  left: 50%;
+  width: max-content;
+  max-width: 48%;
+  padding: 0.5em 0.75em;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #ffd84d, #f59f00);
+  box-shadow: 0 3px 0 #a86400, 0 4px 14px rgba(0, 0, 0, 0.5);
+  color: #2a1700;
+  font-size: clamp(11.5px, calc(var(--lx-board, 300px) * 0.043), 15px);
+  line-height: 1.15;
+  text-align: center;
+  text-wrap: balance;
+  transform: translateX(-50%);
+}
+.lxdar-again.used {
+  box-shadow: none;
+  filter: grayscale(0.7);
+}
+/* where the finger lands: at the lower edge, so the words stay readable */
+.lxdar-again em {
+  position: absolute;
+  bottom: -9px;
+  left: 48%;
+  width: 8px;
+  height: 8px;
+}
+.lxdar-again i,
+.lxdar-rows i {
+  font-style: normal;
+}
+/* its sizes follow the board: five rows fit on the smallest phone */
+.lxdar-rows {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  gap: 0.45em;
+  width: 90%;
+  margin: 0;
+  padding: 0.75em;
+  border-radius: 14px;
+  background: rgba(10, 6, 20, 0.95);
+  font-size: clamp(12px, calc(var(--lx-board, 300px) * 0.05), 16px);
+  list-style: none;
+  transform: translate(-50%, -50%);
+}
+.lxdar-rows li {
+  display: flex;
+  gap: 0.5em;
+  align-items: center;
+  padding: 0.4em 0.65em;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.09);
+  color: #fff;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.lxdar-rows i {
+  font-size: 1.2em;
+}
+.lxdar-rows b {
+  color: var(--c);
+}
+.lxdar-rows span {
+  margin-left: auto;
+  text-align: right;
+}

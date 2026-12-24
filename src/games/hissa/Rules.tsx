@@ -12,7 +12,7 @@ export function hissaRuleLines(config?: GameConfig): string[] {
       : '🔪 The cutter drops knives into the gaps, one fewer than there are players, so the strip falls into one piece per player.',
     "👉 Then everyone else takes a piece, one at a time, starting on the cutter's left. The cutter keeps the last piece.",
     '🔁 The cutter changes every round, so everyone cuts the same number of times.',
-    '🏆 Scores count all the baskets you hold: the most of a good scores 6, the next most 3. Ties share. Each spoiled tile costs 2.',
+    '🏆 Scores count all the baskets you hold: the most of a good scores 6, the next most 3. Equal baskets: each gets the full points. Each spoiled tile costs 2.',
     '⏱️ A cutter has 45 seconds. When time runs out, a simple cut is made for them.',
     '🎉 After the last round the most points wins. Equal points share the place.',
     '👋 A player who leaves keeps their baskets but takes no more pieces.',

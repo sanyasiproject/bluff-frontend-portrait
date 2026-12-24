@@ -1,0 +1,238 @@
+/* Fibonacci Nim's sample board ("See how to play"); Grundy Split's sample uses its felt, names and buttons too. The same file in both apps */
+.lx-board .lxfib {
+  --mk-ink: #f6e9c8;
+  --mk-gold: #ffd54f;
+  container-type: inline-size;
+  width: 100%;
+  min-height: 0;
+  aspect-ratio: 1;
+  margin: 0;
+  padding: 7px 7px 6px;
+  border-width: 7px;
+  border-radius: 22px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.5), inset 0 0 40px rgba(0, 0, 0, 0.5), 0 10px 24px rgba(0, 0, 0, 0.5);
+}
+
+/* ---------- who plays: whoever's turn it is shines ---------- */
+.lxfib-seats {
+  display: flex;
+  flex: none;
+  gap: clamp(3px, 2cqw, 8px);
+  justify-content: center;
+}
+.lxfib-seat {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+  height: 25px;
+  padding: 0 clamp(5px, 3cqw, 10px);
+  border: 1.5px solid var(--c);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.42);
+  color: #fff;
+  font-size: clamp(11px, 4.8cqw, 14px);
+  line-height: 1;
+  white-space: nowrap;
+}
+.lxfib-seat b {
+  font-weight: 800;
+}
+.lxfib-seat i {
+  font-style: normal;
+}
+.lxfib-seat.on {
+  background: var(--c);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85), 0 0 14px var(--c);
+  color: #10131a;
+}
+.lxfib-seat.gone {
+  opacity: 0.55;
+}
+.lxfib-clock {
+  font-weight: 900;
+}
+
+/* ---------- the two boxes on the left, the coins on the right ---------- */
+.lxfib-mid {
+  display: flex;
+  flex: 1;
+  gap: 4px;
+  min-height: 0;
+}
+.lxfib .mk-fib {
+  position: static;
+  flex: none;
+  align-self: center;
+  translate: none;
+}
+.lxfib .mk-fib-box {
+  width: clamp(84px, 38cqw, 106px);
+  min-width: 0;
+  padding: 5px 1px 6px;
+}
+.lxfib .mk-fib-box small,
+.lxfib .mk-count small {
+  font-size: 11px;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.lxfib .mk-fib-box b {
+  font-size: clamp(22px, 10cqw, 32px);
+}
+.lxfib .mk-fib-arrow {
+  color: #fff3c4;
+  font-size: 14px;
+}
+.lxfib-pile {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+.lxfib-pile.can {
+  --me: #fff;
+}
+.lxfib .mk-slot {
+  padding-top: 26px;
+}
+/* an empty pile keeps its words readable */
+.lxfib .mk-slot.zero {
+  opacity: 1;
+}
+/* only the towers that stay take room: the coins that fly off do not push them aside */
+.lxfib-pile .mk-pile {
+  width: calc(var(--cw) * (1.12 * var(--tw) - 0.12)) !important;
+}
+.lxfib .mk-mark {
+  font-size: 14px;
+}
+
+/* ---------- the row under the coins: the buttons, or the takes so far ---------- */
+.lxfib-foot {
+  display: grid;
+  flex: none;
+  place-items: center;
+  height: 44px;
+}
+.lxfib-foot > * {
+  grid-area: 1 / 1;
+}
+.lxfib-dock {
+  display: flex;
+  gap: clamp(4px, 2.5cqw, 9px);
+  align-items: center;
+}
+.lxfib-dock.hide {
+  visibility: hidden;
+}
+.lxfib .mk-stepper {
+  gap: 2px;
+}
+.lxfib .mk-btn {
+  display: grid;
+  place-items: center;
+  width: clamp(27px, 12.5cqw, 40px);
+  min-width: 0;
+  height: 34px;
+  padding: 0;
+  border-radius: 11px;
+  font-style: normal;
+}
+.lxfib .mk-num {
+  min-width: clamp(32px, 14cqw, 46px);
+}
+.lxfib .mk-num b {
+  font-size: 21px;
+}
+.lxfib .mk-num small {
+  font-size: 11px;
+}
+.lxfib .mk-go {
+  display: grid;
+  flex: none;
+  place-items: center;
+  height: 38px;
+  padding: 0 clamp(8px, 4.5cqw, 18px);
+  border-radius: 13px;
+  font-size: clamp(13px, 5.6cqw, 17px);
+}
+.lxfib-list {
+  display: flex;
+  gap: 5px;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 2px 9px 3px;
+}
+.lxfib-list span {
+  display: grid;
+  justify-items: center;
+  min-width: clamp(30px, 14cqw, 44px);
+  line-height: 1;
+}
+/* how many were allowed: a gold box like the big one */
+.lxfib-list small {
+  min-width: 24px;
+  margin-bottom: 2px;
+  padding: 1px 3px;
+  border: 1.5px solid var(--mk-gold);
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--mk-gold);
+  font-size: 13px;
+  font-weight: 900;
+  text-align: center;
+}
+.lxfib-list b {
+  min-width: 26px;
+  padding: 3px 0;
+  border-radius: 9px;
+  background: var(--c);
+  color: #10131a;
+  font-size: 15px;
+  font-weight: 900;
+  text-align: center;
+}
+
+/* a small phone: the same table, tighter */
+@container (max-width: 225px) {
+  .lxfib-seat {
+    gap: 2px;
+    height: 21px;
+    padding: 0 5px;
+    font-size: 11px;
+  }
+  .lxfib-mid .mk-fib {
+    gap: 1px;
+  }
+  .lxfib-mid .mk-fib-box {
+    padding: 4px 1px 4px;
+  }
+  .lxfib-mid .mk-fib-box b {
+    margin-top: 1px;
+    font-size: 20px;
+  }
+  .lxfib-mid .mk-slot {
+    padding-top: 19px;
+  }
+  .lxfib-mid .mk-mark {
+    font-size: 12px;
+  }
+  .lxfib-foot {
+    height: 38px;
+  }
+  .lxfib-foot .mk-btn {
+    height: 30px;
+  }
+  .lxfib-foot .mk-go {
+    height: 34px;
+  }
+  .lxfib-foot .lxfib-list small {
+    margin-bottom: 1px;
+    font-size: 12px;
+  }
+  .lxfib-foot .lxfib-list b {
+    padding: 2px 0;
+    font-size: 14px;
+  }
+}

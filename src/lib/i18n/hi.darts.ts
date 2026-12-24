@@ -54,7 +54,7 @@ export const D: Dict = {
   'You drop out of the game': 'आप खेल से बाहर हो जाएँगे',
   'They drop out of the game': 'वो खेल से बाहर हो जाएँगे',
   'You drop out of the game and it counts as a loss': 'आप खेल से बाहर हो जाएँगे और यह हार गिनी जाएगी',
-  "2–4 players. Everyone starts at 301 (or 501, host's choice) and counts down to exactly 0.": '2–4 खिलाड़ी। सब 301 (या 501, होस्ट की पसंद) से शुरू करके ठीक 0 तक नीचे गिनते हैं।',
+  "2–8 players. Everyone starts at 301 (or 501, host's choice) and counts down to exactly 0.": '2–8 खिलाड़ी। सब 301 (या 501, होस्ट की पसंद) से शुरू करके ठीक 0 तक नीचे गिनते हैं।',
   '🎯 The host picks 1, 2 or 3 darts a turn. A line sweeps up and down: tap to stop it at the height you want. Then a line sweeps left and right: tap again and the dart flies where they cross.':
     '🎯 होस्ट हर बारी 1, 2 या 3 डार्ट चुनता है। एक लाइन ऊपर-नीचे चलती है: जिस ऊँचाई पर चाहो टैप करके रोको। फिर एक लाइन दाएँ-बाएँ चलती है: फिर टैप करो, डार्ट वहीं उड़ेगा जहाँ दोनों मिलती हैं।',
   '⚖️ Fair turns: everyone throws once a round, always starting from the same player. Hit 0 and you wait while the rest finish the round, so everyone gets the same number of turns.':
@@ -65,7 +65,7 @@ export const D: Dict = {
   'The board scores like a real one: the number you hit, ×2 in the outer double ring, ×3 in the thin treble ring, 25 for the outer bull, 50 for the bull.':
     'बोर्ड असली जैसा गिनता है: जिस नंबर पर लगे वही, बाहरी डबल रिंग में ×2, पतली ट्रेबल रिंग में ×3, आउटर बुल 25, बुल 50।',
   "💥 Bust: go below 0 and that turn's darts don't count; your turn ends.": '💥 बस्ट: 0 से नीचे गए तो उस बारी के डार्ट नहीं गिने जाते; बारी ख़त्म।',
-  'Land exactly on 0 to finish. Play goes on for 2nd and 3rd place.': 'ठीक 0 पर पहुँचकर ख़त्म करें। दूसरे और तीसरे स्थान के लिए खेल चलता रहता है।',
+  'Land exactly on 0 to finish. Play goes on until every place is decided.': 'ठीक 0 पर पहुँचकर ख़त्म करें। सबका स्थान तय होने तक खेल चलता रहता है।',
   '⏰ With the turn timer on, time up throws for you. Leaving mid-game counts as a loss.': '⏰ टर्न टाइमर चालू हो तो समय ख़त्म होने पर डार्ट अपने आप जाता है। बीच में छोड़ना हार है।',
 };
 

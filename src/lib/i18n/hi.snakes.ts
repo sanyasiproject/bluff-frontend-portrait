@@ -42,7 +42,7 @@ export const D: Dict = {
   'A snake head slides you down': 'साँप का मुँह नीचे गिराता है',
   'A 6 starts you and rolls again': '6 से शुरुआत और एक और बारी',
   'Land on 100 to win': '100 पर पहुँचकर जीतो',
-  '2–4 players, one goti each. Turns go round the table.': '2–4 खिलाड़ी, सबकी एक गोटी। बारी गोल घूमती है।',
+  '2–8 players, one goti each. Turns go round the table.': '2–8 खिलाड़ी, सबकी एक गोटी। बारी गोल घूमती है।',
   '🎲 Tap the dice to roll. Your goti walks by itself, square by square, from 1 up to 100.': '🎲 पासे पर टैप करें। आपकी गोटी ख़ुद 1 से 100 तक घर-घर चलती है।',
   "🪜 Land on the foot of a ladder: climb to its top. 🐍 Land on a snake's head: slide down to its tail.": '🪜 सीढ़ी के नीचे उतरे तो ऊपर चढ़ो। 🐍 साँप के मुँह पर उतरे तो पूँछ तक नीचे फिसलो।',
   "Need a 6 (host's choice, on by default): a 6 puts your goti on square 1.": '6 चाहिए (होस्ट की पसंद, पहले से चालू): 6 आने पर गोटी घर 1 पर आती है।',

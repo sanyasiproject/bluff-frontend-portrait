@@ -1,0 +1,260 @@
+/* Dhoop Chhaon's sample park: the game's own board (styles of the game), plus what the samples lay over it. The same file in both apps */
+
+.lxdhp {
+  color: #f6e9c8;
+  container-type: inline-size;
+}
+
+/* a little smaller than its place: the sun stands out over the frame */
+.lxdhp-park {
+  --fr: 16px;
+  --fe: 5px;
+  --ga: 4px;
+  position: relative;
+  width: calc(100% - 20px);
+  margin: 0 auto;
+}
+
+/* room for the bar: the whole picture stays square */
+.lxdhp.has-bar .lxdhp-park {
+  width: calc(100% - 36px);
+}
+
+.lxdhp .dh-frame {
+  padding: var(--fr);
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1.5px rgba(255, 228, 186, 0.22), inset 0 -4px 8px rgba(0, 0, 0, 0.45);
+}
+
+.lxdhp .dh-felt {
+  padding: var(--fe);
+  border-radius: 9px;
+}
+
+.lxdhp .dh-grid {
+  gap: var(--ga);
+}
+
+/* the sun, big: it tells where the shadows fall */
+.lxdhp .dh-sun {
+  font-size: 31px;
+}
+
+.lxdhp .dh-sun.e { right: -10px; }
+.lxdhp .dh-sun.s { bottom: -10px; }
+.lxdhp .dh-sun.w { left: -10px; }
+
+/* the player's plain buttons would make the numbers pale, small and thin */
+.lxdhp .dh-cell {
+  color: #10131a;
+  font-weight: 900;
+  font-size: max(11px, calc(100cqw / var(--n) * 0.42));
+  line-height: 1;
+}
+
+.lxdhp .dh-cell.centre {
+  box-shadow: inset 0 0 0 2px rgba(246, 196, 83, 0.75);
+}
+
+.lxdhp .dh-cell.live {
+  background: rgba(246, 196, 83, 0.24);
+  box-shadow: inset 0 0 0 2.5px #f6c453;
+}
+
+.lxdhp .dh-cell.dark {
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.lxdhp .dh-pc.h0 {
+  width: 48%;
+  height: 48%;
+}
+
+.lxdhp .dh-pc.h0 b {
+  font-size: max(11px, 0.8em);
+}
+
+.lxdhp .dh-badge {
+  top: -9%;
+  right: -9%;
+  z-index: 3;
+  padding: 2px 5px;
+  font-size: max(12px, calc(100cqw / var(--n) * 0.27));
+}
+
+/* over the squares, the same grid */
+.lxdhp-top {
+  position: absolute;
+  inset: calc(var(--fr) + var(--fe));
+  z-index: 3;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  gap: var(--ga);
+  pointer-events: none;
+}
+
+.lxdhp-top > span {
+  position: relative;
+}
+
+/* where the signs start: the corner, clear of the number */
+.lxdhp-top > span > i {
+  position: absolute;
+  top: 4%;
+  left: 9%;
+  width: 1px;
+  height: 1px;
+}
+
+/* what another player plans here; both players' plans when it is the same square */
+.lxdhp-other {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 2px 4px;
+  border: 2.5px solid var(--pc);
+  border-radius: 99px;
+  background: #12151c;
+  font-size: 12px;
+  line-height: 1.1;
+}
+
+.lxdhp-other.mine {
+  top: 0;
+  right: auto;
+  bottom: auto;
+  left: 0;
+}
+
+.lxdhp-ways {
+  position: absolute;
+  inset: calc(var(--fr) + var(--fe));
+  z-index: 2;
+  width: calc(100% - 2 * (var(--fr) + var(--fe)));
+  height: calc(100% - 2 * (var(--fr) + var(--fe)));
+  overflow: visible;
+  pointer-events: none;
+}
+
+.lxdhp-ray {
+  animation: lxdhp-go 1.2s linear infinite;
+}
+
+@keyframes lxdhp-go {
+  to { stroke-dashoffset: -0.23; }
+}
+
+/* the bar over the park */
+.lxdhp-bar {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  margin-bottom: 8px;
+  font-size: 11.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.lxdhp-bar > span {
+  display: grid;
+  place-items: center;
+  height: 26px;
+  padding: 0 6px;
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.lxdhp-bar .lxdhp-phase {
+  color: rgba(246, 233, 200, 0.6);
+}
+
+.lxdhp-bar .lxdhp-phase.on {
+  background: #f6c453;
+  color: #2a1c00;
+}
+
+.lxdhp-bar .lxdhp-tariff,
+.lxdhp-bar .lxdhp-clock {
+  margin-left: 3px;
+  color: #fff3c4;
+}
+
+.lxdhp-bar .lxdhp-clock.low {
+  color: #ff8a80;
+}
+
+.lxdhp-bar .lxdhp-sun {
+  color: #ffe08a;
+}
+
+.lxdhp-bar .lxdhp-lock {
+  margin-left: 3px;
+  background: #f6c453;
+  color: #2a1c00;
+}
+
+.lxdhp-bar .lxdhp-lock.done {
+  background: rgba(105, 240, 174, 0.18);
+  color: #b9f6ca;
+}
+
+/* small phones: the other two phases become dots, and the frame gets thinner */
+@container (max-width: 290px) {
+  .lxdhp-bar.p3 .lxdhp-phase:not(.on) {
+    width: 9px;
+    height: 9px;
+    padding: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.25);
+    font-size: 0;
+  }
+}
+
+@container (max-width: 250px) {
+  .lxdhp-bar.p2 .lxdhp-phase:not(.on) {
+    width: 9px;
+    height: 9px;
+    padding: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.25);
+    font-size: 0;
+  }
+
+  .lxdhp-park {
+    --fr: 11px;
+    --fe: 3px;
+    --ga: 2px;
+  }
+
+  .lxdhp .dh-sun {
+    font-size: 25px;
+  }
+
+  .lxdhp .dh-badge {
+    top: -32%;
+    right: -20%;
+    padding: 0 3px;
+    font-size: 11px;
+  }
+
+  .lxdhp-other {
+    right: -5px;
+    bottom: -5px;
+    padding: 0 1px;
+    border-width: 2px;
+    font-size: 11px;
+  }
+
+  .lxdhp-other.mine {
+    top: -5px;
+    left: -5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lxdhp-ray {
+    animation: none;
+  }
+}

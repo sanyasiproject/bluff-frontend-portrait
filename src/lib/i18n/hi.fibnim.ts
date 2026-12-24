@@ -23,7 +23,7 @@ export const D: Dict = {
   'Anything but the whole pile': 'पूरे ढेर के सिवा कितने भी',
   '2 · Up to twice': '2 · दुगने तक',
   'They took 3, so up to 6': 'उन्होंने 3 उठाए, तो 6 तक',
-  'There is one pile of coins. Two players take turns.': 'सिक्कों का एक ढेर है। दो खिलाड़ी बारी-बारी खेलते हैं।',
+  'There is one pile of coins. Players take turns.': 'सिक्कों का एक ढेर है। खिलाड़ी बारी-बारी खेलते हैं।',
   'The first take can be any number, but not the whole pile.': 'पहली बार कितने भी उठा सकते हो, पर पूरा ढेर नहीं।',
   'After that, take at least 1 and at most twice what the other player just took.': 'उसके बाद कम से कम 1 उठाओ, और ज़्यादा से ज़्यादा दूसरे खिलाड़ी के अभी उठाए सिक्कों के दुगने।',
   'Coins: Few is 15 to 25 coins, Medium 25 to 40, Many 40 to 60.': 'सिक्के: कम में 15 से 25, मध्यम में 25 से 40, बहुत में 40 से 60।',

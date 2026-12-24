@@ -1,0 +1,531 @@
+/* The card games' sample table ("See how to play": Bluff and Crazy 7). The same file in both apps. The cards use the app's own .card styles */
+.lxbl {
+  width: 100%;
+  container-type: inline-size;
+}
+.lxbl-table {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1cqw;
+  height: 100cqw;
+  padding: 1.8cqw 2cqw;
+  border: 1.6cqw solid #5b361a;
+  border-radius: 6cqw;
+  background: radial-gradient(110% 70% at 50% 42%, #177650 0%, #0e4d35 55%, #05261a 100%);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+  color: #f2f7f4;
+  font-size: max(11px, 3.9cqw);
+  font-weight: 800;
+  line-height: 1.12;
+  text-align: center;
+}
+.lxbl .card {
+  display: block;
+  --back-1: #a11f35;
+  --back-2: #c7384f;
+}
+
+/* ---------- the players ---------- */
+.lxbl-seats {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex: none;
+  gap: 2cqw;
+  justify-content: center;
+  margin-bottom: max(16px, 6.4cqw);
+}
+.lxbl-seat {
+  position: relative;
+  display: flex;
+  gap: 1.4cqw;
+  align-items: center;
+  min-width: 27cqw;
+  height: max(28px, 11.6cqw);
+  padding: 0 1.6cqw 0 1cqw;
+  border: 2px solid transparent;
+  border-radius: 3.6cqw;
+  background: rgba(0, 0, 0, 0.34);
+}
+.lxbl-seat.turn {
+  border-color: #f6c453;
+  box-shadow: 0 0 0 3px rgba(246, 196, 83, 0.25);
+}
+.lxbl-seat.gone .lxbl-face,
+.lxbl-seat.gone b {
+  opacity: 0.5;
+}
+.lxbl-seat.blue {
+  background: rgba(41, 121, 255, 0.5);
+}
+.lxbl-seat.orange {
+  background: rgba(255, 145, 0, 0.45);
+}
+.lxbl-face {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 8.6cqw;
+  height: 8.6cqw;
+  border-radius: 50%;
+  background: var(--sc);
+  font-size: 5.6cqw;
+  font-style: normal;
+  line-height: 1;
+}
+.lxbl-who {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+.lxbl-who b {
+  font-weight: 800;
+}
+.lxbl-left {
+  display: inline-flex;
+  gap: 1cqw;
+  align-items: center;
+}
+/* a small card back, as on the real seats */
+.lxbl-left i {
+  width: 2.6cqw;
+  height: 3.7cqw;
+  border: 1px solid #fff;
+  border-radius: 2px;
+  background: #c7384f;
+}
+.lxbl-left em {
+  font-size: max(12px, 4.7cqw);
+  font-style: normal;
+  font-weight: 900;
+  animation: lxbl-bump 0.4s ease-out;
+}
+.lxbl-badge {
+  margin-left: 0.6cqw;
+  padding: 0 1.4cqw;
+  border-radius: 99px;
+  background: #f6c453;
+  color: #2a1c00;
+  font-size: 11px;
+}
+/* a sign and no words: 🚪 💤 */
+.lxbl-badge.pic {
+  padding: 0 1.2cqw;
+  font-size: max(14px, 4.6cqw);
+}
+/* Saza sits on a corner of the seat, as on the real table */
+.lxbl-saza {
+  position: absolute;
+  top: -2cqw;
+  right: -2.6cqw;
+  font-size: max(18px, 6.6cqw);
+  line-height: 1;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6));
+}
+.lxbl-said {
+  position: absolute;
+  z-index: 4;
+  top: calc(100% + 1.2cqw);
+  left: 50%;
+  padding: 0.7cqw 2cqw;
+  border-radius: 99px;
+  --b: #fff;
+  background: var(--b);
+  color: #17211c;
+  font-weight: 900;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  animation: lxbl-say 0.3s ease-out;
+}
+.lxbl-said::before {
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: 50%;
+  border: 1.2cqw solid transparent;
+  border-bottom-color: var(--b);
+  content: '';
+  transform: translateX(-50%);
+}
+.lxbl-said.shout {
+  --b: #e5484d;
+  color: #fff;
+}
+/* where "+5" flies up; beside a bubble, never on it */
+.lxbl-plus {
+  position: absolute;
+  top: calc(100% + 4.4cqw);
+  left: 50%;
+  width: 1px;
+  height: 1px;
+}
+.lxbl-said + .lxbl-plus {
+  left: calc(50% - 21cqw);
+}
+.lxbl-seat:last-child .lxbl-said + .lxbl-plus {
+  left: calc(50% + 21cqw);
+}
+
+/* ---------- the middle: round, pile, ranks ---------- */
+.lxbl-mid {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.lxbl-chips {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4cqw;
+  transform: translateY(-50%);
+}
+.lxbl-chip {
+  display: flex;
+  flex-direction: column;
+  min-width: 17cqw;
+  padding: 1cqw 1.8cqw;
+  border-radius: 3cqw;
+  background: rgba(246, 196, 83, 0.2);
+  box-shadow: inset 0 0 0 1.5px rgba(246, 196, 83, 0.75);
+}
+.lxbl-chip small {
+  font-size: 11px;
+  opacity: 0.85;
+}
+.lxbl-chip b {
+  color: #ffd87a;
+  font-size: max(12px, 4.6cqw);
+  font-weight: 900;
+  white-space: nowrap;
+}
+.lxbl-chip.luck {
+  background: rgba(60, 207, 145, 0.2);
+  box-shadow: inset 0 0 0 1.5px rgba(60, 207, 145, 0.75);
+}
+.lxbl-pile {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 40cqw;
+  height: 20cqw;
+  transform: translate(-50%, -50%);
+}
+.lxbl-pile .card {
+  --cw: 13.6cqw;
+}
+.lxbl-empty {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 13.6cqw;
+  height: 19cqw;
+  border: 2px dashed rgba(242, 247, 244, 0.3);
+  border-radius: 2cqw;
+  color: rgba(242, 247, 244, 0.66);
+  font-size: 11px;
+  align-items: end;
+  padding-bottom: 1.6cqw;
+  transform: translate(-50%, -50%);
+}
+.lxbl-pile .lxbl-under,
+.lxbl-top {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin: -9.5cqw 0 0 -6.8cqw;
+}
+.lxbl-top {
+  animation: lxbl-fly 0.5s ease-out;
+}
+/* the cards put down last */
+.lxbl-top .card.back {
+  box-shadow: 0 0 0 2px #ffd75e, 0 3px 8px rgba(0, 0, 0, 0.5);
+}
+.lxbl-top .card.match,
+.lxbl-top .card.miss {
+  transform: translateY(-1.4cqw) scale(1.12);
+  box-shadow: 0 0 0 3px #3ccf91, 0 4px 12px rgba(0, 0, 0, 0.6);
+}
+.lxbl-top .card.miss {
+  box-shadow: 0 0 0 3px #ff4b45, 0 4px 12px rgba(0, 0, 0, 0.6);
+}
+.lxbl-top .card.flip {
+  animation: lxbl-flip 0.45s ease-out;
+}
+/* seen through: only their player knows them */
+.lxbl-top .card.glass {
+  opacity: 0.8;
+  outline: 2px dashed #ffd75e;
+  outline-offset: 1px;
+}
+.lxbl-top .card.peek {
+  box-shadow: 0 0 0 3px #7fd6ff, 0 4px 12px rgba(0, 0, 0, 0.6);
+}
+.lxbl-mark {
+  position: absolute;
+  z-index: 3;
+  bottom: -1.4cqw;
+  left: -1.4cqw;
+  display: grid;
+  place-items: center;
+  width: max(15px, 5.4cqw);
+  height: max(15px, 5.4cqw);
+  border-radius: 50%;
+  background: #3ccf91;
+  color: #fff;
+  font-size: max(11px, 3.8cqw);
+  font-weight: 900;
+}
+.card.miss .lxbl-mark {
+  background: #e5484d;
+}
+.lxbl-mark.eye {
+  background: #0b2a3a;
+}
+.lxbl-luck {
+  position: absolute;
+  z-index: 3;
+  top: -1.6cqw;
+  right: -1.2cqw;
+  font-size: max(11px, 4cqw);
+}
+.lxbl-lock {
+  position: absolute;
+  z-index: 40;
+  top: 50%;
+  left: 50%;
+  font-size: 9cqw;
+  transform: translate(-50%, -50%);
+}
+/* how many cards lie on the pile */
+.lxbl-sum {
+  position: absolute;
+  z-index: 30;
+  top: 50%;
+  left: calc(100% + 1cqw);
+  min-width: 8cqw;
+  padding: 0.8cqw 2cqw;
+  border-radius: 99px;
+  background: rgba(0, 0, 0, 0.75);
+  font-size: max(12px, 4.7cqw);
+  font-weight: 900;
+  transform: translateY(-50%);
+}
+.lxbl-stamp {
+  position: absolute;
+  z-index: 35;
+  top: 50%;
+  left: calc(100% + 11cqw);
+  padding: 0.6cqw 2cqw;
+  border: 2px solid #3ccf91;
+  border-radius: 2cqw;
+  background: rgba(5, 38, 26, 0.85);
+  color: #7ff0bd;
+  font-weight: 900;
+  white-space: nowrap;
+  transform: translate(-50%, -165%) rotate(-7deg);
+  animation: lxbl-say 0.35s 0.3s ease-out backwards;
+}
+.lxbl-stamp.lie {
+  border-color: #ff5b55;
+  color: #ff9a94;
+}
+.lxbl-pile.choose .lxbl-top .card {
+  animation: lxbl-breathe 0.8s ease-in-out infinite alternate;
+}
+.lxbl-sheet {
+  position: absolute;
+  z-index: 40;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 1.2cqw;
+  width: 88cqw;
+  padding: 1.6cqw 2cqw 2cqw;
+  border-radius: 4cqw;
+  background: #0b2219;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.25), 0 8px 20px rgba(0, 0, 0, 0.6);
+  transform: translate(-50%, -50%);
+}
+.lxbl-sheet small {
+  grid-column: 1 / -1;
+  font-size: max(11px, 3.6cqw);
+}
+.lxbl-sheet span {
+  padding: 1.3cqw 0;
+  border-radius: 2cqw;
+  background: rgba(255, 255, 255, 0.14);
+  font-size: max(12px, 4.4cqw);
+  font-weight: 900;
+}
+.lxbl-sheet .honest {
+  background: rgba(60, 207, 145, 0.35);
+  box-shadow: inset 0 0 0 2px #3ccf91;
+}
+
+/* ---------- you: name, cards, buttons ---------- */
+.lxbl-me {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex: none;
+  gap: 2cqw;
+  align-items: center;
+}
+.lxbl-me .lxbl-seat {
+  height: max(20px, 8cqw);
+}
+.lxbl-me .lxbl-face {
+  width: 6.4cqw;
+  height: 6.4cqw;
+  font-size: 4.4cqw;
+}
+.lxbl-me .lxbl-who {
+  flex-direction: row;
+  gap: 2cqw;
+  align-items: center;
+}
+.lxbl-me .lxbl-said {
+  top: 50%;
+  left: calc(100% + 2.4cqw);
+  transform: translateY(-50%);
+}
+.lxbl-me .lxbl-said::before {
+  top: 50%;
+  right: calc(100% - 1px);
+  bottom: auto;
+  left: auto;
+  border: 1.2cqw solid transparent;
+  border-right-color: var(--b);
+  transform: translateY(-50%);
+}
+.lxbl-me .lxbl-plus {
+  top: 50%;
+  left: calc(100% + 7cqw);
+}
+.lxbl-me .lxbl-seat .lxbl-said + .lxbl-plus {
+  left: calc(100% + max(33cqw, 92px));
+}
+.lxbl-yours {
+  margin-left: auto;
+  padding-right: 2cqw;
+  color: #f6c453;
+  font-weight: 900;
+}
+.lxbl-clock {
+  padding: 0.6cqw 2cqw;
+  border-radius: 99px;
+  background: rgba(0, 0, 0, 0.6);
+  font-weight: 900;
+  white-space: nowrap;
+}
+.lxbl-hand {
+  position: relative;
+  flex: none;
+  height: 22.6cqw;
+}
+.lxbl-hand i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.lxbl-hand p {
+  margin: 0;
+  color: rgba(242, 247, 244, 0.75);
+  line-height: 20cqw;
+}
+.lxbl-hand .card {
+  --cw: 15.2cqw;
+  position: absolute;
+  bottom: 0;
+  margin-left: -7.6cqw;
+  transition: transform 0.2s ease;
+}
+.lxbl-hand .card.picked {
+  box-shadow: 0 0 0 3px #f6c453, 0 6px 12px rgba(0, 0, 0, 0.45);
+  transform: translateY(-3cqw);
+}
+.lxbl-hand .card.fresh {
+  box-shadow: 0 0 0 3px #4dc3ff, 0 3px 8px rgba(0, 0, 0, 0.45);
+}
+.lxbl-bar {
+  display: flex;
+  flex: none;
+  gap: 2cqw;
+  justify-content: center;
+  height: max(22px, 9.4cqw);
+  margin-top: 0.6cqw;
+}
+.lxbl-btn {
+  display: grid;
+  place-items: center;
+  min-width: 24cqw;
+  padding: 0 3.4cqw;
+  border-radius: 3cqw;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: max(11px, 4.1cqw);
+  font-weight: 900;
+  white-space: nowrap;
+}
+.lxbl-btn.gold {
+  background: #f6c453;
+  box-shadow: 0 2px 0 #b9891c;
+  color: #2a1c00;
+}
+.lxbl-btn.red {
+  background: #e5484d;
+  box-shadow: 0 2px 0 #9c1f26;
+}
+.lxbl-btn.off {
+  opacity: 0.45;
+}
+/* 2 vs 2: your partner's cards, for you only */
+.lxbl-open {
+  position: absolute;
+  top: calc(100% + 1cqw);
+  left: 50%;
+  display: flex;
+  transform: translateX(-50%);
+}
+.lxbl-open .card {
+  --cw: 10.5cqw;
+}
+.lxbl-open .card + .card {
+  margin-left: -3.4cqw;
+}
+
+@keyframes lxbl-bump {
+  40% {
+    transform: scale(1.5);
+  }
+}
+@keyframes lxbl-say {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+@keyframes lxbl-fly {
+  from {
+    opacity: 0.4;
+    transform: translate(var(--fx), var(--fy)) scale(0.8) rotate(-14deg);
+  }
+}
+@keyframes lxbl-flip {
+  from {
+    transform: scaleX(0.05);
+  }
+}
+@keyframes lxbl-breathe {
+  to {
+    box-shadow: 0 0 0 4px #fff, 0 0 14px 5px rgba(255, 215, 94, 0.9);
+  }
+}

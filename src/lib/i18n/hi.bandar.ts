@@ -78,7 +78,7 @@ export const D: Dict = {
   ...Object.fromEntries(Object.entries(MOVES).map(([k, v]) => [`Move ${k}`, `चाल: ${v}`])),
   // rules
   '1 · Pick a move': '1 · चाल चुनो',
-  'One of nine squares, or stay. Trees block': 'नौ खानों में से एक, या यहीं रुको। पेड़ रास्ता रोकते हैं',
+  'One of the 8 squares around you, or stay. Trees block': 'आस-पास के 8 खानों में से एक, या यहीं रुको। पेड़ रास्ता रोकते हैं',
   '2 · Monkeys step': '2 · बंदर चलते हैं',
   'One straight step toward the nearest kid': 'सबसे पास वाले बच्चे की ओर एक सीधा क़दम',
   '3 · Caught!': '3 · पकड़े गए!',

@@ -182,7 +182,7 @@ Object.assign(D, {
   'Tap a hex to pick it. Too far? Tap a glowing jeep spot to drive closer, or Drive first.': 'खाना चुनने के लिए उसे टैप करो। बहुत दूर है? पास जाने के लिए चमकती जीप वाली जगह टैप करो, या पहले ड्राइव करो।',
   'Then tap Ask on a rival, or Dig here. After a no, tap a glowing hex for your cube.': 'फिर किसी विरोधी पर पूछें दबाओ, या यहाँ खोदो। ना के बाद अपने क्यूब के लिए कोई चमकता खाना टैप करो।',
   // server errors
-  'Khazana Khoj needs 2 to 4 players': 'ख़ज़ाना खोज के लिए 2 से 4 खिलाड़ी चाहिए',
+  'Khazana Khoj needs 2 to 8 players': 'ख़ज़ाना खोज के लिए 2 से 8 खिलाड़ी चाहिए',
   'Place your no cube first': 'पहले अपना ना-क्यूब रखो',
   'You place a no cube only after a "no"': 'ना-क्यूब सिर्फ़ किसी "ना" के बाद रखा जाता है',
   'Drive to a cell on the map': 'नक़्शे के किसी खाने तक ड्राइव करो',

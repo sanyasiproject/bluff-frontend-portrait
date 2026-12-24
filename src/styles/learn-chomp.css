@@ -1,0 +1,153 @@
+/* Chomp's sample board ("See how to play"). The same file in both apps */
+.lxchp {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 0.98;
+  overflow: hidden;
+  container-type: inline-size;
+  border: 5px solid #3b2513;
+  border-radius: 20px;
+  background:
+    radial-gradient(70% 60% at 50% 34%, rgba(255, 214, 160, 0.22), transparent 70%),
+    linear-gradient(180deg, #4a2a1c 0%, #2b170e 60%, #170b06 100%);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+}
+.lxchp-in {
+  position: absolute;
+  inset: 6px 5px 4px;
+}
+
+/* under the bar stand the players; the bar's own buttons only when a square is tapped */
+.lxchp:not(.lxchp-tapped) .chp-bar {
+  display: none;
+}
+.lxchp .chp-eat {
+  min-width: 0;
+  min-height: 42px;
+  padding: 6px 18px;
+  font-size: 17px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.lxchp .chp-x {
+  min-width: 42px;
+  min-height: 42px;
+  padding: 0;
+}
+.lxchp-eat {
+  position: absolute;
+  bottom: 14px;
+  left: 30%;
+  width: 26%;
+  height: 28px;
+  pointer-events: none;
+}
+
+.lxchp-seats {
+  position: absolute;
+  right: 0;
+  bottom: 2px;
+  left: 0;
+  z-index: 4;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 10px;
+  height: 53px;
+}
+.lxchp-seat {
+  position: relative;
+  min-width: 74px;
+  padding: 4px 12px;
+  border: 2px solid color-mix(in srgb, var(--sc) 55%, transparent);
+  border-radius: 12px;
+  background: rgba(12, 5, 2, 0.6);
+  color: color-mix(in srgb, var(--sc) 78%, #fff);
+  font-size: 15px;
+  line-height: 1.15;
+  text-align: center;
+  white-space: nowrap;
+}
+.lxchp-seat b {
+  font-weight: 900;
+}
+
+/* whose turn it is: a lit name with an arrow over it */
+.lxchp-seat.on {
+  border-color: var(--sc);
+  background: color-mix(in srgb, var(--sc) 34%, #1a0b05);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--sc) 60%, transparent);
+  color: #fff;
+}
+.lxchp-seat.on::before {
+  content: '';
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  margin-left: -8px;
+  border: 8px solid transparent;
+  border-top-color: var(--sc);
+  border-bottom: 0;
+}
+.lxchp-seat.out > b {
+  opacity: 0.6;
+}
+.lxchp-turn {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+}
+
+/* over a name: the skull, a medal, a waving hand */
+.lxchp-tag {
+  position: absolute;
+  top: -23px;
+  right: -20px;
+  left: -20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 20px;
+  font-size: 17px;
+  font-style: normal;
+  line-height: 1;
+}
+.lxchp-tag .chp-skull {
+  position: static;
+  width: 21px;
+  height: 21px;
+}
+
+/* 3 or 4 players, spread out so the medals over them stay apart */
+.lxchp-many {
+  justify-content: space-evenly;
+  gap: 3px;
+}
+.lxchp-many .lxchp-seat {
+  min-width: 0;
+  padding: 4px clamp(4px, 3cqw, 11px);
+  font-size: clamp(12.5px, 4.6cqw, 15px);
+}
+
+/* small phones */
+@container (max-width: 250px) {
+  .lxchp .chp-bar {
+    gap: 6px;
+  }
+  .lxchp .chp-eat {
+    min-height: 38px;
+    padding: 4px 11px;
+    font-size: 15px;
+  }
+  .lxchp .chp-x {
+    min-width: 36px;
+    min-height: 38px;
+  }
+  .lxchp-many .lxchp-seat {
+    padding: 4px 3px;
+  }
+}

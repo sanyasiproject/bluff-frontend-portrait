@@ -1,0 +1,388 @@
+/* Hissa's sample market ("See how to play"): the game's own strip with bigger tiles, whose piece is whose, my buttons and everyone's baskets with their points. The same file in both apps */
+.lxhs {
+  --gw: 14px;
+  --kw: 24px;
+  /* a tile's width: the row is full whatever the number of tiles */
+  --lw: min(48px, calc((100cqi - 26px - (var(--n) - 1) * (var(--gw) + 4px) - var(--k) * (var(--kw) - var(--gw))) / var(--n)));
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  container-type: inline-size;
+}
+/* the strip is wide and low: held upright it may use the whole width */
+@media (orientation: portrait) {
+  /* the strip keeps its place when the row with the button comes in below it */
+  .lx-stage:has(.lxhs) {
+    min-height: max(var(--lx-board), 254px);
+  }
+  .lx-board:has(> .lxhs) {
+    align-self: start;
+    margin-top: clamp(0px, calc((var(--lx-board) - 290px) / 2), 40px);
+    width: min(94vw, 460px);
+  }
+}
+.lxhs-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 25px;
+  padding: 0 4px 0 9px;
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.42);
+  color: #fff3c4;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.lxhs-turn {
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--pc);
+  color: #10131a;
+  font-weight: 900;
+  line-height: 19px;
+}
+
+/* the strip */
+.lxhs-place {
+  position: relative;
+}
+.lxhs .hs-frame {
+  width: 100%;
+  padding: 8px 7px;
+  border-width: 5px;
+  border-radius: 15px;
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.5);
+}
+.lxhs .hs-strip {
+  gap: 7px 2px;
+  max-width: none;
+}
+.lxhs .hs-tile {
+  --tw: var(--lw);
+  width: var(--lw);
+  height: clamp(44px, calc(var(--lw) * 1.28), 58px);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.18);
+  color: #1a1206;
+  transform: none;
+}
+.lxhs .hs-tile.spoiled {
+  color: #f6e9c8;
+}
+/* both fit in the smallest tile too */
+.lxhs .hs-emoji {
+  font-size: clamp(16px, calc(var(--lw) * 0.52), 25px);
+  line-height: 1.12;
+}
+.lxhs .hs-n {
+  font-size: clamp(14px, calc(var(--lw) * 0.42), 20px);
+  line-height: 1;
+}
+/* to take: a gold ring; tapped: a white one; taken: the ring is round the whole piece (lxhs-mine) */
+.lxhs .hs-tile.taken {
+  opacity: 1;
+}
+.lxhs .hs-tile.can:not(.piled) {
+  box-shadow: 0 0 0 3px #f6c453, inset 0 -3px 0 rgba(0, 0, 0, 0.18);
+}
+.lxhs .hs-tile.picked.picked {
+  box-shadow: 0 0 0 3px #fff, 0 0 12px 3px rgba(255, 255, 255, 0.5), inset 0 -3px 0 rgba(0, 0, 0, 0.18);
+}
+.lxhs .hs-gap {
+  width: var(--gw);
+  height: clamp(44px, calc(var(--lw) * 1.28), 58px);
+}
+.lxhs .hs-gap.knife {
+  width: var(--kw);
+  background: #f6c453;
+}
+.lxhs .hs-knife {
+  font-size: 17px;
+}
+/* a real strip in two or three rows */
+.lxhs[data-long] {
+  --gw: 9px;
+  --lw: clamp(27px, 10cqi, 38px);
+}
+.lxhs[data-long] .hs-knife {
+  font-size: 14px;
+}
+
+/* over the strip: the pieces, their owners, the finger's places at the gaps */
+.lxhs-over {
+  position: absolute;
+  inset: 13px 12px;
+  display: flex;
+  justify-content: center;
+  gap: calc(var(--kw) + 4px);
+  pointer-events: none;
+}
+.lxhs-piece {
+  position: relative;
+  width: calc(var(--lw) * var(--m) + (var(--gw) + 4px) * (var(--m) - 1));
+}
+.lxhs-piece.lxhs-mine {
+  border-radius: 10px;
+  box-shadow: 0 0 0 3px var(--pc);
+}
+.lxhs-piece i {
+  position: absolute;
+  top: 42%;
+  left: calc((var(--lw) + var(--gw) + 4px) * var(--at) - var(--gw) / 2 - 2px);
+  width: 1px;
+  height: 1px;
+}
+.lxhs-piece .lxhs-spot {
+  top: -5px;
+  left: calc((var(--lw) + var(--gw) + 4px) * var(--at) + var(--lw) / 2);
+}
+.lxhs-piece b {
+  position: absolute;
+  bottom: -17px;
+  left: 50%;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: var(--pc);
+  color: #10131a;
+  font-size: 12.5px;
+  font-weight: 900;
+  line-height: 17px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+/* free split: letters on tiles, then the piles */
+.lxhs .hs-badge {
+  display: none;
+}
+.lxhs-mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc((var(--lw) + var(--gw) + 4px) * var(--at));
+  width: var(--lw);
+  border-radius: 9px;
+  box-shadow: 0 0 0 3px var(--pc);
+}
+.lxhs-mark::after {
+  position: absolute;
+  top: -9px;
+  right: -8px;
+  width: 19px;
+  border-radius: 999px;
+  background: var(--pc);
+  color: #10131a;
+  font-size: 12.5px;
+  font-weight: 900;
+  line-height: 19px;
+  text-align: center;
+  content: attr(data-mark);
+}
+.lxhs .hs-piles {
+  gap: 14px;
+  max-width: none;
+}
+.lxhs .hs-pile {
+  --lw: clamp(30px, 11.5cqi, 40px);
+  gap: 7px;
+  max-width: 60%;
+  padding: 7px 7px 21px;
+  transform: none;
+}
+.lxhs .hs-pile .hs-tile {
+  height: 46px;
+}
+.lxhs .hs-pile.taken {
+  box-shadow: 0 0 0 3px var(--o0);
+}
+.lxhs .hs-pile.taken:nth-child(2) {
+  box-shadow: 0 0 0 3px var(--o1);
+}
+.lxhs .hs-owner {
+  right: auto;
+  bottom: 2px;
+  left: 50%;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: var(--o0);
+  color: #10131a;
+  font-size: 12.5px;
+  font-weight: 900;
+  line-height: 16px;
+  transform: translateX(-50%);
+}
+.lxhs .hs-pile:nth-child(2) .hs-owner {
+  background: var(--o1);
+}
+
+/* my hand: what a piece gives me and the button */
+.lxhs-hand {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  height: 30px;
+}
+.lxhs-gain {
+  flex: 1;
+  padding: 0 10px;
+  border-radius: 10px;
+  background: rgba(246, 196, 83, 0.16);
+  color: #fff3c4;
+  font-size: 13.5px;
+  font-weight: 800;
+  line-height: 28px;
+  white-space: nowrap;
+}
+.lxhs-press {
+  min-width: 70px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: #f6c453;
+  color: #2a1c00;
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 28px;
+  text-align: center;
+  white-space: nowrap;
+}
+.lxhs-press.lxhs-off {
+  opacity: 0.5;
+}
+.lxhs-letters {
+  display: flex;
+  gap: 8px;
+}
+.lxhs-letters b {
+  width: 44px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 0 0 2px var(--pc);
+  color: #f6e9c8;
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 28px;
+  text-align: center;
+}
+.lxhs-letters .lxhs-on {
+  background: var(--pc);
+  color: #10131a;
+}
+
+/* everyone's baskets: the number, below it the points for it */
+.lxhs .lxhs-tally {
+  width: 100%;
+  padding: 3px 5px 5px;
+  border-spacing: 3px;
+  background: rgba(0, 0, 0, 0.34);
+  table-layout: fixed;
+}
+.lxhs .lxhs-tally th {
+  padding: 0;
+  font-size: 17px;
+  line-height: 20px;
+  text-align: center;
+}
+.lxhs .lxhs-tally th:first-child {
+  width: 19%;
+}
+.lxhs .lxhs-tally[data-pooled] th:first-child {
+  width: 32%;
+}
+.lxhs-tally[data-pooled] .lxhs-name {
+  font-size: 11.5px;
+  letter-spacing: -0.02em;
+}
+.lxhs .lxhs-tally td {
+  min-width: 0;
+  height: auto;
+  padding: 2.5px 0 2px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.07);
+  line-height: 1;
+}
+/* room between the two: a sign on the points leaves the number free */
+.lxhs .lxhs-tally td b {
+  display: block;
+  padding-bottom: 4.5px;
+  font-size: 17px;
+  font-weight: 900;
+  line-height: 15px;
+}
+.lxhs .lxhs-tally td i {
+  display: block;
+  height: 14px;
+  color: #ffd75e;
+  font-size: 12.5px;
+  font-style: normal;
+  font-weight: 900;
+  line-height: 14px;
+}
+.lxhs .lxhs-tally td .lxhs-second {
+  color: #d5dbe6;
+}
+/* nothing yet: the 0 stands in the middle */
+.lxhs .lxhs-tally .lxhs-none b {
+  opacity: 0.35;
+  transform: translateY(9px);
+}
+.lxhs .lxhs-tally td.top {
+  background: rgba(246, 196, 83, 0.16);
+  box-shadow: inset 0 0 0 1.5px rgba(246, 196, 83, 0.75);
+}
+.lxhs-name {
+  display: block;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--pc);
+  color: #10131a;
+  font-size: 12.5px;
+  font-weight: 900;
+  line-height: 20px;
+  text-align: center;
+  white-space: nowrap;
+}
+/* only the baskets: bigger */
+.lxhs[data-only='baskets'] .lxhs-tally th {
+  font-size: 22px;
+  line-height: 30px;
+}
+.lxhs[data-only='baskets'] .lxhs-tally td {
+  padding: 5px 0;
+}
+.lxhs[data-only='baskets'] .lxhs-tally td b {
+  padding-bottom: 0;
+  font-size: 21px;
+  line-height: 25px;
+}
+.lxhs[data-only='baskets'] .lxhs-tally td i {
+  height: 18px;
+  font-size: 14px;
+  line-height: 18px;
+}
+
+/* a small phone held upright: everything a little lower, so the buttons below stay in sight */
+@media (orientation: portrait) and (max-height: 700px) {
+  .lxhs {
+    gap: 4px;
+  }
+  .lxhs .hs-frame {
+    padding: 6px 7px;
+  }
+  .lxhs-over {
+    inset: 11px 12px;
+  }
+  .lxhs .hs-tile,
+  .lxhs .hs-gap {
+    height: clamp(42px, calc(var(--lw) * 1.1), 48px);
+  }
+  .lxhs .hs-emoji {
+    font-size: clamp(16px, calc(var(--lw) * 0.46), 22px);
+  }
+  .lxhs .hs-n {
+    font-size: clamp(14px, calc(var(--lw) * 0.38), 18px);
+  }
+  .lxhs .lxhs-tally th {
+    line-height: 18px;
+  }
+}

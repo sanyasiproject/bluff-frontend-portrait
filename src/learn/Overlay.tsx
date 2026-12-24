@@ -112,7 +112,8 @@ function Pop({ from, to, text, tone, order, still }: Drawn['pops'][number] & { o
         { transform: 'translate(-50%, -50%) scale(0.4)', opacity: 0 },
         { transform: 'translate(-50%, -50%) scale(1.15)', opacity: 1, offset: 0.22 },
         { transform: 'translate(-50%, -50%) scale(1)', opacity: 1, offset: 0.5 },
-        { transform: `translate(calc(-50% + ${to.x - from.x}px), calc(-50% + ${to.y - from.y}px)) scale(0.7)`, opacity: 0.2 },
+        { transform: `translate(calc(-50% + ${to.x - from.x}px), calc(-50% + ${to.y - from.y}px)) scale(0.7)`, opacity: 0.35, offset: 0.97 },
+        { transform: `translate(calc(-50% + ${to.x - from.x}px), calc(-50% + ${to.y - from.y}px)) scale(0.6)`, opacity: 0 },
       ],
       { duration: 1500, delay: Math.min(order * 70, 700), easing: 'cubic-bezier(.45,.05,.35,1)', fill: 'both' },
     );

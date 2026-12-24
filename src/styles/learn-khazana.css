@@ -1,0 +1,240 @@
+/* Khazana Khoj's sample ("See how to play"): the tip above the map, the tips a player can have and the buttons under it. The same file in both apps */
+.lxkz {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  color: #fff;
+}
+/* a player's tip; mine in the game's truck-art stripes */
+.lxkz-tip {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 24px;
+  padding: 2px 9px;
+  border: 1.5px solid var(--pc);
+  border-radius: 9px;
+  background: #1b1035;
+}
+.lxkz-tip.mine {
+  border: 3px solid transparent;
+  background:
+    linear-gradient(#1b1035, #1b1035) padding-box,
+    repeating-linear-gradient(135deg, #e0245e 0 8px, #f6c453 8px 16px, #2fb37a 16px 24px, #2d8fd0 24px 32px) border-box;
+}
+.lxkz-tip small {
+  flex: none;
+  color: #f6c453;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+.lxkz-tip b {
+  font-size: 13.5px;
+  font-weight: 900;
+  line-height: 1.15;
+  text-align: right;
+}
+.lxkz-tip.none {
+  visibility: hidden;
+}
+.lxkz-count {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  justify-content: center;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.lxkz-count b {
+  color: #ffd24a;
+  font-size: 18px;
+}
+.lxkz-map {
+  align-self: center;
+  width: 100%;
+  padding: 4px;
+  border-radius: 14px;
+  background: repeating-linear-gradient(135deg, #e0245e 0 8px, #f6c453 8px 16px, #2fb37a 16px 24px, #2d8fd0 24px 32px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+}
+.lxkz-map.tall {
+  width: 66%;
+}
+.lxkz-map > .kz-svg {
+  border-radius: 10px;
+  background: radial-gradient(80% 80% at 40% 30%, #3a2a5e 0%, #1d1238 100%);
+}
+/* which cells fit a tip */
+.lxkz-fit {
+  fill: none;
+  stroke-width: 2.4;
+  stroke-dasharray: 4 3;
+}
+.lxkz-dark {
+  fill: #120a28;
+  fill-opacity: 0.66;
+}
+.lxkz-quiz {
+  fill: #fff;
+  stroke: #1d1238;
+  stroke-width: 3px;
+  paint-order: stroke;
+  font-size: 17px;
+  font-weight: 900;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.lxkz-north {
+  fill: #fff;
+  stroke: #1d1238;
+  stroke-width: 4px;
+  paint-order: stroke;
+  font-size: 19px;
+  font-weight: 900;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+/* the number of a tip, on the map and in the list */
+.lxkz-n circle {
+  fill: #40c4ff;
+  stroke: #fff;
+  stroke-width: 1.6;
+}
+.lxkz-n text {
+  fill: #06223a;
+  font-size: 12px;
+  font-weight: 900;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.lxkz-n.out {
+  opacity: 0.45;
+}
+.lxkz-n.out circle {
+  fill: #8d8d9b;
+}
+.lxkz-maybe {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lxkz-maybe li {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  padding: 1px 8px 1px 3px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--pc) 24%, #140c2c);
+  font-size: 12.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  transition: opacity 0.4s;
+}
+.lxkz-maybe i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--pc);
+  color: #06223a;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 900;
+}
+.lxkz-maybe .only {
+  background: rgba(255, 210, 74, 0.26);
+  box-shadow: inset 0 0 0 1.5px #ffd24a;
+}
+.lxkz-maybe .out {
+  background: rgba(255, 255, 255, 0.08);
+  opacity: 0.55;
+}
+.lxkz-maybe .out span {
+  text-decoration: line-through 2px #ff5252;
+}
+.lxkz-maybe .out i {
+  background: #8d8d9b;
+}
+/* the buttons of the game's side panel */
+.lxkz-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  justify-content: center;
+  min-height: 38px;
+}
+.lxkz-key {
+  display: flex;
+  flex: 1 1 0;
+  gap: 5px;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 38px;
+  padding: 2px 4px;
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--pc) 26%, #120a28);
+  box-shadow: inset 0 0 0 2px var(--pc);
+  font-size: 13px;
+}
+.lxkz-key:has(small) {
+  flex-direction: column;
+  gap: 0;
+  line-height: 1.2;
+}
+.lxkz-key > span {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.lxkz-key b {
+  font-weight: 900;
+}
+.lxkz-key small {
+  font-size: 11.5px;
+  font-weight: 800;
+}
+.lxkz-key i {
+  font-style: normal;
+}
+.lxkz-key.drive {
+  --pc: #a6e4ff;
+}
+.lxkz-key.dig {
+  background: linear-gradient(180deg, #ffd977, #f6c453);
+  box-shadow: none;
+  color: #2a1c00;
+}
+.lxkz-key.off {
+  filter: grayscale(0.8);
+  opacity: 0.5;
+}
+.lxkz-keys em {
+  flex: 1 1 100%;
+  color: #ffb4ab;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 800;
+  text-align: center;
+}
+/* the game's list of all tips */
+.lxkz-list {
+  padding: 8px;
+  border-radius: 14px;
+  background: #1b1035;
+  box-shadow: inset 0 0 0 1.5px rgba(246, 196, 83, 0.55);
+}
+.lxkz-list .kz-tips-note {
+  display: none;
+}
+.lxkz-list .kz-tips-list ul {
+  grid-template-columns: minmax(0, 1fr);
+}

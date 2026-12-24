@@ -17,7 +17,7 @@ export const D: Dict = {
   '💀 out': '💀 बाहर',
   '✨ new': '✨ नया',
   '🎨 Game recap': '🎨 खेल का सार',
-  "2–4 players on a 5×5 or 7×7 board (host's choice). Turns go round the table.": '2–4 खिलाड़ी, 5×5 या 7×7 बोर्ड (होस्ट की पसंद)। बारी गोल घूमती है।',
+  "2–8 players on a 5×5, 7×7, 8×8 or 10×10 board (host's choice). Turns go round the table.": '2–8 खिलाड़ी, 5×5, 7×7, 8×8 या 10×10 बोर्ड (होस्ट की पसंद)। बारी गोल घूमती है।',
   '🎨 Your first move: tap any empty cell. It becomes yours with 3 dots.': '🎨 पहली चाल: किसी भी ख़ाली घर पर टैप करें। वह 3 बिंदुओं के साथ आपका हो जाता है।',
   'After that, tap one of your own cells to add a dot to it.': 'उसके बाद अपने किसी घर पर टैप करके उसमें एक बिंदु जोड़ें।',
   "💥 At 4 dots a cell bursts: it empties and throws one dot to each cell next to it (up, down, left, right). Those cells turn your colour, even if they were someone else's.":

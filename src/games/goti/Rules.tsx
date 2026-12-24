@@ -68,7 +68,7 @@ export function GotiRules() {
         <li>Classic 8 × 8: men capture forward only, kings step one square. A man crowned mid-chain stops there.</li>
         <li>Russian 8 × 8: men also capture backward; kings fly along diagonals.</li>
         <li>International 10 × 10: 20 each, men capture backward, flying kings, and you must take the most pieces you can.</li>
-        <li>🤝 Draw by agreement, the same position three times, or 40 moves each with no capture (International: 25).</li>
+        <li>🤝 Draw by agreement, the same position three times, or 40 moves each with only kings moving and no capture (International: 25).</li>
         <li>🔁 Host plays Random: on Play again the loser plays White.</li>
         <li>👆 Tap a glowing goti, then tap where it lands (tap each landing in a chain), or drag it.</li>
       </ul>

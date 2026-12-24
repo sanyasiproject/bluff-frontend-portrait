@@ -8,7 +8,7 @@ export function GomokuRules() {
       <li>🛡️ Watch the others: block an open three or a four before it becomes five.</li>
       <li>With 3 or more players the first five wins; everyone else is placed by their longest line. A full board is a draw.</li>
       <li>👥 With 6 or more players the board gets crowded, so four in a row wins instead of five.</li>
-      <li>✌️ Tap a point to see your stone, tap again (or Place) to put it down. Pinch or double-tap to zoom. ⏰ About 30 seconds a turn; time up plays next to your best line.</li>
+      <li>✌️ Tap a point to see your stone, tap again (or Place) to put it down. Pinch or double-tap to zoom. ⏰ About 30 seconds a turn; time up plays a good stone for you.</li>
     </ul>
   );
 }

@@ -1,0 +1,292 @@
+/* Tapu's sample island ("See how to play"): sand, grass and gotis like the game's own board. The same file in both apps */
+.lxtap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 9%;
+  background: radial-gradient(75% 75% at 50% 46%, #2bb7cf 0%, #1a91b5 48%, #106a92 82%, #0b5579 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(170, 238, 255, 0.2),
+    inset 0 0 30px rgba(4, 40, 70, 0.6),
+    0 12px 28px rgba(0, 10, 25, 0.5);
+}
+.lxtap-in {
+  position: absolute;
+  inset: 3.5%;
+}
+.lxtap-tile,
+.lxtap-piece,
+.lxtap-shoal,
+.lxtap-ghost {
+  position: absolute;
+  top: calc(var(--r) * 100% / var(--n));
+  left: calc(var(--c) * 100% / var(--n));
+  width: calc(100% / var(--n));
+  height: calc(100% / var(--n));
+}
+
+/* clear shallow water round the land, foam where they meet */
+.lxtap-shoal::before {
+  content: '';
+  position: absolute;
+  inset: -30%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(140, 240, 232, 0.5), rgba(110, 225, 225, 0.22) 55%, transparent);
+}
+.lxtap-shoal::after {
+  content: '';
+  position: absolute;
+  inset: -1%;
+  border-radius: 9%;
+  background: rgba(240, 254, 255, 0.8);
+}
+.lxtap-shoal.o-n.o-w::after { border-top-left-radius: 40%; }
+.lxtap-shoal.o-n.o-e::after { border-top-right-radius: 40%; }
+.lxtap-shoal.o-s.o-e::after { border-bottom-right-radius: 40%; }
+.lxtap-shoal.o-s.o-w::after { border-bottom-left-radius: 40%; }
+
+/* a tile that sank, dim under the water; the last one with a ring in the colour of who sank it */
+.lxtap-ghost::before {
+  content: '';
+  position: absolute;
+  inset: 17%;
+  border-radius: 30%;
+  background: radial-gradient(closest-side, rgba(8, 60, 92, 0.5), rgba(8, 60, 92, 0.26) 70%, transparent);
+}
+.lxtap-ghost.last::after {
+  content: '';
+  position: absolute;
+  inset: 16%;
+  border: 3px solid var(--pc);
+  border-radius: 50%;
+}
+
+/* land: warm sand, rounded where the sea is, a small cliff at the foot */
+.lxtap-land {
+  position: absolute;
+  inset: 0;
+  border-radius: 6%;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.28) 0 0.6px, transparent 1.2px) 0 0 / 5px 5px,
+    radial-gradient(130% 120% at 30% 20%, #fff2cf 0%, #f3d99b 55%, #e0b977 100%);
+  box-shadow: inset 0 0 0 1px rgba(140, 95, 40, 0.32);
+}
+.lxtap-land.o-n { top: 5%; }
+.lxtap-land.o-e { right: 5%; }
+.lxtap-land.o-w { left: 5%; }
+.lxtap-land.o-s {
+  bottom: 9%;
+  box-shadow: inset 0 0 0 1px rgba(140, 95, 40, 0.32), 0 3px 0 #b98a4e, 0 6px 6px -2px rgba(0, 25, 45, 0.55);
+}
+.lxtap-land.o-n.o-w { border-top-left-radius: 38%; }
+.lxtap-land.o-n.o-e { border-top-right-radius: 38%; }
+.lxtap-land.o-s.o-e { border-bottom-right-radius: 38%; }
+.lxtap-land.o-s.o-w { border-bottom-left-radius: 38%; }
+.lxtap-grass {
+  position: absolute;
+  inset: 0;
+  border-radius: 4%;
+  background: radial-gradient(140% 130% at 30% 20%, #a8d870 0%, #86c052 55%, #6ba640 100%);
+  box-shadow: inset 0 0 0 1px rgba(40, 90, 20, 0.34);
+}
+.lxtap-grass.o-n { top: 9%; }
+.lxtap-grass.o-e { right: 9%; }
+.lxtap-grass.o-s { bottom: 9%; }
+.lxtap-grass.o-w { left: 9%; }
+.lxtap-grass.o-n.o-w { border-top-left-radius: 46%; }
+.lxtap-grass.o-n.o-e { border-top-right-radius: 46%; }
+.lxtap-grass.o-s.o-e { border-bottom-right-radius: 46%; }
+.lxtap-grass.o-s.o-w { border-bottom-left-radius: 46%; }
+
+/* where a goti may step: footprints, or the tiles counted */
+.lxtap-step {
+  position: absolute;
+  display: grid;
+  inset: 8%;
+  place-items: center;
+  border-radius: 24%;
+  box-shadow: inset 0 0 0 2.5px #fff, 0 0 0 2px var(--pc), 0 0 10px 2px var(--pc);
+}
+.lxtap-step b {
+  color: #3a2408;
+  font-size: clamp(17px, 5.4vmin, 26px);
+  font-weight: 900;
+  line-height: 1;
+}
+.lxtap-foot {
+  width: 62%;
+  height: 62%;
+  fill: color-mix(in srgb, var(--pc) 78%, #000);
+}
+
+/* every tile that may sink: a blue edge and a wave */
+.lxtap-tile.sink .lxtap-land {
+  box-shadow: inset 0 0 0 3px #29a9e8;
+}
+.lxtap-wave {
+  position: absolute;
+  top: 38%;
+  left: 28%;
+  width: 44%;
+  height: 24%;
+  fill: none;
+  stroke: rgba(10, 92, 150, 0.62);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+/* whose land a tile is, in the trick */
+.lxtap-dot {
+  position: absolute;
+  inset: 36%;
+  border-radius: 50%;
+  background: var(--pc);
+  box-shadow: 0 0 0 2px rgba(20, 30, 40, 0.55);
+}
+
+/* the tile that just sank breaks and goes under */
+.lxtap-sinking {
+  opacity: 0;
+  animation: lxtap-crumble 1s cubic-bezier(0.5, 0, 0.8, 0.4);
+}
+@keyframes lxtap-crumble {
+  0% { transform: none; opacity: 1; }
+  8% { transform: translateX(-5%) rotate(-3deg); }
+  16% { transform: translateX(5%) rotate(3deg); }
+  24% { transform: translateX(-3%) rotate(-1deg); }
+  40% { transform: translateY(5%) scale(0.95); opacity: 1; }
+  100% { transform: translateY(26%) scale(0.5) rotate(10deg); opacity: 0; }
+}
+
+/* the last step: a dashed line from where the goti stood */
+.lxtap-trail {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  stroke: var(--pc);
+  stroke-width: 0.085;
+  stroke-dasharray: 0.13 0.11;
+  stroke-linecap: round;
+}
+.lxtap-trail circle {
+  fill: var(--pc);
+  stroke: rgba(20, 30, 40, 0.5);
+  stroke-width: 0.03;
+  stroke-dasharray: none;
+}
+
+/* a goti: a glossy disc with its player's mark; yours has a white ring */
+.lxtap-piece {
+  transition: top 0.45s cubic-bezier(0.3, 1.2, 0.5, 1), left 0.45s cubic-bezier(0.3, 1.2, 0.5, 1);
+}
+.lxtap-goti {
+  position: absolute;
+  display: grid;
+  inset: 16%;
+  place-items: center;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.95) 0 6%, rgba(255, 255, 255, 0) 24%),
+    radial-gradient(circle at 50% 42%, var(--pc) 0 52%, color-mix(in srgb, var(--pc) 70%, #000) 100%);
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.5),
+    0 0 0 1px rgba(0, 0, 0, 0.4),
+    0 3px 0 color-mix(in srgb, var(--pc) 45%, #000),
+    0 7px 8px rgba(0, 10, 20, 0.5);
+}
+.lxtap-goti svg {
+  width: 42%;
+  height: 42%;
+  fill: rgba(16, 20, 40, 0.55);
+}
+.lxtap-piece.mine .lxtap-goti {
+  box-shadow:
+    inset 0 0 0 1.5px rgba(255, 255, 255, 0.5),
+    0 0 0 2.5px #fff,
+    0 3px 0 2px color-mix(in srgb, var(--pc) 45%, #000),
+    0 8px 9px rgba(0, 10, 20, 0.5);
+}
+.lxtap-badge {
+  position: absolute;
+  top: -5%;
+  right: -5%;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 5px;
+  border-radius: 11px;
+  background: #0b2b3d;
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.85), 0 2px 4px rgba(0, 0, 0, 0.4);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 21px;
+  text-align: center;
+}
+.lxtap-badge.low {
+  background: #e53935;
+}
+
+/* out: the goti fades and spins under */
+.lxtap-gone .lxtap-goti {
+  opacity: 0.5;
+  filter: saturate(0.6);
+  animation: lxtap-wash 1.1s ease-in;
+}
+@keyframes lxtap-wash {
+  from { transform: none; opacity: 1; }
+  60% { transform: rotate(200deg) scale(0.6); opacity: 0.6; }
+}
+
+/* the winner */
+.lxtap-piece.champ .lxtap-goti {
+  box-shadow: 0 0 0 3px #ffd54f, 0 0 18px 6px rgba(255, 213, 79, 0.8), 0 7px 8px rgba(0, 10, 20, 0.5);
+}
+.lxtap-crown {
+  position: absolute;
+  top: -16%;
+  left: 24%;
+  width: 52%;
+  fill: #ffd54f;
+  stroke: #a86d00;
+  stroke-width: 1.2;
+}
+
+/* not here */
+.lxtap-no b {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border-radius: 50%;
+  background: #e0352b;
+  box-shadow: 0 0 0 2px #fff, 0 2px 5px rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1;
+  transform: translate(-50%, -50%);
+}
+/* beside a goti, so its mark stays free */
+.lxtap-no.on b {
+  top: 84%;
+  left: 84%;
+}
+
+/* where the +1 and −1 signs start */
+.lxtap-sign {
+  position: absolute;
+  top: 20%;
+  left: 18%;
+  width: 1px;
+  height: 1px;
+}
+.lxtap-sign.under {
+  top: 98%;
+  left: 50%;
+}

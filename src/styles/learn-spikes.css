@@ -1,0 +1,573 @@
+/* Spike Attack's sample board ("See how to play"). The same file in both apps. Sizes are shares of the board (cqw) */
+.lxspk {
+  width: 100%;
+  container-type: inline-size;
+}
+.lxspk-in {
+  --u: calc(82cqw / var(--n));
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 3cqw;
+  background:
+    radial-gradient(ellipse 70% 60% at 40% 35%, rgba(255, 230, 190, 0.22), transparent 72%),
+    repeating-linear-gradient(0deg, rgba(35, 25, 16, 0.55) 0 0.45cqw, transparent 0.45cqw 4.5cqw),
+    repeating-linear-gradient(90deg, rgba(35, 25, 16, 0.35) 0 0.45cqw, transparent 0.45cqw 9cqw),
+    linear-gradient(155deg, #9a8a72, #7a6a56 50%, #54473a);
+  box-shadow:
+    inset 0 0 0 0.7cqw #3b3027,
+    0 12px 28px rgba(0, 0, 0, 0.5);
+}
+.lxspk-in i,
+.lxspk-in em,
+.lxspk-in b,
+.lxspk-in small {
+  font-style: normal;
+}
+/* the slot all round the floor where the spikes hide */
+.lxspk-slot {
+  position: absolute;
+  inset: 6.6%;
+  border: 1.4cqw solid #140e0a;
+  border-radius: 1.2cqw;
+}
+.lxspk-floor {
+  position: absolute;
+  inset: 9%;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  background: #3a3128;
+}
+.lxspk-sq {
+  position: relative;
+  margin: 0.35cqw;
+  border-radius: 0.9cqw;
+  background:
+    radial-gradient(ellipse 80% 70% at 32% 28%, rgba(255, 245, 225, 0.3), transparent 70%),
+    linear-gradient(150deg, #c7b89f 0%, #ad9b80 55%, #94836a 100%);
+  box-shadow:
+    inset 0 0.35cqw 0 rgba(255, 246, 228, 0.4),
+    inset 0 -0.55cqw 0 rgba(45, 32, 20, 0.4);
+}
+.lxspk-sq.alt {
+  background:
+    radial-gradient(ellipse 80% 70% at 32% 28%, rgba(255, 245, 225, 0.24), transparent 70%),
+    linear-gradient(150deg, #b9aa91 0%, #9f8e74 55%, #87765f 100%);
+}
+/* in the way of the spikes: red */
+.lxspk-sq.red {
+  background: radial-gradient(ellipse at 50% 45%, #ff8157, #e2391f 78%);
+  box-shadow:
+    inset 0 0 1.6cqw rgba(255, 200, 170, 0.55),
+    inset 0 -0.55cqw 0 rgba(90, 10, 0, 0.45);
+}
+/* behind a crate: green, with a tick */
+.lxspk-sq.safe {
+  box-shadow:
+    inset 0 0 0 0.9cqw #3fdc8b,
+    inset 0 0 3cqw rgba(63, 220, 139, 0.75);
+}
+.lxspk-sq.safe::after {
+  content: '✓';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #0c7a43;
+  font-size: calc(var(--u) * 0.6);
+  font-weight: 900;
+  line-height: 1;
+}
+/* the warned side: its slot glows and the tips look out */
+.lxspk-tips {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  border-radius: 1.4cqw;
+  background: #c0210c;
+  box-shadow: 0 0 3cqw 0.6cqw rgba(255, 70, 25, 0.95);
+}
+.lxspk-tips i {
+  flex: 1;
+  background: linear-gradient(135deg, #fff, #cfd8dc 40%, #78909c);
+}
+.lxspk-tips.from-top,
+.lxspk-tips.from-bottom {
+  left: 9%;
+  width: 82%;
+  height: 4.6%;
+}
+.lxspk-tips.from-left,
+.lxspk-tips.from-right {
+  top: 9%;
+  flex-direction: column;
+  width: 4.6%;
+  height: 82%;
+}
+.lxspk-tips.from-top {
+  top: 4.6%;
+}
+.lxspk-tips.from-bottom {
+  bottom: 4.6%;
+}
+.lxspk-tips.from-left {
+  left: 4.6%;
+}
+.lxspk-tips.from-right {
+  right: 4.6%;
+}
+.lxspk-tips.from-top i {
+  clip-path: polygon(38% 0, 62% 0, 50% 100%);
+}
+.lxspk-tips.from-bottom i {
+  clip-path: polygon(38% 100%, 62% 100%, 50% 0);
+}
+.lxspk-tips.from-left i {
+  clip-path: polygon(0 38%, 0 62%, 100% 50%);
+}
+.lxspk-tips.from-right i {
+  clip-path: polygon(100% 38%, 100% 62%, 0 50%);
+}
+/* the seconds on that side */
+.lxspk-count {
+  position: absolute;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  width: 12.4cqw;
+  height: 12.4cqw;
+  border: 0.8cqw solid #fff;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #ff4b3a, #a80d10);
+  box-shadow: 0 0 3cqw rgba(255, 60, 30, 0.9);
+  color: #fff;
+  font-size: 8.4cqw;
+  font-weight: 900;
+  line-height: 1;
+  transform: translate(-50%, -50%);
+}
+.lxspk-count.long {
+  font-size: 5.6cqw;
+}
+.lxspk-count.from-top {
+  top: 6.5%;
+  left: 50%;
+}
+.lxspk-count.from-bottom {
+  top: 93.5%;
+  left: 50%;
+}
+.lxspk-count.from-left {
+  top: 50%;
+  left: 6.5%;
+}
+.lxspk-count.from-right {
+  top: 50%;
+  left: 93.5%;
+}
+/* wooden crates; the shift slides them over */
+.lxspk-box {
+  position: absolute;
+  z-index: 3;
+  padding: calc(var(--u) * 0.05);
+  transition:
+    left 0.6s cubic-bezier(0.3, 0.9, 0.35, 1.05),
+    top 0.6s cubic-bezier(0.3, 0.9, 0.35, 1.05);
+}
+.lxspk-box i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 7%;
+  background:
+    radial-gradient(circle at 10% 10%, #dfe6e9 0 6%, transparent 7%),
+    radial-gradient(circle at 90% 10%, #dfe6e9 0 6%, transparent 7%),
+    radial-gradient(circle at 10% 90%, #dfe6e9 0 6%, transparent 7%),
+    radial-gradient(circle at 90% 90%, #dfe6e9 0 6%, transparent 7%),
+    linear-gradient(45deg, transparent 43%, #5a3412 43% 45.5%, #b07438 45.5% 54.5%, #5a3412 54.5% 57%, transparent 57%),
+    repeating-linear-gradient(0deg, transparent 0 calc(25% - 1.5px), rgba(55, 28, 8, 0.75) calc(25% - 1.5px) 25%),
+    linear-gradient(180deg, #cf9455, #ad6e34 60%, #8f5626);
+  box-shadow:
+    inset 0 0 0 calc(var(--u) * 0.075) #9a5f2b,
+    inset 0 0 0 calc(var(--u) * 0.095) #4a2a10,
+    calc(var(--u) * 0.05) calc(var(--u) * 0.09) calc(var(--u) * 0.08) rgba(20, 12, 4, 0.6);
+}
+.lxspk-box.off i {
+  animation: lxspk-rattle 0.18s steps(2) infinite;
+}
+.lxspk-next {
+  position: absolute;
+  z-index: 3;
+  border: max(2px, calc(var(--u) * 0.09)) dashed #ff7a00;
+  border-radius: 9%;
+  background: rgba(255, 140, 0, 0.4);
+  animation: lxspk-next 0.5s ease-in-out infinite alternate;
+}
+/* the spikes on one line, out of the wall up to the first crate */
+.lxspk-lane {
+  position: absolute;
+  z-index: 4;
+  overflow: hidden;
+}
+.lxspk-lane svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: lxspk-shoot 0.28s 0.25s cubic-bezier(0.5, 0, 0.7, 0.6) both;
+}
+.lxspk-lane.from-left {
+  --out: translateX(-104%);
+}
+.lxspk-lane.from-right {
+  --out: translateX(104%);
+}
+.lxspk-lane.from-top {
+  --out: translateY(-104%);
+}
+.lxspk-lane.from-bottom {
+  --out: translateY(104%);
+}
+/* the players; the way they ran is a line of dots in their colour */
+.lxspk-men {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+}
+.lxspk-way {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.lxspk-way polyline {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.5;
+  stroke-dasharray: 0.1 2.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 0.6px #000) drop-shadow(0 0 0.6px #000);
+}
+.lxspk-way circle {
+  fill: var(--c);
+  stroke: #fff;
+  stroke-width: 0.7;
+}
+.lxspk-p {
+  position: absolute;
+  width: max(var(--u), 30px);
+  height: max(var(--u), 30px);
+  transform: translate(-50%, -50%);
+}
+.lxspk-shade {
+  position: absolute;
+  bottom: 4%;
+  left: 18%;
+  width: 64%;
+  height: 16%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(25, 15, 5, 0.6), rgba(25, 15, 5, 0.2) 70%, transparent);
+}
+.lxspk-fig {
+  position: absolute;
+  inset: -7% 13% 3%;
+}
+.lxspk-fig .bd {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  transform: scaleX(var(--face, 1));
+}
+.lxspk-hp {
+  position: absolute;
+  top: -34%;
+  left: 50%;
+  display: flex;
+  gap: 1px;
+  color: #ff2d55;
+  font-size: max(11px, calc(var(--u) * 0.27));
+  line-height: 1;
+  text-shadow:
+    0 0 2px #fff,
+    0 0 2px #fff,
+    0 1px 0 rgba(0, 0, 0, 0.5);
+  transform: translateX(-50%);
+}
+.lxspk-hp .lost {
+  color: #2b1c14;
+  text-shadow: 0 0 1px rgba(255, 255, 255, 0.7);
+}
+.lxspk-tag {
+  position: absolute;
+  bottom: -17%;
+  left: 50%;
+  padding: 0 6px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--c) 70%, #000);
+  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.75);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 900;
+  line-height: 1.35;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+.lxspk-p[data-p='0'] .lxspk-tag {
+  background: #ffc531;
+  color: #3a2400;
+}
+/* seconds beside me while I stand in the red, as in the game */
+.lxspk-mine {
+  position: absolute;
+  top: -8%;
+  right: -12%;
+  display: grid;
+  place-items: center;
+  width: max(18px, calc(var(--u) * 0.4));
+  height: max(18px, calc(var(--u) * 0.4));
+  border: 1.5px solid #fff;
+  border-radius: 50%;
+  background: #ff1744;
+  color: #fff;
+  font-size: max(12px, calc(var(--u) * 0.27));
+  font-weight: 900;
+  line-height: 1;
+}
+/* on one side of a player a cup, a ghost or a door; on the other side the "−1" starts */
+.lxspk-sign,
+.lxspk-side {
+  position: absolute;
+  top: 6%;
+  width: 44%;
+  height: 50%;
+}
+.lxspk-sign {
+  right: 86%;
+  display: grid;
+  place-items: center;
+  font-size: max(15px, calc(var(--u) * 0.44));
+  line-height: 1;
+}
+.lxspk-side {
+  left: 98%;
+}
+/* the whole player, hearts to name */
+.lxspk-all {
+  position: absolute;
+  inset: -40% -26% -24%;
+}
+.at-right .lxspk-sign {
+  right: auto;
+  left: 86%;
+}
+.at-right .lxspk-side {
+  right: 98%;
+  left: auto;
+}
+.lxspk-p.ghost .lxspk-fig,
+.lxspk-p.gone .lxspk-fig {
+  opacity: 0.45;
+  filter: grayscale(1) brightness(1.4);
+}
+.lxspk-p.ghost .lxspk-tag,
+.lxspk-p.gone .lxspk-tag {
+  opacity: 0.75;
+}
+/* the figure's limbs (Banda), as in the game */
+.lxspk .bd-all,
+.lxspk .bd-leg,
+.lxspk .bd-arm,
+.lxspk .bd-head {
+  transform-box: fill-box;
+}
+.lxspk .bd-all {
+  transform-origin: 50% 100%;
+}
+.lxspk .bd-leg {
+  transform-origin: 50% 0;
+}
+.lxspk .bd-arm.bd-l {
+  transform-origin: 100% 0;
+}
+.lxspk .bd-arm.bd-r {
+  transform-origin: 0 0;
+}
+.lxspk .bd-head {
+  transform-origin: 50% 90%;
+}
+.lxspk .bd-scared .bd-arm.bd-l,
+.lxspk .bd-cheer .bd-arm.bd-l {
+  transform: rotate(140deg);
+  animation: lxspk-wave-l 0.3s ease-in-out infinite alternate;
+}
+.lxspk .bd-scared .bd-arm.bd-r,
+.lxspk .bd-cheer .bd-arm.bd-r {
+  transform: rotate(-140deg);
+  animation: lxspk-wave-r 0.3s ease-in-out infinite alternate;
+}
+.lxspk .bd-hurt .bd-all {
+  transform: rotate(-14deg) translateX(-6%);
+}
+.lxspk .bd-hurt .bd-arm.bd-l {
+  transform: rotate(70deg);
+}
+.lxspk .bd-hurt .bd-arm.bd-r {
+  transform: rotate(-70deg);
+}
+.lxspk-p.hurt .lxspk-fig {
+  animation: lxspk-blink 0.2s 0.5s steps(2) 5;
+}
+.lxspk-p.ghost .lxspk-fig {
+  animation: lxspk-float 1.4s ease-in-out infinite alternate;
+}
+/* while a player runs */
+.lxspk-p.run .bd-all {
+  animation: lxspk-hop 0.15s ease-in-out infinite alternate;
+}
+.lxspk-p.run .bd-leg.bd-l,
+.lxspk-p.run .bd-arm.bd-r {
+  animation: lxspk-swing 0.3s ease-in-out infinite alternate;
+}
+.lxspk-p.run .bd-leg.bd-r,
+.lxspk-p.run .bd-arm.bd-l {
+  animation: lxspk-swing 0.3s ease-in-out infinite alternate-reverse;
+}
+/* the time on the top wall, and the 3, 2, 1 of the start */
+.lxspk-clock {
+  position: absolute;
+  z-index: 60;
+  top: 4.6%;
+  left: 50%;
+  padding: 2px 12px;
+  border: 1.5px solid #ffd98c;
+  border-radius: 99px;
+  background: #2a180a;
+  color: #ffe6b5;
+  font-size: max(14px, 5.4cqw);
+  font-weight: 900;
+  line-height: 1.3;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+.lxspk-big {
+  position: absolute;
+  z-index: 60;
+  top: 32%;
+  left: 50%;
+  color: #fff;
+  font-size: 24cqw;
+  font-weight: 900;
+  line-height: 1;
+  text-shadow:
+    0 0 1.5cqw #000,
+    0 1cqw 0 #5a3a10;
+  transform: translate(-50%, -50%);
+}
+/* the joystick under the thumb */
+.lxspk-thumb,
+.lxspk-joy {
+  position: absolute;
+  top: 74%;
+  left: 74%;
+  width: 24cqw;
+  height: 24cqw;
+  transform: translate(-50%, -50%);
+}
+.lxspk-joy {
+  z-index: 61;
+  border-radius: 50%;
+  background: rgba(255, 82, 82, 0.3);
+  box-shadow:
+    inset 0 0 0 0.9cqw #ff8a80,
+    0 0 0 0.5cqw rgba(0, 0, 0, 0.45);
+}
+.lxspk-knob,
+.lxspk-joy b {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: calc(var(--kx) * 9.6cqw) calc(var(--ky) * 9.6cqw);
+  animation: lxspk-pull 0.45s 0.15s ease-out both;
+}
+.lxspk-knob {
+  width: 12cqw;
+  height: 12cqw;
+  margin: -6cqw;
+  border: 0.7cqw solid #fff;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffc2bd, #ff5252 60%, #a72b2b);
+}
+.lxspk-joy b {
+  margin: -1cqw 0 0 -3cqw;
+  font-size: 11cqw;
+  line-height: 1;
+  filter: drop-shadow(0 0.4cqw 0.5cqw rgba(0, 0, 0, 0.6));
+}
+@keyframes lxspk-pull {
+  from {
+    translate: 0 0;
+  }
+}
+@keyframes lxspk-shoot {
+  from {
+    transform: var(--out);
+  }
+}
+@keyframes lxspk-rattle {
+  50% {
+    transform: rotate(-3deg);
+  }
+}
+@keyframes lxspk-next {
+  from {
+    opacity: 0.6;
+  }
+}
+@keyframes lxspk-blink {
+  50% {
+    opacity: 0.3;
+  }
+}
+@keyframes lxspk-float {
+  to {
+    transform: translateY(-14%);
+  }
+}
+@keyframes lxspk-hop {
+  to {
+    transform: translateY(-6%);
+  }
+}
+@keyframes lxspk-swing {
+  from {
+    transform: rotate(-32deg);
+  }
+  to {
+    transform: rotate(32deg);
+  }
+}
+@keyframes lxspk-wave-l {
+  from {
+    transform: rotate(125deg);
+  }
+  to {
+    transform: rotate(150deg);
+  }
+}
+@keyframes lxspk-wave-r {
+  from {
+    transform: rotate(-125deg);
+  }
+  to {
+    transform: rotate(-150deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lxspk *,
+  .lxspk .bd * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

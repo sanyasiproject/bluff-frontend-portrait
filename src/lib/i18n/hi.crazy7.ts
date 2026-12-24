@@ -30,8 +30,8 @@ export const D: Dict = {
   'Tap a glowing card to play it': 'चलने के लिए चमकते पत्ते पर टैप करें',
   'Remove': 'हटाएँ',
   // rules line (lobby Help and the in-game 📘 How to play)
-  '⚡ Power cards: J goes on anything and you name the next suit · 8 skips the next player · A reverses the direction · 2 makes the next player pick 2 (answer it with a 2 or a 7).':
-    '⚡ पावर पत्ते: J किसी भी पत्ते पर चलता है और आप अगला सूट चुनते हैं · 8 अगले की बारी छोड़ता है · A दिशा उलटता है · 2 पर अगला खिलाड़ी 2 उठाता है (जवाब में 2 या 7 चलें)।',
+  '⚡ Power cards: J goes on anything (but not when you must pick 2 or more) and you name the next suit · 8 skips the next player · A reverses the direction · 2 makes the next player pick 2 (answer it with a 2 or a 7).':
+    '⚡ पावर पत्ते: J किसी भी पत्ते पर चलता है (पर तब नहीं जब आपको 2 या ज़्यादा उठाने हों) और आप अगला सूट चुनते हैं · 8 अगले की बारी छोड़ता है · A दिशा उलटता है · 2 पर अगला खिलाड़ी 2 उठाता है (जवाब में 2 या 7 चलें)।',
 };
 
 const SUIT_HI: Record<string, string> = { '♠': '♠', '♥': '♥', '♦': '♦', '♣': '♣' };

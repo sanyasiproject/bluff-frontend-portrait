@@ -85,7 +85,7 @@ export const D: Dict = {
   '🔪 The cutter drops knives into the gaps, one fewer than there are players, so the strip falls into one piece per player.': '🔪 काटने वाला खाली जगहों में चाकू रखता है, खिलाड़ियों से एक कम, ताकि पट्टी हर खिलाड़ी के एक टुकड़े में बँट जाए।',
   "👉 Then everyone else takes a piece, one at a time, starting on the cutter's left. The cutter keeps the last piece.": '👉 फिर बाकी सब बारी-बारी एक टुकड़ा लेते हैं, काटने वाले के बाएँ से शुरू करके। आख़िरी टुकड़ा काटने वाले का।',
   '🔁 The cutter changes every round, so everyone cuts the same number of times.': '🔁 काटने वाला हर राउंड बदलता है, इसलिए सब बराबर बार काटते हैं।',
-  '🏆 Scores count all the baskets you hold: the most of a good scores 6, the next most 3. Ties share. Each spoiled tile costs 2.': '🏆 अंक आपकी सारी टोकरियों से गिने जाते हैं: किसी सामान में सबसे ज़्यादा पर 6, उसके बाद वाले पर 3। बराबरी में सबको मिलते हैं। हर सड़ी टाइल पर 2 कटते हैं।',
+  '🏆 Scores count all the baskets you hold: the most of a good scores 6, the next most 3. Equal baskets: each gets the full points. Each spoiled tile costs 2.': '🏆 अंक आपकी सारी टोकरियों से गिने जाते हैं: किसी सामान में सबसे ज़्यादा पर 6, उसके बाद वाले पर 3। बराबर हों तो हर एक को पूरे अंक मिलते हैं। हर सड़ी टाइल पर 2 कटते हैं।',
   '⏱️ A cutter has 45 seconds. When time runs out, a simple cut is made for them.': '⏱️ काटने वाले के पास 45 सेकंड हैं। समय ख़त्म होने पर उनकी जगह एक सीधी कटाई कर दी जाती है।',
   '🎉 After the last round the most points wins. Equal points share the place.': '🎉 आख़िरी राउंड के बाद सबसे ज़्यादा अंक वाला जीतता है। बराबर अंक वाले स्थान बाँटते हैं।',
   '👋 A player who leaves keeps their baskets but takes no more pieces.': '👋 जो खिलाड़ी चला जाए, उसकी टोकरियाँ रहती हैं, पर वो और टुकड़े नहीं लेता।',

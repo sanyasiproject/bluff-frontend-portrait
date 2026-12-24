@@ -7,7 +7,7 @@ export function BombRules() {
   const sold = useExtraCost('comeback').price > 0;
   return (
     <ul className="ludo-rules">
-      <li>2–4 players, 2 or 3 ❤️ each. A lit bomb starts with someone; nobody knows how long its fuse is.</li>
+      <li>2–8 players, 2 or 3 ❤️ each. A lit bomb starts with someone; nobody knows how long its fuse is.</li>
       <li>💣 Holding it? Solve the quick task (a sum, the bigger number, the ink colour, the odd one out, count the dots, the arrow) with one tap and the bomb flies to the next player.</li>
       <li>Wrong answer: the bomb shakes and stays with you; a new task comes at once.</li>
       <li>💥 BOOM: whoever holds it when the fuse runs out loses a heart. The next round starts with the player after them.</li>

@@ -1,0 +1,234 @@
+/* Staircase Nim's sample stairs ("See how to play"): the felt, the players' names, the move buttons and the arrow. The same file in both apps */
+.lxsta.mk-felt {
+  container: lxsta / inline-size;
+  flex: none;
+  width: 100%;
+  min-height: 0;
+  aspect-ratio: 1 / 0.94;
+  margin: 0;
+  padding: 5px 6px 3px;
+  overflow: hidden;
+  border-width: 7px;
+  border-radius: 18px;
+  text-align: center;
+}
+/* who plays; the one whose turn it is has a full chip */
+.lxsta-who {
+  display: flex;
+  flex: none;
+  gap: 5px;
+  justify-content: center;
+  min-height: 23px;
+}
+.lxsta-who span {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  padding: 2px 8px;
+  border: 1.5px solid color-mix(in srgb, var(--c) 60%, transparent);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.4);
+  color: #fff;
+  font-size: 12px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.lxsta-who i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+}
+.lxsta-who b {
+  font-weight: 800;
+}
+.lxsta-who em {
+  font-style: normal;
+  font-weight: 900;
+}
+.lxsta-who .turn {
+  border-color: var(--c);
+  background: var(--c);
+  color: #10131a;
+}
+.lxsta-who .turn i {
+  background: #10131a;
+}
+/* a medal stays bright, only the name is dim */
+.lxsta-who .out i,
+.lxsta-who .out b {
+  opacity: 0.6;
+}
+.lxsta-room {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+/* words of at least 11 px */
+.lxsta .mk-block small,
+.lxsta .mk-floor small {
+  font-size: 11px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.lxsta .mk-floor b,
+.lxsta .mk-block b {
+  font-size: 19px;
+  line-height: 1;
+}
+.lxsta .mk-block small {
+  line-height: 1.1;
+}
+/* the ground is a little wider than a step: room for its word */
+.lxsta .mk-ground {
+  flex-grow: 1.2;
+}
+.lxsta .mk-floor {
+  grid-template-columns: 100%;
+}
+/* 6 steps: the words a little tighter */
+.lxsta .mk-stair-row:has(> :nth-child(7)) small {
+  letter-spacing: -0.3px;
+}
+.lxsta-way {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  animation: lxsta-in 0.3s 0.5s ease-out both;
+}
+.lxsta-way path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lxsta-way .back {
+  stroke: #0b1512;
+  stroke-width: 7;
+}
+.lxsta-way .line {
+  stroke: var(--wc);
+  stroke-width: 3.5;
+}
+.lxsta-way .head {
+  fill: var(--wc);
+  stroke: var(--wc);
+  stroke-width: 1;
+}
+@keyframes lxsta-in {
+  from {
+    opacity: 0;
+  }
+}
+.lxsta-tap {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+}
+/* big words in the free corner over the low steps */
+.lxsta-line {
+  position: absolute;
+  z-index: 4;
+  top: 4px;
+  right: 0;
+  left: 0;
+  margin: 0;
+  color: #ffe9a8;
+  font-size: 21px;
+  font-weight: 900;
+  line-height: 1.2;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+}
+/* the move buttons, or what to tap */
+.lxsta-dock {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  height: 48px;
+}
+.lxsta-dock .lxsta-tap {
+  top: 34%;
+  left: 75%;
+}
+.lxsta-dock p {
+  margin: 0;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 900;
+}
+.lxsta-dock .mk-dock-row {
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+.lxsta-dock .mk-btn {
+  min-width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 11px;
+  color: #ffe6a6;
+  font-size: 19px;
+  font-weight: 900;
+}
+.lxsta-dock .mk-num {
+  min-width: 34px;
+}
+.lxsta-dock .mk-num b {
+  font-size: 21px;
+}
+.lxsta-dock .mk-num small {
+  margin-top: 0;
+  font-size: 11px;
+}
+.lxsta-dock .mk-go {
+  flex: none;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 13px;
+  color: #2a1900;
+  font-size: 14px;
+  font-weight: 900;
+}
+/* a very small screen: everything a little tighter */
+@container lxsta (max-width: 210px) {
+  .lxsta-who {
+    gap: 3px;
+  }
+  .lxsta-who span {
+    padding: 2px 5px;
+    font-size: 11px;
+  }
+  .lxsta-who i {
+    display: none;
+  }
+  .lxsta-dock .mk-dock-row {
+    gap: 3px;
+  }
+  .lxsta-dock .mk-btn {
+    min-width: 28px;
+    height: 30px;
+  }
+  .lxsta-dock .mk-num {
+    min-width: 28px;
+  }
+  .lxsta-dock .mk-go {
+    height: 34px;
+    padding: 0 7px;
+    font-size: 12px;
+  }
+  /* 5 or 6 steps: the numbers stand for the steps */
+  .lxsta .mk-stair-row > :nth-child(6) small,
+  .lxsta .mk-stair-row:has(> :nth-child(6)) small {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lxsta-way {
+    animation: none;
+  }
+}

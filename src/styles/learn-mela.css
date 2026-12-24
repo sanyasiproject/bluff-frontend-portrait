@@ -1,0 +1,115 @@
+/* Mela Maidan's sample fair ("See how to play"): the game's own map in a thinner frame, one line under it. The same file in both apps */
+.lxml {
+  width: 100%;
+  container-type: inline-size;
+}
+.lxml-map {
+  position: relative;
+  height: calc((100cqw - 24px) * var(--down) / var(--across) + 24px);
+}
+.lxml .ml-fit {
+  padding: 6px;
+  border-width: 6px;
+  border-radius: 16px;
+}
+.lxml .ml-field {
+  width: calc(100cqw - 24px);
+}
+.lxml .ml-plot {
+  font-size: max(11px, calc(28cqw / var(--w)));
+}
+/* over the map, exactly as big as its field: bright paths and the places signs and the finger point at */
+.lxml-over {
+  position: absolute;
+  inset: 12px;
+  pointer-events: none;
+}
+.lxml-over > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.lxml-lit {
+  stroke: #ffd740;
+  stroke-width: 5px;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+.lxml-over > i,
+.lxml-bar > i {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+}
+/* whose turn it is, or what the picked plot does, with the game's buttons */
+.lxml-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-sizing: border-box;
+  min-height: 42px;
+  margin-top: 6px;
+  padding: 4px 8px;
+  border-radius: 12px;
+  background: linear-gradient(160deg, rgba(48, 32, 18, 0.95), rgba(20, 14, 8, 0.96));
+  box-shadow: inset 0 0 0 1.5px rgba(246, 196, 83, 0.35);
+  color: #f6e9c8;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.lxml-bar b {
+  color: #ffe08a;
+  font-size: 13.5px;
+  font-weight: 900;
+}
+.lxml-plan {
+  display: grid;
+  gap: 1px;
+  text-align: left;
+}
+.lxml-dot {
+  width: 11px;
+  height: 11px;
+  flex: none;
+  border-radius: 3px;
+  background: var(--pc);
+}
+/* the button always stands at the right end */
+.lxml-key {
+  flex: none;
+  margin-left: auto;
+  padding: 7px 11px;
+  border-radius: 11px;
+  background: linear-gradient(180deg, #ffe08a, #ffc531 55%, #f5a51d);
+  box-shadow: 0 3px 0 #9a5d08;
+  color: #3a1d00;
+  font-size: 13px;
+  font-weight: 900;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+/* on a small map the finger (every fifth place) stands further from the plot's number */
+@container (max-width: 280px) {
+  .lxml-over > i:nth-of-type(5n) {
+    margin-left: 8px;
+  }
+}
+@container (max-width: 240px) {
+  .lxml-bar {
+    gap: 5px;
+    padding: 3px 6px;
+    font-size: 11px;
+  }
+  .lxml-key {
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+}
+.lx-play:has(.lxml) .lx-glow {
+  border-radius: 42%;
+}

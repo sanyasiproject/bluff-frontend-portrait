@@ -1,0 +1,194 @@
+/* The sample table of Nim and Wythoff ("See how to play"): their felt, coins and buttons, all sized by the board's width. The same file in both apps */
+.lxnim {
+  --mk-ink: #f6e9c8;
+  --mk-gold: #ffd54f;
+  width: 100%;
+  container-type: inline-size;
+}
+/* one unit is a 300th of the board */
+.lxnim-felt.mk-felt {
+  --u: calc(100cqw / 300);
+  flex: none;
+  width: 100%;
+  min-height: 0;
+  aspect-ratio: 1;
+  margin: 0;
+  padding: calc(var(--u) * 6) calc(var(--u) * 6) calc(var(--u) * 4);
+  overflow: hidden;
+  border-width: calc(var(--u) * 8);
+  border-radius: 18px;
+  text-align: center;
+}
+.lxnim-felt.mk-felt::after {
+  border-radius: 11px;
+}
+.lxnim-felt .mk-rule {
+  flex: none;
+  margin-bottom: calc(var(--u) * 5);
+  padding: 2px 9px;
+  border-radius: 10px;
+  font-size: max(11px, calc(var(--u) * 12.5));
+  line-height: 1.22;
+}
+/* who plays; the one whose turn it is has a full chip */
+.lxnim-who {
+  display: flex;
+  flex: none;
+  gap: calc(var(--u) * 5);
+  justify-content: center;
+}
+.lxnim-who span {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  padding: 2px calc(var(--u) * 8);
+  border: 1.5px solid color-mix(in srgb, var(--c) 60%, transparent);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.4);
+  color: #fff;
+  font-size: max(11px, calc(var(--u) * 13));
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.lxnim-who i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+}
+.lxnim-who b {
+  font-weight: 800;
+}
+.lxnim-who em {
+  font-style: normal;
+  font-weight: 900;
+}
+.lxnim-who .turn {
+  border-color: var(--c);
+  background: var(--c);
+  box-shadow: 0 0 10px var(--c);
+  color: #10131a;
+}
+.lxnim-who .turn i {
+  background: #10131a;
+}
+.lxnim-who.four {
+  gap: calc(var(--u) * 3.5);
+}
+.lxnim-who.four span {
+  gap: 3px;
+  padding-inline: calc(var(--u) * 6);
+  border-color: var(--c);
+  font-size: max(11px, calc(var(--u) * 12.5));
+}
+.lxnim-who.four i {
+  display: none;
+}
+/* the piles stand on one line */
+.lxnim-piles {
+  display: flex;
+  flex: 1;
+  gap: calc(var(--cw) * 0.42);
+  align-items: flex-end;
+  justify-content: center;
+  min-height: 0;
+}
+.lxnim-spot {
+  position: relative;
+  flex: none;
+}
+/* the coins' size comes from the board's width, not from pixels */
+.lxnim-spot .mk-pile {
+  --cw: inherit !important;
+  width: calc(var(--cw) * var(--pw)) !important;
+  height: calc(var(--cw) * var(--ph)) !important;
+}
+.lxnim-spot .mk-slot {
+  min-width: calc(var(--u) * 34);
+  padding: 17px calc(var(--u) * 4) 4px;
+}
+/* an empty pile is pale, but not the sign of the coins just taken */
+.lxnim-spot .mk-slot.zero {
+  opacity: 1;
+}
+.lxnim-spot .mk-slot.zero .mk-count {
+  opacity: 0.55;
+}
+.lxnim-spot .mk-mark {
+  top: -5px;
+  padding: 1px 8px;
+}
+.lxnim-spot .mk-count {
+  margin-top: calc(var(--u) * 7);
+}
+.lxnim-spot .mk-count b {
+  font-size: clamp(16px, calc(var(--cw) * 0.5), 34px);
+}
+.lxnim-spot .mk-count small {
+  color: rgba(255, 240, 210, 0.8);
+  font-size: max(11px, calc(var(--u) * 11.5));
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+}
+.lxnim-piles.many .mk-count b {
+  min-width: 1.2em;
+  padding-inline: 3px;
+}
+.lxnim-tip {
+  position: absolute;
+  /* low enough to keep the sign of the taken coins free */
+  top: max(31px, calc(var(--u) * 24));
+  left: calc(50% + var(--cw) * 0.42);
+  width: 1px;
+  height: 1px;
+}
+.lxnim-dock .lxnim-tip {
+  top: calc(100% - 17px);
+  left: 72%;
+}
+/* the take buttons, all in one row, or the words what to tap */
+.lxnim-dock {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  height: calc(var(--u) * 44);
+}
+.lxnim-dock p {
+  padding: 5px 12px;
+  font-size: max(12px, calc(var(--u) * 14));
+  line-height: 1.2;
+}
+.lxnim-dock .mk-dock-row {
+  flex-wrap: nowrap;
+  gap: calc(var(--u) * 9);
+}
+.lxnim-dock .mk-btn {
+  min-width: calc(var(--u) * 36);
+  height: calc(var(--u) * 36);
+  padding: 0;
+  border-radius: 11px;
+  color: #ffe6a6;
+  font-size: calc(var(--u) * 20);
+  font-weight: 900;
+}
+.lxnim-dock .mk-num {
+  min-width: calc(var(--u) * 38);
+}
+.lxnim-dock .mk-num b {
+  font-size: calc(var(--u) * 21);
+}
+.lxnim-dock .mk-num small {
+  margin-top: 0;
+  font-size: max(11px, calc(var(--u) * 11));
+}
+.lxnim-dock .mk-go {
+  flex: none;
+  height: calc(var(--u) * 38);
+  padding: 0 calc(var(--u) * 15);
+  border-radius: 13px;
+  color: #2a1900;
+  font-size: max(12px, calc(var(--u) * 15));
+  font-weight: 900;
+}

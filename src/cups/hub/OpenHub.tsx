@@ -266,7 +266,7 @@ function MyEvening({ cup, mine, over }: { cup: CupView; mine: MeInCup; over: boo
       <ul className="cop-me-nums">
         <li>
           <b>{row && row.played > 0 ? ordinal(row.rank) : '–'}</b>
-          <small>Place</small>
+          <small>Your place</small>
         </li>
         <li>
           <b>{row ? (Number.isInteger(row.points) ? row.points : row.points.toFixed(1)) : 0}</b>

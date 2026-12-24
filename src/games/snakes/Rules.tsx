@@ -4,7 +4,7 @@ import { SNAKES_BITE_BACK } from '../../types';
 export function SnakesRules() {
   return (
     <ul className="ludo-rules">
-      <li>2–4 players, one goti each. Turns go round the table.</li>
+      <li>2–8 players, one goti each. Turns go round the table.</li>
       <li>🎲 Tap the dice to roll. Your goti walks by itself, square by square, from 1 up to 100.</li>
       <li>🪜 Land on the foot of a ladder: climb to its top. 🐍 Land on a snake's head: slide down to its tail.</li>
       <li>Need a 6 (host's choice, on by default): a 6 puts your goti on square 1.</li>

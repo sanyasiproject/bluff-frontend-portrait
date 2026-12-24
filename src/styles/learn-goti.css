@@ -1,0 +1,219 @@
+/* Goti Kood's sample board ("See how to play"): the lacquered frame, maple and walnut squares of the real board. The same file in both apps */
+.lxgt {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  padding: 11px;
+  border-radius: 12px;
+  background:
+    radial-gradient(120% 80% at 30% 0%, rgba(255, 220, 170, 0.22), transparent 55%),
+    repeating-linear-gradient(93deg, rgba(255, 255, 255, 0.045) 0 2px, transparent 2px 7px, rgba(0, 0, 0, 0.06) 7px 8px, transparent 8px 15px),
+    linear-gradient(160deg, #7a4826 0%, #4f2a12 50%, #2e170a 100%);
+  box-shadow: inset 0 2px 0 rgba(255, 226, 180, 0.35), inset 0 -3px 0 rgba(0, 0, 0, 0.45), 0 12px 26px rgba(0, 0, 0, 0.5);
+}
+.lxgt.full {
+  padding: 9px;
+}
+/* the brass line round the field */
+.lxgt::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 2px solid rgba(232, 184, 96, 0.55);
+  border-radius: 7px;
+}
+.lxgt.full::before {
+  inset: 3px;
+}
+.lxgt-defs {
+  position: absolute;
+}
+.lxgt-field {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  overflow: hidden;
+  border-radius: 3px;
+  background: linear-gradient(160deg, #f8ead0 0%, #efd9b0 60%, #e6cb9b 100%);
+  box-shadow: 0 0 0 2px #1c0d04;
+}
+.lxgt-sq {
+  position: relative;
+  aspect-ratio: 1;
+}
+.lxgt-sq.dark {
+  background: linear-gradient(140deg, #ad6c40 0%, #925630 55%, #7c4626 100%);
+}
+.lxgt-sq.trail {
+  box-shadow: inset 0 0 0 99px rgba(255, 213, 79, 0.24);
+}
+.lxgt-sq.trail.end {
+  box-shadow: inset 0 0 0 2px rgba(255, 224, 130, 0.8), inset 0 0 0 99px rgba(255, 213, 79, 0.36);
+}
+.lxgt-sq.picked {
+  box-shadow: inset 0 0 0 2px rgba(105, 240, 174, 0.9), inset 0 0 0 99px rgba(105, 240, 174, 0.22);
+}
+/* where a taken goti stood */
+.lxgt-sq.gone::before {
+  content: '';
+  position: absolute;
+  inset: 26%;
+  background:
+    linear-gradient(45deg, transparent 43%, rgba(255, 82, 82, 0.75) 43% 57%, transparent 57%),
+    linear-gradient(-45deg, transparent 43%, rgba(255, 82, 82, 0.75) 43% 57%, transparent 57%);
+}
+
+/* ---------- gotis ---------- */
+.lxgt-piece {
+  position: absolute;
+  inset: 5%;
+}
+.lxgt-coin {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.lxgt-piece.can::before,
+.lxgt-piece.must::before,
+.lxgt-piece.sel::before,
+.lxgt-piece.prey::after {
+  content: '';
+  position: absolute;
+  inset: -3%;
+  border: 3px solid #69f0ae;
+  border-radius: 50%;
+  box-shadow: 0 0 10px 1px rgba(105, 240, 174, 0.8);
+}
+.lxgt-piece.must::before {
+  border-color: #ffab40;
+  box-shadow: 0 0 14px 2px rgba(255, 145, 0, 0.9);
+}
+.lxgt-piece.sel::before {
+  border-color: #fff;
+  box-shadow: 0 0 14px 2px rgba(255, 255, 255, 0.75);
+}
+.lxgt-piece.sel .lxgt-coin {
+  transform: translateY(-6%) scale(1.06);
+}
+.lxgt-piece.prey::after {
+  z-index: 1;
+  border: 3px dashed #ff5252;
+  box-shadow: 0 0 10px rgba(255, 82, 82, 0.8);
+}
+.lxgt-piece.dim {
+  opacity: 0.55;
+}
+.lxgt-dot,
+.lxgt-ring,
+.lxgt-no {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+}
+.lxgt-dot {
+  inset: 33%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #d7ffe9, #69f0ae 60%, #1f9d5b);
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.3), 0 0 12px rgba(105, 240, 174, 0.95);
+}
+.lxgt-ring {
+  inset: 16%;
+  border: 4px solid #ffab40;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 171, 64, 0.45) 0 30%, transparent 32%);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35), 0 0 14px rgba(255, 145, 0, 0.9);
+}
+.lxgt-no {
+  display: grid;
+  inset: 0;
+  place-items: center;
+  color: #ff3b30;
+  font-size: clamp(16px, 5.4vmin, 26px);
+  font-style: normal;
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 5px #fff;
+}
+.lxgt-arrows {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* ---------- the draw question ---------- */
+.lxgt-ask {
+  position: absolute;
+  z-index: 5;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  padding: 10px 14px;
+  border: 1.5px solid rgba(255, 215, 94, 0.7);
+  border-radius: 14px;
+  background: rgba(24, 14, 6, 0.94);
+  color: #fff;
+  font-size: 14px;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+.lxgt-ask span {
+  display: flex;
+  gap: 8px;
+}
+.lxgt-ask i {
+  padding: 5px 14px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 800;
+}
+.lxgt-ask .yes {
+  background: linear-gradient(180deg, #ffe08a, #ffc531 55%, #f5a51d);
+  color: #3a1d00;
+}
+
+/* ---------- a move hops from landing to landing, then the taken gotis go ---------- */
+.lxgt-piece.move {
+  z-index: 2;
+  animation: lxgt-hop1 0.45s ease-in-out both;
+}
+.lxgt-piece.h2 {
+  animation: lxgt-hop2 0.95s ease-in-out both;
+}
+.lxgt-piece.h3 {
+  animation: lxgt-hop3 1.4s ease-in-out both;
+}
+.lxgt-piece.out {
+  opacity: 0;
+  animation: lxgt-out 0.35s calc(var(--hop) * 0.45s) ease-in both;
+}
+@keyframes lxgt-hop1 {
+  from { transform: translate(calc(var(--x0) * 111%), calc(var(--y0) * 111%)); }
+  50% { transform: translate(calc(var(--x0) * 55%), calc(var(--y0) * 55% - 14%)) scale(1.14); }
+}
+@keyframes lxgt-hop2 {
+  from { transform: translate(calc(var(--x0) * 111%), calc(var(--y0) * 111%)); }
+  44%, 54% { transform: translate(calc(var(--x1) * 111%), calc(var(--y1) * 111%)); }
+}
+@keyframes lxgt-hop3 {
+  from { transform: translate(calc(var(--x0) * 111%), calc(var(--y0) * 111%)); }
+  29%, 36% { transform: translate(calc(var(--x1) * 111%), calc(var(--y1) * 111%)); }
+  64%, 71% { transform: translate(calc(var(--x2) * 111%), calc(var(--y2) * 111%)); }
+}
+@keyframes lxgt-out {
+  from { opacity: 1; }
+  to { opacity: 0; transform: scale(0.4); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lxgt-piece.move,
+  .lxgt-piece.out {
+    animation: none;
+  }
+}

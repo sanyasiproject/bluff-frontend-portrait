@@ -1,0 +1,188 @@
+/* Ludo's sample board ("See how to play"): the real board's colours. The same file in both apps */
+.lxld {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.lxld-red {
+  --c: #e53935;
+  --l: #ff9a8f;
+  --d: #7f0f0c;
+}
+.lxld-green {
+  --c: #43a047;
+  --l: #a5ec9f;
+  --d: #185c1b;
+}
+.lxld-yellow {
+  --c: #f4c20d;
+  --l: #fff6a8;
+  --d: #8a6400;
+}
+.lxld-blue {
+  --c: #1e88e5;
+  --l: #9fd2ff;
+  --d: #0b3f85;
+}
+.lxld .off {
+  opacity: 0.4;
+}
+.lxld-frame {
+  fill: #6b3f1d;
+}
+.lxld-bg {
+  fill: #f3ecd9;
+}
+.lxld-base,
+.lxld-tri {
+  fill: var(--c);
+}
+.lxld-tri {
+  stroke: rgba(0, 0, 0, 0.2);
+  stroke-width: 0.04;
+}
+.lxld-in {
+  fill: #fffdf6;
+}
+.lxld-spot {
+  fill: color-mix(in srgb, var(--c) 20%, #fffdf6);
+  stroke: rgba(0, 0, 0, 0.2);
+  stroke-width: 0.05;
+}
+.lxld-sq {
+  fill: #fffdf6;
+  stroke: #cfc4a6;
+  stroke-width: 0.04;
+}
+.lxld-sq[class*=' lxld-'] {
+  fill: var(--c);
+  stroke: rgba(0, 0, 0, 0.15);
+}
+.lxld-star {
+  fill: #8d7f5c;
+}
+.lxld-star.on {
+  fill: #fff;
+}
+.lxld text {
+  font-weight: 900;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.lxld-name {
+  fill: #fff;
+  font-size: 0.74px;
+  paint-order: stroke;
+  stroke: rgba(0, 0, 0, 0.45);
+  stroke-width: 0.12px;
+}
+.lxld-edge {
+  fill: #fff;
+  stroke: #fff;
+  stroke-width: 3.2;
+  stroke-linejoin: round;
+}
+.lxld-dark {
+  fill: var(--d);
+}
+.lxld-mid {
+  fill: var(--c);
+}
+.lxld-light {
+  fill: var(--l);
+}
+/* a goti that may move: a gold ring that beats */
+.lxld-can {
+  fill: rgba(255, 214, 0, 0.45);
+  stroke: #ffb300;
+  stroke-width: 0.13;
+  animation: lxld-beat 0.7s ease-in-out infinite alternate;
+}
+.lxld-joda {
+  fill: var(--c);
+  stroke: #fff;
+  stroke-width: 0.1;
+}
+.lxld-way circle {
+  fill: rgba(33, 18, 74, 0.86);
+  stroke: #fff;
+  stroke-width: 0.05;
+}
+.lxld-way.last circle {
+  fill: #ffd75e;
+  stroke: #6b3f1d;
+}
+.lxld-way text {
+  fill: #fff;
+  font-size: 0.56px;
+}
+.lxld-way.last text {
+  fill: #2a1700;
+}
+.lxld-shut {
+  fill: rgba(40, 22, 8, 0.62);
+}
+.lxld-lock {
+  font-size: 0.8px;
+}
+.lxld-dock {
+  fill: rgba(8, 4, 24, 0.55);
+  stroke: var(--c);
+  stroke-width: 0.12;
+}
+.lxld-who {
+  fill: #fff;
+  font-size: 0.66px;
+}
+.lxld-clock {
+  fill: #ffe08a;
+  font-size: 0.62px;
+}
+.lxld-clock.big {
+  font-size: 1.15px;
+}
+.lxld-die-face {
+  fill: #fffaf0;
+  stroke: #cfc0a2;
+  stroke-width: 0.04;
+}
+.lxld-die circle {
+  fill: #1b1b1b;
+}
+.lxld-die circle.one {
+  fill: #c62828;
+}
+.lxld-ask {
+  fill: #8d7f5c;
+  font-size: 0.72px;
+}
+.lxld-die.hold .lxld-die-face {
+  stroke: #ffb300;
+  stroke-width: 0.12;
+}
+.lxld-die.used {
+  opacity: 0.45;
+}
+.lxld-die.thrown {
+  animation: lxld-throw 0.5s cubic-bezier(0.25, 0.7, 0.35, 1);
+}
+.lxld-mark {
+  fill: #fff;
+  font-size: 0.7px;
+  paint-order: stroke;
+  stroke: #1b1b1b;
+  stroke-width: 0.14px;
+}
+@keyframes lxld-beat {
+  from {
+    transform: scale(0.82);
+  }
+  to {
+    transform: scale(1.08);
+  }
+}
+@keyframes lxld-throw {
+  from {
+    transform: rotate(-300deg) scale(0.55);
+  }
+}

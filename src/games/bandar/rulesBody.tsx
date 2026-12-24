@@ -29,7 +29,7 @@ export function BandarRulePics() {
   const base = { size: SIZE, trees: TREES, gates: [] as number[], homes: [] as number[], colors: BANDAR_COLORS, marks: ['Y', 'R'], me: 0, small: true, label: 'Example courtyard' };
   return (
     <div className="bn-rule-pics">
-      <Pic title="1 · Pick a move" sub="One of nine squares, or stay. Trees block">
+      <Pic title="1 · Pick a move" sub="One of the 8 squares around you, or stay. Trees block">
         <BandarYard {...base} mangoes={[7]} kids={[kid(12)]} monkeys={[]} targets={around(12)} sel={7} />
       </Pic>
       <Pic title="2 · Monkeys step" sub="One straight step toward the nearest kid">

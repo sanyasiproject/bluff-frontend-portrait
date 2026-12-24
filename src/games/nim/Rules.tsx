@@ -8,7 +8,7 @@ export function nimRuleLines(config?: GameConfig): string[] {
   const take = mine ? Number(gameOpt<number>(config, 'take')) || (gameOpt<number>(config, 'piles') === 1 ? NIM_ONE_PILE_TAKE : 0) : 0;
   const loses = mine && gameOpt<string>(config, 'last') === 'loses';
   return [
-    'Two players take turns. On your turn, take coins from one pile only.',
+    'Players take turns. On your turn, take coins from one pile only.',
     take > 0 ? `Take 1 to ${take} coins from that pile.` : 'Take as many coins as you like from that pile, even all of it.',
     "You can't skip a turn, and you must take at least one coin.",
     loses ? 'Whoever takes the last coin loses.' : 'Whoever takes the last coin wins.',

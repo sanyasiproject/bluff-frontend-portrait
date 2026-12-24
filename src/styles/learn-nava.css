@@ -1,0 +1,151 @@
+/* Navakankari's sample board ("See how to play"). The same file in both apps */
+.lxnav-svg {
+  display: block;
+  width: 100%;
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.5));
+}
+.lxnav .nv-defs {
+  position: absolute;
+}
+.lxnav-frame {
+  fill: #3a170b;
+  stroke: #7a4a22;
+  stroke-width: 0.04;
+}
+.lxnav-brass {
+  fill: none;
+  stroke: #d9ae55;
+  stroke-width: 0.16;
+}
+.lxnav-face {
+  fill: url(#nv-face);
+  stroke: #2a1207;
+  stroke-width: 0.04;
+}
+/* the game's own brass lines */
+.lxnav .nv-groove {
+  fill: none;
+  stroke: #2d1406;
+  stroke-width: 0.17;
+  opacity: 0.72;
+}
+.lxnav .nv-inlay {
+  fill: none;
+  stroke: url(#nv-inlay);
+  stroke-width: 0.08;
+}
+.lxnav .nv-shine {
+  fill: none;
+  stroke: rgba(255, 250, 225, 0.6);
+  stroke-width: 0.018;
+}
+.lxnav .nv-lotus ellipse,
+.lxnav .nv-lotus circle {
+  fill: rgba(70, 30, 8, 0.12);
+  stroke: rgba(70, 30, 8, 0.38);
+  stroke-width: 0.02;
+}
+/* a line of three in gold, and what is no line in red */
+.lxnav-bar {
+  fill: none;
+  stroke: #ffd54f;
+  stroke-width: 0.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.92;
+}
+.lxnav-bar.no {
+  stroke: #e53935;
+  stroke-width: 0.16;
+  stroke-dasharray: 0.02 0.26;
+}
+.lxnav-goti {
+  transition: transform 0.45s cubic-bezier(0.4, 0.1, 0.3, 1);
+}
+.lxnav-ring {
+  fill: rgba(105, 240, 174, 0.3);
+  stroke: #3fe08f;
+  stroke-width: 0.09;
+}
+.lxnav-ring.fly {
+  fill: rgba(128, 216, 255, 0.3);
+  stroke: #4fc8ff;
+}
+.lxnav-ring.gold {
+  fill: rgba(255, 213, 79, 0.35);
+  stroke: #ffd54f;
+}
+.lxnav-risk {
+  fill: rgba(255, 60, 60, 0.35);
+  stroke: #ff3b30;
+  stroke-width: 0.11;
+}
+.lxnav-shield {
+  fill: #4fc3f7;
+  stroke: #fff;
+  stroke-width: 0.05;
+}
+/* where a goti came from, and its way */
+.lxnav-way circle {
+  fill: none;
+  stroke: #0b5d3b;
+  stroke-width: 0.06;
+  stroke-dasharray: 0.14 0.1;
+}
+.lxnav-way path {
+  fill: none;
+  stroke: #12a566;
+  stroke-width: 0.13;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.lxnav-way.fly path {
+  stroke: #0d8ddb;
+}
+.lxnav-gone circle {
+  fill: rgba(255, 60, 60, 0.18);
+  stroke: #d32f2f;
+  stroke-width: 0.06;
+  stroke-dasharray: 0.14 0.1;
+}
+.lxnav-gone path {
+  fill: none;
+  stroke: #d32f2f;
+  stroke-width: 0.12;
+  stroke-linecap: round;
+}
+/* the word in the middle, as on the real board */
+.lxnav-medal circle {
+  fill: #241006;
+  stroke: #ffd54f;
+  stroke-width: 0.06;
+}
+.lxnav-medal text {
+  fill: #ffd54f;
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: 0;
+  text-anchor: middle;
+}
+.lxnav-medal.slide circle {
+  stroke: #69f0ae;
+}
+.lxnav-medal.slide text {
+  fill: #69f0ae;
+}
+/* the longer Hindi word stays inside the medal */
+.lxnav-medal.slide:lang(hi) text {
+  font-size: 25px;
+}
+.lxnav-medal.fly circle {
+  stroke: #80d8ff;
+}
+.lxnav-medal.fly text {
+  fill: #80d8ff;
+}
+.lxnav-medal.take circle {
+  stroke: #ff6b6b;
+}
+.lxnav-medal.take text {
+  fill: #ff8a80;
+}

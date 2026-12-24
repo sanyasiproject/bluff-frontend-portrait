@@ -1,0 +1,162 @@
+/* Sikka Line's sample stand ("See how to play"): the real stand's look, all of it inside one picture. The same file in both apps */
+.lxsik {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.lxsik-face {
+  filter: drop-shadow(0 0.05px 0.04px rgba(0, 0, 0, 0.6));
+}
+.lxsik-crest {
+  filter: drop-shadow(0 0.06px 0.05px rgba(0, 0, 0, 0.55));
+}
+.lxsik-pit {
+  stroke: #d9a845;
+  stroke-opacity: 0.55;
+  stroke-width: 0.03;
+}
+.lxsik-bevel {
+  fill: none;
+  stroke: rgba(255, 214, 160, 0.32);
+  stroke-width: 0.035;
+}
+.lxsik-tag {
+  fill: #fff;
+  stroke: rgba(40, 10, 0, 0.75);
+  stroke-width: 0.09;
+  paint-order: stroke;
+  stroke-linejoin: round;
+  font-size: 0.46px;
+  font-weight: 900;
+  text-anchor: middle;
+}
+/* 2 vs 2: the name of the one who dropped the coin */
+.lxsik-tag.who {
+  stroke-width: 0.07;
+  font-size: 0.31px;
+  font-weight: 800;
+  letter-spacing: -0.01px;
+}
+
+/* a slot takes a coin: it shines in your colour in your turn, and is shut when the column is full */
+.lxsik-slot {
+  fill: #140801;
+  stroke: #d9a845;
+  stroke-opacity: 0.7;
+  stroke-width: 0.025;
+}
+.lxsik-col.live:not(.full) .lxsik-slot,
+.lxsik-col.on .lxsik-slot {
+  fill: var(--my);
+  stroke: #fff;
+  stroke-opacity: 1;
+}
+.lxsik-col.full .lxsik-slot {
+  opacity: 0.35;
+}
+
+/* the held coin and the hole it goes to; a hole someone still needs */
+.lxsik-held {
+  animation: lxsik-bob 0.6s ease-in-out infinite alternate;
+}
+.lxsik-wish circle {
+  fill: var(--c);
+  fill-opacity: 0.55;
+  stroke: #fff;
+  stroke-width: 0.05;
+  stroke-dasharray: 0.12 0.08;
+}
+.lxsik-danger {
+  fill: rgba(255, 120, 20, 0.16);
+  stroke: #ff8a1f;
+  stroke-width: 0.09;
+  filter: drop-shadow(0 0 0.1px #ff6d00);
+  animation: lxsik-danger 0.75s ease-in-out infinite alternate;
+}
+.lxsik-last {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 0.055;
+  animation: lxsik-in 0.25s ease-out calc(var(--win-ms, 0ms) * 0.6) backwards;
+}
+
+/* a coin falls from its slot and bounces, as in the game */
+.lxsik-coin.fresh {
+  animation: lxsik-fall var(--fall-ms, 600ms) linear both;
+}
+.lxsik.has-win .lxsik-coin:not(.won) {
+  animation: lxsik-dim 0.6s ease calc(var(--win-ms, 0ms) + 700ms) forwards;
+}
+.lxsik-win {
+  fill: none;
+  stroke: #ffe082;
+  stroke-width: 0.08;
+  filter: drop-shadow(0 0 0.12px #ffd54f);
+  animation: lxsik-in 0.35s ease-out calc(var(--win-ms, 0ms) + var(--i) * 130ms) backwards;
+}
+.lxsik-strike {
+  fill: none;
+  stroke: #fff3c4;
+  stroke-width: 0.13;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 0.12px #ffd54f) drop-shadow(0 0 0.25px #ff9800);
+  animation: lxsik-strike 0.5s ease-out calc(var(--win-ms, 0ms) + 600ms) backwards;
+}
+@keyframes lxsik-bob {
+  from {
+    transform: translateY(-0.05px);
+  }
+  to {
+    transform: translateY(0.04px);
+  }
+}
+@keyframes lxsik-danger {
+  from {
+    opacity: 0.55;
+  }
+}
+@keyframes lxsik-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes lxsik-dim {
+  to {
+    opacity: 0.42;
+  }
+}
+@keyframes lxsik-strike {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+}
+@keyframes lxsik-fall {
+  0% {
+    transform: translateY(var(--fall));
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.6);
+  }
+  60% {
+    transform: translateY(0) scale(1.05, 0.92);
+    animation-timing-function: cubic-bezier(0, 0.4, 0.4, 1);
+  }
+  75% {
+    transform: translateY(-0.2px);
+    animation-timing-function: cubic-bezier(0.6, 0, 1, 0.6);
+  }
+  87% {
+    transform: translateY(0) scale(1.02, 0.97);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lxsik * {
+    animation: none !important;
+  }
+  .lxsik.has-win .lxsik-coin:not(.won) {
+    opacity: 0.42;
+  }
+}

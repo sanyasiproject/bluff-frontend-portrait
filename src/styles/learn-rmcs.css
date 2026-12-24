@@ -1,0 +1,405 @@
+/* Raja Mantri Chor Sipahi's sample board ("See how to play"): the wooden table, its rangoli and the paper chits, drawn small. The same file in both apps */
+.lxrm {
+  container-type: inline-size;
+  width: 100%;
+  color: #ffe8b0;
+  font-variant-numeric: tabular-nums;
+}
+.lxrm-in,
+.lxrm-table {
+  position: relative;
+  height: 100cqw;
+}
+.lxrm-in {
+  font-size: max(11px, 3.8cqw);
+  font-weight: 800;
+  line-height: 1.12;
+}
+.lxrm-in i,
+.lxrm-in em {
+  font-style: normal;
+}
+.lxrm small {
+  font-size: max(11px, 3.6cqw);
+}
+
+/* warm wood planks with a gold inlay */
+.lxrm-wood {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 8cqw;
+  background:
+    radial-gradient(60% 55% at 50% 45%, rgba(255, 230, 190, 0.3), transparent 72%),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.14) 0 2px, transparent 2px 14.2cqw),
+    linear-gradient(160deg, #b06f35 0%, #8a4f1f 50%, #5c3010 100%);
+  box-shadow:
+    inset 0 0 0 1.4cqw #5c3010,
+    inset 0 0 0 2.2cqw #e0a64a,
+    inset 0 0 0 2.8cqw #5c3010,
+    inset 0 -3cqw 7cqw rgba(0, 0, 0, 0.4),
+    0 10px 22px rgba(0, 0, 0, 0.4);
+}
+/* the rangoli in the middle: petals and rings in festival colours */
+.lxrm-rangoli {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 66cqw;
+  height: 66cqw;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffd54a 0 7%, #ff4f7b 7% 12%, transparent 12%), repeating-conic-gradient(from 0deg, #ff8a3d 0 15deg, #ffd54a 15deg 30deg);
+  -webkit-mask: radial-gradient(circle, #000 0 30%, transparent 30% 34%, #000 34% 38%, transparent 38%);
+  mask: radial-gradient(circle, #000 0 30%, transparent 30% 34%, #000 34% 38%, transparent 38%);
+  opacity: 0.5;
+  translate: -50% -50%;
+}
+.lxrm-rangoli::before,
+.lxrm-rangoli::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 7deg, #2ec4b6 0 10deg, transparent 10deg 30deg);
+}
+.lxrm-rangoli::after {
+  inset: 18%;
+  background: repeating-conic-gradient(from 0deg, #c64dff 0 12deg, #ff4f7b 12deg 24deg);
+}
+
+/* the plaque in the middle: the round, or what happens now */
+.lxrm-plaque {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 3;
+  display: grid;
+  gap: 0.6cqw;
+  justify-items: center;
+  width: max-content;
+  max-width: 25cqw;
+  padding: 1.8cqw 1.6cqw;
+  border-radius: 3cqw;
+  background: rgba(40, 12, 20, 0.9);
+  box-shadow: 0 0 0 0.6cqw #e0a64a, 0 6px 14px rgba(0, 0, 0, 0.5);
+  text-align: center;
+  text-wrap: balance;
+  translate: -50% -50%;
+}
+.lxrm-plaque i {
+  font-size: 7cqw;
+  line-height: 1;
+}
+.lxrm-plaque b {
+  font-size: max(11px, 4cqw);
+  font-weight: 900;
+}
+.lxrm-plaque.hot {
+  background: linear-gradient(180deg, #7a0e1e, #3a0610);
+  box-shadow: 0 0 0 0.7cqw #ff8a80, 0 0 6cqw 1cqw rgba(255, 80, 80, 0.5);
+  color: #fff;
+}
+.lxrm-plaque.good {
+  background: linear-gradient(180deg, #0f7a41, #07431f);
+  box-shadow: 0 0 0 0.7cqw #7fe3a4;
+  color: #fff;
+}
+.lxrm-plaque.bad {
+  background: linear-gradient(180deg, #a3231f, #5a0d0f);
+  box-shadow: 0 0 0 0.7cqw #ff9d92;
+  color: #fff;
+}
+.lxrm-sec {
+  padding: 0.8cqw 2cqw;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  white-space: nowrap;
+}
+.lxrm-sec.late {
+  background: #e53935;
+}
+
+/* whose chit: a name in the player's colour, at the table's edge */
+.lxrm-name {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  gap: 1cqw;
+  align-items: center;
+  padding: 0.9cqw 3cqw;
+  border-radius: 99px;
+  background: rgba(20, 6, 14, 0.82);
+  box-shadow: inset 0 0 0 max(1.5px, 0.5cqw) var(--pc);
+  color: #fff;
+  white-space: nowrap;
+  translate: -50% -50%;
+}
+.lxrm-name.me {
+  background: var(--pc);
+  color: #2a1600;
+}
+.lxrm-name.gone b {
+  opacity: 0.6;
+}
+.lxrm-name.at-0 { top: 92.4cqw; left: 23cqw; }
+.lxrm-name.at-1 { top: 7.8cqw; left: 23cqw; }
+.lxrm-name.at-2 { top: 7.8cqw; left: 77cqw; }
+.lxrm-name.at-3 { top: 92.4cqw; left: 77cqw; }
+
+/* the chits: in front of each player; while they are mixed, in the middle */
+.lxrm-spot {
+  position: absolute;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 27cqw;
+  height: 32cqw;
+  translate: -50% -50%;
+  transition: top 0.55s cubic-bezier(0.3, 1.2, 0.5, 1), left 0.55s cubic-bezier(0.3, 1.2, 0.5, 1), rotate 0.55s;
+}
+.lxrm-spot.at-0 { top: 71cqw; left: 23cqw; }
+.lxrm-spot.at-1 { top: 29cqw; left: 23cqw; }
+.lxrm-spot.at-2 { top: 29cqw; left: 77cqw; }
+.lxrm-spot.at-3 { top: 71cqw; left: 77cqw; }
+.mixed .lxrm-spot.at-0 { top: 68cqw; left: 41cqw; rotate: -16deg; }
+.mixed .lxrm-spot.at-1 { top: 50cqw; left: 34cqw; rotate: 11deg; }
+.mixed .lxrm-spot.at-2 { top: 47cqw; left: 63cqw; rotate: -9deg; }
+.mixed .lxrm-spot.at-3 { top: 66cqw; left: 66cqw; rotate: 14deg; }
+.mixed .lxrm-plaque { top: 24cqw; }
+
+/* folded paper: off-white, a crease, a folded corner, a wax seal */
+.lxrm-back,
+.lxrm-face {
+  position: relative;
+  border-radius: 1.8cqw;
+}
+.lxrm-back {
+  display: grid;
+  place-items: center;
+  width: 27cqw;
+  height: 19.6cqw;
+  background:
+    linear-gradient(225deg, #d6c39c 0 9%, transparent 9.6%),
+    linear-gradient(180deg, transparent 47%, rgba(120, 90, 50, 0.28) 49%, rgba(255, 255, 255, 0.7) 51%, transparent 53%),
+    linear-gradient(135deg, #fffaf0 0%, #f1e6cf 60%, #e2d2b0 100%);
+  box-shadow: 0 1.4cqw 3cqw rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(120, 90, 50, 0.3);
+}
+.lxrm-back.mine {
+  box-shadow: 0 0 0 0.9cqw #ffe066, 0 0 5cqw 1.4cqw rgba(255, 224, 102, 0.6), 0 1.4cqw 3cqw rgba(0, 0, 0, 0.45);
+}
+.lxrm-back > i {
+  display: grid;
+  place-items: center;
+  width: 9.4cqw;
+  height: 9.4cqw;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff6b6b, #b71c1c 70%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), inset 0 0 0 0.5cqw rgba(255, 255, 255, 0.15);
+  color: #ffe2e2;
+  font-size: 5.6cqw;
+  font-weight: 900;
+}
+.lxrm-back.tagged {
+  align-items: start;
+  padding-top: 2.2cqw;
+}
+
+/* the open chit: a big picture, the role and what it gives */
+.lxrm-face {
+  display: grid;
+  gap: 0.5cqw;
+  align-content: center;
+  justify-items: center;
+  width: 27cqw;
+  height: 32cqw;
+  background: linear-gradient(160deg, #fffdf6 0%, #f6ecd5 100%);
+  box-shadow: 0 1.6cqw 4cqw rgba(0, 0, 0, 0.5), inset 0 0 0 0.8cqw var(--rc);
+  color: #2a1a0a;
+  animation: lxrm-turn 0.45s ease-out;
+}
+@keyframes lxrm-turn {
+  from { transform: rotateY(88deg); }
+}
+.lxrm-face.r-raja { --rc: #e0a21a; }
+.lxrm-face.r-mantri { --rc: #3d7bff; }
+.lxrm-face.r-chor { --rc: #4a4a4a; }
+.lxrm-face.r-sipahi { --rc: #2e9d57; }
+/* everyone sees this one already */
+.known .lxrm-face {
+  box-shadow: 0 0 5cqw 1.2cqw color-mix(in srgb, var(--rc) 70%, #fff), inset 0 0 0 0.8cqw var(--rc);
+}
+.lxrm-face > i {
+  font-size: 12cqw;
+  line-height: 1.05;
+}
+.lxrm-face > b {
+  font-size: max(11px, 4.8cqw);
+  font-weight: 900;
+}
+.lxrm-face .lxrm-pts {
+  padding: 0.6cqw 2.4cqw;
+  border-radius: 99px;
+  background: var(--rc);
+  color: #fff;
+  font-size: max(11px, 4.2cqw);
+  font-weight: 900;
+}
+.lxrm-face .lxrm-pts.up {
+  background: #0f9d58;
+}
+.lxrm-face .lxrm-pts.none {
+  background: #c62828;
+}
+
+/* little signs on a chit: opened, only I see it, the one the Mantri tapped, "Tap!", "Chor?" */
+.lxrm-badge {
+  position: absolute;
+  top: 0.8cqw;
+  right: 0.8cqw;
+  display: grid;
+  place-items: center;
+  width: max(16px, 6.4cqw);
+  height: max(16px, 6.4cqw);
+  border-radius: 50%;
+  background: #2e9d57;
+  box-shadow: 0 0 0 1.5px #fff;
+  color: #fff;
+  font-size: max(11px, 4.4cqw);
+  font-weight: 900;
+  line-height: 1;
+}
+.lxrm-badge.hush,
+.lxrm-badge.pick {
+  top: 1.4cqw;
+  right: 1.4cqw;
+  background: #3a2a55;
+}
+.lxrm-badge.pick {
+  background: #ffe08a;
+}
+.lxrm-in .lxrm-tag {
+  position: absolute;
+  bottom: 1cqw;
+  padding: 0.5cqw 2.4cqw;
+  border-radius: 99px;
+  background: #ffd23f;
+  color: #3a2400;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.lxrm-in .lxrm-tag.red {
+  background: #c62828;
+  color: #fff;
+}
+
+/* what a player says */
+.lxrm-says {
+  position: absolute;
+  z-index: 4;
+  right: 9cqw;
+  padding: 1.6cqw 2.6cqw;
+  border-radius: 3cqw;
+  background: #fff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+  color: #2a1a0a;
+  white-space: nowrap;
+}
+.lxrm-says::after {
+  content: '';
+  position: absolute;
+  right: 12cqw;
+  border: 1.8cqw solid transparent;
+}
+.lxrm-says.at-2 { bottom: 51.4cqw; }
+.lxrm-says.at-2::after { bottom: 100%; border-bottom-color: #fff; }
+.lxrm-says.at-3 { top: 51.4cqw; }
+.lxrm-says.at-3::after { top: 100%; border-top-color: #fff; }
+
+/* the points, written on a page of a school notebook */
+.lxrm-paper {
+  position: absolute;
+  inset: 4.6cqw;
+  display: grid;
+  align-items: center;
+  padding: 1cqw 1.4cqw;
+  border-radius: 2.4cqw;
+  background:
+    linear-gradient(90deg, transparent 8.4cqw, rgba(229, 57, 53, 0.55) 8.4cqw calc(8.4cqw + 1.5px), transparent calc(8.4cqw + 1.5px)),
+    linear-gradient(160deg, #ffffff 0%, #eef2f9 100%);
+  box-shadow: 0 2cqw 5cqw rgba(0, 0, 0, 0.45);
+  color: #26324d;
+}
+.lxrm-paper table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.lxrm-paper th,
+.lxrm-paper td {
+  position: relative;
+  height: 11.8cqw;
+  padding: 0;
+  border-bottom: 1px solid rgba(70, 120, 210, 0.35);
+  font-size: max(11px, 3.9cqw);
+  font-weight: 800;
+  text-align: center;
+  white-space: nowrap;
+}
+.lxrm-paper th:first-child {
+  width: 7cqw;
+  color: #6a7694;
+}
+.lxrm-paper th:last-child,
+.lxrm-paper td:last-child {
+  width: 7.4cqw;
+}
+.lxrm-paper .who b {
+  padding: 0.6cqw 1.2cqw;
+  border-bottom: 0.9cqw solid var(--pc);
+  font-weight: 900;
+}
+.lxrm-paper td.me {
+  background: rgba(255, 179, 0, 0.14);
+}
+.lxrm-paper .fresh td {
+  background: rgba(46, 157, 87, 0.13);
+}
+.lxrm-paper .fresh td.me {
+  background: #ffe08a;
+}
+.lxrm-paper td > i {
+  margin-right: 0.3cqw;
+  font-size: 4.6cqw;
+}
+.lxrm-paper .gone {
+  opacity: 0.45;
+}
+.lxrm-paper .who.gone > i {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+.lxrm-paper tfoot td,
+.lxrm-paper tfoot th {
+  height: 13cqw;
+  border-bottom: 0;
+}
+.lxrm-paper tfoot b {
+  font-size: max(11.5px, 4.7cqw);
+  font-weight: 900;
+}
+.lxrm-paper .won b {
+  padding: 0.7cqw 1.6cqw;
+  border-radius: 99px;
+  background: #ffd23f;
+  color: #3a2400;
+}
+.lxrm-paper .won > i {
+  position: absolute;
+  right: 0;
+  bottom: -1.4cqw;
+  margin: 0;
+  font-size: max(11px, 4.4cqw);
+  line-height: 1;
+}

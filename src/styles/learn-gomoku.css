@@ -1,0 +1,122 @@
+/* Five in a Row's sample board ("See how to play"): the real board's wood, lines and stones. The same file in both apps */
+.lxgom {
+  overflow: hidden;
+  border-radius: 12px;
+  background:
+    radial-gradient(120% 80% at 30% 20%, rgba(255, 240, 200, 0.35), transparent 60%),
+    linear-gradient(160deg, #f1c27a 0%, #dca35a 55%, #c98b45 100%);
+  /* a short shadow: a longer one darkens the line under the board */
+  box-shadow:
+    inset 0 0 0 2px rgba(255, 235, 190, 0.4),
+    0 4px 0 #a8692c,
+    0 8px 0 #7d4a1c,
+    0 10px 8px rgba(0, 0, 0, 0.45);
+}
+.lxgom svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.lxgom-grain {
+  fill: none;
+  stroke: rgba(120, 70, 20, 0.18);
+  stroke-width: 0.07;
+}
+.lxgom-lines {
+  fill: none;
+  stroke: #3b2410;
+  stroke-opacity: 0.78;
+  stroke-width: 0.035;
+}
+.lxgom-edge {
+  fill: none;
+  stroke: #3b2410;
+  stroke-width: 0.07;
+}
+.lxgom-star {
+  fill: #3b2410;
+}
+.lxgom-tag {
+  fill: #fff;
+  stroke: rgba(40, 10, 0, 0.8);
+  stroke-width: 0.11;
+  paint-order: stroke;
+  stroke-linejoin: round;
+  font-size: 0.54px;
+  font-weight: 900;
+  text-anchor: middle;
+}
+
+/* where a player wants to go, the stone after your first tap, and the middle point for the very first stone */
+.lxgom-wish circle {
+  fill: var(--c);
+  fill-opacity: 0.65;
+  stroke: #fff;
+  stroke-width: 0.07;
+  stroke-dasharray: 0.16 0.1;
+}
+.lxgom-ghost circle {
+  fill: var(--c);
+  fill-opacity: 0.6;
+  stroke: #fff;
+  stroke-width: 0.07;
+}
+.lxgom-middle circle {
+  fill: var(--c);
+  fill-opacity: 0.25;
+  stroke: var(--c);
+  stroke-width: 0.1;
+  stroke-dasharray: 0.2 0.12;
+}
+.lxgom-wish circle,
+.lxgom-ghost circle,
+.lxgom-middle circle {
+  animation: lxgom-pulse 0.8s ease-in-out infinite alternate;
+}
+
+/* a stone drops in; the last one has a white ring */
+.lxgom-stone.fresh {
+  animation: lxgom-drop 0.35s ease-out both;
+}
+.lxgom-stone.dim {
+  opacity: 0.45;
+}
+.lxgom-stone.won {
+  filter: drop-shadow(0 0 0.18px #fff7c0);
+}
+.lxgom-last {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 0.07;
+  filter: drop-shadow(0 0 0.06px #000);
+}
+.lxgom-strike {
+  fill: none;
+  stroke: #fff8d0;
+  stroke-width: 0.16;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  filter: drop-shadow(0 0 0.15px #ffd54f) drop-shadow(0 0 0.35px #ff9800);
+  animation: lxgom-strike 0.6s ease-out 0.35s backwards;
+}
+@keyframes lxgom-pulse {
+  from {
+    opacity: 0.6;
+  }
+}
+@keyframes lxgom-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5px) scale(1.25);
+  }
+}
+@keyframes lxgom-strike {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lxgom * {
+    animation: none !important;
+  }
+}
