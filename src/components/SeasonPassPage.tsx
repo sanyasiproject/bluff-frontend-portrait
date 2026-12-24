@@ -16,7 +16,7 @@ import {
 } from '../types';
 import type { Auth } from '../useAuth';
 import { FullPage } from './FullPage';
-import { DAY_MS } from '../lib/common';
+import { DAY_MS, plural } from '../lib/common';
 import { Icon } from '../art/icons';
 import { useNow } from '../lib/useNow';
 
@@ -25,6 +25,22 @@ export function rewardText(r: PassReward): { emoji: string; text: string } {
   if (r.kind === 'shield') return { emoji: '🛡️', text: 'Rank Shield' };
   if (r.kind === 'xp') return { emoji: '⭐', text: `+${r.amount} XP` };
   return { emoji: '🪙', text: `${formatCoins(r.amount)} coins` };
+}
+
+/** what several tiers give together; a sign never parts from its number at a line end */
+function sumText(sum: { coins: number; xp: number; shields: number }): string {
+  return [sum.coins > 0 && `🪙\u00a0${formatCoins(sum.coins)}`, sum.xp > 0 && `⭐\u00a0+${formatCoins(sum.xp)}\u00a0XP`, sum.shields > 0 && `🛡️\u00a0${sum.shields}`].filter(Boolean).join(' · ');
+}
+
+/** takes every ready reward at once, with what they give together under the words */
+function ClaimAllButton({ ready, busy, onClick }: { ready: PassTierView[]; busy: boolean; onClick: (el: HTMLElement) => void }) {
+  const sum = (kind: PassReward['kind']) => ready.reduce((n, t) => n + (t.reward.kind === kind ? t.reward.amount : 0), 0);
+  return (
+    <button type="button" className="btn primary pass-all-btn" disabled={busy} onClick={(e) => onClick(e.currentTarget)}>
+      <b>{`Claim all ${ready.length}`}</b>
+      <small data-no-translate>{sumText({ coins: sum('coins'), xp: sum('xp'), shields: sum('shield') })}</small>
+    </button>
+  );
 }
 
 /** how long the season has left, or how long it has run when no next season is booked */
@@ -105,6 +121,8 @@ export function SeasonPassPage({ auth, onClose, initial = null, onChange }: Prop
   const [data, setData] = useState<PassResponse | null>(initial);
   const [error, setError] = useState('');
   const [note, setNote] = useState('');
+  /** what Claim all gave, or why it didn't work */
+  const [allNote, setAllNote] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(Date.now);
   const changed = useRef(onChange);
@@ -149,6 +167,7 @@ export function SeasonPassPage({ auth, onClose, initial = null, onChange }: Prop
   const claim = async (n: number, el: HTMLElement) => {
     setError('');
     setNote('');
+    setAllNote(null);
     setBusy(true);
     try {
       const res = await auth.claimPass(n);
@@ -164,6 +183,35 @@ export function SeasonPassPage({ auth, onClose, initial = null, onChange }: Prop
       setError(errorText(err));
       // claimed on another phone, or a new season: show what's true now
       load();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  /** reached tiers not claimed yet */
+  const ready = data?.tiers.filter((t) => t.reached && !t.claimed) ?? [];
+
+  const claimAll = async (el: HTMLElement) => {
+    setError('');
+    setNote('');
+    setAllNote(null);
+    setBusy(true);
+    try {
+      const res = await auth.claimPassAll();
+      got(res.pass);
+      confettiAt(el, { count: 80 });
+      const added = `${plural(res.tiers.length, 'reward')} added: ${sumText(res)}`;
+      setAllNote({ ok: true, text: res.shieldsSwapped > 0 ? `${added}. You already hold ${MAX_SHIELDS} Rank Shields, so ${res.shieldsSwapped} gave coins instead.` : added });
+    } catch (err) {
+      setAllNote({ ok: false, text: errorText(err) });
+      // claimed on another phone, an answer lost on the way, or a new season: show what's true now; if this fails too, the reason is on screen already
+      auth
+        .pass()
+        .then((p) => {
+          got(p);
+          if (ready.every((t) => p.tiers[t.tier - 1]?.claimed)) setAllNote((n) => (n && !n.ok ? { ok: true, text: 'Already claimed, the rewards are in your account' } : n));
+        })
+        .catch(() => undefined);
     } finally {
       setBusy(false);
     }
@@ -215,6 +263,16 @@ export function SeasonPassPage({ auth, onClose, initial = null, onChange }: Prop
               <TierRow key={t.tier} t={t} current={t.tier === currentTier} into={into} busy={busy} onClaim={(n, el) => void claim(n, el)} />
             ))}
           </ol>
+          {(ready.length > 1 || allNote) && (
+            <div className="pass-all">
+              {allNote && (
+                <p className={allNote.ok ? 'pass-note' : 'form-error'} role="status">
+                  {allNote.text}
+                </p>
+              )}
+              {ready.length > 1 && <ClaimAllButton ready={ready} busy={busy} onClick={(el) => void claimAll(el)} />}
+            </div>
+          )}
         </>
       )}
     </FullPage>

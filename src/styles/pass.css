@@ -196,6 +196,19 @@
   min-width: 76px;
 }
 
+/* Claim all: the words, and what the ready tiers give together under them */
+.btn.pass-all-btn {
+  flex-direction: column;
+  gap: 2px;
+  padding-block: 8px;
+  line-height: 1.2;
+}
+
+.pass-all-btn small {
+  font-size: 13px;
+  font-weight: 800;
+}
+
 /* the tier being filled now */
 .pass-tier.current {
   border-color: rgba(124, 196, 255, 0.7);

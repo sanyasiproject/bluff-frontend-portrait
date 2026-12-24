@@ -158,6 +158,27 @@
 .page .pass-tier.ready {
   box-shadow: 0 0 0 2px var(--nt-gold), 0 0 18px rgba(255, 197, 49, 0.35);
 }
+/* Claim all stays in reach at the bottom while the track scrolls, on a solid night strip */
+.page .pass-all {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 -16px calc(-28px - env(safe-area-inset-bottom));
+  padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(18, 11, 46, 0.97);
+  box-shadow: 0 -10px 24px rgba(5, 2, 20, 0.5);
+}
+.page .pass-all > * {
+  margin: 0;
+}
+/* a Claim reached with the Tab key stops above the strip */
+.page:has(.pass-all) .pass-claim {
+  scroll-margin-bottom: calc(130px + env(safe-area-inset-bottom));
+}
 /* Profile buttons into these pages: glass rows with gradient icon chips */
 .page :is(.missions-entry, .league-entry, .shop-entry, .pass-entry) {
   border-color: var(--nt-border);

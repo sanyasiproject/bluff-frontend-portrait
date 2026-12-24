@@ -15,6 +15,7 @@ import type {
   HardMissionResponse,
   LeagueResponse,
   MissionsResponse,
+  PassClaimAllResponse,
   PassClaimResponse,
   PassResponse,
   ProfileOverview,
@@ -250,6 +251,12 @@ export function useAuth() {
     /** claim one reached pass tier; the account's coins update everywhere; throws with the server's reason */
     claimPass: async (tier: number) => {
       const res = await api<PassClaimResponse>('/me/pass/claim', { body: { tier }, token });
+      setUser(res.user);
+      return res;
+    },
+    /** claim every reached pass tier at once; the account's coins update everywhere; throws with the server's reason */
+    claimPassAll: async () => {
+      const res = await api<PassClaimAllResponse>('/me/pass/claim-all', { method: 'POST', token });
       setUser(res.user);
       return res;
     },

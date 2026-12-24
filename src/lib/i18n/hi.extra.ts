@@ -80,6 +80,9 @@ export const D: Dict = {
   'instead if you hold': 'इसके बजाय, अगर आपके पास हों',
   Claim: 'लें',
   Locked: 'बंद',
+  'Nothing to claim right now': 'अभी लेने को कुछ नहीं है',
+  'Already claimed, the rewards are in your account': 'ये इनाम पहले ही मिल चुके हैं और आपके खाते में हैं',
+  'The pass is busy right now, try again': 'पास अभी व्यस्त है, फिर कोशिश करें',
   'The season pass is coming soon. Try again later.': 'सीज़न पास जल्द आ रहा है। बाद में फिर देखें।',
   'Season pass': 'सीज़न पास',
   Season: 'सीज़न',
@@ -102,6 +105,8 @@ export const D: Dict = {
   "Done · I'm ready": "हो गया · मैं तैयार हूँ",
 };
 
+const rewardsHi = (n: string) => `${n} इनाम ${n === '1' ? 'जुड़ा' : 'जुड़े'}`;
+
 export const P: Pattern[] = [
   [/^goes to (.+)$/, '$1 को मिलेगा'],
   [/^(\d+) unread messages?$/, '$1 नए मैसेज'],
@@ -116,6 +121,9 @@ export const P: Pattern[] = [
   [/^Tier (\d+): (.+) added\.$/, 'टियर $1: $2 जुड़ा।'],
   [/^(\d+)\/(\d+) XP to tier (\d+)$/, 'टियर $3 तक $1/$2 XP'],
   [/^(\d+) rewards? to claim$/, '$1 इनाम लेने को'],
+  [/^Claim all (\d+)$/, 'सभी $1 लें'],
+  [/^(\d+) rewards? added: (.+)\. You already hold (\d+) Rank Shields, so (\d+) gave coins instead\.$/, (m) => `${rewardsHi(m[1])}: ${m[2]}। आपके पास पहले से ${m[3]} Rank Shield हैं, इसलिए ${m[4]} के बदले सिक्के मिले।`],
+  [/^(\d+) rewards? added: (.+)$/, (m) => `${rewardsHi(m[1])}: ${m[2]}`],
   [/^Message (.+)$/, '$1 को मैसेज'],
   [/^🔊 Unmute (.+)$/, '🔊 $1 को अनम्यूट करें'],
   [/^🔇 Mute (.+)$/, '🔇 $1 को म्यूट करें'],
