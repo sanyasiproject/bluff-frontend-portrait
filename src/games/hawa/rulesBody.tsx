@@ -88,7 +88,7 @@ const SECTIONS: [string, string[]][] = [
   ['🏘️ Villages', ['Every village within 2 cells of a balloon scores its value (1 to 3) each round for the player whose balloon is nearest.', 'Two rivals equally near jam it: nobody scores it.']],
   ['⚠️ The edges', ['A balloon blown off the north or south edge scores nothing that round, then relaunches at home on the middle layer.']],
   ['🏆 Winning', [`${HAWA_ROUNDS} rounds. The most village points wins; equal points share the place.`]],
-  ['⏱️ Time', ['10 seconds a round. Choices you set count even if you forget to lock; with none, a simple choice is made for you.']],
+  ['⏱️ Time', ['15 seconds a round. Choices you set count even if you forget to lock; with none, a simple choice is made for you.']],
   ['👆 Controls', ['Tap a balloon (or its chip) to pick it, then Up, Hold or Down. Gold marks on the map always show where each choice lands; the number under each button is what you would score if rivals held.', 'Low, Mid, High show that layer’s winds. Then Lock in.']],
 ];
 

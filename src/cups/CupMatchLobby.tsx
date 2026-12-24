@@ -3,6 +3,7 @@ import { useState, type CSSProperties } from 'react';
 import { GameArt } from '../art/GameArt';
 import { Avatar } from '../components/Avatar';
 import { ConfirmBox } from '../components/ConfirmBox';
+import { LearnButton } from '../learn/LearnButton';
 import { cx } from '../lib/cards';
 import { gameInfo, type CupView, type RoomView } from '../types';
 import { Countdown, teamOf } from './bits';
@@ -193,6 +194,7 @@ export function CupMatchLobby({ view, actions, source }: { view: RoomView; actio
           <span className="cup-ml-game-art">
             <GameArt kind={info.kind} />
           </span>
+          <LearnButton kind={info.kind} config={view.config} />
           <figcaption>
             <b>{info.name}</b>
             {series && <span className="cup-ml-series">{link.board > 0 && link.bestOf <= 1 ? `Boards ${series}` : `Series ${series}`}</span>}

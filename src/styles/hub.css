@@ -263,3 +263,14 @@
 .nt-home .hub-cell:has(> .hub-tile:hover) > .fav-game {
   transform: translateY(-2px);
 }
+
+/* the ⓘ on the narrowest phones: clear of the players chip */
+@media (max-width: 359px) {
+  .hub-cell > .lx-i {
+    right: 4px;
+    bottom: 5px;
+    width: 25px;
+    height: 25px;
+    font-size: 14px;
+  }
+}

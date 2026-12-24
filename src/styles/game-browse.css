@@ -4,6 +4,7 @@
   margin: 6px 0 0;
 }
 .gb-tile {
+  position: relative;
   display: grid;
   gap: 6px;
   min-width: 0;

@@ -2,6 +2,7 @@ import '../../styles/tutorial.css';
 import { gameName } from '../../lib/tutorial';
 import { gameInfo, isPlugged, type GameKind } from '../../types';
 import { Backdrop } from '../Overlays';
+import { hasLearn } from '../../learn';
 import { listedGames, useAppSettings } from '../../lib/appSettings';
 
 /** lobby: the first time someone plays this game, the practice lesson is offered once */
@@ -16,7 +17,9 @@ export function LessonOffer({ game, onPractice, onSkip }: { game: GameKind; onPr
         </span>
         <h3>First time playing {gameName(game)}?</h3>
         <p className="muted">
-          {sheetOnly
+          {hasLearn(game)
+            ? 'See it on the board with short examples. You can open them again any time with the ⓘ on the game.'
+            : sheetOnly
             ? 'Read the rules in 1 minute. You can open them again any time from 📘 How to play.'
             : 'Learn it in 1 minute with a practice game against Raju 🤖. You can open it again any time from 📘 How to play.'}
         </p>
@@ -25,7 +28,7 @@ export function LessonOffer({ game, onPractice, onSkip }: { game: GameKind; onPr
             Skip
           </button>
           <button className="btn primary" onClick={onPractice}>
-            {sheetOnly ? 'Show rules' : 'Practice now'}
+            {hasLearn(game) ? 'Show me' : sheetOnly ? 'Show rules' : 'Practice now'}
           </button>
         </div>
       </div>
@@ -42,12 +45,13 @@ export function LessonChooser({ onPick, onClose }: { onPick: (game: GameKind) =>
   return (
     <Backdrop onClose={onClose}>
       <h3>📘 How to play</h3>
-      <p className="muted small">Pick a game: a 1-minute practice round for the card games, or the rules with pictures.</p>
+      <p className="muted small">Pick a game: a 1-minute practice round, short played examples, or the rules.</p>
       <div className="tut-choices">
         {ordered.map((g) => (
           <button key={g.kind} className="option" onClick={() => onPick(g.kind)}>
             <b>{`${g.emoji} ${g.name}`}</b>
             <span>{g.tagline}</span>
+            {hasLearn(g.kind) && <em className="lx-has">▶️ With examples</em>}
           </button>
         ))}
       </div>

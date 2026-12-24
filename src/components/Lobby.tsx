@@ -91,6 +91,8 @@ import { BuzzButton, NudgeBanner, useNudgeBanner } from './Nudge';
 import { AccountCorner } from './AccountCorner';
 import { AccountSheet } from './AccountSheet';
 import { GameArt } from '../art/GameArt';
+import { hasLearn } from '../learn';
+import { LearnButton } from '../learn/LearnButton';
 import { ConfirmBox } from './ConfirmBox';
 import { SuitDrift } from './Ambient';
 import { FriendsSheet } from './FriendsSheet';
@@ -947,8 +949,8 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
               const on = view.config.game === g.kind || (g.kind === 'bluff' && isBluff);
               if (!gamesOpen && !on) return null;
               return (
+                <div key={g.kind} className="gb-tile">
                 <button
-                  key={g.kind}
                   type="button"
                   className={cx('option game-art-opt', on && 'on')}
                   aria-pressed={on}
@@ -966,6 +968,8 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
                   <b>{g.name}</b>
                   <span>{GAME_DESC[g.kind] ?? g.tagline}</span>
                 </button>
+                <LearnButton kind={g.kind} className="on-art" config={g.kind === view.config.game ? view.config : undefined} />
+                </div>
               );
             })}
           </div>
@@ -1219,7 +1223,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
 
       {!rang && (
         <button className="link-btn tut-link" onClick={() => setLesson(view.config.game)}>
-          📘 How to play: 1-minute practice game
+          {hasLearn(view.config.game) ? '▶️ See how to play, with examples' : '📘 How to play: 1-minute practice game'}
         </button>
       )}
       {/* my designs for this game (seated players and watchers alike; sent only while seated) */}

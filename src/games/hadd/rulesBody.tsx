@@ -67,7 +67,7 @@ const SECTIONS: [string, string[]][] = [
   ['🏗️ What a pick does', ['Empty cell: you claim it at level 1. Your own cell: one level up (3 at most), else your piece just moves there.', "A rival's cell: one level down. At zero it becomes yours at level 1."]],
   ['💥 Clashes', ["Pieces that pick the same cell all bounce, except that cell's owner.", "A rival's cell with any piece standing on it is blocked."]],
   ['🏆 Score', ['Each cell scores sacks × level. Most points after the last turn wins; a tie goes to more cells.', '24 turns for 2 players, 28 for 3, 30 for 4 or 5.']],
-  ['⏱️ Time', ['8 seconds a turn. No lock in time? A simple pick is made for you.']],
+  ['⏱️ Time', ['12 seconds a turn. No lock in time? A simple pick is made for you.']],
   ['👆 Controls', ['Tap a glowing cell to see what it does, then Lock in. With "Tap again to place" on, a second tap locks it.']],
 ];
 

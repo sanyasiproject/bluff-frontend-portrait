@@ -196,6 +196,13 @@
   right: 12px;
   font-size: 0.8rem;
 }
+/* the ⓘ: on the picture's free corner */
+.nt-feature > .lx-i {
+  top: 12px;
+  right: auto;
+  bottom: auto;
+  left: 12px;
+}
 .nt-feature-body {
   position: relative;
   display: flex;

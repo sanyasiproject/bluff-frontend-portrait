@@ -79,8 +79,8 @@ export const D: Dict = {
   '🏆 Winning': '🏆 जीत',
   '12 rounds. The most village points wins; equal points share the place.': '12 राउंड। गाँवों के सबसे ज़्यादा अंक जीतते हैं; बराबर अंक वाले स्थान बाँटते हैं।',
   '⏱️ Time': '⏱️ समय',
-  '10 seconds a round. Choices you set count even if you forget to lock; with none, a simple choice is made for you.':
-    'हर राउंड 10 सेकंड। लॉक करना भूल गए तो भी आपके चुने चुनाव गिने जाते हैं; कुछ न चुना हो तो आपके लिए एक सीधा चुनाव कर दिया जाता है।',
+  '15 seconds a round. Choices you set count even if you forget to lock; with none, a simple choice is made for you.':
+    'हर राउंड 15 सेकंड। लॉक करना भूल गए तो भी आपके चुने चुनाव गिने जाते हैं; कुछ न चुना हो तो आपके लिए एक सीधा चुनाव कर दिया जाता है।',
   '👆 Controls': '👆 कंट्रोल',
   'Tap a balloon (or its chip) to pick it, then Up, Hold or Down. Gold marks on the map always show where each choice lands; the number under each button is what you would score if rivals held.':
     'गुब्बारा (या उसका बटन) टैप करके चुनो, फिर ऊपर, वहीं या नीचे। नक़्शे पर सुनहरे निशान हमेशा दिखाते हैं कि हर चुनाव कहाँ ले जाएगा; हर बटन के नीचे का अंक बताता है कि विरोधी वहीं रहें तो आप कितना कमाओगे।',

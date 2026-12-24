@@ -84,7 +84,7 @@ export const D: Dict = {
   'Each cell scores sacks × level. Most points after the last turn wins; a tie goes to more cells.': 'हर खाना बोरियाँ × स्तर अंक देता है। आख़िरी बारी के बाद सबसे ज़्यादा अंक जीतते हैं; बराबरी पर ज़्यादा खानों वाला।',
   '24 turns for 2 players, 28 for 3, 30 for 4 or 5.': '2 खिलाड़ी हों तो 24 बारियाँ, 3 हों तो 28, 4 या 5 हों तो 30।',
   '⏱️ Time': '⏱️ समय',
-  '8 seconds a turn. No lock in time? A simple pick is made for you.': 'हर बारी 8 सेकंड। समय पर लॉक नहीं किया? आपके लिए एक सीधी चाल चल दी जाती है।',
+  '12 seconds a turn. No lock in time? A simple pick is made for you.': 'हर बारी 12 सेकंड। समय पर लॉक नहीं किया? आपके लिए एक सीधी चाल चल दी जाती है।',
   '👆 Controls': '👆 कंट्रोल',
   'Tap a glowing cell to see what it does, then Lock in. With "Tap again to place" on, a second tap locks it.': 'चमकता खाना टैप करो, देखो वह क्या करेगा, फिर लॉक करो। "दोबारा टैप करके रखो" चालू हो तो दूसरा टैप ही लॉक कर देता है।',
   // lesson

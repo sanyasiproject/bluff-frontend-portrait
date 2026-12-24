@@ -1,0 +1,76 @@
+/* The ⓘ on a game's box ("See how to play"). The same file in both apps */
+.lx-i {
+  position: absolute;
+  z-index: 1;
+  right: 7px;
+  bottom: 7px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #59d0ff, #1f8fff);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font: italic 900 16px/1 Georgia, 'Times New Roman', serif;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* a bigger place to tap than what is drawn */
+.lx-i::after {
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  content: '';
+}
+.lx-i:active {
+  transform: scale(0.92);
+}
+/* on the smaller boxes of a picker: over the picture */
+.lx-i.on-art {
+  top: 6px;
+  right: auto;
+  bottom: auto;
+  left: 6px;
+  width: 28px;
+  height: 28px;
+  font-size: 15px;
+}
+/* the cup maker's small boxes: the picture's lower right corner (the picture is 16:9) */
+.lx-i.small {
+  top: 0;
+  right: 4px;
+  bottom: auto;
+  width: 26px;
+  height: 26px;
+  margin-top: calc(56.25% - 30px);
+  font-size: 14px;
+}
+/* beside a game's name: the play panel and the room's top bar */
+.lx-i.inline {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  font-size: 14px;
+}
+.lx-i.inline.end {
+  margin-left: auto;
+}
+/* a cup match's waiting room: the picture's top corner */
+.cup-ml-game > .lx-i {
+  top: 9px;
+  right: 9px;
+  bottom: auto;
+}
+/* the How to play list: games with played cases */
+.lx-has {
+  color: #7fd4ff;
+  font-size: 12.5px;
+  font-style: normal;
+  font-weight: 800;
+}

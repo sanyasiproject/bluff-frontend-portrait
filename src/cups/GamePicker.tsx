@@ -2,6 +2,7 @@
 // and a settings sheet per picked game from its catalog options
 import { useState, type CSSProperties } from 'react';
 import { GameArt } from '../art/GameArt';
+import { LearnButton } from '../learn/LearnButton';
 import { Icon } from '../art/icons';
 import { freeChoices } from '../fun/prices';
 import { cx } from '../lib/cards';
@@ -136,6 +137,7 @@ export function GamePicker({ list, onChange, games, sizes, anySize = false, team
                   {extra && <small className="ccx-tile-opts">{extra}</small>}
                 </span>
               </button>
+              <LearnButton kind={g.kind} className="small" />
               {idx >= 0 && hasOpts && (
                 <button type="button" className="ccx-tile-gear" aria-label={`${g.name} settings`} onClick={() => setSheet(g.kind)}>
                   ⚙️

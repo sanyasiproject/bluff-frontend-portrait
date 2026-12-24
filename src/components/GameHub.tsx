@@ -17,6 +17,7 @@ import { isOfflineKind } from '../offline/setupTypes';
 import { GAME_CATEGORIES, gameInfo, type GameCategory, type GameKind, type PublicSettings, type PublicUser } from '../types';
 import type { Auth } from '../useAuth';
 import { FavGameButton } from './FavGameButton';
+import { LearnButton } from '../learn/LearnButton';
 
 /** "2–4 players" / "2–5 players" */
 export const playersText = (min: number, max: number) => (min === max ? `${min} players` : `${min}–${max} players`);
@@ -72,6 +73,7 @@ export function FeaturedGame({ kind: start, settings = null, user = null, onPlay
         </>
       )}
       {list.length > 1 && <span key={`t-${kind}`} className="nt-feature-timer" aria-hidden />}
+      <LearnButton kind={kind} onPlay={onPlay} />
       <div key={`txt-${kind}`} className="nt-feature-body nt-feature-swap">
         <p className="nt-feature-kicker">{isNew ? 'New game' : user?.favGames?.includes(kind) ? 'Your favourite' : rank === 0 ? 'Most played' : rank > 0 && rank < 10 ? 'Popular' : 'Try this'}</p>
         <h2 className="nt-title nt-feature-name">{g.name}</h2>
@@ -203,6 +205,7 @@ export function GameHub({ picked, settings = null, auth, onPick }: { picked: Gam
               </span>
             </button>
             {user && auth && <FavGameButton name={g.name} on={favs.has(g.kind)} onSet={(on) => auth.setFavGame(g.kind, on)} />}
+            <LearnButton kind={g.kind} onPlay={onPick} />
             </div>
           ))}
         </div>

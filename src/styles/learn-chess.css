@@ -1,0 +1,131 @@
+/* Chess's sample board ("See how to play"). The same file in both apps */
+.lxc {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  width: 100%;
+  overflow: hidden;
+  border: 5px solid #5b361a;
+  border-radius: 10px;
+  background: #5b361a;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+}
+.lxc-sq {
+  position: relative;
+  aspect-ratio: 1;
+  background: #ecd3a8;
+  color: #8a5a30;
+}
+.lxc-sq.dark {
+  background: #b07a4b;
+  color: #f3dfbd;
+}
+.lxc-sq.last {
+  box-shadow: inset 0 0 0 99px rgba(255, 224, 80, 0.45);
+}
+.lxc-sq.picked {
+  box-shadow: inset 0 0 0 99px rgba(90, 200, 120, 0.6);
+}
+.lxc-sq.check {
+  background: radial-gradient(circle, #ff3b30 0%, #e0352b 45%, rgba(224, 53, 43, 0.35) 100%);
+}
+/* a king in check stays red while his ways out are shown */
+.lxc-sq.check.picked {
+  box-shadow: inset 0 0 0 3px #5ac878;
+}
+.lxc-file,
+.lxc-rank {
+  position: absolute;
+  font-size: clamp(8px, 2.3vmin, 11px);
+  font-style: normal;
+  font-weight: 800;
+  line-height: 1;
+}
+.lxc-file {
+  right: 2px;
+  bottom: 2px;
+}
+.lxc-rank {
+  top: 2px;
+  left: 2px;
+}
+.lxc-piece {
+  position: absolute;
+  inset: 0;
+}
+.lxc-piece.slide {
+  z-index: 2;
+  animation: lxc-slide 0.55s cubic-bezier(0.3, 0.1, 0.2, 1) both;
+}
+.lxc-piece.fresh {
+  animation: lxc-fresh 0.45s ease-out both;
+}
+.lxc-piece.gone {
+  opacity: 0;
+  animation: lxc-gone 0.5s 0.4s ease-in both;
+}
+.lxc-dot,
+.lxc-ring,
+.lxc-no {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+}
+.lxc-dot {
+  inset: 34%;
+  border-radius: 50%;
+  background: rgba(20, 110, 60, 0.85);
+}
+.lxc-ring {
+  inset: 4%;
+  border: 4px solid rgba(214, 40, 40, 0.9);
+  border-radius: 50%;
+}
+.lxc-no {
+  display: grid;
+  inset: 0;
+  place-items: center;
+  color: #d32626;
+  font-size: clamp(15px, 5vmin, 24px);
+  font-style: normal;
+  font-weight: 900;
+  text-shadow: 0 0 3px #fff, 0 0 3px #fff;
+}
+.lxc-pocket {
+  position: absolute;
+  top: 50%;
+  left: 7%;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  height: 42px;
+  padding: 0 10px;
+  border-radius: 12px;
+  background: rgba(20, 12, 44, 0.86);
+  font-size: 21px;
+  transform: translateY(-50%);
+}
+.lxc-pocket svg {
+  width: 34px;
+  height: 34px;
+}
+@keyframes lxc-slide {
+  from {
+    transform: translate(calc(var(--dx) * 100%), calc(var(--dy) * 100%));
+  }
+}
+@keyframes lxc-gone {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@keyframes lxc-fresh {
+  from {
+    opacity: 0;
+    transform: scale(1.7);
+  }
+}

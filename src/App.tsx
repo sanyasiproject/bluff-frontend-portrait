@@ -100,6 +100,9 @@ const g7Preview = import.meta.env.DEV ? (['gomoku', 'ultimate', 'wordhunt'] as c
 // dev only: ?gotiPreview=1|cap|king|mid|over / ?navaPreview=1|mid|fly|take|over play those tables locally with a bot (=looks: every piece design)
 const B2_PREVIEWS = import.meta.env.DEV ? { goti: lazy(() => import('./games/goti/Preview').then((m) => ({ default: m.GotiPreview }))), nava: lazy(() => import('./games/nava/Preview').then((m) => ({ default: m.NavaPreview }))) } : null;
 const b2Preview = import.meta.env.DEV ? (['goti', 'nava'] as const).find((k) => new URLSearchParams(location.search).has(`${k}Preview`)) : undefined;
+// dev only: ?learnPreview=barsaat (&c=2&s=1&still: that case and step, standing still) shows a game's "See how to play"
+const LearnPreview = import.meta.env.DEV ? lazy(() => import('./learn/preview').then((m) => ({ default: m.LearnPreview }))) : null;
+const learnPreview = import.meta.env.DEV && new URLSearchParams(location.search).has('learnPreview');
 // dev only: ?homePreview=1 skips the intro, to see Home without a server
 const homePreview = import.meta.env.DEV && new URLSearchParams(location.search).has('homePreview');
 // dev only: ?cupsPreview=home|create|lobby|ko|match|over|busy|… shows the cups screens on fake data (every mode: cups/Preview.tsx)
@@ -295,6 +298,12 @@ export default function App() {
     screen = (
       <Suspense fallback={null}>
         <LudoPreview auth={auth} />
+      </Suspense>
+    );
+  } else if (learnPreview && LearnPreview) {
+    screen = (
+      <Suspense fallback={null}>
+        <LearnPreview />
       </Suspense>
     );
   } else if (cupsPreview !== null && CupsPreview) {

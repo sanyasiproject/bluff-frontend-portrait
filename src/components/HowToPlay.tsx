@@ -4,6 +4,8 @@ import { Suspense } from 'react';
 import { GAME_UI } from '../games/registry';
 import { lazyRetry } from '../lib/lazyRetry';
 import { gameInfo, gameOpt, isPlugged, type ChessVariant, type GameConfig } from '../types';
+import { hasLearn } from '../learn';
+import { LearnPage } from '../learn/LearnButton';
 import { CardRules } from './CardRules';
 import { Backdrop } from './Overlays';
 
@@ -11,6 +13,8 @@ import { Backdrop } from './Overlays';
 const ChessRules = lazyRetry(() => import('../games/chess/Rules').then((m) => ({ default: m.ChessRules })));
 
 export function HowToPlay({ config, onClose }: { config: GameConfig; onClose: () => void }) {
+  // played cases, where the game has them
+  if (hasLearn(config.game)) return <LearnPage kind={config.game} config={config} onClose={onClose} />;
   const info = gameInfo(config.game);
   const Rules = isPlugged(config.game) ? GAME_UI[config.game].Rules : null;
   return (
