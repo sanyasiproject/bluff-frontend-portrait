@@ -968,7 +968,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
                   <b>{g.name}</b>
                   <span>{GAME_DESC[g.kind] ?? g.tagline}</span>
                 </button>
-                <LearnButton kind={g.kind} className="on-art" config={g.kind === view.config.game ? view.config : undefined} />
+                <LearnButton kind={g.kind} className="under" config={g.kind === view.config.game ? view.config : undefined} />
                 </div>
               );
             })}

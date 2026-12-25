@@ -12,6 +12,7 @@ export const D: Dict = {
   'Special cases': 'ख़ास बातें',
   Points: 'पॉइंट',
   'Total points': 'कुल पॉइंट',
+  'All examples': 'सारे उदाहरण',
   'All rules as text': 'सारे नियम पढ़ें',
   '1-minute practice round': '1 मिनट का अभ्यास',
   '🎉 Now you know the game!': '🎉 अब आप यह गेम जानते हैं!',
@@ -49,7 +50,7 @@ export const D: Dict = {
   '▶️ With examples': '▶️ उदाहरण के साथ',
   'Pick a game: a 1-minute practice round, short played examples, or the rules.': 'एक गेम चुनें: 1 मिनट का अभ्यास, खेलकर दिखाए गए छोटे उदाहरण, या नियम।',
   '▶️ See how to play, with examples': '▶️ उदाहरण के साथ देखें, कैसे खेलें',
-  'See it on the board with short examples. You can open them again any time with the ⓘ on the game.': 'बोर्ड पर छोटे उदाहरणों से देखें। गेम पर बने ⓘ से इन्हें कभी भी दोबारा खोल सकते हैं।',
+  'See it on the board with short examples. You can open them again any time with “How to play” on the game.': 'बोर्ड पर छोटे उदाहरणों से देखें। गेम पर “कैसे खेलें” दबाकर इन्हें कभी भी दोबारा खोल सकते हैं।',
 };
 
 export const P: Pattern[] = [[/^▶ Play (.+)$/, (m, tr) => `▶ ${tr(m[1])} खेलो`]];

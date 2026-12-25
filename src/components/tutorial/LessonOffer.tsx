@@ -18,7 +18,7 @@ export function LessonOffer({ game, onPractice, onSkip }: { game: GameKind; onPr
         <h3>First time playing {gameName(game)}?</h3>
         <p className="muted">
           {hasLearn(game)
-            ? 'See it on the board with short examples. You can open them again any time with the ⓘ on the game.'
+            ? 'See it on the board with short examples. You can open them again any time with “How to play” on the game.'
             : sheetOnly
             ? 'Read the rules in 1 minute. You can open them again any time from 📘 How to play.'
             : 'Learn it in 1 minute with a practice game against Raju 🤖. You can open it again any time from 📘 How to play.'}

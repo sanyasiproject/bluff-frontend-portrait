@@ -87,13 +87,15 @@ export function LearnSheet({ kind, config, onClose, onPlay, onPractice, start, s
   return createPortal(
     <div ref={box} className="lx" role="dialog" aria-modal aria-label={`How to play ${info.name}`} tabIndex={-1}>
       <header className="lx-head">
-        <button type="button" className="lx-x" onClick={leave} aria-label={text ? 'Back' : 'Close'}>
-          {text ? '‹' : '✕'}
-        </button>
-        <h2>
-          <span aria-hidden>{info.emoji}</span> <span>{info.name}</span>
-        </h2>
-        {game && talk && !text && voice.can && <VoiceButton voice={voice} />}
+        <div className="lx-bar">
+          <button type="button" className="lx-x" onClick={leave} aria-label={text ? 'Back' : 'Close'}>
+            {text ? '‹' : '✕'}
+          </button>
+          <h2>
+            <span aria-hidden>{info.emoji}</span> <span>{info.name}</span>
+          </h2>
+          {game && talk && !text && voice.can && <VoiceButton voice={voice} />}
+        </div>
         {game && !text && (
           <p className="lx-goal">
             <b>🎯 Goal</b> <span>{game.goal}</span>
@@ -162,6 +164,13 @@ function Player({ game, talk, voice, name, start, still, onClose, onPlay, onPrac
 
   useKeys({ ArrowRight: next, ArrowLeft: back });
 
+  // upright the whole page scrolls: down to the examples, and up to the board for the one that was tapped
+  const smooth = (): ScrollBehavior => (calmMotion() ? 'auto' : 'smooth');
+  const pick = (i: number) => {
+    open(i);
+    root.current?.closest('.lx')?.scrollTo({ top: 0, behavior: smooth() });
+  };
+
   // the case that plays stays in sight in the list (only the list scrolls)
   useEffect(() => {
     const box = list.current;
@@ -226,6 +235,9 @@ function Player({ game, talk, voice, name, start, still, onClose, onPlay, onPrac
           ›
         </button>
       </nav>
+      <button type="button" className="lx-more" onClick={() => list.current?.scrollIntoView({ block: 'start', behavior: smooth() })}>
+        <span>All examples</span> <small>{cases.length}</small> <i aria-hidden>▼</i>
+      </button>
       <div ref={list} className="lx-list">
         {groups.map((g) => (
           <section key={g}>
@@ -233,7 +245,7 @@ function Player({ game, talk, voice, name, start, still, onClose, onPlay, onPrac
             {cases.map(
               (c, i) =>
                 c.group === g && (
-                  <button key={c.id} type="button" className={cx('lx-row', i === spot.c && 'on', seen.has(c.id) && 'seen')} aria-current={i === spot.c || undefined} onClick={() => open(i)}>
+                  <button key={c.id} type="button" className={cx('lx-row', i === spot.c && 'on', seen.has(c.id) && 'seen')} aria-current={i === spot.c || undefined} onClick={() => pick(i)}>
                     <span aria-hidden>{c.icon}</span>
                     <b>{c.title}</b>
                     <i aria-hidden>{i === spot.c ? '▶' : seen.has(c.id) ? '✓' : ''}</i>

@@ -1,16 +1,17 @@
-/* The ⓘ on a game's box ("See how to play"). The same file in both apps */
+/* "? How to play" on a game's box: opens the examples. The same file in both apps */
 .lx-i {
   position: absolute;
   z-index: 1;
   right: 7px;
   bottom: 7px;
-  display: grid;
-  place-items: center;
-  width: 30px;
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  justify-content: center;
   height: 30px;
-  padding: 0 0 var(--lip);
+  padding: 0 11px var(--lip) 8px;
   border: 0;
-  border-radius: 34%;
+  border-radius: 11px;
   background:
     radial-gradient(130% 46% at 50% 0, rgba(255, 255, 255, 0.42), transparent 75%),
     linear-gradient(155deg, #22b8f5, #7350ff 50%, #e545c8);
@@ -21,21 +22,29 @@
     0 2px 9px rgba(122, 92, 255, 0.6),
     0 3px 8px rgba(0, 0, 0, 0.45);
   color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0;
+  line-height: 1;
+  text-shadow: 0 1px 1.5px rgba(30, 5, 95, 0.6);
+  white-space: nowrap;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   --lip: 3px;
 }
 .lx-i > svg {
   display: block;
-  width: 68%;
-  height: auto;
+  flex: none;
+  width: 16px;
+  height: 16px;
   filter: drop-shadow(0 1px 1.5px rgba(30, 5, 95, 0.75));
 }
 /* a bigger place to tap than what is drawn */
 .lx-i::after {
   position: absolute;
   inset: -8px;
-  border-radius: 34%;
+  border-radius: 14px;
   content: '';
 }
 /* pressed in */
@@ -43,14 +52,22 @@
   transform: translateY(1px) scale(0.94);
   --lip: 1px;
 }
-/* on the smaller boxes of a picker: over the picture */
-.lx-i.on-art {
-  top: 6px;
+/* in a room's game list: under the box, as wide as it */
+.lx-i.under {
+  position: relative;
   right: auto;
   bottom: auto;
-  left: 6px;
-  width: 28px;
-  height: 28px;
+  min-width: 0;
+  gap: 4px;
+  padding: 0 4px var(--lip);
+  font-size: 12px;
+}
+.lx-i.under::after {
+  inset: -2px 0 -4px;
+}
+:is(.sg-tile, .gb-tile):has(> .lx-i.under) {
+  gap: 6px;
+  grid-template-rows: 1fr auto;
 }
 /* the cup maker's small boxes: the picture's lower right corner (the picture is 16:9) */
 .lx-i.small {
@@ -59,7 +76,12 @@
   bottom: auto;
   width: 26px;
   height: 26px;
+  padding: 0 0 var(--lip);
+  border-radius: 34%;
   margin-top: calc(56.25% - 30px);
+}
+.lx-i.small > span {
+  display: none;
 }
 /* beside a game's name: the play panel and the room's top bar */
 .lx-i.inline {
@@ -67,8 +89,7 @@
   right: auto;
   bottom: auto;
   flex: none;
-  width: 26px;
-  height: 26px;
+  height: 28px;
 }
 .lx-i.inline.end {
   margin-left: auto;

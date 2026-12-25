@@ -30,11 +30,11 @@ export function LearnPage(props: LearnProps) {
   );
 }
 
-/** the "i", drawn as a goti (game piece) */
-const GotiI = () => (
-  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-    <circle cx="12" cy="5.2" r="3.5" />
-    <path d="M9.6 9.8h4.8c.5 0 .7.5.5.9-.6 3 .1 5.2 2.3 7.4.9.9.4 3.3-1.2 3.3H8c-1.6 0-2.1-2.4-1.2-3.3 2.2-2.2 2.9-4.4 2.3-7.4-.2-.4 0-.9.5-.9z" />
+/** a question mark: help, for places too small for the words */
+const Question = () => (
+  <svg viewBox="0 0 24 24" aria-hidden>
+    <path d="M7.4 8.6a4.7 4.7 0 1 1 7.2 4c-1.7 1.1-2.6 1.9-2.6 3.6" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" strokeLinejoin="round" />
+    <circle cx="12" cy="20.6" r="2.1" fill="currentColor" />
   </svg>
 );
 
@@ -56,7 +56,8 @@ export function LearnButton({ kind, config, onPlay, className }: ButtonProps) {
   return (
     <>
       <button type="button" className={cx('lx-i', className)} aria-label={`How to play ${gameInfo(kind).name}`} onClick={() => setOpen(kind)}>
-        <GotiI />
+        <Question />
+        <span>How to play</span>
       </button>
       {open && <LearnPage kind={open} config={config} onClose={close} onPlay={onPlay && play} />}
     </>

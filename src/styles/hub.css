@@ -264,12 +264,17 @@
   transform: translateY(-2px);
 }
 
-/* the ⓘ on the narrowest phones: clear of the players chip */
-@media (max-width: 359px) {
-  .hub-cell > .lx-i {
-    right: 4px;
-    bottom: 5px;
-    width: 25px;
-    height: 25px;
-  }
+/* "How to play": the whole width at the bottom of the box, under the players */
+.nt-home .hub-cell > .hub-tile {
+  padding-bottom: 41px;
+}
+.hub-cell > .lx-i {
+  right: 9px;
+  bottom: 9px;
+  left: 9px;
+  height: 34px;
+  font-size: 14px;
+}
+.hub-cell > .lx-i::after {
+  inset: -2px -8px -8px;
 }

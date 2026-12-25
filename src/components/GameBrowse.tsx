@@ -102,7 +102,7 @@ export function GameBrowse({ view }: { view: RoomView }) {
                 <b>{g.name}</b>
                 <span>{GAME_DESC[g.kind] ?? g.tagline}</span>
               </button>
-              <LearnButton kind={g.kind} className="on-art" config={g.kind === current ? view.config : undefined} />
+              <LearnButton kind={g.kind} className="under" config={g.kind === current ? view.config : undefined} />
               {picked && canSuggest && (
                 <button type="button" className={cx('btn primary small gb-suggest', cost.price > 0 && 'priced', poor && 'cn-off')} disabled={busy || poor} onClick={() => void suggest(g)}>
                   {cost.price > 0 ? `💬 Suggest · 🪙 ${tagCoins(cost.price)}` : '💬 Suggest'}

@@ -5,7 +5,7 @@
   --lx-ink: #fff;
   --lx-dim: rgba(255, 255, 255, 0.72);
   --lx-gold: #ffd75e;
-  --lx-board: clamp(188px, calc(62dvh - 182px), min(94vw, 560px));
+  --lx-board: clamp(188px, calc(100dvh - 430px), min(94vw, 560px));
   position: fixed;
   z-index: 340;
   inset: 0;
@@ -390,6 +390,102 @@
   text-align: center;
 }
 
+/* the way to the examples below; only where the page scrolls */
+.lx-more {
+  display: none;
+}
+@media (orientation: portrait) {
+  /* the whole page scrolls; the name, Close and Voice stay on top */
+  .lx {
+    display: block;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-top: 0;
+    -webkit-overflow-scrolling: touch;
+  }
+  .lx-head {
+    display: contents;
+  }
+  .lx-bar {
+    position: sticky;
+    z-index: 10;
+    top: 0;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: calc(8px + env(safe-area-inset-top)) 12px 6px;
+    background: #38227c;
+    box-shadow: 0 4px 12px rgba(10, 4, 32, 0.35);
+  }
+  .lx-goal {
+    margin: 8px 12px 6px;
+  }
+  .lx .lx-more {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    width: calc(100% - 24px);
+    max-width: 460px;
+    min-height: 44px;
+    margin: 4px auto 12px;
+    border: 1.5px solid rgba(255, 215, 94, 0.75);
+    border-radius: 14px;
+    background: rgba(255, 215, 94, 0.14);
+    color: var(--lx-gold);
+    font-size: 16px;
+    font-weight: 900;
+  }
+  .lx-more small {
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--lx-gold);
+    color: #2a1700;
+    font-size: 13px;
+  }
+  .lx-more i {
+    font-size: 11px;
+    font-style: normal;
+  }
+  .lx .lx-list {
+    overflow: visible;
+    /* clear of the bar on top */
+    scroll-margin-top: calc(52px + env(safe-area-inset-top));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
+  }
+  .lx .lx-list h4 {
+    margin: 16px 2px 8px;
+    font-size: 17px;
+  }
+  .lx .lx-row {
+    gap: 12px;
+    min-height: 56px;
+    margin-bottom: 8px;
+    padding: 8px 14px;
+    border-color: rgba(255, 255, 255, 0.14);
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.11);
+  }
+  .lx .lx-row > span {
+    font-size: 24px;
+  }
+  .lx .lx-row b {
+    font-size: 16.5px;
+  }
+  .lx .lx-row i {
+    font-size: 16px;
+  }
+  .lx .lx-row.on {
+    border-color: var(--lx-gold);
+    background: rgba(255, 215, 94, 0.2);
+  }
+}
+@media (orientation: landscape) {
+  .lx-bar {
+    display: contents;
+  }
+}
+
 /* the voice that explains: on or off */
 .lx .lx-voice {
   --vc: #4a27b8;
@@ -581,6 +677,12 @@
   }
   .lx-keys {
     padding: 2px 0 6px;
+  }
+}
+
+@media (orientation: portrait) and (max-height: 600px) {
+  .lx-words {
+    min-height: 70px;
   }
 }
 
