@@ -41,6 +41,8 @@ export function GameBrowse({ view }: { view: RoomView }) {
   const current: GameKind = isPlugged(game) || game === 'crazy7' || game === 'rang' ? game : 'bluff';
   // the same rule as the room chat box: admin switch on, and watchers only while the host lets them talk
   const canSuggest = chatOn('room', settings) && !watcherMuted(view);
+  // someone other than the host holds the co-host role
+  const coHostHere = !!view.coHostId && view.coHostId !== view.hostId;
   // a suggestion is a line of my own in the room chat, so it costs the same
   const cost = useTalkCost('typed');
   const poor = cantPay(cost);
@@ -76,7 +78,9 @@ export function GameBrowse({ view }: { view: RoomView }) {
           {open ? 'Hide' : 'All games'} <i aria-hidden>▾</i>
         </span>
       </button>
-      {open && <p className="muted small gb-hint">{canSuggest ? 'Only the host picks. Tap a game to suggest it.' : 'Only the host picks the game.'}</p>}
+      {/* with a co-host in the room, both of them pick (the co-host never sees this list) */}
+      {open && coHostHere && <p className="muted small gb-hint">{canSuggest ? 'The host or the co-host picks. Tap a game to suggest it.' : 'The host or the co-host picks the game.'}</p>}
+      {open && !coHostHere && <p className="muted small gb-hint">{canSuggest ? 'Only the host picks. Tap a game to suggest it.' : 'Only the host picks the game.'}</p>}
       {/* folded, only the game picked shows; tapping a tile never changes the room's game */}
       <div className="seg game-seg game-art-seg">
         {games.map((g) => {

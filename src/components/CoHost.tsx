@@ -1,6 +1,9 @@
-import type { ReactNode } from 'react';
+import { useContext, useState, type ReactNode } from 'react';
+import { cx } from '../lib/cards';
+import { matesOf } from '../lib/seats';
 import { BOT_LEVEL_NAMES, COHOST, COHOST_TEXT, isPlugged, type RoomView } from '../types';
 import type { Actions } from '../useBluff';
+import { RoomVoteContext } from './RemoveVote';
 
 // 🎮 The co-host: one person the host picked who may choose the game and its rules in the lobby (never the stake, bets, bots' level, voice, Start or other people)
 
@@ -75,5 +78,49 @@ export function CoHostNote({ view, voiceOn }: { view: RoomView; /** false: an ad
       )}
       <p className="muted small">{COHOST_TEXT.locked}</p>
     </section>
+  );
+}
+
+/** the result page: the lobby's co-host buttons under one fold, for the host and the co-host; tap a person, then their button shows */
+export function CoHostOver() {
+  // the room's own view and actions: a table's view carries a shared seat's id as meId
+  const ctx = useContext(RoomVoteContext);
+  const [open, setOpen] = useState(false);
+  const [pick, setPick] = useState<string | null>(null);
+  const view = ctx?.view;
+  // never in a cup's match room, never in a one-phone game (no room)
+  if (!ctx || !view || view.phase !== 'over' || view.cupMatch) return null;
+  const host = view.meId === view.hostId;
+  if (!host && !coHostMe(view)) return null;
+  // everyone the lobby lists but the bots; the host never picks themselves, the co-host never the host
+  const people = [...view.players, ...matesOf(view), ...view.watchers]
+    .filter((p, i, all) => !('bot' in p && p.bot) && all.findIndex((x) => x.id === p.id) === i)
+    .filter((p) => (host ? p.id !== view.meId : p.id !== view.hostId));
+  if (people.length === 0) return null;
+  const now = people.find((p) => p.id === view.coHostId);
+  const person = people.find((p) => p.id === pick) ?? null;
+  return (
+    <div className="cohost-over">
+      <button type="button" className="btn ghost block small cohost-over-head" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <span>{`${COHOST.icon} ${COHOST.name}`}</span>
+        {now && <b data-no-translate>{now.name}</b>}
+        <i aria-hidden>▾</i>
+      </button>
+      {open && (
+        <div className="cohost-over-body">
+          <p className="muted small">{COHOST_TEXT.pick}</p>
+          <div className="cohost-over-people">
+            {people.map((p) => (
+              <button type="button" key={p.id} className={cx('cohost-over-chip', pick === p.id && 'on')} aria-pressed={pick === p.id} onClick={() => setPick(p.id)}>
+                <span data-no-translate>{p.name}</span>
+                {p.id === view.meId && <span className="muted"> (you)</span>}
+                {p.id === view.coHostId && <span aria-hidden>{` ${COHOST.icon}`}</span>}
+              </button>
+            ))}
+          </div>
+          {person && <CoHostButton view={view} actions={ctx.actions} person={person} onDone={() => (setPick(null), setOpen(false))} />}
+        </div>
+      )}
+    </div>
   );
 }

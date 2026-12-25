@@ -22,7 +22,6 @@ import { RivalsList } from './Rivals';
 import { NameCard } from './NameCard';
 import { NotifyRow } from './NotifyRow';
 import { PasswordCard } from './PasswordCard';
-import { ChangePasswordCard } from './ChangePasswordCard';
 import { ContactCard } from './ContactAdmin';
 import { LangRow } from './LangRow';
 import { OpenOther } from '../handoff/OpenOther';
@@ -330,7 +329,6 @@ export function ProfilePage({ auth, onClose, onOpenAdmin, roomCode, onInvite, on
           <PasswordCard auth={auth} />
           {/* no reset code on: ask the admins for one */}
           {/* since Contact admin: my own password with the current one, then one message a day to the admins (not for admins) */}
-          <ChangePasswordCard auth={auth} />
           <ContactCard auth={auth} />
           <NotifyRow auth={auth} />
           <FriendAlertsRow auth={auth} />

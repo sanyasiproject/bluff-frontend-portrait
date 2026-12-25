@@ -10,7 +10,6 @@ import { loadCachedUser, saveCachedUser } from './lib/userCache';
 import { RESCUE } from './types';
 import type {
   AuthResponse,
-  ChangePasswordBody,
   GameKind,
   GameSummary,
   GiftClaim,
@@ -195,8 +194,6 @@ export function useAuth() {
     resetPassword: async (username: string, code: string, password: string) =>
       signIn(await api<AuthResponse>('/auth/reset', { body: { username, code, password } satisfies ResetPasswordBody })),
     /** my own password, with the current one: a new login for this device like a reset, every other device is logged out */
-    changePassword: async (current: string, password: string) =>
-      signIn(await api<AuthResponse>('/me/password', { body: { current, password } satisfies ChangePasswordBody, token })),
     /** the player's own display name; throws with the server's reason (e.g. when the next change is allowed) */
     changeName: async (displayName: string) => {
       const res = await api<{ user: PublicUser }>('/me/name', { body: { displayName }, token });

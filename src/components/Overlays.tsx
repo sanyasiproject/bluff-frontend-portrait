@@ -26,6 +26,7 @@ import { Rolling } from './Rolling';
 import { Avatar } from './Avatar';
 import { LiveMark } from './LiveVoice';
 import { SazaResult, SazaTag } from './Saza';
+import { CoHostOver } from './CoHost';
 import { LieRecapBox } from './LieRecap';
 import { SecretsReveal } from './SecretMissions';
 import { RankedLine } from './Ranked';
@@ -446,6 +447,8 @@ export function GameOver({ view, onLobby, onRematch, startLevel, onPickSaza, onS
             <button className="btn ghost block" onClick={onLobby}>
               {offline ? '👥 Change players' : 'Back to lobby'}
             </button>
+            {/* the host and the co-host: give, pass or take back the co-host role, as in the lobby */}
+            <CoHostOver />
           </>
         )}
       </div>

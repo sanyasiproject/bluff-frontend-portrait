@@ -7,10 +7,10 @@ import { FunTab, TrayTabs, useFunOn, useFunSeen, type TrayTab } from '../fun/Fun
 import { useBack } from '../lib/back';
 import { cx } from '../lib/cards';
 import { cantPay, useTalkCost } from '../lib/talkCost';
-import { chatSetOf, type ChatKind, type RoomView } from '../types';
+import { ADMIN_WATCH_TEXT, chatSetOf, type ChatKind, type RoomView } from '../types';
 import { RoomChatInput, RoomChatList, useRoomChat } from './RoomChat';
 import { useOffline } from '../offline/context';
-import { watcherMuted } from '../lib/watchTalk';
+import { adminHidden, watcherMuted } from '../lib/watchTalk';
 import { selfIdOf } from '../lib/seats';
 
 /** 💬 opens a small tray: the room's chat list and a typing box (with a view), one row of emoji, then short message pills; tap outside to close */
@@ -70,7 +70,7 @@ export function QuickChat({ onSend, view }: { onSend: (kind: ChatKind, index: nu
                 <TalkCoins coins={coins} costs={costs} />
                 {view && <RoomChatList list={list} meId={selfIdOf(view)} />}
                 {typing && <TalkHead cost={typedCost} line={COIN_UI.typed} />}
-                {view && <RoomChatInput mutedWatcher={muted} cost={typedCost} onSent={() => setOpen(false)} />}
+                {view && <RoomChatInput mutedWatcher={muted} mutedNote={adminHidden(view) ? ADMIN_WATCH_TEXT.first : undefined} cost={typedCost} onSent={() => setOpen(false)} />}
                 {!quickOn && <p className="muted small quick-chat-off">Quick chat is turned off for now</p>}
                 {quick && <TalkHead cost={emojiCost} line={COIN_UI.emoji} />}
                 {quick && (

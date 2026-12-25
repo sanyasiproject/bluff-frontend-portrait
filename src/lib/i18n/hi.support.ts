@@ -48,6 +48,8 @@ export const D: Dict = {
   'No messages yet': 'अभी कोई मैसेज नहीं',
   "Notices from the game show here. You can't reply": 'गेम की सूचनाएँ यहाँ दिखती हैं। आप जवाब नहीं दे सकते',
   // the game's own notice in the Support thread (LOGIN_ALERT_TEXT)
+  "⚠️ Someone tried to log in to your account many times today. If it wasn't you, ask the admins for a password reset code: Profile → Settings → Contact admin → Password help.":
+    '⚠️ आज किसी ने आपके अकाउंट में कई बार लॉग इन करने की कोशिश की। अगर वो आप नहीं थे, तो एडमिन से पासवर्ड रीसेट कोड माँगें: प्रोफ़ाइल → सेटिंग्स → एडमिन को लिखो → पासवर्ड में मदद।',
   "⚠️ Someone tried to log in to your account many times today. If it wasn't you, change your password to a strong one: Profile → Settings → Change password.":
     '⚠️ आज किसी ने आपके अकाउंट में कई बार लॉग इन करने की कोशिश की। अगर वो आप नहीं थे, तो अपना पासवर्ड बदलकर मज़बूत रखो: प्रोफ़ाइल → सेटिंग्स → पासवर्ड बदलो।',
 };

@@ -1,0 +1,77 @@
+/* 🕵️ an admin who opened the room from the Admin section: the slim bar on top of every room screen */
+.admin-watch-bar {
+  position: sticky;
+  top: 0;
+  /* over sheets, pages and popups, so it never leaves the screen */
+  z-index: 85;
+  padding: calc(4px + env(safe-area-inset-top)) 10px 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  background: #241a45;
+  color: #ece7ff;
+}
+/* everyone can see me now */
+.admin-watch-bar.shown {
+  background: #0d3a47;
+  color: #e3f6fb;
+}
+.admin-watch-in {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 560px;
+  margin: 0 auto;
+}
+.admin-watch-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+/* on a 320 px phone the button's words wrap to two short lines */
+.admin-watch-btn {
+  flex-shrink: 0;
+  max-width: 46%;
+  min-height: 30px;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--gold-ink);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+.admin-watch-bar.shown .admin-watch-btn {
+  background: rgba(255, 255, 255, 0.16);
+  color: inherit;
+}
+.admin-watch-btn:disabled {
+  opacity: 0.6;
+}
+
+/* the bar takes --aw-h at the top: full-height screens and tables give that much back, so nothing is pushed off the bottom */
+html[data-admin-watch] :is(.screen, .splash) {
+  min-height: calc(100vh - var(--aw-h, 0px));
+  min-height: calc(100dvh - var(--aw-h, 0px));
+}
+html[data-admin-watch] .table {
+  height: calc(100vh - var(--aw-h, 0px));
+  height: calc(100dvh - var(--aw-h, 0px));
+  min-height: 0;
+}
+/* boards sized from the full height can run a little long: the table scrolls instead of cutting its last row */
+html[data-admin-watch] .table.ld-table {
+  overflow-y: auto;
+}
+/* sheets, popups, the chat tray and full pages open under the bar */
+html[data-admin-watch] :is(.backdrop, .tray-backdrop, .page) {
+  top: var(--aw-h, 0px);
+}
+html[data-admin-watch] .modal {
+  max-height: calc(92dvh - var(--aw-h, 0px));
+}
+/* notes pinned near the top move down with the screen */
+html[data-admin-watch] :is(.toasts, .friend-online, .join-asks, .vote-banner) {
+  margin-top: var(--aw-h, 0px);
+}

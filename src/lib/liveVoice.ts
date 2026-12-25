@@ -4,7 +4,7 @@ import { request, socket } from './socket';
 import { MIC_STOPPED_TEXT, micErrorText, micUnsupportedText } from './micError';
 import { mutedMember, onMuteChange } from './mute';
 import { chatOn, getAppSettings } from './appSettings';
-import { matesOf, sharesSeat } from './seats';
+import { matesOf, selfIdOf, sharesSeat } from './seats';
 
 /**
  * Live voice: phones talk to each other directly (WebRTC, one connection per other person in voice, players or watchers); the server only
@@ -385,6 +385,8 @@ export function voiceAllowed(view: RoomView, id: string | null): boolean {
   if (!chatOn('voice', getAppSettings())) return false;
   // cup match rooms use the cup's voice instead
   if (view.cupMatch) return false;
+  // an admin nobody can see is never in voice
+  if (view.adminWatch?.shown === false && id === selfIdOf(view)) return false;
   const seat = view.players.find((p) => p.id === id);
   if (seat) return !!seat.registered && !seat.bot && !!view.config.voice;
   const w = view.watchers.find((x) => x.id === id);

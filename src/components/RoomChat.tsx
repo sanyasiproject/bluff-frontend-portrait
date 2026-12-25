@@ -62,7 +62,7 @@ export function RoomChatList({ list, meId }: { list: RoomMessage[]; meId: string
 }
 
 /** type a line for everyone in the room; mutedWatcher: the host muted watchers, so a line says so instead; cost: what a line costs me; onSent: it's out */
-export function RoomChatInput({ mutedWatcher = false, cost, onSent }: { mutedWatcher?: boolean; cost?: TalkCost; onSent?: () => void }) {
+export function RoomChatInput({ mutedWatcher = false, mutedNote, cost, onSent }: { mutedWatcher?: boolean; /** the line shown while muted, when it isn't the host's mute (a hidden admin) */ mutedNote?: string; cost?: TalkCost; onSent?: () => void }) {
   const [text, setText] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -82,7 +82,7 @@ export function RoomChatInput({ mutedWatcher = false, cost, onSent }: { mutedWat
     onSent?.();
   };
 
-  if (mutedWatcher) return <p className="room-chat-note watch-muted">{WATCH_TALK_TEXT.refused}</p>;
+  if (mutedWatcher) return <p className="room-chat-note watch-muted">{mutedNote ?? WATCH_TALK_TEXT.refused}</p>;
 
   return (
     <form

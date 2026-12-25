@@ -10,6 +10,9 @@ export const D: Dict = {
   'Take co-host back': 'को-होस्ट वापस लें',
   'Stop being co-host': 'को-होस्ट रहना छोड़ें',
   '🎮 You are the co-host: you can pick the game and its rules': '🎮 आप को-होस्ट हैं: आप गेम और उसके नियम चुन सकते हैं',
+  // the game list, as players read it while the room has a co-host
+  'The host or the co-host picks. Tap a game to suggest it.': 'खेल होस्ट या को-होस्ट चुनते हैं। सुझाने के लिए किसी खेल पर टैप करो।',
+  'The host or the co-host picks the game.': 'खेल होस्ट या को-होस्ट चुनते हैं।',
   'Tap a player to pass co-host on, or yourself to stop': 'को-होस्ट किसी और को देने के लिए उस खिलाड़ी पर टैप करें, छोड़ने के लिए अपने नाम पर',
   // the server's answers
   'Only the host can do this': 'यह सिर्फ़ होस्ट कर सकता है',

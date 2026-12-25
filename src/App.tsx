@@ -15,6 +15,7 @@ import { Splash } from './components/Splash';
 import { CrashProbe, ErrorBoundary, LostGameCard } from './components/ErrorBoundary';
 import { ConnOverlay, SeatHeld } from './components/Reconnecting';
 import { Toasts } from './components/Toasts';
+import { AdminWatchBar } from './components/AdminWatchBar';
 import { clearInvite } from './lib/invite';
 import { useLook } from './lib/look';
 import { autoPush } from './lib/push';
@@ -402,6 +403,8 @@ export default function App() {
 
   return (
     <RoomVoteContext.Provider value={view && !replaced ? { view, actions } : null}>
+      {/* an admin who opened this room from the Admin section: hidden or shown, on top of every room screen */}
+      {view?.adminWatch && !replaced && <AdminWatchBar view={view} actions={actions} />}
       {/* lazy screens show the night background with a short line while their chunk arrives */}
       <ErrorBoundary where={screenKey} resetKey={screenKey} onHome={view ? actions.goHome : () => (setAdminOpen(false), closeCups())}>
         <Suspense fallback={<main className="screen center-screen screen-loading">Loading…</main>}>{screen}</Suspense>

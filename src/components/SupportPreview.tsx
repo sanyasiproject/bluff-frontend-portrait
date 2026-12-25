@@ -1,7 +1,6 @@
 import { LOGIN_ALERT_TEXT, PASSWORD_REQUEST_TEXT, SUPPORT_ID, SUPPORT_NAME, type PublicUser, type SupportChat } from '../types';
 import type { Auth } from '../useAuth';
 import { Backdrop } from './Overlays';
-import { ChangePasswordCard } from './ChangePasswordCard';
 import { ContactCard } from './ContactAdmin';
 import { ResetPasswordForm } from './ResetPasswordForm';
 import { SupportChats } from './SupportChats';
@@ -51,7 +50,6 @@ export function SupportPreview({ auth, mode }: { auth: Auth; mode: string }) {
     );
   return (
     <main className="screen" style={{ padding: 16 }}>
-      <ChangePasswordCard auth={fake} />
       <ContactCard auth={fake} />
     </main>
   );

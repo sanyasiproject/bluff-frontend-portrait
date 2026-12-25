@@ -24,7 +24,7 @@ import { WatchTalkMenuRow } from './WatchTalk';
 import { TapPlaceRow } from './TapPlaceRow';
 import { useTalkCost } from '../lib/talkCost';
 import { watcherMuted } from '../lib/watchTalk';
-import { pairTagOf, seatVoiceOf, watchersOnly } from '../lib/seats';
+import { pairTagOf, seatedIn, seatVoiceOf, selfIdOf, watchersOnly } from '../lib/seats';
 import '../styles/pairs.css';
 import { SazaTag } from './Saza';
 import { StreakMark, TurnCountdown } from './TurnTimer';
@@ -260,7 +260,8 @@ export function GameMenu({
           </button>
         )}
         {/* a cup match can't be stopped for everyone: a player may only leave (a forfeit) */}
-        {onStop && !view.cupMatch && (
+        {/* with the host away only someone playing may stop it, never a watcher (the tables offer it to everyone then) */}
+        {onStop && !view.cupMatch && (selfIdOf(view) === view.hostId || seatedIn(view)) && (
           <button className="btn block danger-text" onClick={onStop}>
             ⏹ Stop game for everyone
           </button>

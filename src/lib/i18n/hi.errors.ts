@@ -61,6 +61,7 @@ export const D: Dict = {
   'Server is busy, try again later': 'सर्वर व्यस्त है, बाद में कोशिश करें',
   'Settings can only change in the lobby': 'सेटिंग्स सिर्फ़ लॉबी में बदल सकती हैं',
   'Slow down': 'धीरे',
+  'This room closed: everyone left': 'यह रूम बंद हो गया: सब चले गए',
   'Too many messages. Wait a few seconds': 'बहुत ज़्यादा मैसेज। कुछ सेकंड रुकें',
   'Too many changes. Wait a few seconds': 'बहुत ज़्यादा बदलाव। कुछ सेकंड रुकें',
   'Too many new accounts from your network. Try again later': 'आपके नेटवर्क से बहुत ज़्यादा नए अकाउंट बने। बाद में कोशिश करें',

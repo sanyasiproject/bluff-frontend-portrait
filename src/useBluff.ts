@@ -44,6 +44,7 @@ import {
   REMOVE_VOTE,
   type RoomKickedEvent,
   type RoomMessage,
+  type AdminShowBody,
 } from './types';
 import { isMuted, mutedMember } from './lib/mute';
 import { flightOf, ownNameOf, seatOfMember } from './lib/seats';
@@ -488,6 +489,8 @@ export function useBluff() {
       /** admin Rooms: watch any room (no PIN, no host's yes); true once I'm in */
       adminWatch: async (code: string, name: string) =>
         (await run(async () => enter(await request<Entered>('admin:watch', { code }), name))) !== null,
+      /** an admin who came in from the Admin section: show me to everyone as a watcher, or hide me again */
+      adminShow: (on: boolean) => run(() => request('admin:show', { on } satisfies AdminShowBody)),
       /** cups: my seat in my match's room (the server opens it if needed); true once I'm in */
       cupPlay: async (id: string, match: string) => (await run(async () => intoCupRoom(await request<Entered>('cup:play', { id, match })))) !== null,
       /** cups: watch a match (board: one board of a team match); true once I'm in */

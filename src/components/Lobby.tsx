@@ -35,6 +35,7 @@ import {
   levelOf,
   pairsAllowed,
   RANG_MAX_PICKS,
+  RANKED_TIMER_TEXT,
   seatLimitOf,
   seatRulesOf,
   SHIELD_MAX_CARDS,
@@ -101,7 +102,7 @@ import { InvitePanel } from './InvitePanel';
 import { RoomPrivacy } from './RoomPrivacy';
 import { VoteRemoveButton } from './RemoveVote';
 import { WatchTalkToggle } from './WatchTalk';
-import { watcherMuted } from '../lib/watchTalk';
+import { adminHidden, watcherMuted } from '../lib/watchTalk';
 import { voiceAllowed } from '../lib/liveVoice';
 import { LevelBadge } from './LevelBadge';
 import { SazaTag } from './Saza';
@@ -472,6 +473,8 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
   const canSet = canSetGame(view);
   // anyone can sit out and watch, or take a free seat again
   const meWatching = view.watchers.find((w) => w.id === view.meId);
+  // an admin who came in from the Admin section and hasn't shown themselves: no seat, chat or voice
+  const hiddenAdmin = adminHidden(view);
   // people in live voice, players and watchers
   const liveCount = [...view.players, ...view.watchers].filter((p) => p.live).length;
   // seats (seatLimitOf): the game's own limit, up to 8, 5 in a cup or with Pair up, 2v2 4
@@ -814,22 +817,25 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
       </section>
 
       {/* right under the players: am I playing or watching */}
-      <section className="mode-row">
-        <span className="grow">{meWatching ? "You're watching" : "You're playing"}</span>
-        <div className="mini-seg" role="group" aria-label="Play or watch">
-          <button
-            className={cx(!meWatching && 'on')}
-            aria-pressed={!meWatching}
-            disabled={!!meWatching && seatsFull}
-            onClick={() => meWatching && void actions.setWatching(false)}
-          >
-            🎮 Play
-          </button>
-          <button className={cx(meWatching && 'on')} aria-pressed={!!meWatching} onClick={() => !meWatching && void actions.setWatching(true)}>
-            👀 Watch
-          </button>
-        </div>
-      </section>
+      {/* an admin nobody can see can't sit down: the bar on top says so */}
+      {!hiddenAdmin && (
+        <section className="mode-row">
+          <span className="grow">{meWatching ? "You're watching" : "You're playing"}</span>
+          <div className="mini-seg" role="group" aria-label="Play or watch">
+            <button
+              className={cx(!meWatching && 'on')}
+              aria-pressed={!meWatching}
+              disabled={!!meWatching && seatsFull}
+              onClick={() => meWatching && void actions.setWatching(false)}
+            >
+              🎮 Play
+            </button>
+            <button className={cx(meWatching && 'on')} aria-pressed={!!meWatching} onClick={() => !meWatching && void actions.setWatching(true)}>
+              👀 Watch
+            </button>
+          </div>
+        </section>
+      )}
 
       {teamGame && <TeamSlots view={view} actions={actions} isHost={isHost} />}
 
@@ -838,7 +844,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
           <h2 className="section-title">
             Watching <span className="muted">{view.watchers.length}</span>
           </h2>
-          {view.watchers.some((w) => w.id === view.meId) && (
+          {!hiddenAdmin && view.watchers.some((w) => w.id === view.meId) && (
             <p className="muted small watch-note">
               {!meWatching?.byChoice
                 ? 'Seats are full · you get the next free one'
@@ -1215,6 +1221,8 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
               />
             )}
           </div>
+          {/* off here, but a game that counts for rank runs a turn timer anyway, like staked tables */}
+          {!view.config.turnTimer && view.ranked === true && <p className="muted small tap-hint">{RANKED_TIMER_TEXT}</p>}
         </section>
       )}
 
