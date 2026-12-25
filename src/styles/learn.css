@@ -434,6 +434,33 @@
 .lx-voice.on .far {
   animation-delay: 0.35s;
 }
+/* long names on small phones: only the speaker, beside the name; the word stays for screen readers */
+@media (orientation: portrait) {
+  .lx-head:has(.lx-voice) h2 {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.15;
+  }
+}
+@media (orientation: portrait) and (max-width: 374px), (orientation: landscape) and (max-width: 780px) {
+  .lx .lx-voice {
+    position: relative;
+    padding: 0 12px 3px;
+  }
+  .lx-voice span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@media (orientation: landscape) and (max-width: 700px) {
+  .lx-head:has(.lx-voice) h2 {
+    flex: 0 1 auto;
+    font-size: 17px;
+  }
+}
 @keyframes lx-wave {
   from {
     opacity: 0.35;

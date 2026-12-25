@@ -1,0 +1,146 @@
+// What the voice says at every picture, [English, Hindi]. Like a friend beside you, not the line on the screen
+import type { Talk } from '../types';
+
+const talk: Talk = {
+  goal: [
+    ['Hi! Let’s learn Ludo together. You play red. These four pieces are your gotis, and they wait in your base.', 'नमस्ते! चलिए, लूडो खेलना सीखते हैं। आप लाल हैं। ये चार गोटियाँ आपकी हैं, और अभी बेस में बैठी हैं।'],
+    ['A goti steps out here. Then it travels all round the board, the same way a clock turns.', 'गोटी यहाँ से बाहर आती है। फिर पूरे बोर्ड का चक्कर लगाती है, जैसे घड़ी की सुई घूमती है।'],
+    ['After the round it turns into your red lane. That lane takes it home, right in the middle.', 'चक्कर के बाद वह आपकी लाल गली में मुड़ती है। यही गली उसे बीच वाले घर तक ले जाती है।'],
+    ['Get all four of your gotis home before anyone else does, and you win!', 'अपनी चारों गोटियाँ बाक़ी सबसे पहले घर पहुँचा दीजिए, बस आप जीत गए!'],
+  ],
+  turn: [
+    ['Now, your turn. Just tap the dice to roll it.', 'अब आपकी बारी। पासा फेंकने के लिए उस पर टैप कीजिए।'],
+    ['You rolled a four, so one goti may walk four squares. The ones that can move are glowing.', 'चार आया है, तो एक गोटी चार खाने चल सकती है। जो चल सकती हैं, वे चमक रही हैं।'],
+    ['Tap the goti you like. Watch it go: one, two, three, four.', 'जो गोटी पसंद हो, उस पर टैप कीजिए। देखिए वह चली, एक, दो, तीन, चार।'],
+    ['Then Asha rolls, after her Ravi, after him Meera, going round like a clock. Then it is you again.', 'फिर आशा फेंकती है, उसके बाद रवि, फिर मीरा, घड़ी की तरह घूमते हुए। फिर आपकी बारी।'],
+    ['If there is only one goti that can move, the game moves it for you. No tap needed.', 'अगर सिर्फ़ एक ही गोटी चल सकती हो, तो वह ख़ुद चल जाती है। आपको टैप नहीं करना।'],
+  ],
+  six: [
+    ['What about leaving the base? All gotis start inside, and only a six lets one out.', 'अब बेस से निकलना। शुरू में सारी गोटियाँ अंदर होती हैं, और सिर्फ़ छह आने पर कोई बाहर निकलती है।'],
+    ['Here you got a three. Nothing is outside yet and a three cannot open the door, so the turn ends.', 'यहाँ तीन आया। बाहर कोई गोटी नहीं है और तीन से कोई निकलती नहीं, इसलिए बारी चली गई।'],
+    ['Next time, a six! Now one goti comes out and stands on your start square.', 'अगली बार छह आ गया! अब एक गोटी बाहर आकर आपके शुरू वाले खाने पर खड़ी हो गई।'],
+    ['And a six is lucky twice. You get to roll one more time.', 'और छह का एक फ़ायदा और है। आपको एक बार फिर पासा फेंकने को मिलता है।'],
+    ['Later on, a six gives you a choice. Bring out a new goti, or move one outside by six.', 'आगे चलकर छह पर आप चुनते हैं। नई गोटी निकालिए, या बाहर वाली को छह खाने आगे बढ़ाइए।'],
+  ],
+  cut: [
+    ['Now the fun part, cutting. You got a four, and Asha’s green goti is exactly four squares ahead.', 'अब मज़े की बात, गोटी काटना। आपका चार आया, और आशा की हरी गोटी ठीक चार खाने आगे है।'],
+    ['Tap your goti. It lands right on hers, so hers is cut and goes back to her base.', 'अपनी गोटी पर टैप कीजिए। वह ठीक आशा की गोटी पर पहुँचती है, तो वह कटकर अपने बेस में लौट जाती है।'],
+    ['Everything that goti walked is wasted. It can come out again only with a six.', 'उस गोटी की सारी चाल बेकार हो गई। अब वह छह आने पर ही दोबारा निकल सकती है।'],
+    ['Cutting is rewarded too. You roll once more.', 'काटने का इनाम भी है। आपको पासा एक बार और फेंकने को मिलता है।'],
+    ['It must be the exact square. With a five you just walk past her goti, and nothing is cut.', 'गोटी ठीक उसी खाने पर पहुँचनी चाहिए। पाँच आए तो आप आगे निकल जाते हैं, कुछ नहीं कटता।'],
+  ],
+  safe: [
+    ['Careful, you can be cut too. Asha got a four, and your goti is four squares ahead of hers.', 'ध्यान रहे, आपकी गोटी भी कट सकती है। आशा का चार आया, और आपकी गोटी चार खाने आगे है।'],
+    ['She lands on you. Your goti goes back to base, and she rolls one more time.', 'वह आपकी गोटी पर आ गई। आपकी गोटी बेस में लौटती है, और आशा एक बार और फेंकती है।'],
+    ['But a star square protects you. Asha lands there, and both gotis stay safely.', 'पर तारे वाला खाना बचाता है। आशा वहीं आई, फिर भी दोनों गोटियाँ आराम से खड़ी हैं।'],
+    ['The coloured start squares protect too. Your goti comes out, and Asha’s goti is not cut.', 'रंगीन शुरू वाले खाने भी बचाते हैं। आपकी गोटी निकली, और आशा की गोटी नहीं कटी।'],
+    ['So remember, eight safe squares. Four with stars and four where gotis start.', 'तो याद रखिए, आठ खाने सुरक्षित हैं। चार तारे वाले और चार शुरू वाले।'],
+  ],
+  home: [
+    ['Now, getting home. Your red lane is only for red gotis, so nobody can cut you inside it.', 'अब घर पहुँचना। लाल गली में सिर्फ़ लाल गोटियाँ जाती हैं, इसलिए वहाँ कोई आपको काट नहीं सकता।'],
+    ['This goti is three squares away from home. Only an exact three will take it in.', 'यह गोटी घर से तीन खाने दूर है। अंदर जाने के लिए इसे पूरा तीन ही चाहिए।'],
+    ['You got a five, which is too big for this goti. So your other goti walks the five squares.', 'पाँच आया, जो इस गोटी के लिए ज़्यादा है। तो आपकी दूसरी गोटी पाँच खाने चल दी।'],
+    ['And now a three! Exactly what it needed, so the goti is home.', 'और अब तीन आया! यही चाहिए था, तो गोटी घर पहुँच गई।'],
+    ['Reaching home also earns you one more roll.', 'गोटी घर पहुँचने पर भी आपको एक बार और फेंकने को मिलता है।'],
+  ],
+  three: [
+    ['So three things give an extra roll. A six, cutting a goti, and reaching home.', 'तो तीन बातों पर एक और बारी मिलती है। छह आना, गोटी काटना, और गोटी का घर पहुँचना।'],
+    ['With a six you move six and roll again. Even when no goti can move, you still roll again.', 'छह आए तो छह खाने चलिए और फिर फेंकिए। कोई गोटी न चल पाए, तब भी दोबारा फेंकते हैं।'],
+    ['Another six! Move six squares, and roll once more.', 'फिर से छह! छह खाने चलिए, और एक बार और फेंकिए।'],
+    ['But the third six in a row is wasted. No goti moves, and the turn passes on.', 'पर लगातार तीसरा छह बेकार जाता है। कोई गोटी नहीं चलती, और बारी आगे चली जाती है।'],
+    ['Your earlier two moves stay as they are. Now it is Asha’s turn to roll.', 'पहले की दोनों चालें वैसी ही रहती हैं। अब आशा की बारी है।'],
+  ],
+  together: [
+    ['What if two of your gotis share a square? They may, but on a plain square that is no shield.', 'अगर आपकी दो गोटियाँ एक खाने पर हों तो? रह सकती हैं, पर सादे खाने पर इससे बचाव नहीं होता।'],
+    ['Asha got a two and lands right there. Both your gotis are cut!', 'आशा का दो आया और वह वहीं पहुँची। आपकी दोनों गोटियाँ कट गईं!'],
+    ['Even though she cut two, she gets just one extra roll.', 'दो गोटियाँ काटकर भी उसे बस एक ही बार और फेंकने को मिलता है।'],
+  ],
+  timed: [
+    ['Now Timed mode. Here points decide the winner, and the clock runs for five or ten minutes.', 'अब टाइम वाला मोड। यहाँ पॉइंट से जीत तय होती है, और घड़ी पाँच या दस मिनट चलती है।'],
+    ['Each square you walk earns one point. You moved four squares, so you get four points.', 'हर खाना चलने पर एक पॉइंट मिलता है। आप चार खाने चले, तो चार पॉइंट मिले।'],
+    ['A cut earns twenty extra. Three squares and one cut make twenty three points.', 'गोटी काटने के बीस पॉइंट अलग मिलते हैं। तीन खाने और एक कट मिलाकर तेईस पॉइंट।'],
+    ['Asha loses what that goti had walked, forty six points. So sixty drops to fourteen.', 'कटी गोटी जितना चली थी, वे छियालीस पॉइंट आशा से गए। तो साठ से चौदह रह गए।'],
+    ['Getting home earns fifteen extra. It needed a five, so five and fifteen make twenty points.', 'घर पहुँचने के पंद्रह पॉइंट और। इसे पाँच चाहिए था, तो पाँच और पंद्रह मिलकर बीस।'],
+  ],
+  timedLoss: [
+    ['You can lose points too. This goti walked forty eight squares, so it holds forty eight points.', 'पॉइंट घट भी सकते हैं। यह गोटी अड़तालीस खाने चली है, तो अड़तालीस पॉइंट इसी के हैं।'],
+    ['Asha cuts it, so eighty seven drops to thirty nine. She earns three for walking and twenty for cutting.', 'आशा ने इसे काटा, तो सत्तासी से उनतालीस रह गए। उसे चलने के तीन और काटने के बीस मिले।'],
+    ['Your other points are safe. Cuts, gotis at home and your other gotis’ squares all stay with you.', 'बाक़ी पॉइंट सुरक्षित हैं। काटने के, घर पहुँचने के और दूसरी गोटियों के खाने आपके ही रहते हैं।'],
+    ['A six brings it out again. Coming out adds nothing, so you stay at thirty nine and count from here.', 'छह आने पर वह फिर निकली। निकलने का कोई पॉइंट नहीं, तो आप उनतालीस पर हैं। गिनती यहाँ से।'],
+  ],
+  timedEnd: [
+    ['Time is up, the clock shows zero. Most points wins, and ninety six is the most. You win!', 'समय ख़त्म, घड़ी ज़ीरो पर है। सबसे ज़्यादा पॉइंट वाला जीतता है, और छियानवे सबसे ज़्यादा हैं। आप जीते!'],
+    ['What if you and Asha both had ninety six? Then you both share first place.', 'अगर आपके और आशा के, दोनों के छियानवे होते तो? तब पहला नंबर दोनों का होता।'],
+    ['In two against two, partners add their points. Your ninety six and Ravi’s fifty one make one hundred forty seven.', 'दो बनाम दो में साथियों के पॉइंट जुड़ते हैं। आपके छियानवे और रवि के इक्यावन, कुल एक सौ सैंतालीस।'],
+  ],
+  timedHome: [
+    ['The clock is still running, but Asha rolls a three. Her last goti needed just that.', 'घड़ी अभी चल रही है, पर आशा का तीन आ गया। उसकी आख़िरी गोटी को यही चाहिए था।'],
+    ['Now all her gotis are home, so the game stops right away. She gets eighteen points for this move.', 'अब उसकी चारों गोटियाँ घर में हैं, तो गेम तुरंत रुक गया। इस चाल के उसे अठारह पॉइंट मिले।'],
+    ['Still, points decide. You have three hundred eighteen, more than her two hundred eighty four. You win!', 'फिर भी जीत पॉइंट से होती है। आपके तीन सौ अठारह हैं, उसके दो सौ चौरासी से ज़्यादा। आप जीते!'],
+  ],
+  quick: [
+    ['Now Quick mode. Your gotis already stand on the start square, so you need no six.', 'अब क्विक मोड। आपकी गोटियाँ पहले से शुरू वाले खाने पर खड़ी हैं, तो छह की ज़रूरत नहीं।'],
+    ['A three comes, and one goti straight away walks three squares.', 'तीन आया, और एक गोटी सीधे तीन खाने चल पड़ी।'],
+    ['Here only two gotis need to get home. Do it first, and you win and the game ends.', 'यहाँ बस दो गोटियाँ घर पहुँचानी हैं। सबसे पहले पहुँचा दीजिए, तो आप जीते और गेम ख़त्म।'],
+    ['Who is second or third? The game looks at how far each player’s gotis have walked.', 'दूसरा और तीसरा कौन? इसके लिए गेम देखता है कि किसकी गोटियाँ कितना चलीं।'],
+  ],
+  master: [
+    ['In Master mode your lane is locked till you cut someone. So this goti has to wait here.', 'मास्टर मोड में किसी की गोटी काटने तक आपकी गली बंद रहती है। तो यह गोटी यहीं रुकेगी।'],
+    ['So go and cut first! You use this four for your other goti, and it cuts Asha’s goti.', 'तो पहले काटिए! इस चार से आपकी दूसरी गोटी चली और आशा की गोटी काट दी।'],
+    ['Just one cut does it. The lane is now open for every goti of yours.', 'बस एक बार काटना काफ़ी है। अब गली आपकी हर गोटी के लिए खुल गई।'],
+    ['Another four comes, and now this goti can walk into the lane.', 'फिर चार आया, और अब यह गोटी गली के अंदर जा सकती है।'],
+    ['If locked lanes keep everyone stuck for three rounds, then all the lanes open.', 'अगर बंद गलियाँ तीन राउंड तक सबको अटकाए रखें, तो सबकी गलियाँ खुल जाती हैं।'],
+  ],
+  joda: [
+    ['There is also Joda, which the host can switch on. Two gotis of one colour together make a joda.', 'एक जोड़ा भी होता है, जिसे होस्ट चालू कर सकता है। एक रंग की दो गोटियाँ साथ हों, तो जोड़ा।'],
+    ['Asha got a two and lands on them. A joda cannot be cut, so everyone stays.', 'आशा का दो आया और वह वहीं पहुँची। जोड़ा कट नहीं सकता, इसलिए सब वहीं रहीं।'],
+    ['Since nothing was cut, Asha gets no extra roll. The next player goes.', 'कुछ कटा ही नहीं, तो आशा को दोबारा फेंकने को नहीं मिलता। अब अगले खिलाड़ी की बारी।'],
+    ['But when one goti moves away, the joda breaks. The one left behind can be cut.', 'पर एक गोटी हटते ही जोड़ा टूट जाता है। पीछे बची गोटी फिर कट सकती है।'],
+    ['Anyone may walk past a joda. And in two against two, your goti with your partner’s is not a joda.', 'जोड़े के आगे से कोई भी निकल सकता है। और दो बनाम दो में आपकी और साथी की गोटी जोड़ा नहीं बनतीं।'],
+  ],
+  two: [
+    ['Now two dice. From Friday to Sunday the host can choose this, and you roll both at once.', 'अब दो पासे। शुक्रवार से रविवार तक होस्ट यह चुन सकता है, और दोनों साथ फेंके जाते हैं।'],
+    ['You got three and five, and each number is one move. Want the five first? Tap the five.', 'तीन और पाँच आए, और हर नंबर एक चाल है। पहले पाँच चलना है? तो पाँच पर टैप कीजिए।'],
+    ['Now tap a goti. It walks five squares, and your five is used.', 'अब किसी गोटी पर टैप कीजिए। वह पाँच खाने चली, और आपका पाँच इस्तेमाल हो गया।'],
+    ['The three is still left. Give it to another goti, or to the same one again.', 'तीन अभी बाक़ी है। इसे दूसरी गोटी को दीजिए, या उसी गोटी को फिर से।'],
+    ['Sometimes no goti can use a number, like this five. It is skipped, and you move only the two.', 'कभी किसी नंबर से कोई गोटी नहीं चल पाती, जैसे यह पाँच। वह छूट जाता है, आप सिर्फ़ दो चलते हैं।'],
+  ],
+  double: [
+    ['Look, both dice show four. Same number on both is called a double.', 'देखिए, दोनों पासों पर चार है। दोनों पर एक जैसा नंबर हो, तो उसे डबल कहते हैं।'],
+    ['So you move four, and four again. Use one goti, or two of them.', 'तो आप चार चलते हैं, और फिर चार। एक गोटी से चलिए, या दो से।'],
+    ['A double earns you one more roll. Cutting a goti and reaching home do the same.', 'डबल आने पर एक बार और फेंकने को मिलता है। गोटी काटने और घर पहुँचने पर भी ऐसा ही है।'],
+    ['A single six still brings a goti out, but with two dice it gives no extra roll.', 'एक छह से गोटी यहाँ भी निकलती है, पर दो पासों में उससे दोबारा बारी नहीं मिलती।'],
+    ['But three doubles in a row is too much. The third one is wasted and your turn ends.', 'पर लगातार तीन डबल नहीं चलते। तीसरा बेकार जाता है और आपकी बारी चली जाती है।'],
+  ],
+  end: [
+    ['How does it end? All your four got home first, so you are the winner. The others keep playing.', 'गेम कैसे ख़त्म होता है? आपकी चारों सबसे पहले पहुँचीं, तो आप जीत गए। बाक़ी खेलते रहते हैं।'],
+    ['Then Asha’s fourth goti reaches home, so she takes second place.', 'फिर आशा की चौथी गोटी घर पहुँची, तो दूसरा नंबर उसका।'],
+    ['Ravi comes third. Only Meera remains, so the game is over and she is last.', 'रवि तीसरे नंबर पर आया। अकेली मीरा बची, तो गेम ख़त्म और वह आख़िरी रही।'],
+    ['If only computer players are left playing, the game does not wait. It ends right away.', 'अगर सिर्फ़ कंप्यूटर वाले खिलाड़ी बचे हों, तो गेम रुकता नहीं, तुरंत ख़त्म हो जाता है।'],
+  ],
+  time: [
+    ['What about time? The host can set a clock for every turn, say thirty seconds.', 'और समय? होस्ट हर बारी पर घड़ी लगा सकता है, जैसे तीस सेकंड।'],
+    ['If you are too slow, the game rolls the dice and moves for you.', 'आप देर कर दें, तो गेम ख़ुद पासा फेंककर आपकी चाल चल देता है।'],
+    ['After that happens two times, you get only eight seconds, until you play yourself again.', 'ऐसा दो बार हो जाए, तो आपको सिर्फ़ आठ सेकंड मिलते हैं, जब तक आप फिर ख़ुद न खेलें।'],
+  ],
+  leave: [
+    ['Suppose four of you are playing, and Ravi walks out of the game.', 'मान लीजिए चार लोग खेल रहे हैं, और रवि गेम छोड़कर चला जाता है।'],
+    ['He is counted as lost and his gotis are removed. Everyone else carries on.', 'वह हारा हुआ माना जाता है और उसकी गोटियाँ हट जाती हैं। बाक़ी खेल जारी रखते हैं।'],
+    ['If everyone else leaves and you are the only one, you win immediately.', 'अगर बाक़ी सब छोड़ दें और आप अकेले बचें, तो आप तुरंत जीत जाते हैं।'],
+    ['But if the host removes the last other player, then no one is the winner.', 'पर अगर होस्ट ही आख़िरी दूसरे खिलाड़ी को निकाल दे, तो कोई विजेता नहीं होता।'],
+  ],
+  players: [
+    ['With two players, it is red and yellow, sitting across from each other.', 'दो खिलाड़ी हों, तो लाल और पीला, एक-दूसरे के सामने।'],
+    ['With three players, you have red, green and yellow.', 'तीन खिलाड़ी हों, तो लाल, हरा और पीला।'],
+    ['With four, all colours are in, and the game decides who goes first.', 'चार हों, तो चारों रंग, और पहले कौन चलेगा, यह गेम तय करता है।'],
+    ['On every phone, the player’s own base shows at the bottom left.', 'हर खिलाड़ी को अपना बेस नीचे बाईं तरफ़ ही दिखता है।'],
+  ],
+  team: [
+    ['Last, team play. Four players make two teams, and you partner with Ravi, who sits opposite.', 'आख़िर में टीम वाला खेल। चार खिलाड़ी, दो टीमें, और आपका साथी सामने बैठा रवि है।'],
+    ['Partners do not cut each other. You land on Ravi’s goti, and both just stay.', 'साथी एक-दूसरे को नहीं काटते। आप रवि की गोटी पर पहुँचे, और दोनों वहीं रहीं।'],
+    ['Got all four of yours home? You still play, now rolling and moving for Ravi.', 'आपकी चारों घर पहुँच गईं? खेल जारी है, अब आप रवि के लिए फेंकिए और चलिए।'],
+    ['Once all your gotis and all of Ravi’s are home, your team has won.', 'जब आपकी और रवि की सारी गोटियाँ घर पहुँच जाएँ, तो आपकी टीम जीत गई।'],
+    ['And if one player quits a team, the other team wins straight away.', 'और किसी टीम का एक खिलाड़ी छोड़ दे, तो दूसरी टीम तुरंत जीत जाती है।'],
+  ],
+};
+export default talk;

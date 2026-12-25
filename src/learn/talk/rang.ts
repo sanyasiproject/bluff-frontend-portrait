@@ -1,0 +1,173 @@
+// What the voice says at every picture, [English, Hindi]. Like a friend beside you, not the line on the screen
+import type { Talk } from '../types';
+
+const talk: Talk = {
+  goal: [
+    ['Hi! Let’s learn Rang together. All of us hold cards and play them one at a time. Whoever gets rid of every card first is the winner.', 'नमस्ते! चलिए, रंग खेलना सीखते हैं। हम सबके हाथ में पत्ते हैं, और एक-एक करके चलने हैं। जिसके सारे पत्ते पहले निकल गए, वही जीता।'],
+    ['Now jump ahead a bit. Only one card is left with you, a blue eight. A green eight is on top, same number, so put it down!', 'अब थोड़ा आगे चलते हैं। आपके पास बस एक पत्ता है, नीला आठ। ऊपर हरा आठ है, नंबर वही है, तो रख दीजिए!'],
+    ['See, your hand is empty now. That means you have won, and the game stops right there.', 'देखिए, आपका हाथ ख़ाली हो गया। मतलब आप जीत गए, और गेम वहीं रुक जाता है।'],
+  ],
+  match: [
+    ['When your turn comes, you place one card on the top one. Right now the card on top is a red five. Let’s see what can go on it.', 'आपकी बारी आए तो ऊपर वाले पत्ते पर एक पत्ता रखना है। अभी ऊपर लाल पाँच है। देखते हैं इस पर क्या चलेगा।'],
+    ['Look at your red nine. The number is different, but the colour is red, just like the top card. So it can go.', 'अपना लाल नौ देखिए। नंबर अलग है, पर रंग लाल है, ऊपर वाले जैसा। इसलिए यह चल सकता है।'],
+    ['Your blue five can go too. The colour is different, but five matches five.', 'आपका नीला पाँच भी चल सकता है। रंग अलग है, पर पाँच से पाँच मिल गया।'],
+    ['A black card can go on anything. But green two and the yellow one match nothing here, so they look faded.', 'काला पत्ता किसी पर भी चल जाता है। पर हरा दो और पीला पत्ता यहाँ मेल नहीं खाते, इसलिए धुँधले दिख रहे हैं।'],
+    ['You put the blue five. So the colour is now blue. Asha must find something blue, or any five, or a black card.', 'आपने नीला पाँच रख दिया। तो अब रंग नीला हो गया। आशा को नीला पत्ता, या कोई पाँच, या काला पत्ता ढूँढना होगा।'],
+  ],
+  pick: [
+    ['What if nothing matches? A red five is on top, and you have nothing red, no five, and no black card.', 'और कुछ भी मेल न खाए तो? ऊपर लाल पाँच है, और आपके पास न लाल है, न कोई पाँच, न काला पत्ता।'],
+    ['Then the deck gives you one card. You got a red one, and look, it is red, so it can go!', 'तब गड्डी से आपको एक पत्ता मिलता है। आया लाल एक, और देखिए, रंग लाल है, तो चल सकता है!'],
+    ['You can put it down right away. Or, if you wish to hold on to it, press Pass.', 'चाहें तो उसे अभी रख दीजिए। या अपने पास रखना हो, तो पास दबा दीजिए।'],
+    ['And if the new card does not match either? It stays in your hand, and the turn moves to Asha.', 'और नया पत्ता भी मेल न खाए तो? वह आपके हाथ में रह जाता है, और बारी आशा के पास चली जाती है।'],
+  ],
+  last: [
+    ['Now an important one. You have two cards and it is your turn, so after this only one will remain.', 'अब एक ज़रूरी बात। आपके पास दो पत्ते हैं और बारी आपकी है, तो इस चाल के बाद बस एक बचेगा।'],
+    ['So before playing, press Last card. This warns everyone that you are about to finish.', 'इसलिए चलने से पहले आख़िरी पत्ता दबाइए। इससे सबको ख़बर हो जाती है कि आपके पत्ते ख़त्म होने वाले हैं।'],
+    ['Now put your card down. You have announced it, so nobody can catch you.', 'अब अपना पत्ता रख दीजिए। आप बोल चुके हैं, तो कोई आपको पकड़ नहीं सकता।'],
+    ['Asha puts a red one, then Ravi puts a blue one on it. Now the colour is blue, and your blue four fits!', 'आशा लाल एक रखती है, फिर रवि उस पर नीला एक। अब रंग नीला है, और आपका नीला चार चल सकता है!'],
+    ['And you win! Just remember, if you skip saying Last card, someone can catch you and you must take two cards.', 'और आप जीत गए! बस याद रखिए, आख़िरी पत्ता बोलना भूले, तो कोई पकड़ सकता है और दो पत्ते लेने पड़ेंगे।'],
+  ],
+  skip: [
+    ['Now the special cards. This sign means Skip. It is blue, so you can play it here, and Asha comes after you.', 'अब ख़ास पत्ते। इस निशान का मतलब है स्किप। यह नीला है, तो यहाँ चल सकता है, और आपके बाद आशा की बारी है।'],
+    ['You put it down, and poor Asha loses her turn. So Ravi plays instead.', 'आपने इसे रखा, और बेचारी आशा की बारी चली गई। तो अब रवि चलता है।'],
+    ['Skip can also go on Skip. Ravi drops a red one over your blue one, so Meera sits out.', 'स्किप के ऊपर स्किप भी चलता है। रवि आपके नीले पर लाल स्किप रखता है, तो मीरा की बारी गई।'],
+    ['With just two players, Skip becomes even more useful. Let’s see why.', 'जब खिलाड़ी सिर्फ़ दो हों, तब स्किप और भी काम आता है। देखिए क्यों।'],
+    ['There is only Asha, and she loses her turn. So it comes straight back to you!', 'सामने सिर्फ़ आशा है, और उसकी बारी छूट गई। तो बारी सीधे फिर आपके पास!'],
+  ],
+  reverse: [
+    ['Turns move around the table in a circle. After you it is Asha, then Ravi, then Meera.', 'बारी मेज़ पर गोल घूमती है। आपके बाद आशा, फिर रवि, फिर मीरा।'],
+    ['Now you play Reverse, and the circle turns the other way. So Meera goes next, instead of Asha.', 'अब आप उल्टा चलते हैं, और घूमने की दिशा पलट जाती है। तो आशा की जगह अब मीरा की बारी है।'],
+    ['Meera also has a Reverse. The direction flips back, and the turn returns to you.', 'मीरा के पास भी उल्टा है। दिशा फिर पलट गई, और बारी लौटकर आपके पास आ गई।'],
+    ['When only two are playing, Reverse does the same job as Skip.', 'जब दो ही लोग खेल रहे हों, तो उल्टा वही काम करता है जो स्किप करता है।'],
+    ['So Asha sits out, and it is your turn once more.', 'तो आशा की बारी गई, और आप एक बार और चलेंगे।'],
+  ],
+  plus2: [
+    ['This is a plus two card. Yours is green, so it goes on green. Whoever is next gets hit, and that is Asha.', 'यह प्लस दो वाला पत्ता है। आपका हरा है, तो हरे पर चलेगा। मार अगले खिलाड़ी पर पड़ती है, यानी आशा पर।'],
+    ['You play it, and now Asha has two cards waiting for her.', 'आपने चल दिया, और अब आशा के लिए दो पत्ते इंतज़ार कर रहे हैं।'],
+    ['Asha takes them and loses her turn. She had three, so three and two make five cards. Then Ravi plays.', 'आशा वे पत्ते लेती है और उसकी बारी जाती है। तीन थे, तीन और दो मिलकर पाँच। फिर रवि चलता है।'],
+    ['Now it comes back on you. Ravi plays plus two, and you have no reply, so press Pick two.', 'अब यह आप पर आता है। रवि प्लस दो चलता है, और आपके पास जवाब नहीं है, तो दो उठाएँ दबाइए।'],
+    ['Your three cards and two more make five. Your turn is gone, so Asha plays.', 'आपके तीन पत्ते और दो और, हुए पाँच। आपकी बारी गई, तो आशा चलती है।'],
+  ],
+  wild: [
+    ['Look, you have no blue and no seven. But you do have a black Wild, and that goes on anything.', 'देखिए, आपके पास न नीला है, न सात। पर काला वाइल्ड है, और वह किसी पर भी चल जाता है।'],
+    ['After playing it, you pick the colour. You are holding two red cards, so asking for red helps you.', 'इसे चलकर रंग आप चुनते हैं। आपके पास दो लाल पत्ते हैं, तो लाल माँगना आपके फ़ायदे का है।'],
+    ['You say red. Now Asha has to find a red card, or play a black one.', 'आपने लाल कहा। अब आशा को लाल पत्ता ढूँढना होगा, या काला चलना होगा।'],
+  ],
+  plus4: [
+    ['Here is the strongest card, black plus four. You get to name the colour, and the next person takes four cards.', 'यह सबसे ताक़तवर पत्ता है, काला प्लस चार। रंग आप बताते हैं, और अगला खिलाड़ी चार पत्ते लेता है।'],
+    ['You put it down and choose a colour. You have two yellow ones, so think of yellow.', 'आपने इसे रखा, अब रंग चुनिए। आपके पास दो पीले हैं, तो पीले के बारे में सोचिए।'],
+    ['The colour is now yellow, and Asha has four cards to collect.', 'अब रंग पीला हो गया, और आशा को चार पत्ते उठाने हैं।'],
+    ['Asha takes them and misses her go. Three and four make seven cards. Ravi is next.', 'आशा पत्ते लेती है और उसकी बारी जाती है। तीन और चार मिलकर सात। अब रवि।'],
+    ['One warning. Use plus four only when you hold nothing of the current colour, or someone may catch you.', 'एक सावधानी। प्लस चार तभी चलिए जब चालू रंग का कुछ भी हाथ में न हो, वरना कोई पकड़ सकता है।'],
+  ],
+  stack: [
+    ['Now, how to fight back. Ravi throws a plus two at you, but you have one too, so you need not take anything!', 'अब देखिए जवाब कैसे देते हैं। रवि आप पर प्लस दो फेंकता है, पर आपके पास भी है, तो कुछ उठाना नहीं पड़ेगा!'],
+    ['Put yours on top, the colour does not matter. Two and two make four, and they all pass to Asha.', 'अपना ऊपर रख दीजिए, रंग कोई भी चलेगा। दो और दो चार, और सारे आशा के सिर गए।'],
+    ['But Asha adds a plus four and asks for green. Four and four make eight, now waiting for Ravi.', 'पर आशा ऊपर प्लस चार रखकर हरा माँगती है। चार और चार आठ, अब रवि के लिए।'],
+    ['Ravi has no plus four to answer. So he takes all eight, two and eight make ten cards, and you play.', 'रवि के पास जवाब में प्लस चार नहीं है। तो वह आठों लेता है, दो और आठ दस पत्ते, और आप चलते हैं।'],
+    ['Remember, against plus four, neither plus two nor Wild can save you. Only a plus four of your own works.', 'याद रखिए, प्लस चार के आगे न प्लस दो बचाता है, न वाइल्ड। सिर्फ़ आपका अपना प्लस चार चलता है।'],
+  ],
+  caught: [
+    ['Now let’s test someone. The colour was blue, and Ravi plays plus four on you. He may do that only without any blue card.', 'अब किसी को परखते हैं। रंग नीला था, और रवि आप पर प्लस चार चलता है। यह उसे तभी करना था जब नीला पत्ता न हो।'],
+    ['You doubt him, so you press Challenge. And he was hiding a blue card. Caught!', 'आपको शक है, तो आप चुनौती दबाते हैं। और उसके पास नीला पत्ता निकला। पकड़ा गया!'],
+    ['So the plus four goes back to Ravi, with four more cards. Three, one and four make eight. You take none.', 'तो प्लस चार रवि के पास लौटता है, साथ में चार पत्ते और। तीन, एक और चार, आठ। आपको कुछ नहीं लेना।'],
+    ['Your turn now. Blue six is on top again, but the red he asked for still counts. So play red, or any six.', 'अब आपकी बारी। ऊपर फिर नीला छह है, पर रवि का माँगा लाल रंग चालू है। तो लाल चलिए, या कोई छह।'],
+  ],
+  fair: [
+    ['But what if you doubt wrongly? Green was on, Ravi plays plus four, and you feel sure he has green.', 'पर शक ग़लत निकले तो? हरा रंग था, रवि प्लस चार चलता है, और आपको लगता है उसके पास हरा है।'],
+    ['He had no green at all. So you take six instead of four, three and six make nine, and your turn is lost.', 'उसके पास हरा था ही नहीं। तो आप चार की जगह छह लेते हैं, तीन और छह नौ, और बारी भी गई।'],
+    ['If you are in doubt, leave it. Press Pick four, and take just four, making seven in all.', 'मन में पक्का न हो तो रहने दीजिए। चार उठाएँ दबाइए, बस चार लीजिए, कुल सात।'],
+    ['And here Ravi stacked his plus four on Asha’s plus two. A stacked plus four like this can never be challenged.', 'और यहाँ रवि ने आशा के प्लस दो पर प्लस चार रखा है। ऐसे ऊपर रखे प्लस चार को चुनौती नहीं दी जा सकती।'],
+  ],
+  values: [
+    ['Now points. Asha puts down her last card and wins. Whatever is still in your hand now costs you.', 'अब पॉइंट की बात। आशा आख़िरी पत्ता रखकर जीत गई। अब जो आपके हाथ में बचा है, उसकी क़ीमत लगेगी।'],
+    ['Number cards count as their number. So red seven and blue three together make ten.', 'नंबर वाले पत्ते अपने नंबर जितने गिने जाते हैं। तो लाल सात और नीला तीन मिलकर दस।'],
+    ['Skip, Reverse and plus two are twenty each. Ten, twenty and twenty make fifty.', 'स्किप, उल्टा और प्लस दो, बीस-बीस के हैं। दस, बीस और बीस मिलकर पचास।'],
+    ['Black cards are the costliest, fifty each, a hundred here. So try to use them before the game ends.', 'काले पत्ते सबसे महँगे हैं, पचास-पचास, यहाँ कुल सौ। इसलिए गेम ख़त्म होने से पहले इन्हें चल दीजिए।'],
+  ],
+  places: [
+    ['Here is a puzzle. Asha holds one card, a plus two, and it fits. Does Ravi have to take two?', 'एक पहेली। आशा के पास एक ही पत्ता है, प्लस दो, और वह चल सकता है। क्या रवि को दो लेने पड़ेंगे?'],
+    ['No! That was Asha’s last card, so she wins that very moment, and nobody picks up anything after it.', 'नहीं! वह आशा का आख़िरी पत्ता था, तो वह उसी पल जीत गई, और उसके बाद कोई कुछ नहीं उठाता।'],
+    ['Everyone else is ranked by points, and less is better. You have four and five, that is nine, so you come second.', 'बाक़ी लोगों की जगह पॉइंट से लगती है, और कम होना अच्छा है। आपके चार और पाँच, यानी नौ, तो आप दूसरे।'],
+    ['Meera is stuck with a Wild and a red eight. That makes fifty eight, the highest, so she ends up last.', 'मीरा के पास वाइल्ड और लाल आठ रह गए। कुल अट्ठावन, सबसे ज़्यादा, तो वह आख़िर में और हार गई।'],
+    ['And a tie? Ravi and Meera both have twenty three, so they share the same place, the last one.', 'और बराबरी हो तो? रवि और मीरा दोनों के तेईस हैं, तो दोनों की जगह एक ही, आख़िरी।'],
+  ],
+  forgot: [
+    ['Now, what if you forget? You played down to one card without saying Last card. Press it quickly, there is still time!', 'अब भूल गए तो? आपने पत्ता चल दिया, एक बचा, पर आख़िरी पत्ता नहीं बोला। जल्दी दबाइए, अभी समय है!'],
+    ['Oh, Asha has already played. The chance is gone, and you are caught.', 'अरे, आशा तो चल चुकी। मौक़ा निकल गया, और आप पकड़े गए।'],
+    ['So when your turn comes, you take two cards and play nothing. One and two make three.', 'तो अपनी अगली बारी में आप दो पत्ते लेते हैं और कुछ नहीं चलते। एक और दो तीन।'],
+    ['If a plus two is also waiting for you, you take both lots. One, two and two make five cards.', 'अगर आप पर प्लस दो भी पड़ा हो, तो दोनों भरने होंगे। एक, दो और दो, पाँच पत्ते।'],
+    ['And if you did say it, then got a plus two and have three cards, you must say it again later.', 'और अगर बोल चुके थे, फिर प्लस दो पड़ा और तीन पत्ते हो गए, तो आगे दोबारा बोलना पड़ेगा।'],
+  ],
+  choose: [
+    ['Here your red seven matches. Still, you are allowed to hold it back and take a card instead.', 'यहाँ आपका लाल सात चल सकता है। फिर भी, आप उसे रोककर गड्डी से पत्ता ले सकते हैं।'],
+    ['You touch the deck and get a green four. The red seven is still allowed, if you change your mind.', 'आपने गड्डी छुई और हरा चार मिला। मन बदल जाए तो लाल सात अब भी चल सकता है।'],
+    ['Nobody forces you, though. Press Pass, and Asha takes over.', 'पर कोई ज़बरदस्ती नहीं। पास दबाइए, और आशा की बारी।'],
+  ],
+  empty: [
+    ['Sometimes the deck runs out. You need a card, but there is none, while six cards lie in the pile.', 'कभी-कभी गड्डी ख़त्म हो जाती है। आपको पत्ता चाहिए, पर है नहीं, और ढेर में छह पत्ते पड़े हैं।'],
+    ['So the top one stays put, and the other five get mixed into a new deck. You take one, and four remain.', 'तो ऊपर वाला वहीं रहता है, और बाक़ी पाँच मिलाकर नई गड्डी बनती है। आप एक लेते हैं, चार बचते हैं।'],
+    ['Now there is nothing to take and nothing that matches. So everyone simply passes.', 'अब न उठाने को कुछ है, न कोई पत्ता मेल खाता है। तो सब पास कर देते हैं।'],
+    ['If all pass, the game is over. Fewest cards wins, and that is Asha with a single card.', 'सबने पास किया तो गेम ख़त्म। सबसे कम पत्तों वाला जीतता है, यानी आशा, जिसके पास एक ही है।'],
+    ['If two have equally few cards, points decide. Your seven is lower than Asha’s twelve, so you win.', 'दो लोगों के पत्ते बराबर कम हों, तो पॉइंट देखे जाते हैं। आपके सात, आशा के बारह से कम, तो आप जीते।'],
+  ],
+  slow: [
+    ['Some tables have a timer, giving fifteen, thirty or forty five seconds per move. Coin tables always do.', 'कुछ मेज़ों पर टाइमर होता है, हर चाल के पंद्रह, तीस या पैंतालीस सेकंड। सिक्कों वाली मेज़ पर हमेशा।'],
+    ['If time runs out, the game plays for you, and even says Last card on your behalf.', 'समय निकल गया तो गेम आपकी तरफ़ से चल देता है, और आख़िरी पत्ता भी ख़ुद बोल देता है।'],
+    ['Miss the time twice in a row, and you get only eight seconds, till you make a move yourself.', 'लगातार दो बार समय निकला, तो सिर्फ़ आठ सेकंड मिलेंगे, जब तक आप ख़ुद चाल न चलें।'],
+  ],
+  leaves: [
+    ['What if someone walks out? Asha puts a plus two on Ravi, and right then Ravi leaves.', 'कोई बीच में चला जाए तो? आशा रवि पर प्लस दो रखती है, और तभी रवि गेम छोड़ देता है।'],
+    ['Ravi is counted as lost. That plus two vanishes, his cards go below the deck, and Meera continues.', 'रवि की हार गिनी जाती है। वह प्लस दो हट जाता है, उसके पत्ते गड्डी के नीचे, और मीरा चलती है।'],
+    ['If it was just you and Asha, and she leaves, the win is yours.', 'अगर बस आप और आशा थे, और वह चली गई, तो जीत आपकी।'],
+    ['But if the host takes Asha out and you are left alone, the game just ends with no winner.', 'पर होस्ट आशा को निकाल दे और आप अकेले बचें, तो गेम बिना किसी विजेता के रुक जाता है।'],
+  ],
+  players: [
+    ['Anywhere from two to eight can play. Each gets seven cards, and the rest form the deck, seventy nine here.', 'दो से आठ लोग खेल सकते हैं। हर एक को सात पत्ते, और बाक़ी की गड्डी, यहाँ उन्यासी।'],
+    ['The pile always starts with a number card. Who goes first is left to luck.', 'ढेर की शुरुआत हमेशा नंबर वाले पत्ते से होती है। पहले कौन चलेगा, यह क़िस्मत तय करती है।'],
+    ['For six or more players, two decks are used, two hundred sixteen cards. With eight, one hundred fifty nine stay in the deck.', 'छह या ज़्यादा खिलाड़ी हों तो दो गड्डियाँ, दो सौ सोलह पत्ते। आठ लोगों में एक सौ उनसठ गड्डी में बचते हैं।'],
+  ],
+  team: [
+    ['You can play in pairs. Ravi, across from you, is your partner against Asha and Meera, and his cards are open to you.', 'जोड़ी बनाकर भी खेल सकते हैं। सामने बैठा रवि आपका साथी है, आशा और मीरा के ख़िलाफ़, और उसके पत्ते आपको दिखते हैं।'],
+    ['Asha puts a green one, Ravi a green nine. That was his last, so you both win together!', 'आशा हरा एक रखती है, रवि हरा नौ। वह उसका आख़िरी था, तो आप दोनों साथ जीत गए!'],
+    ['If time is up, partners add their points, and the smaller total wins. If totals are equal, both teams win.', 'समय ख़त्म हो तो साथियों के पॉइंट जोड़े जाते हैं, और कम जोड़ वाली टीम जीतती है। बराबर हो तो दोनों।'],
+    ['If Asha quits, your team wins straight away. But if the host removes her, there is no winner.', 'आशा छोड़कर जाए तो आपकी टीम तुरंत जीत गई। पर होस्ट उसे निकाले, तो कोई विजेता नहीं।'],
+  ],
+  swap: [
+    ['Here is a fun setting, seven zero swap. When you play a seven, you trade hands with someone. Ravi holds just one!', 'एक मज़ेदार सेटिंग है, सात-शून्य अदला-बदली। सात चलें तो किसी से पूरे पत्ते बदलने होते हैं। रवि के पास बस एक है!'],
+    ['So you put down your seven and pick Ravi.', 'तो आप सात रखते हैं और रवि को चुनते हैं।'],
+    ['Your three cards go to him, and his one comes to you. And if the seven was your last, you simply win.', 'आपके तीन पत्ते उसके पास गए, उसका एक आपके पास। और सात ही आख़िरी पत्ता होता, तो आप सीधे जीत जाते।'],
+    ['A zero is different. Everybody hands all cards to the next person, in the direction of play.', 'शून्य का काम अलग है। सब अपने सारे पत्ते अगले को दे देते हैं, जिधर बारी घूम रही हो।'],
+    ['So your one card goes to Asha, her four go to Ravi, and Ravi’s two land with you.', 'तो आपका एक पत्ता आशा को, उसके चार रवि को, और रवि के दो आपके पास।'],
+  ],
+  doubles: [
+    ['Another setting is Doubles. A four is on top, and you have three fours. All can go down together!', 'एक और सेटिंग है जोड़ी चाल। ऊपर चार है, और आपके पास तीन चार हैं। सब एक साथ जा सकते हैं!'],
+    ['You decide which colour stays on top. Since you also have a red nine, make it red.', 'सबसे ऊपर कौन सा रंग रहे, यह आप तय करते हैं। आपके पास लाल नौ भी है, तो लाल रखिए।'],
+    ['Three cards gone at once, leaving two, and the colour is red. If you ever drop to one, press Last card.', 'तीन पत्ते एक साथ निकले, दो बचे, रंग लाल। कभी एक ही बचे, तो तुरंत आख़िरी पत्ता दबाइए।'],
+    ['This works only for numbers, all of them alike. On a red eight, only a single four would go.', 'यह सिर्फ़ एक जैसे नंबर वाले पत्तों से होता है। ऊपर लाल आठ होता, तो बस एक ही चार जाता।'],
+  ],
+  picks: [
+    ['The host may let you draw up to seven times a turn. Here it is three, and your first draw does not match.', 'होस्ट एक बारी में सात बार तक पत्ता उठाने दे सकता है। यहाँ तीन बार है, और पहला पत्ता नहीं चला।'],
+    ['So you touch the deck once more. It is a blue one, and that does not match either.', 'तो आप गड्डी को फिर छूते हैं। आया नीला एक, वह भी मेल नहीं खाता।'],
+    ['The third try gives a red eight, and it fits! Put it down, or press Pass.', 'तीसरी बार में लाल आठ आया, और यह चलता है! रख दीजिए, या पास दबाइए।'],
+    ['And if even the third one did not fit? Then your turn simply ends.', 'और तीसरा भी न चलता तो? तो बस आपकी बारी ख़त्म।'],
+  ],
+  force: [
+    ['There is also Force play. If you draw a card that can go, you do not get to keep it.', 'एक सेटिंग है उठाओ और चलो। उठाया हुआ पत्ता चल सकता हो, तो आप उसे रख नहीं सकते।'],
+    ['You draw a red eight. It matches, so it jumps to the pile on its own, and Asha is next.', 'आपने लाल आठ उठाया। वह मेल खाता है, तो ख़ुद ढेर पर चला गया, और अब आशा।'],
+    ['Even a black card goes by itself, and takes the colour you have most of. Here that is green.', 'काला पत्ता भी ख़ुद चल जाता है, और रंग वह लेता है जो आपके पास सबसे ज़्यादा है। यहाँ हरा।'],
+    ['If it is a seven with swapping on, your hand goes to whoever has the fewest cards. Here, Ravi.', 'अगर सात आया और अदला-बदली चालू है, तो आपके पत्ते सबसे कम पत्तों वाले से बदलते हैं। यहाँ रवि से।'],
+  ],
+  clock: [
+    ['The host can also limit the whole game to a few minutes. When time is up, play stops instantly.', 'होस्ट पूरे गेम का समय भी बाँध सकता है। समय पूरा होते ही खेल फ़ौरन रुक जाता है।'],
+    ['Then low points win. You and Ravi have twelve each, so you both win, and Asha, with twenty, loses.', 'तब कम पॉइंट वाले जीतते हैं। आपके और रवि के बारह-बारह, तो दोनों जीते, और बीस वाली आशा हारी।'],
+    ['And if all have equal points? Then everyone comes first, and no one loses.', 'और सबके पॉइंट एक जैसे हों? तो सब पहले नंबर पर, कोई नहीं हारता।'],
+  ],
+  host: [
+    ['A few more choices for the host. The starting hand can be five, seven or ten cards.', 'होस्ट के कुछ और विकल्प। शुरू में हर एक को पाँच, सात या दस पत्ते मिल सकते हैं।'],
+    ['The host also fixes the penalty for forgetting Last card, one, two or four cards.', 'आख़िरी पत्ता भूलने की सज़ा भी होस्ट तय करता है, एक, दो या चार पत्ते।'],
+    ['With Stack turned off, your plus two is no answer. You take two right away, three and two make five.', 'जोड़ें बंद हो, तो आपका प्लस दो जवाब नहीं बनता। दो पत्ते फ़ौरन लेने पड़ते हैं, तीन और दो पाँच।'],
+    ['With Challenge turned off, any plus four is allowed, and no one can question it.', 'चुनौती बंद हो, तो हर प्लस चार चलता है, और कोई सवाल नहीं कर सकता।'],
+  ],
+};
+export default talk;
