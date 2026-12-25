@@ -3,14 +3,22 @@ import { Coin } from '../cups/prize/Coin';
 import { cx } from '../lib/cards';
 import { formatCoins } from '../lib/coins';
 import type { GameKind, PublicSettings } from '../types';
-import { anyPriced, guestMustLogIn, priceOf, type TalkCost } from './prices';
+import { anyPriced, giveOf, guestMustLogIn, priceOf, type TalkCost } from './prices';
 import { COIN_UI, tagCoins } from './text';
 import '../styles/coin-prices.css';
 
-/** on a game's picture: what one game costs each player, or "Free" beside games that cost coins; nothing while every game is free */
+/** on a game's picture: what one game costs each player, what it gives them (green), or "Free" beside those; nothing while every game is free */
 export function PriceTag({ s, kind, className }: { s: PublicSettings | null; kind: GameKind; className?: string }) {
   if (!anyPriced(s)) return null;
   const price = priceOf(s, kind);
+  const give = giveOf(s, kind);
+  if (price === 0 && give > 0)
+    return (
+      <span key={-give} className={cx('cn-tag is-give', className)}>
+        <Coin size={13} />
+        <b data-no-translate>+{tagCoins(give)}</b>
+      </span>
+    );
   if (price === 0) return <span className={cx('cn-tag is-free', className)}>{COIN_UI.free}</span>;
   return (
     // keyed by the price, so a change pops once
@@ -33,10 +41,19 @@ export function ReadyCoins({ cost }: { cost: number }) {
   );
 }
 
-/** the Play panel: what a game costs each player and why; what to do when I can't pay or am a guest */
+/** the Play panel: what a game costs each player, or gives them, and why; what to do when I can't pay or am a guest */
 export function PriceBox({ s, kind, coins, className }: { s: PublicSettings | null; kind: GameKind; /** my coins; null: a guest */ coins: number | null; className?: string }) {
   if (!anyPriced(s)) return null;
   const price = priceOf(s, kind);
+  const give = giveOf(s, kind);
+  if (price === 0 && give > 0) {
+    return (
+      <div className={cx('cn-box is-give', className)}>
+        <b>{COIN_UI.gives(give)}</b>
+        <small>{coins === null ? COIN_UI.givesGuest : COIN_UI.givesWhy}</small>
+      </div>
+    );
+  }
   if (price === 0) {
     return (
       <div className={cx('cn-box is-free', className)}>

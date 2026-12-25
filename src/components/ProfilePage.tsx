@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react';
+import { RescueRow } from '../coins/Rescue';
 import { cx } from '../lib/cards';
 import { formatCoins, signedCoins } from '../lib/coins';
 import { monthYear } from '../lib/dates';
@@ -167,6 +168,7 @@ export function ProfilePage({ auth, onClose, onOpenAdmin, roomCode, onInvite, on
               🎁 Daily login +{LOGIN_BONUS}
               <small>{overview?.loginBonusToday ? '✓ received today' : 'open the app every day'}</small>
             </span>
+            <RescueRow left={user.rescuesLeft} />
             {overview && <DailyLadder gamesToday={overview.gamesToday} />}
             {games && games.length > 0 && (
               <p className="muted small">

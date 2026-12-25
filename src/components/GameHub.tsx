@@ -3,7 +3,7 @@ import '../styles/hub.css';
 import '../styles/feature-rotate.css';
 import { GameArt } from '../art/GameArt';
 import { Icon } from '../art/icons';
-import { anyPriced, priceOf } from '../coins/prices';
+import { anyPriced, giveOf, priceOf } from '../coins/prices';
 import { PriceTag } from '../coins/PriceTag';
 import { COIN_UI } from '../coins/text';
 import { cx } from '../lib/cards';
@@ -83,7 +83,7 @@ export function FeaturedGame({ kind: start, settings = null, user = null, onPlay
             <Icon name="friends" size={16} />
             {playersText(g.minPlayers, g.maxPlayers)}
           </span>
-          {anyPriced(settings) && <span className={cx('nt-feature-players nt-feature-price', price === 0 && 'is-free')}>{price > 0 ? COIN_UI.perGame(price) : COIN_UI.free}</span>}
+          {anyPriced(settings) && <span className={cx('nt-feature-players nt-feature-price', price === 0 && 'is-free')}>{COIN_UI.gameLine(price, giveOf(settings, kind))}</span>}
           <button type="button" className="nt-btn big nt-feature-play" onClick={play}>
             <Icon name="play" size={22} />
             {`Play ${g.name}`}
@@ -201,7 +201,7 @@ export function GameHub({ picked, settings = null, auth, onPick }: { picked: Gam
                   {playersText(g.minPlayers, g.maxPlayers)}
                 </span>
                 {/* the price as words for screen readers (the tag on the art is only a number) */}
-                {priced && <span className="sr-only">{COIN_UI.costs(priceOf(settings, g.kind))}</span>}
+                {priced && <span className="sr-only">{COIN_UI.costs(priceOf(settings, g.kind), giveOf(settings, g.kind))}</span>}
               </span>
             </button>
             {user && auth && <FavGameButton name={g.name} on={favs.has(g.kind)} onSet={(on) => auth.setFavGame(g.kind, on)} />}

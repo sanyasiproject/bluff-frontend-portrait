@@ -11,6 +11,7 @@ export const D: Dict = {
   '🍵 No hurry': '🍵 आराम वाले',
   '📴 Works offline': '📴 बिना इंटरनेट वाले',
   '🆓 Free games': '🆓 मुफ़्त गेम',
+  '🎁 Gives coins': '🎁 सिक्के देने वाले',
   '🪙 I have enough coins': '🪙 मेरे सिक्के काफ़ी हैं',
   'My games': 'मेरे गेम',
   '⭐ My favourites': '⭐ मेरे पसंदीदा',

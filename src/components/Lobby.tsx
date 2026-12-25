@@ -13,7 +13,7 @@ import {
   type VoiceGender,
 } from '../lib/speech';
 import { formatCoins, compactCoins, stakeLabel } from '../lib/coins';
-import { feeGuests, feeParts, readyCost, shortPlayers, startCost } from '../coins/prices';
+import { feeGuests, feeParts, readyCost, shortPlayers, stakeLimit, startCost } from '../coins/prices';
 import { PriceTag, ReadyCoins } from '../coins/PriceTag';
 import { COIN_UI } from '../coins/text';
 import { paidTag, partsText, pickedNote } from '../fun/diceText';
@@ -404,9 +404,10 @@ const ROOM_LIMIT = 12;
 const names = (players: PublicPlayer[]) => players.map((p) => p.name).join(', ');
 
 /** host picks how many coins each player puts in; everyone sees what it means. Bots cap it by their level and put in nothing. fee: what the game itself costs each player (0: free) */
-function StakePicker({ stake, fee, players, config, bots, isHost, onPick }: { stake: number; fee: number; players: number; config: GameConfig; bots: boolean; isHost: boolean; onPick: (n: number) => void }) {
+function StakePicker({ stake, fee, give = 0, players, config, bots, isHost, limit, onPick }: { stake: number; fee: number; /** coins the game gives for playing it to the end */ give?: number; players: number; config: GameConfig; bots: boolean; isHost: boolean; limit?: ReturnType<typeof stakeLimit>; onPick: (n: number) => void }) {
   const pot = stake * Math.max(players, 2);
   const cap = botStakeCap(config);
+  const coinCap = limit?.cap ?? Infinity;
   // Crazy 7 bots always play their best; others are named by the level that sets the cap (chess: its bot level)
   const who = config.game === 'crazy7' || config.game === 'rang' ? 'Bots' : `${BOT_LEVEL_NAMES[stakeLevelOf(config)]} bots`;
   return (
@@ -420,7 +421,7 @@ function StakePicker({ stake, fee, players, config, bots, isHost, onPick }: { st
               type="button"
               className={cx('stake-chip', s === stake && 'on', s === 0 && fee > 0 && 'none')}
               aria-pressed={s === stake}
-              disabled={bots && s > cap}
+              disabled={(bots && s > cap) || s > coinCap}
               onClick={() => onPick(s)}
             >
               {s === 0 && fee > 0 ? COIN_UI.noStake : stakeLabel(s)}
@@ -436,8 +437,8 @@ function StakePicker({ stake, fee, players, config, bots, isHost, onPick }: { st
           </>
         ) : stake === 0 ? (
           <>
-            <b>Free game</b>
-            <span>Just for fun · guests can play</span>
+            <b>{give > 0 ? COIN_UI.gives(give) : 'Free game'}</b>
+            <span>{give > 0 ? COIN_UI.givesShort : 'Just for fun · guests can play'}</span>
           </>
         ) : (
           <>
@@ -448,10 +449,13 @@ function StakePicker({ stake, fee, players, config, bots, isHost, onPick }: { st
               {bots ? 'Bots put in nothing · coins lost to a bot are gone' : 'Paid only when the game finishes · log in needed'}
             </span>
             {fee > 0 && <span>{COIN_UI.gamePriceEach(fee)}</span>}
+            {give > 0 && <span>{COIN_UI.gives(give)}</span>}
           </>
         )}
         {/* what the bots allow, inside the box so it never crowds the chips */}
-        {isHost && bots && <span className="stake-bots">🤖 {cap === 0 ? (fee > 0 ? `${who} play only without a stake` : `${who} play only free games`) : `${who} play for up to 🪙 ${compactCoins(cap)}`}</span>}
+        {isHost && bots && cap <= coinCap && <span className="stake-bots">🤖 {cap === 0 ? (fee > 0 ? `${who} play only without a stake` : `${who} play only free games`) : `${who} play for up to 🪙 ${compactCoins(cap)}`}</span>}
+        {/* ... or what the poorest person at the table allows */}
+        {isHost && limit && coinCap < STAKES[STAKES.length - 1] && (!bots || coinCap < cap) && <span className="stake-bots">{COIN_UI.stakeLimit(coinCap, limit.me ? null : limit.name)}</span>}
       </div>
     </>
   );
@@ -872,8 +876,9 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
                 {stake > 0 && <span>{COIN_UI.stakeEach(stake)}</span>}
               </>
             ) : (
-              <span>{stake > 0 ? `🪙 ${formatCoins(stake)} each` : '🆓 Free game'}</span>
+              (stake > 0 || !view.give) && <span>{stake > 0 ? `🪙 ${formatCoins(stake)} each` : '🆓 Free game'}</span>
             )}
+            {!!view.give && <span>{COIN_UI.gives(view.give)}</span>}
             {!rang && !plugged && <span>🎴 {view.config.decks === 2 ? '2 decks' : '1 deck'}</span>}
             {plugged ? (
               <>
@@ -982,7 +987,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
           <h2 className="section-title">Game settings</h2>
           {/* the bots' level comes first: it sets how much can be staked */}
           {info.bots && bots.length > 0 && view.config.game !== 'chess' && <BotLevelPicker value={view.config.botLevel ?? 'expert'} priced={fee > 0} onPick={(level) => set({ botLevel: level })} />}
-          {coinsOn && <StakePicker stake={stake} fee={fee} players={view.players.length} config={view.config} bots={bots.length > 0} isHost={isHost} onPick={(n) => set({ stake: n })} />}
+          {coinsOn && <StakePicker stake={stake} fee={fee} give={view.give} players={view.players.length} config={view.config} bots={bots.length > 0} isHost={isHost} limit={stakeLimit(view)} onPick={(n) => set({ stake: n })} />}
           {view.config.game === 'chess' ? (
             <Suspense fallback={null}>
               <ChessOptions config={view.config} players={view.players} onPick={(id, value) => set(chessPatch(id, value))} />
@@ -1001,7 +1006,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
       {isHost && crazy7 && (
         <section className="panel">
           <h2 className="section-title">Game settings</h2>
-          {coinsOn && <StakePicker stake={stake} fee={fee} players={view.players.length} config={view.config} bots={bots.length > 0} isHost={isHost} onPick={(n) => set({ stake: n })} />}
+          {coinsOn && <StakePicker stake={stake} fee={fee} give={view.give} players={view.players.length} config={view.config} bots={bots.length > 0} isHost={isHost} limit={stakeLimit(view)} onPick={(n) => set({ stake: n })} />}
           <SettingRow title="🃏 Cards each" desc="Dealt to every player at the start">
             <Choice<5 | 7> value={view.config.handSize} options={[[5, '5'], [7, '7']]} onPick={(n) => set({ handSize: n })} />
           </SettingRow>
@@ -1040,7 +1045,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
       {isHost && rang && (
         <section className="panel">
           <h2 className="section-title">Game settings</h2>
-          {coinsOn && <StakePicker stake={stake} fee={fee} players={view.players.length} config={view.config} bots={bots.length > 0} isHost={isHost} onPick={(n) => set({ stake: n })} />}
+          {coinsOn && <StakePicker stake={stake} fee={fee} give={view.give} players={view.players.length} config={view.config} bots={bots.length > 0} isHost={isHost} limit={stakeLimit(view)} onPick={(n) => set({ stake: n })} />}
           <div className="setting-row stacked">
             <div className="grow">
               <b>🂠 Picks per turn</b>
@@ -1104,7 +1109,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
         <h2 className="section-title">Game settings</h2>
         {/* the bots' level comes first: it sets how much can be staked */}
         {bots.length > 0 && <BotLevelPicker value={view.config.botLevel ?? 'expert'} priced={fee > 0} onPick={(level) => set({ botLevel: level })} />}
-        {coinsOn && <StakePicker stake={stake} fee={fee} players={view.players.length} config={view.config} bots={bots.length > 0} isHost={isHost} onPick={(n) => set({ stake: n })} />}
+        {coinsOn && <StakePicker stake={stake} fee={fee} give={view.give} players={view.players.length} config={view.config} bots={bots.length > 0} isHost={isHost} limit={stakeLimit(view)} onPick={(n) => set({ stake: n })} />}
         <p className="label">Cards</p>
         <div className="seg">
           <Option on={view.config.decks === 1} disabled={!isHost} title="1 deck" desc="52 cards" onClick={() => set({ decks: 1 })} />

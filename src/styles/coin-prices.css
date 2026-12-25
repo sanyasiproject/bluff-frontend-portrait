@@ -34,6 +34,12 @@
   animation: none;
 }
 
+/* a game that gives coins for playing it: a glossy green coin tag */
+.cn-tag.is-give {
+  background: linear-gradient(180deg, #e3ffae, #86e84f 45%, #2fae3c);
+  color: #0b3600;
+}
+
 /* on the Ready button: the coins that tap agrees to, dark on the gold so nobody misses them */
 .btn.cn-costs {
   padding: 6px 12px;
@@ -99,6 +105,98 @@
   }
 }
 
+/* rescue coins: a card that drops in from the top for a few seconds, under the short notes */
+.cn-rescue {
+  position: fixed;
+  top: calc(54px + env(safe-area-inset-top));
+  left: 50%;
+  z-index: 61;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: calc(100vw - 20px);
+  padding: 9px 20px 9px 10px;
+  border: 2px solid #ffd76a;
+  border-radius: 22px;
+  background: linear-gradient(180deg, #2f6bff, #1b2fa8 62%, #141f78);
+  color: #fff;
+  text-align: left;
+  box-shadow: 0 5px 0 #0c1450, 0 14px 30px rgba(0, 0, 0, 0.5), inset 0 2px 0 rgba(255, 255, 255, 0.4);
+  transform: translateX(-50%);
+  animation: cn-rescue-in 0.55s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+
+.cn-buoy {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.45));
+}
+
+.cn-buoy > svg {
+  grid-area: 1 / 1;
+}
+
+.cn-buoy > svg:first-child {
+  width: 100%;
+  height: 100%;
+  animation: cn-buoy 2.4s ease-in-out infinite;
+}
+
+.cn-rescue-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.cn-rescue-text b {
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.cn-rescue-text strong {
+  color: #ffe07a;
+  font-size: 23px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+}
+
+.cn-rescue-text small {
+  color: #d5e0ff;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+@keyframes cn-rescue-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -90px) scale(0.8);
+  }
+}
+
+@keyframes cn-buoy {
+  0%,
+  100% {
+    transform: rotate(-14deg);
+  }
+
+  50% {
+    transform: rotate(14deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cn-rescue,
+  .cn-buoy > svg:first-child {
+    animation: none;
+  }
+}
+
 /* the Play panel's price box */
 .cn-box {
   display: flex;
@@ -121,6 +219,15 @@
   color: var(--nt-dim, rgba(255, 255, 255, 0.72));
   font-size: 12.5px;
   font-weight: 700;
+}
+
+.cn-box.is-give {
+  border-color: rgba(157, 255, 90, 0.7);
+  background: linear-gradient(180deg, rgba(157, 255, 90, 0.26), rgba(60, 190, 70, 0.14));
+}
+
+.cn-box.is-give b {
+  color: #c8ff9d;
 }
 
 .cn-box.is-free {

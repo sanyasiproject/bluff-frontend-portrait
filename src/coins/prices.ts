@@ -1,17 +1,26 @@
 // What games and messages cost now (PublicSettings.coins, RoomView.fee). No prices (an older server, or one without accounts): everything is free. The same file in both apps.
-import { extraPrice, gameInfo, paidChoices, type CoinPrices, type GameKind, type GameOptionSpec, type PublicPlayer, type PublicSettings, type RoomView } from '../types';
+import { extraPrice, gameInfo, paidChoices, stakeCapFor, type CoinPrices, type GameKind, type GameOptionSpec, type PublicPlayer, type PublicSettings, type RoomView } from '../types';
 
 /** coins one player pays for one game of this kind now (0: free) */
 export const priceOf = (s: PublicSettings | null | undefined, kind: GameKind): number => s?.coins?.games[kind] ?? 0;
 
-/** some games cost coins now, so prices and "Free" tags show */
-export const anyPriced = (s: PublicSettings | null | undefined): boolean => Object.values(s?.coins?.games ?? {}).some((n) => (n ?? 0) > 0);
+/** coins each person with an account gets for playing one game of this kind to its end (0: none) */
+export const giveOf = (s: PublicSettings | null | undefined, kind: GameKind): number => s?.coins?.gives?.[kind] ?? 0;
+
+/** some games cost or give coins now, so prices and "Free" tags show */
+export const anyPriced = (s: PublicSettings | null | undefined): boolean => [s?.coins?.games, s?.coins?.gives].some((list) => Object.values(list ?? {}).some((n) => (n ?? 0) > 0));
 
 /** guests can't play this game: it costs coins, and they have none */
 export const guestMustLogIn = (s: PublicSettings | null | undefined, kind: GameKind): boolean => priceOf(s, kind) > 0 && !s?.coins?.guestsFree;
 
 /** what each player pays when this room's next game starts: the game's price and the stake */
-export const startCost = (view: RoomView): number => (view.fee ?? 0) + view.config.stake;
+export const startCost = (view: RoomView): number => (view.fee ?? 0) + (view.nextStake ?? view.config.stake);
+
+/** the highest stake here: STAKE_SHARE of what the poorest person at the table has, and who that is; null: nobody's coins are known */
+export function stakeLimit(view: RoomView): { cap: number; name: string; me: boolean } | null {
+  const [poorest] = view.players.filter((p) => p.registered && !p.bot && p.coins !== null).sort((a, b) => a.coins! - b.coins!);
+  return poorest && !view.cupMatch ? { cap: stakeCapFor(poorest.coins!), name: poorest.name, me: poorest.id === view.meId } : null;
+}
 
 /** what I agree to pay by tapping Ready: the game's price and the stake (0: nothing; a guest who may play free pays no game price) */
 export function readyCost(view: RoomView): number {
@@ -46,7 +55,7 @@ export const shortPlayers = (view: RoomView): PublicPlayer[] => {
 export type TalkKind = keyof Pick<CoinPrices, 'emoji' | 'ready' | 'typed'>;
 
 /** some games cost coins and guests can't play those */
-export const guestsFreeOnly = (s: PublicSettings | null | undefined): boolean => anyPriced(s) && !s?.coins?.guestsFree;
+export const guestsFreeOnly = (s: PublicSettings | null | undefined): boolean => Object.values(s?.coins?.games ?? {}).some((n) => (n ?? 0) > 0) && !s?.coins?.guestsFree;
 
 /** what one message costs me: 0 is free; login: a guest must log in first; short: I don't have enough */
 export interface TalkCost {

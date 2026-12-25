@@ -25,6 +25,7 @@ import { prefetchGame, useIdlePrefetch } from './games/prefetch';
 import { isPlugged } from './types';
 import { pairTagOf, rememberNames, seatedIn, selfLevelOf, tableViewOf } from './lib/seats';
 import { startCost } from './coins/prices';
+import { RescueCard } from './coins/Rescue';
 import { useAuth } from './useAuth';
 import { useBluff } from './useBluff';
 import { useSendLudoLook } from './games/ludo/looks';
@@ -434,6 +435,7 @@ export default function App() {
       {auth.bonus > 0 && !invite && <BonusPopup amount={auth.bonus} streak={auth.user?.loginStreak} onClose={auth.clearBonus} />}
       {/* admin gifts after the daily bonus popup */}
       {auth.gifts.length > 0 && auth.bonus === 0 && !invite && <GiftPopup gifts={auth.gifts} onClose={auth.clearGifts} />}
+      {auth.rescue && auth.bonus === 0 && auth.gifts.length === 0 && !invite && <RescueCard paid={auth.rescue} onDone={auth.clearRescue} />}
       {/* new looks after a level-up: on Home or in the lobby only, after the other popups */}
       <LookUnlocks auth={auth} ready={booted && !replaced && !invite && auth.bonus === 0 && auth.gifts.length === 0 && (view ? view.phase === 'lobby' : !offline && !adminOpen && !cupsOpen)} />
     </RoomVoteContext.Provider>

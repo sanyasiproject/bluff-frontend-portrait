@@ -1,10 +1,10 @@
 // Filters and sorting for Home's game list. Nothing is saved: a refresh starts with every game in the usual order. The same file in both apps.
-import { priceOf } from '../coins/prices';
+import { giveOf, priceOf } from '../coins/prices';
 import { getLang } from '../lib/i18n/lang';
 import { byPopularity, type GameInfo, type GameKind, type PublicSettings, type PublicUser } from '../types';
 
 export type Pace = 'fast' | 'calm';
-export type Price = 'free' | 'mine';
+export type Price = 'free' | 'mine' | 'gives';
 export type Mine = 'fav' | 'played' | 'fresh';
 export type Sort = 'usual' | 'popular' | 'mine' | 'az' | 'many' | 'few' | 'cheap' | 'dear';
 
@@ -60,7 +60,8 @@ function fits(g: GameInfo, f: HubFilter, { settings, user, offline, hindi }: Hub
   if (f.teams && (!g.teams || g.maxPlayers < TEAM_PLAYERS)) return false;
   if (f.offline && !offline(g.kind)) return false;
   if (f.pace && (f.pace === 'fast') !== !!g.realtime) return false;
-  if (f.price && priceOf(settings, g.kind) > (f.price === 'free' ? 0 : (user?.coins ?? 0))) return false;
+  if (f.price === 'gives' && giveOf(settings, g.kind) === 0) return false;
+  if (f.price && priceOf(settings, g.kind) > (f.price === 'mine' ? (user?.coins ?? 0) : 0)) return false;
   if (f.mine === 'fav') return !!user?.favGames?.includes(g.kind);
   if (f.mine) return plays(user, g.kind) > 0 === (f.mine === 'played');
   return true;
@@ -70,7 +71,8 @@ function fits(g: GameInfo, f: HubFilter, { settings, user, offline, hindi }: Hub
 export function filterGames(games: GameInfo[], f: HubFilter, facts: HubFacts): GameInfo[] {
   const list = games.filter((g) => fits(g, f, facts));
   const nameOf = (g: GameInfo) => (getLang() === 'hi' && facts.hindi ? facts.hindi(g.name) : g.name);
-  const price = (g: GameInfo) => priceOf(facts.settings, g.kind);
+  // what it gives counts as below free
+  const price = (g: GameInfo) => priceOf(facts.settings, g.kind) - giveOf(facts.settings, g.kind);
   switch (f.sort) {
     case 'usual':
       return list;
@@ -131,7 +133,7 @@ export function filterGroups(games: GameInfo[], f: HubFilter, { settings, user }
         { id: 'offline', label: '📴 Works offline', on: f.offline, tap: { offline: !f.offline } },
       ],
     },
-    ...(priced ? [{ id: 'price', title: 'Coins', choices: [pick('price', 'free', '🆓 Free games'), ...(user ? [pick('price', 'mine', '🪙 I have enough coins')] : [])] }] : []),
+    ...(priced ? [{ id: 'price', title: 'Coins', choices: [pick('price', 'free', '🆓 Free games'), ...(games.some((g) => giveOf(settings, g.kind) > 0) ? [pick('price', 'gives', '🎁 Gives coins')] : []), ...(user ? [pick('price', 'mine', '🪙 I have enough coins')] : [])] }] : []),
     ...(user ? [{ id: 'mine', title: 'My games', choices: [pick('mine', 'fav', '⭐ My favourites'), pick('mine', 'played', '✅ Played before'), pick('mine', 'fresh', '✨ Never played')] }] : []),
     {
       id: 'sort',

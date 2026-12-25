@@ -33,6 +33,8 @@ const REASONS: Record<CoinReason, { label: string; color: string }> = {
   chat: { label: 'Messages', color: '#e040fb' },
   cup_entry: { label: 'Cup entries', color: '#b08d57' },
   cup_pot: { label: 'Cup entries won', color: '#43a047' },
+  rescue: { label: 'Rescue coins', color: '#ff7043' },
+  game_give: { label: 'Coins for playing', color: '#aeea00' },
   extras: { label: 'Paid extras', color: '#00bfa5' },
 };
 const KEYS = Object.keys(REASONS) as CoinReason[];

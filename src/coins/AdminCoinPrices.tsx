@@ -11,6 +11,7 @@ import {
   coinProblems,
   coinsChanged,
   EXTRA_HINTS,
+  GIVES,
   isUsual,
   priceRows,
   rulesOf,
@@ -88,13 +89,14 @@ function NumberBox({ label, note, value, problem, percent, onChange }: { label: 
   );
 }
 
-/** one game: its place, name and price; a tap opens automatic, own price or always free */
+/** one game: its place, name and price; a tap opens automatic, own price, gives coins or always free */
 function GameRow({
   row,
   own,
   problem,
   allFree,
   start,
+  giveStart,
   open,
   onOpen,
   onOwn,
@@ -106,13 +108,15 @@ function GameRow({
   allFree: boolean;
   /** an own price starts here for a game that is free now */
   start: number;
+  /** ... and what a game gives that gives nothing now */
+  giveStart: number;
   open: boolean;
   onOpen: () => void;
   onOwn: (text: string | undefined) => void;
 }) {
   const { g, place, price, now } = row;
-  const mode = own === undefined ? 'auto' : own === ALWAYS_FREE ? 'free' : 'own';
-  const why = allFree ? '' : mode === 'own' ? T.own : mode === 'free' ? T.alwaysFree : place ? '' : T.notPlayed;
+  const mode = own === undefined ? 'auto' : own === ALWAYS_FREE ? 'free' : own.startsWith(GIVES) ? 'gives' : 'own';
+  const why = mode === 'gives' ? T.gift : allFree ? '' : mode === 'own' ? T.own : mode === 'free' ? T.alwaysFree : place ? '' : T.notPlayed;
   const note = [why, now !== undefined && now !== price ? T.now(now) : ''].filter(Boolean).join(' · ');
   return (
     <li className={cx('cna-game', open && 'open', problem && 'bad')}>
@@ -124,9 +128,9 @@ function GameRow({
           {note && <small>{note}</small>}
         </span>
         {/* keyed by the price, so a change pops once */}
-        <span key={price} className={cx('cn-tag', price === 0 && 'is-free')}>
-          {price > 0 && <Coin size={13} />}
-          {price > 0 ? <b>{formatCoins(price)}</b> : COIN_UI.free}
+        <span key={price} className={cx('cn-tag', price === 0 && 'is-free', price < 0 && 'is-give')}>
+          {price !== 0 && <Coin size={13} />}
+          {price > 0 ? <b>{formatCoins(price)}</b> : price < 0 ? <b>+{formatCoins(-price)}</b> : COIN_UI.free}
         </span>
       </button>
       {open && (
@@ -134,10 +138,11 @@ function GameRow({
           <Choices
             label={g.name}
             value={mode}
-            options={[['auto', T.auto], ['own', T.own], ['free', T.alwaysFree]]}
-            onPick={(v) => onOwn(v === 'auto' ? undefined : v === 'free' ? ALWAYS_FREE : formatCoins(price || start))}
+            options={[['auto', T.auto], ['own', T.own], ['gives', T.gift], ['free', T.alwaysFree]]}
+            onPick={(v) => onOwn(v === 'auto' ? undefined : v === 'free' ? ALWAYS_FREE : v === 'gives' ? GIVES + formatCoins(price < 0 ? -price : giveStart) : formatCoins(price > 0 ? price : start))}
           />
           {mode === 'own' && <NumberBox label={T.topNote} value={own ?? ''} problem={problem} onChange={onOwn} />}
+          {mode === 'gives' && <NumberBox label={T.getNote} value={own!.slice(GIVES.length)} problem={problem} onChange={(text) => onOwn(GIVES + text)} />}
         </div>
       )}
     </li>
@@ -170,8 +175,9 @@ function PriceList({ saved, draft, games, popular, problems, onChange }: Omit<Pr
   const rules = rulesOf(draft, saved);
   const rows = priceRows(rules, saved, games, popular);
   const paid = rows.filter((r) => r.price > 0);
-  const average = Math.round(paid.reduce((sum, r) => sum + r.price, 0) / Math.max(1, paid.length));
-  const unsure = !!(problems.numbers.top || problems.numbers.low || problems.numbers.share);
+  const giving = rows.filter((r) => r.price < 0);
+  const averageOf = (list: PriceRow[]) => Math.round(list.reduce((sum, r) => sum + Math.abs(r.price), 0) / Math.max(1, list.length));
+  const unsure = (['top', 'low', 'share', 'giveTop', 'giveLow', 'giveShare'] as const).some((f) => problems.numbers[f]);
   const q = find.trim().toLowerCase();
   const found = (name: string) => name.toLowerCase().includes(q) || !!hindi?.(name).includes(q);
   // a game with its own price stays in sight, and one whose box is wrong always shows, so it can be put right
@@ -189,7 +195,8 @@ function PriceList({ saved, draft, games, popular, problems, onChange }: Omit<Pr
     <>
       <h4>{T.list}</h4>
       <p className="cna-lead">{T.listNote}</p>
-      {unsure ? <p className="cna-bad">{T.fixList}</p> : <p className="cna-sum">{T.sum(paid.length, average, rows.length - paid.length)}</p>}
+      {unsure ? <p className="cna-bad">{T.fixList}</p> : <p className="cna-sum">{T.sum(paid.length, averageOf(paid), rows.length - paid.length - giving.length, giving.length)}</p>}
+      {!unsure && giving.length > 0 && <p className="cna-sum">{T.sumGives(giving.length, averageOf(giving))}</p>}
       {rows.length > SHOW && (
         <input className="input cna-search" type="search" placeholder={T.search} aria-label={T.search} autoCapitalize="none" autoComplete="off" value={find} onChange={(e) => setFind(e.target.value)} />
       )}
@@ -203,6 +210,7 @@ function PriceList({ saved, draft, games, popular, problems, onChange }: Omit<Pr
             problem={problems.games[r.g.kind]}
             allFree={draft.allFree}
             start={rules.low}
+            giveStart={rules.giveLow}
             open={open.includes(r.g.kind)}
             onOpen={() => toggle(r.g.kind)}
             onOwn={(text) => setOwn(r.g.kind, text)}
@@ -237,6 +245,14 @@ export function AdminCoinPrices({ saved, draft, games, popular, onChange, classN
         {box('top', T.topNote)}
         {box('low', T.lowNote)}
         {box('share', T.shareNote, true)}
+      </div>
+
+      <h4>{T.gives}</h4>
+      <p className="cna-lead">{T.givesNote}</p>
+      <div className="cna-nums">
+        {box('giveTop', T.giveTopNote)}
+        {box('giveLow', T.lowNote)}
+        {box('giveShare', T.giveShareNote, true)}
       </div>
       <PriceList saved={saved} draft={draft} games={games} popular={popular} problems={problems} onChange={onChange} />
 

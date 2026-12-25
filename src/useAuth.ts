@@ -7,6 +7,7 @@ import { disablePush } from './lib/push';
 import { reconnectSocket, socket } from './lib/socket';
 import { loadAuthToken, saveAuthToken } from './lib/storage';
 import { loadCachedUser, saveCachedUser } from './lib/userCache';
+import { RESCUE } from './types';
 import type {
   AuthResponse,
   GameKind,
@@ -21,6 +22,7 @@ import type {
   ProfileOverview,
   PublicUser,
   ReplayResponse,
+  RescuePaid,
   ResetPasswordBody,
   RivalRecord,
   RivalsResponse,
@@ -47,6 +49,8 @@ export function useAuth() {
   const [bonus, setBonus] = useState(0);
   /** admin gifts just paid, shown once as one popup */
   const [gifts, setGifts] = useState<GiftClaim[]>([]);
+  /** rescue coins just paid, shown once */
+  const [rescue, setRescue] = useState<RescuePaid | null>(null);
   /** friend requests waiting for me, shown as a red count */
   const [friendRequests, setFriendRequests] = useState(0);
 
@@ -63,10 +67,11 @@ export function useAuth() {
       return;
     }
     try {
-      const res = await api<{ user: PublicUser; bonus: number; friendRequests?: number; gifts?: GiftClaim[] }>('/me', { token: saved });
+      const res = await api<{ user: PublicUser; bonus: number; friendRequests?: number; gifts?: GiftClaim[]; rescue?: RescuePaid }>('/me', { token: saved });
       setUser(res.user);
       setFriendRequests(res.friendRequests ?? 0);
       if (res.bonus > 0) setBonus(res.bonus);
+      if (res.rescue) setRescue(res.rescue);
       const paid = res.gifts ?? [];
       if (paid.length > 0) setGifts((had) => [...had, ...paid.filter((g) => !had.some((h) => h.id === g.id))]);
     } catch (err) {
@@ -111,6 +116,12 @@ export function useAuth() {
     socket.on('gift:received', onFriends);
     // the price of a game I'm not in any more came back
     socket.on('coins:back', onFriends);
+    // a game left me low and the server gave rescue coins
+    const onRescue = (paid: RescuePaid) => {
+      setRescue(paid);
+      void refresh();
+    };
+    socket.on('coins:rescue', onRescue);
     // an admin turned guest play or invite notifications on or off
     // a new ranked season (the rank moves into it), or one booked or called off (the countdown): the account is read afresh
     let season: number | null = null;
@@ -138,9 +149,16 @@ export function useAuth() {
       socket.off('friends:changed', onFriends);
       socket.off('gift:received', onFriends);
       socket.off('coins:back', onFriends);
+      socket.off('coins:rescue', onRescue);
       socket.off('settings:changed', onSettings);
     };
   }, [refresh]);
+
+  // spent down low (shop, messages, gifts): the server is asked for rescue coins
+  const low = !checking && !!user && user.coins < RESCUE.below && (user.rescuesLeft ?? 0) > 0;
+  useEffect(() => {
+    if (low) void refresh();
+  }, [low, refresh]);
 
   const signIn = (res: AuthResponse): AuthResponse => {
     saveAuthToken(res.token);
@@ -163,6 +181,8 @@ export function useAuth() {
     clearBonus: () => setBonus(0),
     gifts,
     clearGifts: () => setGifts([]),
+    rescue,
+    clearRescue: () => setRescue(null),
     friendRequests,
     setFriendRequests,
     refresh,

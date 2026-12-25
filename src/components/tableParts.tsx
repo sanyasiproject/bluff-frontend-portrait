@@ -229,8 +229,10 @@ export function GameMenu({
         {view.fee
           ? [COIN_UI.gamePrice(view.fee), c.stake > 0 && COIN_UI.stakeEach(c.stake)].filter(Boolean).join(' · ')
           : c.stake > 0
-            ? `🪙 ${formatCoins(c.stake)} each`
-            : 'Free game'}
+            ? `🪙 ${formatCoins(c.stake)} each${view.give ? ` · ${COIN_UI.gives(view.give)}` : ''}`
+            : view.give
+              ? COIN_UI.gives(view.give)
+              : 'Free game'}
         {!!view.sides?.length && ' · 👥 2 per side'}
         {watching > 0 && ` · 👀 ${watching} watching`}
       </p>

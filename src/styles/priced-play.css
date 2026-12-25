@@ -16,6 +16,10 @@
   line-height: 1.35;
 }
 
+.game-art-thumb > .cn-tag.is-give {
+  color: #0b3600;
+}
+
 .game-art-thumb > .cn-tag.is-free {
   color: #b9ff8f;
 }
