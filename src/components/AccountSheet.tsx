@@ -8,6 +8,7 @@ import { askPermission, autoPush } from '../lib/push';
 import { cx } from '../lib/cards';
 import { useAppSettings } from '../lib/appSettings';
 import type { Auth } from '../useAuth';
+import { LegalLine } from './LegalLinks';
 import { Backdrop } from './Overlays';
 import { RESET_DONE, ResetPasswordForm } from './ResetPasswordForm';
 
@@ -140,6 +141,7 @@ export function AccountSheet({ initial, auth, onClose, onToast }: { initial: Acc
       <p className="muted small center-text">
         {!auth.guestsAllowed ? 'Your wins, stats and coins are saved to your account.' : freeOnly ? COIN_UI.accountWhy : 'Your wins, stats and coins are saved to your account. Guests can still play without one.'}
       </p>
+      {mode === 'register' && <LegalLine />}
     </Backdrop>
   );
 }

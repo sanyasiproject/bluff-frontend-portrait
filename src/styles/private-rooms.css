@@ -69,3 +69,27 @@
 .watch-talk-row {
   margin: 8px 0;
 }
+/* 🎮 the co-host: the mark on their row, the two-line button in a person's sheet, the line over the game picker */
+.tag.cohost-tag {
+  white-space: nowrap;
+}
+.btn.cohost-btn {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  line-height: 1.25;
+}
+.btn.cohost-btn small {
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.75;
+}
+.cohost-note .cohost-line {
+  margin: 0 0 8px;
+  color: var(--gold);
+  font-size: 14px;
+  font-weight: 700;
+}
+.cohost-note .muted.small {
+  margin: 0;
+}

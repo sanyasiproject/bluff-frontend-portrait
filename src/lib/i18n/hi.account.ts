@@ -53,6 +53,14 @@ export const D: Dict = {
   'Any other phone logged in to this account is logged out. This one stays logged in.': 'इस खाते से लॉग इन बाकी हर फ़ोन लॉग आउट हो जाएगा। यह फ़ोन लॉग इन रहेगा।',
   'Password changed. Any other phone logged in to this account is logged out': 'पासवर्ड बदल गया। इस खाते से लॉग इन बाकी हर फ़ोन लॉग आउट हो गया',
   'Save password': 'पासवर्ड सेव करो',
+  // Profile → Change password with the current password, and the server's answers
+  'Enter your current password, then pick a new one.': 'अपना मौजूदा पासवर्ड डालो, फिर नया चुनो।',
+  'Current password': 'मौजूदा पासवर्ड',
+  'Password changed. Your other devices were logged out': 'पासवर्ड बदल गया। आपके बाकी डिवाइस लॉग आउट हो गए',
+  'Your current password is wrong': 'आपका मौजूदा पासवर्ड गलत है',
+  'Your new password must be different from the current one': 'नया पासवर्ड मौजूदा पासवर्ड से अलग होना चाहिए',
+  'Your password was just changed. Log in again': 'आपका पासवर्ड अभी-अभी बदला गया। फिर से लॉग इन करें',
+  'Password changed by the player': 'खिलाड़ी ने पासवर्ड बदला',
 };
 
 export const P: Pattern[] = [
@@ -65,4 +73,7 @@ export const P: Pattern[] = [
   ],
   [/^Delete (.+)\?$/, '$1 को हटाएँ?'],
   [/^Blocked words: \+(\d+) −(\d+)$/, 'रोके गए शब्द: +$1 −$2'],
+  // too many wrong logins for one username, and too many password changes
+  [/^Too many wrong tries for this account\. Try again in (\d+) minutes?$/, 'इस अकाउंट पर बहुत बार गलत कोशिश हुई। $1 मिनट बाद फिर कोशिश करें'],
+  [/^Too many tries\. Try again in (\d+) minutes?$/, 'बहुत ज़्यादा कोशिशें। $1 मिनट बाद फिर कोशिश करें'],
 ];

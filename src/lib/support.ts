@@ -1,10 +1,20 @@
 import { useEffect, useState } from 'react';
 import { ApiError, api, errorText } from './api';
 import { socket } from './socket';
-import type { SupportChat, SupportChatsResponse } from '../types';
+import { LOGIN_ALERT_TEXT, PASSWORD_REQUEST_EVERY_H, SUPPORT_ID } from '../types';
+import type { DirectMessage, PublicUser, SupportChat, SupportChatsResponse } from '../types';
 
 // Support chats (an admin and a player who aren't friends; a password-change request opens one with every admin):
 // the list from GET /api/friends/support, kept fresh on new messages, reads and reconnects. Older servers: none
+// since the one Support thread: a player's list is one chat, id SUPPORT_ID, which is not an account
+
+/** the game's own lines in a Support thread (fixed server text): shown in the app's language, unlike a person's words */
+const NOTICES: readonly string[] = [LOGIN_ALERT_TEXT];
+export const isNotice = (m: Pick<DirectMessage, 'from' | 'text'> | null): boolean => !!m && m.from === SUPPORT_ID && NOTICES.includes(m.text);
+
+/** when this account may write to the admins again (ms); 0 if it never wrote */
+export const contactAgainAt = (user: Pick<PublicUser, 'passwordRequestAt'> | null): number =>
+  user?.passwordRequestAt ? Date.parse(user.passwordRequestAt) + PASSWORD_REQUEST_EVERY_H * 3_600_000 : 0;
 
 /** a kind word for a refused ask (too soon, too many tries), else the server's own */
 export function askErrorText(err: unknown): string {

@@ -1,7 +1,7 @@
 import react from '@vitejs/plugin-react';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { defineConfig, loadEnv, type Plugin } from 'vite';
+import { defineConfig, loadEnv, type Plugin, type ViteDevServer } from 'vite';
 
 // dev only: serves the /i/<kind>/<CODE> invite preview from api/i.ts, as the Vercel Function does in production
 function invitePreview(): Plugin {
@@ -112,7 +112,17 @@ function precacheOffline(): Plugin {
   };
 }
 
+// dev and preview: /privacy and /terms show the static pages, as vercel.json's rewrites do in production
+function legalPages(): Plugin {
+  const use = ({ middlewares }: Pick<ViteDevServer, 'middlewares'>) =>
+    void middlewares.use((req, _res, next) => {
+      req.url = req.url?.replace(/^\/(privacy|terms)(?=$|\?)/, '/$1.html');
+      next();
+    });
+  return { name: 'legal-pages', configureServer: use, configurePreviewServer: use };
+}
+
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), invitePreview(), cssFirst(), stampServiceWorker(), precacheOffline(), wakeServer(loadEnv(mode, process.cwd(), 'VITE_').VITE_SERVER_URL)],
+  plugins: [react(), invitePreview(), cssFirst(), stampServiceWorker(), precacheOffline(), wakeServer(loadEnv(mode, process.cwd(), 'VITE_').VITE_SERVER_URL), legalPages()],
   server: { port: 5173 },
 }));

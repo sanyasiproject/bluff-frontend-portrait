@@ -8,12 +8,13 @@ import { ConfirmBox } from './ConfirmBox';
 // Asking the admins for a password change: every admin gets a private message from the account (a support chat).
 // Logged in: Profile → Settings (shown while no reset code is on; then PasswordCard takes over). Logged out: under the
 // Forgot password form, by username (the answer never says whether the account exists)
+// since Contact admin (ContactAdmin.tsx): Settings shows that card in place of PasswordRequestCard; the logged-out ask is unchanged
 
 const timeOf = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 const dayKey = (ms: number) => new Date(ms).toDateString();
 
 /** "today at 4:10 PM", "tomorrow at 9:00 AM", else the date */
-function whenText(ms: number): string {
+export function whenText(ms: number): string {
   const now = Date.now();
   if (dayKey(ms) === dayKey(now)) return `today at ${timeOf(ms)}`;
   if (dayKey(ms) === dayKey(now + 86_400_000)) return `tomorrow at ${timeOf(ms)}`;

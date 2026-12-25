@@ -436,6 +436,8 @@ export function useBluff() {
     };
     // the price on my screen goes along: if it went up since, the server asks me to tap again
     const shownFee = () => ({ fee: viewRef.current?.fee ?? 0 });
+    // the settings version on my screen goes along too (older servers send none): changed since, the server says to look again
+    const shownRev = () => (typeof viewRef.current?.configRev === 'number' ? { rev: viewRef.current.configRev } : {});
     return {
       create: (name: string, game?: GameKind) => run(async () => enter(await request<Entered>('room:create', { name, ...(game && { game }) }), name)),
       join: (code: string, name: string, pin?: string) =>
@@ -553,8 +555,8 @@ export function useBluff() {
           if (res.pending) setPending({ code: res.code, name });
           else enter({ code: res.code, token: res.token! }, name);
         }),
-      setConfig: (config: GameConfig) => run(() => request('room:config', config)),
-      start: () => run(() => request('room:start', shownFee())),
+      setConfig: (config: GameConfig) => run(() => request('room:config', { ...config, ...shownRev() })),
+      start: () => run(() => request('room:start', { ...shownFee(), ...shownRev() })),
       /** lobby: ready to start, or not yet (the host starts once everyone is ready) */
       setReady: (ready: boolean) => run(() => request('room:ready', { ready })),
       /** host: buzz everyone not ready yet; the count buzzed, or null (cooldown, everyone ready) */
@@ -562,13 +564,15 @@ export function useBluff() {
       /** the buzz banner was seen */
       clearNudge: () => setNudged(null),
       toLobby: () => run(() => request('room:lobby')),
-      rematch: () => run(() => request('room:rematch', shownFee())),
+      rematch: () => run(() => request('room:rematch', { ...shownFee(), ...shownRev() })),
       endGame: () => run(() => request('room:end')),
       /** game over: everything one player put down and still held, for the lie reveal; errors are shown where it was asked */
       playsOf: (playerId: string) => request<PlayerPlays>('room:plays', { playerId }),
       /** game over with Saza on: the winner swaps the loser's badge */
       pickSaza: (badge: SazaBadge) => run(() => request('room:saza', { badge })),
       makeHost: (memberId: string) => run(() => request('room:host', { memberId })),
+      /** the co-host (COHOST): the host gives it, moves it or takes it back (null); the co-host passes it on or gives it up (null) */
+      setCoHost: (memberId: string | null) => run(() => request('room:cohost', { memberId })),
       // memberId: the host moving someone else; omitted for yourself
       setWatching: (watching: boolean, memberId?: string) => run(() => request('room:watch', { watching, memberId })),
       /** shield: 🔒 Card Shield, nobody can call or peek at this play */

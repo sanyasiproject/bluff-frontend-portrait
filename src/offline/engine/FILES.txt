@@ -26,6 +26,7 @@ games/ludo/module.ts
 games/module.ts
 games/snakes/game.ts
 games/snakes/module.ts
+games/thinkBudget.ts
 games/uttt/brain.ts
 games/uttt/core.ts
 games/uttt/game.ts

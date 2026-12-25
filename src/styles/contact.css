@@ -1,0 +1,52 @@
+/* ---------- Contact admin (Profile → Settings, and the sheet in the Support chat) ---------- */
+
+/* the three choices: side by side where they fit, one per row on a narrow phone */
+.contact-kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.contact-kinds .option {
+  flex: 1 1 130px;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 8px 10px;
+  text-align: center;
+}
+.contact-kinds .option b {
+  font-size: 14px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+/* the message box: phone-size letters (no zoom on iPhone), grows by hand */
+.input.contact-text {
+  min-height: 96px;
+  /* a text box doesn't take the page's font by itself */
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.35;
+  resize: none;
+}
+
+/* under the box: why Send waits on the left, the count on the right */
+.contact-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin: -4px 2px 0;
+}
+.contact-count {
+  flex: none;
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+/* the Support chat's foot: the Contact admin button, or when the next message may go */
+.dm-contact {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}

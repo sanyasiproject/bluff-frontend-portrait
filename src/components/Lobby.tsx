@@ -26,6 +26,7 @@ import {
   BOT_LEVELS,
   BOT_STAKE_CAPS,
   botStakeCap,
+  canSetGame,
   CRAZY7_MAX_PICKS,
   GAME_CATALOG,
   gameInfo,
@@ -123,6 +124,7 @@ import { mindPlayers, mindSeatsBlock } from '../games/mindPlayers';
 import { PairSwapPopup, PairsRow, pairsOn, SideCards } from './LobbyPairs';
 import { LobbyLookButton } from './GameLookTiles';
 import { GameBrowse, GAME_DESC } from './GameBrowse';
+import { CoHostButton, CoHostNote, CoHostTag, coHostMe } from './CoHost';
 
 /** per-phone voice choice; Cute is the default */
 function VoicePicker({ sample }: { sample: string }) {
@@ -466,6 +468,8 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
   const season = useAppSettings()?.season;
   const friendsNow = useOnlineFriends(auth.user ? auth.token : null);
   const isHost = view.hostId === view.meId;
+  // the host or the co-host: the game picker and the game's rules (the co-host never the stake, bets, bots' level or voice)
+  const canSet = canSetGame(view);
   // anyone can sit out and watch, or take a free seat again
   const meWatching = view.watchers.find((w) => w.id === view.meId);
   // people in live voice, players and watchers
@@ -497,7 +501,8 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
     const opts = { ...view.config.opts, ...pending.current.patch.opts, [id]: value };
     const cap = botStakeCap({ ...view.config, opts });
     const current = pending.current.patch.stake ?? view.config.stake;
-    if (bots.length === 0 || current <= cap) return { opts };
+    // the co-host never sends a stake
+    if (!isHost || bots.length === 0 || current <= cap) return { opts };
     return { opts, stake: Math.max(...STAKES.filter((s) => s <= cap)) };
   };
   const coinsOn = auth.accountsOn === true;
@@ -708,7 +713,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
           </Avatar>
           <span className="grow">
             <span data-no-translate>{p.name}</span>
-            {p.id === view.meId && <span className="muted"> (you)</span>} <LevelBadge level={p.level} /> <SazaTag badge={p.saza} /> <StreakMark player={p} /> <MuteMark player={p} />
+            {p.id === view.meId && <span className="muted"> (you)</span>} <CoHostTag view={view} id={p.id} /> <LevelBadge level={p.level} /> <SazaTag badge={p.saza} /> <StreakMark player={p} /> <MuteMark player={p} />
             {p.rank && <RankMini rank={p.rank} />}
             {coinsOn && (
               <span className={cx('player-coins', ((!p.registered && mustLogIn) || short.includes(p)) && 'warn')}>
@@ -803,7 +808,9 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
         {isHost && view.players.length + view.watchers.length > 1 && (
           <p className="muted small tap-hint">Tap a player to see their profile or make them the host</p>
         )}
-        {isHost && <PairsRow view={view} onPick={(on) => set({ pairs: on })} />}
+        {/* the co-host: how to pass the role on or give it up */}
+        {coHostMe(view) && <p className="muted small tap-hint">Tap a player to pass co-host on, or yourself to stop</p>}
+        {canSet && <PairsRow view={view} onPick={(on) => set({ pairs: on })} />}
       </section>
 
       {/* right under the players: am I playing or watching */}
@@ -849,7 +856,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
                   </Avatar>
                   <span className="grow">
                     {w.name}
-                    {w.id === view.meId && <span className="muted"> (you)</span>} <LevelBadge level={w.level} />
+                    {w.id === view.meId && <span className="muted"> (you)</span>} <CoHostTag view={view} id={w.id} /> <LevelBadge level={w.level} />
                   </span>
                 </button>
                 <span className="tag dim">👀</span>
@@ -862,9 +869,9 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
       )}
 
       {/* everyone else sees the game list too (read only) and can suggest a game in the room chat */}
-      {!isHost && <GameBrowse view={view} />}
+      {!canSet && <GameBrowse view={view} />}
 
-      {!isHost && (
+      {!canSet && (
         <section className="panel settings-summary">
           <h2 className="section-title">Game settings</h2>
           <div className="summary-chips">
@@ -941,7 +948,10 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
         </section>
       )}
 
-      {isHost && (
+      {/* the co-host: what they may do, and the host-only settings as players see them */}
+      <CoHostNote view={view} voiceOn={chatOn('voice', settings)} />
+
+      {canSet && (
         <section className="panel">
           <button type="button" className="fold-head" aria-expanded={gamesOpen} onClick={() => setGamesOpen((open) => !open)}>
             <h2 className="section-title">Game</h2>
@@ -982,11 +992,11 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
         </section>
       )}
 
-      {isHost && plugged && (
+      {canSet && plugged && (
         <section className="panel">
           <h2 className="section-title">Game settings</h2>
           {/* the bots' level comes first: it sets how much can be staked */}
-          {info.bots && bots.length > 0 && view.config.game !== 'chess' && <BotLevelPicker value={view.config.botLevel ?? 'expert'} priced={fee > 0} onPick={(level) => set({ botLevel: level })} />}
+          {isHost && info.bots && bots.length > 0 && view.config.game !== 'chess' && <BotLevelPicker value={view.config.botLevel ?? 'expert'} priced={fee > 0} onPick={(level) => set({ botLevel: level })} />}
           {coinsOn && <StakePicker stake={stake} fee={fee} give={view.give} players={view.players.length} config={view.config} bots={bots.length > 0} isHost={isHost} limit={stakeLimit(view)} onPick={(n) => set({ stake: n })} />}
           {view.config.game === 'chess' ? (
             <Suspense fallback={null}>
@@ -1003,7 +1013,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
         </section>
       )}
 
-      {isHost && crazy7 && (
+      {canSet && crazy7 && (
         <section className="panel">
           <h2 className="section-title">Game settings</h2>
           {coinsOn && <StakePicker stake={stake} fee={fee} give={view.give} players={view.players.length} config={view.config} bots={bots.length > 0} isHost={isHost} limit={stakeLimit(view)} onPick={(n) => set({ stake: n })} />}
@@ -1042,7 +1052,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
         </section>
       )}
 
-      {isHost && rang && (
+      {canSet && rang && (
         <section className="panel">
           <h2 className="section-title">Game settings</h2>
           {coinsOn && <StakePicker stake={stake} fee={fee} give={view.give} players={view.players.length} config={view.config} bots={bots.length > 0} isHost={isHost} limit={stakeLimit(view)} onPick={(n) => set({ stake: n })} />}
@@ -1105,28 +1115,28 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
         </section>
       )}
 
-      {isHost && isBluff && <section className="panel">
+      {canSet && isBluff && <section className="panel">
         <h2 className="section-title">Game settings</h2>
         {/* the bots' level comes first: it sets how much can be staked */}
-        {bots.length > 0 && <BotLevelPicker value={view.config.botLevel ?? 'expert'} priced={fee > 0} onPick={(level) => set({ botLevel: level })} />}
+        {isHost && bots.length > 0 && <BotLevelPicker value={view.config.botLevel ?? 'expert'} priced={fee > 0} onPick={(level) => set({ botLevel: level })} />}
         {coinsOn && <StakePicker stake={stake} fee={fee} give={view.give} players={view.players.length} config={view.config} bots={bots.length > 0} isHost={isHost} limit={stakeLimit(view)} onPick={(n) => set({ stake: n })} />}
         <p className="label">Cards</p>
         <div className="seg">
-          <Option on={view.config.decks === 1} disabled={!isHost} title="1 deck" desc="52 cards" onClick={() => set({ decks: 1 })} />
-          <Option on={view.config.decks === 2} disabled={!isHost} title="2 decks" desc="104 cards" onClick={() => set({ decks: 2 })} />
+          <Option on={view.config.decks === 1} disabled={!canSet} title="1 deck" desc="52 cards" onClick={() => set({ decks: 1 })} />
+          <Option on={view.config.decks === 2} disabled={!canSet} title="2 decks" desc="104 cards" onClick={() => set({ decks: 2 })} />
         </div>
         <p className="label">When someone calls bluff</p>
         <div className="seg">
           <Option
             on={view.config.bluffRule === 'all'}
-            disabled={!isHost}
+            disabled={!canSet}
             title="Show all"
             desc="Every card of that play is turned over"
             onClick={() => set({ bluffRule: 'all' })}
           />
           <Option
             on={view.config.bluffRule === 'one'}
-            disabled={!isHost}
+            disabled={!canSet}
             title="Pick one"
             desc="Caller picks one card to turn over"
             onClick={() => set({ bluffRule: 'one' })}
@@ -1144,7 +1154,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
         <SettingRow title="🔒 Card Shield" desc={`Lock a play of up to ${SHIELD_MAX_CARDS} cards: nobody can call or peek it. Not on your last cards`}>
           <Choice value={view.config.shields ?? 0} options={[[0, 'Off'], [1, '1'], [2, '2'], [3, '3']]} onPick={(n) => set({ shields: n })} />
         </SettingRow>
-        {coinsOn && stake > 0 && (
+        {isHost && coinsOn && stake > 0 && (
           <SettingRow title="🎲 Bet your call" desc="Bet coins on your Bluff calls">
             <Choice value={view.config.bets} options={[[false, 'Off'], [true, 'On']]} onPick={(on) => set({ bets: on })} />
           </SettingRow>
@@ -1187,7 +1197,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
 
       {/* older servers have no turn timer */}
       {/* chess has its own clocks, so no turn timer */}
-      {isHost && view.config.turnTimer !== undefined && view.config.game !== 'chess' && (
+      {canSet && view.config.turnTimer !== undefined && view.config.game !== 'chess' && (
         <section className="panel">
           <div className="setting-row stacked">
             <div className="grow">
@@ -1338,6 +1348,8 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
           onThrow={viewing.id !== view.meId && !watcherMuted(view) ? (i) => void actions.throwAt(viewing.id, i) : undefined}
           onClose={() => setViewingId(null)}
         >
+          {/* the co-host: pass the role to this person, or stop (on my own sheet) */}
+          {!isHost && <CoHostButton view={view} actions={actions} person={viewing} boxed onDone={() => setViewingId(null)} />}
           {!isHost && viewing.id !== view.meId && <VoteRemoveButton targetId={viewing.id} name={viewing.name} onDone={() => setViewingId(null)} />}
           {isHost && viewing.id !== view.meId && (
             <div className="host-tools">
@@ -1366,6 +1378,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
                     👑 Make {viewing.name} the host
                   </button>
                   {!viewing.connected && <p className="muted small">They're offline, so they can't be the host right now.</p>}
+                  <CoHostButton view={view} actions={actions} person={viewing} onDone={() => setViewingId(null)} />
                   {view.watchers.some((w) => w.id === viewing.id) ? (
                     <button className="btn block" disabled={seatsFull} onClick={() => void actions.setWatching(false, viewing.id)}>
                       🎮 Move to playing{seatsFull ? ` · all ${maxSeats} seats taken` : ''}

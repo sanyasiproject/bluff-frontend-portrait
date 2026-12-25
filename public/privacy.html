@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#120b2e" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content="Game Baithak privacy page: what the game keeps about you and why, in plain words. English and Hindi." />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <title>Privacy · Game Baithak</title>
+    <style>
+      * { box-sizing: border-box; }
+      html { background: #120b2e; -webkit-text-size-adjust: 100%; }
+      body { margin: 0; color: #f3eefc; background: linear-gradient(#1f1350, #120b2e 320px) no-repeat #120b2e; font: 16px/1.6 ui-rounded, system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Devanagari', sans-serif; overflow-wrap: break-word; }
+      main { max-width: 720px; margin: 0 auto; padding: 12px 16px 48px; }
+      a { color: #ffc531; }
+      .top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; font-weight: 700; }
+      .top a, .jump a { display: inline-block; padding: 10px 0; text-decoration: none; }
+      h1 { margin: 8px 0 4px; font-size: 28px; line-height: 1.2; color: #ffc531; }
+      h2 { margin: 28px 0 6px; font-size: 19px; line-height: 1.3; color: #ffe9a3; }
+      p, ul { margin: 8px 0; }
+      ul { padding-left: 20px; }
+      li { margin: 6px 0; }
+      .lead { color: #d9cff5; }
+      .card { margin: 16px 0; padding: 10px 14px; border: 1px solid rgba(255, 197, 49, 0.35); border-radius: 14px; background: rgba(255, 255, 255, 0.05); }
+      hr { margin: 40px 0 20px; border: 0; border-top: 1px solid rgba(255, 197, 49, 0.35); }
+      .end { margin-top: 28px; color: #d9cff5; font-size: 14px; }
+      [lang='hi'] { line-height: 1.75; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <nav class="top" id="top">
+        <a href="/">← Back to the game</a>
+        <a href="/terms">Rules →</a>
+      </nav>
+      <h1>Privacy</h1>
+      <p class="jump"><a href="#hindi">हिंदी में पढ़ें ↓</a></p>
+      <p class="lead">
+        Game Baithak is a free hobby game for playing with friends. This page says in plain words what the game keeps about you and why. It is the same for both apps,
+        Game Baithak and Game Baithak Wide.
+      </p>
+      <div class="card">
+        <p><b>In short</b></p>
+        <ul>
+          <li>An account is a username, a name and a password. No email and no phone number is asked.</li>
+          <li>Nothing is sold. There are no ads and no tracking scripts.</li>
+          <li>Live voice goes straight from phone to phone, so people in voice with you can learn your network (IP) address. You can leave voice off.</li>
+        </ul>
+      </div>
+
+      <h2>1. What you give to make an account</h2>
+      <ul>
+        <li>A username, a name shown at the table, and a password. That is all.</li>
+        <li>We do not ask for your email or your phone number.</li>
+        <li>Your password is never saved as you typed it. Only a scrambled form of it (a hash) is saved. Nobody, not even an admin, can read your password from it.</li>
+        <li>Other players see your username and your name, so pick ones you are happy to show.</li>
+        <li>When the admins allow guests, you can play without an account. A guest only types a name.</li>
+      </ul>
+
+      <h2>2. What the game saves with your account</h2>
+      <ul>
+        <li>Your coins, level, rank and game stats (games played, wins and the like).</li>
+        <li>Your missions, season pass, shop rentals, cup trophies, avatar, looks, favourite games and saved room settings.</li>
+        <li>Your friends and friend requests. If you came through a friend's link, who invited you.</li>
+        <li>When you made the account, when you last logged in and when the app was last open. Your friends can see when you were last online.</li>
+        <li>A history of coin gifts between friends and of changes an admin makes to your account (for example coins, a new name or a block).</li>
+      </ul>
+
+      <h2>3. Finished games</h2>
+      <ul>
+        <li>A finished game is saved: who played, the places, coins won or lost, and for many games a replay.</li>
+        <li>Saved games are kept for 30 days. A clean-up that runs once a month then deletes the older ones. Your stats and rank stay on your account.</li>
+        <li>Chess keeps at most your newest 30 games.</li>
+        <li>A cup (tournament) is deleted 60 days after it ends.</li>
+        <li>The game also counts how many games are played each day. These counts hold no names and no account ids.</li>
+      </ul>
+
+      <h2>4. Messages</h2>
+      <ul>
+        <li><b>Private messages with friends</b> are saved on the server so both of you can read them. They are kept for up to 180 days, and only the newest 200 in each chat. You can delete a message you sent. If the friendship ends, that chat is deleted.</li>
+        <li><b>Messages to the admins</b> (Contact admin) and their answers are kept the same way, for up to 180 days.</li>
+        <li><b>Room chat is not kept.</b> It lives in the server's memory while the room is open and is gone when the room closes.</li>
+        <li>So that a game can go on after a server restart, the server keeps a short-lived copy of each open room, with its last 100 chat lines. That copy is deleted when the room closes. After a restart, a copy nobody comes back to is deleted in about 10 minutes.</li>
+        <li>Private messages are not end-to-end encrypted.</li>
+      </ul>
+
+      <h2>5. Live voice</h2>
+      <ul>
+        <li>Voice is not recorded and does not pass through the game server. It goes straight from phone to phone.</li>
+        <li><b>Because of that, people who are in voice with you can learn your network (IP) address.</b> An IP address can show your internet company and roughly your area.</li>
+        <li>To find a path between the phones, each phone asks a public helper server run by Google (a "STUN" server). It sees your network address, never your voice.</li>
+        <li>In a room where voice is on, logged-in players at the table join voice to listen by themselves. Your mic stays off until you turn it on.</li>
+        <li><b>You can leave voice off.</b> Tap the speaker button (🔊) to stop hearing. With hearing and mic both off, your phone is out of voice. The host can turn voice off for a room, and the admins for the whole game.</li>
+      </ul>
+
+      <h2>6. Your network (IP) address</h2>
+      <ul>
+        <li>The server uses it to stop abuse, like too many log-in tries, sign-ups or new rooms from one network. These counts live in the server's memory only. They are not written to the database.</li>
+        <li>One thing is kept a little longer: the address of the person who made a room stays with that room, also in its short-lived copy, until the room closes.</li>
+        <li>If an admin gives you a password reset code, the server keeps a short scrambled mark of any network that types a wrong code. It is not the address itself, and it ends with the code (24 hours).</li>
+        <li>As with every website, the computers of the hosting companies see your network address when your phone connects to them.</li>
+      </ul>
+
+      <h2>7. What stays on your phone</h2>
+      <ul>
+        <li>A login token, so you stay logged in. It works for 30 days. The server keeps only a scrambled form of it. Logging out removes it.</li>
+        <li>Your choices on this phone, like language, sounds and looks, and the app's own files so it opens fast and some games work offline.</li>
+        <li>An offline game on one phone is saved on that phone only.</li>
+        <li>The game sets no advertising cookies. Clearing the site's data in your browser removes everything in this list.</li>
+      </ul>
+
+      <h2>8. Phone notifications</h2>
+      <ul>
+        <li>Only if you turn them on. The server then saves the push address your browser gives for this phone, with its two keys.</li>
+        <li>Notifications reach your phone through your browser maker's push service (for example Google, Apple or Mozilla).</li>
+        <li>Turn them off in Profile → Settings, or log out, and this phone's address is removed.</li>
+      </ul>
+
+      <h2>9. Who can see what</h2>
+      <ul>
+        <li><b>Other players:</b> your username, name, avatar, level, rank, stats and trophies.</li>
+        <li><b>Friends:</b> also whether you are online, when you were last online, and your chat with them.</li>
+        <li><b>Admins:</b> your account page (username, name, coins, stats, saved games, friends list, account history) so they can run the game and look at reports. They cannot see your password.</li>
+        <li><b>Nobody else.</b> Nothing is sold or given to advertisers. There are no ads and no tracking scripts.</li>
+      </ul>
+
+      <h2>10. Companies that help run the game</h2>
+      <ul>
+        <li>Vercel hosts the two web apps.</li>
+        <li>Render runs the game server.</li>
+        <li>MongoDB Atlas holds the database.</li>
+      </ul>
+      <p>These companies handle the data only so that the game works.</p>
+
+      <h2>11. Deleting your account</h2>
+      <ul>
+        <li>There is no delete button in the app today. To have your account deleted, write to the admins with "Contact admin" in Profile → Settings. An admin then deletes it.</li>
+        <li>Deleting removes your username and name (they become "Deleted player"), your password, avatar and looks, your friends and requests, every private message you sent or got, your notification addresses and your saved room settings. Every phone is logged out and the account can never be used again.</li>
+        <li>Games you played stay saved for the other players, with your name taken out. Your game numbers (coins, stats, rank) stay as plain numbers with no name on them.</li>
+        <li>This cannot be undone.</li>
+      </ul>
+      <p>You can also change your name or your password, and log out, in Profile → Settings.</p>
+
+      <h2>12. Young players</h2>
+      <p>If you are under 18, play with the permission of a parent or guardian.</p>
+
+      <p class="end">
+        Last updated: 25 December 2026<br />
+        Questions? Write to the admins with "Contact admin" in Profile → Settings.
+      </p>
+
+      <hr />
+      <section id="hindi" lang="hi">
+        <nav class="top">
+          <a href="/">← खेल पर वापस</a>
+          <a href="/terms#hindi">नियम →</a>
+        </nav>
+        <h1>प्राइवेसी</h1>
+        <p class="jump"><a href="#top" lang="en">Read in English ↑</a></p>
+        <p class="lead">
+          Game Baithak दोस्तों के साथ खेलने का एक मुफ़्त शौकिया खेल है। यह पेज आसान शब्दों में बताता है कि खेल आपके बारे में क्या रखता है और क्यों। यह दोनों ऐप के लिए एक जैसा है:
+          Game Baithak और Game Baithak Wide।
+        </p>
+        <div class="card">
+          <p><b>थोड़े में</b></p>
+          <ul>
+            <li>अकाउंट में बस यूज़रनेम, नाम और पासवर्ड होता है। ईमेल या फ़ोन नंबर नहीं माँगा जाता।</li>
+            <li>कुछ भी बेचा नहीं जाता। कोई विज्ञापन नहीं, कोई ट्रैकिंग स्क्रिप्ट नहीं।</li>
+            <li>लाइव आवाज़ सीधे एक फ़ोन से दूसरे फ़ोन जाती है, इसलिए आवाज़ में आपके साथ जुड़े लोग आपका नेटवर्क (IP) पता जान सकते हैं। आप आवाज़ बंद रख सकते हैं।</li>
+          </ul>
+        </div>
+
+        <h2>1. अकाउंट बनाने के लिए आप क्या देते हैं</h2>
+        <ul>
+          <li>एक यूज़रनेम, टेबल पर दिखने वाला नाम और एक पासवर्ड। बस इतना।</li>
+          <li>हम आपका ईमेल या फ़ोन नंबर नहीं माँगते।</li>
+          <li>आपका पासवर्ड जैसा लिखा वैसा कभी सेव नहीं होता। उसका सिर्फ़ एक उलझा हुआ रूप (हैश) सेव होता है। उससे कोई भी, एडमिन भी, आपका पासवर्ड नहीं पढ़ सकता।</li>
+          <li>दूसरे खिलाड़ी आपका यूज़रनेम और नाम देखते हैं, इसलिए ऐसे चुनें जो दिखाने में आपको ठीक लगें।</li>
+          <li>जब एडमिन मेहमानों को खेलने देते हैं, तब आप बिना अकाउंट के खेल सकते हैं। मेहमान सिर्फ़ एक नाम लिखता है।</li>
+        </ul>
+
+        <h2>2. खेल आपके अकाउंट के साथ क्या सेव करता है</h2>
+        <ul>
+          <li>आपके कॉइन, लेवल, रैंक और खेल के आँकड़े (कितने खेल खेले, कितने जीते वगैरह)।</li>
+          <li>आपके मिशन, सीज़न पास, दुकान से किराए पर ली चीज़ें, कप की ट्रॉफ़ियाँ, अवतार, लुक, पसंदीदा खेल और सेव की हुई रूम सेटिंग।</li>
+          <li>आपके दोस्त और दोस्ती के अनुरोध। अगर आप किसी दोस्त के लिंक से आए, तो किसने बुलाया।</li>
+          <li>अकाउंट कब बना, आपने आख़िरी बार कब लॉग इन किया और ऐप आख़िरी बार कब खुला था। आपके दोस्त देख सकते हैं कि आप आख़िरी बार कब ऑनलाइन थे।</li>
+          <li>दोस्तों के बीच कॉइन के तोहफ़ों का और एडमिन के आपके अकाउंट में किए बदलावों का इतिहास (जैसे कॉइन, नया नाम या ब्लॉक)।</li>
+        </ul>
+
+        <h2>3. पूरे हुए खेल</h2>
+        <ul>
+          <li>पूरा हुआ खेल सेव होता है: कौन खेला, कौन किस नंबर पर रहा, कितने कॉइन जीते या हारे, और कई खेलों का रीप्ले।</li>
+          <li>सेव किए खेल 30 दिन रखे जाते हैं। फिर महीने में एक बार चलने वाली सफ़ाई पुराने खेल मिटा देती है। आपके आँकड़े और रैंक अकाउंट पर रहते हैं।</li>
+          <li>शतरंज के ज़्यादा से ज़्यादा आपके सबसे नए 30 खेल रखे जाते हैं।</li>
+          <li>कप (टूर्नामेंट) ख़त्म होने के 60 दिन बाद मिट जाता है।</li>
+          <li>खेल यह भी गिनता है कि हर दिन कितने खेल खेले गए। इस गिनती में कोई नाम या अकाउंट आईडी नहीं होती।</li>
+        </ul>
+
+        <h2>4. मैसेज</h2>
+        <ul>
+          <li><b>दोस्तों के साथ निजी मैसेज</b> सर्वर पर सेव होते हैं ताकि आप दोनों उन्हें पढ़ सकें। ये ज़्यादा से ज़्यादा 180 दिन रखे जाते हैं, और हर चैट के सिर्फ़ सबसे नए 200। अपना भेजा मैसेज आप मिटा सकते हैं। दोस्ती ख़त्म होने पर वह चैट मिट जाती है।</li>
+          <li><b>एडमिन को भेजे मैसेज</b> ("एडमिन को लिखो") और उनके जवाब भी इसी तरह ज़्यादा से ज़्यादा 180 दिन रखे जाते हैं।</li>
+          <li><b>रूम की चैट नहीं रखी जाती।</b> रूम खुला रहने तक वह सर्वर की मेमोरी में रहती है और रूम बंद होते ही चली जाती है।</li>
+          <li>सर्वर दोबारा चालू हो तो भी खेल चलता रहे, इसलिए सर्वर हर खुले रूम की थोड़ी देर की एक कॉपी रखता है, जिसमें चैट की आख़िरी 100 लाइनें होती हैं। रूम बंद होते ही यह कॉपी मिट जाती है। सर्वर दोबारा चालू होने के बाद जिस कॉपी पर कोई वापस नहीं आता, वह करीब 10 मिनट में मिट जाती है।</li>
+          <li>निजी मैसेज एंड-टू-एंड एन्क्रिप्टेड नहीं हैं।</li>
+        </ul>
+
+        <h2>5. लाइव आवाज़</h2>
+        <ul>
+          <li>आवाज़ रिकॉर्ड नहीं होती और खेल के सर्वर से होकर नहीं जाती। वह सीधे एक फ़ोन से दूसरे फ़ोन जाती है।</li>
+          <li><b>इसी वजह से आवाज़ में आपके साथ जुड़े लोग आपका नेटवर्क (IP) पता जान सकते हैं।</b> IP पते से आपकी इंटरनेट कंपनी और मोटे तौर पर आपका इलाक़ा पता चल सकता है।</li>
+          <li>फ़ोनों के बीच रास्ता ढूँढने के लिए हर फ़ोन Google के एक सार्वजनिक मददगार सर्वर ("STUN" सर्वर) से पूछता है। वह आपका नेटवर्क पता देखता है, आपकी आवाज़ कभी नहीं।</li>
+          <li>जिस रूम में आवाज़ चालू है, वहाँ टेबल पर बैठे लॉग इन खिलाड़ी सुनने के लिए अपने आप आवाज़ में जुड़ जाते हैं। आपका माइक तब तक बंद रहता है जब तक आप उसे चालू न करें।</li>
+          <li><b>आप आवाज़ बंद रख सकते हैं।</b> सुनना बंद करने के लिए स्पीकर बटन (🔊) दबाएँ। सुनना और माइक दोनों बंद हों तो आपका फ़ोन आवाज़ से बाहर है। होस्ट पूरे रूम की आवाज़ बंद कर सकता है, और एडमिन पूरे खेल की।</li>
+        </ul>
+
+        <h2>6. आपका नेटवर्क (IP) पता</h2>
+        <ul>
+          <li>सर्वर इसे गलत इस्तेमाल रोकने के लिए काम में लेता है, जैसे एक ही नेटवर्क से बहुत ज़्यादा लॉग इन की कोशिशें, नए अकाउंट या नए रूम। यह गिनती सिर्फ़ सर्वर की मेमोरी में रहती है। यह डेटाबेस में नहीं लिखी जाती।</li>
+          <li>एक चीज़ थोड़ी देर ज़्यादा रहती है: रूम बनाने वाले का पता उस रूम के साथ, और उसकी थोड़ी देर की कॉपी में भी, रूम बंद होने तक रहता है।</li>
+          <li>अगर एडमिन आपको पासवर्ड रीसेट कोड देता है, तो जिस नेटवर्क से गलत कोड लिखा जाता है, सर्वर उसका एक छोटा उलझा हुआ निशान रखता है। यह खुद पता नहीं होता, और कोड के साथ (24 घंटे में) ख़त्म हो जाता है।</li>
+          <li>हर वेबसाइट की तरह, जब आपका फ़ोन जुड़ता है तो होस्टिंग कंपनियों के कंप्यूटर आपका नेटवर्क पता देखते हैं।</li>
+        </ul>
+
+        <h2>7. आपके फ़ोन पर क्या रहता है</h2>
+        <ul>
+          <li>एक लॉग इन टोकन, ताकि आप लॉग इन रहें। यह 30 दिन चलता है। सर्वर इसका सिर्फ़ उलझा हुआ रूप रखता है। लॉग आउट करने पर यह हट जाता है।</li>
+          <li>इस फ़ोन पर आपकी पसंद, जैसे भाषा, आवाज़ें और लुक, और ऐप की अपनी फ़ाइलें ताकि ऐप जल्दी खुले और कुछ खेल बिना इंटरनेट चलें।</li>
+          <li>एक ही फ़ोन पर खेला जा रहा ऑफ़लाइन खेल सिर्फ़ उसी फ़ोन पर सेव होता है।</li>
+          <li>खेल विज्ञापन वाली कोई कुकी नहीं रखता। ब्राउज़र में इस साइट का डेटा साफ़ करने पर इस सूची की हर चीज़ हट जाती है।</li>
+        </ul>
+
+        <h2>8. फ़ोन की सूचनाएँ (नोटिफ़िकेशन)</h2>
+        <ul>
+          <li>सिर्फ़ तब, जब आप इन्हें चालू करें। तब सर्वर इस फ़ोन के लिए आपके ब्राउज़र का दिया पुश पता और उसकी दो चाबियाँ सेव करता है।</li>
+          <li>सूचनाएँ आपके ब्राउज़र बनाने वाली कंपनी की पुश सेवा से आपके फ़ोन तक पहुँचती हैं (जैसे Google, Apple या Mozilla)।</li>
+          <li>प्रोफ़ाइल → सेटिंग्स में इन्हें बंद करें, या लॉग आउट करें, तो इस फ़ोन का पता हटा दिया जाता है।</li>
+        </ul>
+
+        <h2>9. कौन क्या देख सकता है</h2>
+        <ul>
+          <li><b>दूसरे खिलाड़ी:</b> आपका यूज़रनेम, नाम, अवतार, लेवल, रैंक, आँकड़े और ट्रॉफ़ियाँ।</li>
+          <li><b>दोस्त:</b> यह भी कि आप ऑनलाइन हैं या नहीं, आख़िरी बार कब ऑनलाइन थे, और उनके साथ आपकी चैट।</li>
+          <li><b>एडमिन:</b> आपका अकाउंट पेज (यूज़रनेम, नाम, कॉइन, आँकड़े, सेव किए खेल, दोस्तों की सूची, अकाउंट का इतिहास), ताकि वे खेल चला सकें और शिकायतें देख सकें। वे आपका पासवर्ड नहीं देख सकते।</li>
+          <li><b>और कोई नहीं।</b> कुछ भी बेचा नहीं जाता और विज्ञापन देने वालों को नहीं दिया जाता। कोई विज्ञापन नहीं, कोई ट्रैकिंग स्क्रिप्ट नहीं।</li>
+        </ul>
+
+        <h2>10. खेल चलाने में मदद करने वाली कंपनियाँ</h2>
+        <ul>
+          <li>Vercel पर दोनों वेब ऐप चलते हैं।</li>
+          <li>Render पर खेल का सर्वर चलता है।</li>
+          <li>MongoDB Atlas में डेटाबेस रहता है।</li>
+        </ul>
+        <p>ये कंपनियाँ डेटा को सिर्फ़ इसलिए सँभालती हैं कि खेल चल सके।</p>
+
+        <h2>11. अपना अकाउंट मिटाना</h2>
+        <ul>
+          <li>ऐप में आज मिटाने का कोई बटन नहीं है। अकाउंट मिटवाने के लिए प्रोफ़ाइल → सेटिंग्स में "एडमिन को लिखो" से एडमिन को लिखें। फिर एक एडमिन उसे मिटा देता है।</li>
+          <li>मिटाने पर ये चीज़ें हट जाती हैं: आपका यूज़रनेम और नाम (उनकी जगह "Deleted player" यानी "मिटाया गया खिलाड़ी" दिखता है), पासवर्ड, अवतार और लुक, दोस्त और अनुरोध, आपका भेजा या पाया हर निजी मैसेज, सूचनाओं के पते और सेव की हुई रूम सेटिंग। हर फ़ोन लॉग आउट हो जाता है और अकाउंट फिर कभी इस्तेमाल नहीं हो सकता।</li>
+          <li>आपके खेले हुए खेल दूसरे खिलाड़ियों के लिए सेव रहते हैं, पर आपका नाम हटा दिया जाता है। आपके खेल के नंबर (कॉइन, आँकड़े, रैंक) बिना नाम के सादे नंबरों की तरह रहते हैं।</li>
+          <li>यह वापस नहीं हो सकता।</li>
+        </ul>
+        <p>प्रोफ़ाइल → सेटिंग्स में आप अपना नाम या पासवर्ड बदल भी सकते हैं और लॉग आउट कर सकते हैं।</p>
+
+        <h2>12. छोटी उम्र के खिलाड़ी</h2>
+        <p>अगर आप 18 साल से छोटे हैं, तो माता-पिता या अभिभावक की इजाज़त से खेलें।</p>
+
+        <p class="end">
+          आख़िरी बार बदला गया: 25 दिसंबर 2026<br />
+          कोई सवाल? प्रोफ़ाइल → सेटिंग्स में "एडमिन को लिखो" से एडमिन को लिखें।
+        </p>
+      </section>
+    </main>
+  </body>
+</html>

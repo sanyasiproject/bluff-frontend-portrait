@@ -4,9 +4,11 @@ import { chatOn, useAppSettings } from '../lib/appSettings';
 import { cx } from '../lib/cards';
 import { refreshUnread } from '../lib/dm';
 import { socket } from '../lib/socket';
-import { DM_MAX_LENGTH, type DirectMessage, type DmClearedEvent, type DmDeletedEvent, type DmHistoryResponse, type DmReadEvent } from '../types';
+import { isNotice } from '../lib/support';
+import { DM_MAX_LENGTH, SUPPORT_ID, type DirectMessage, type DmClearedEvent, type DmDeletedEvent, type DmHistoryResponse, type DmReadEvent } from '../types';
 import type { Auth } from '../useAuth';
 import { ConfirmBox } from './ConfirmBox';
+import { CONTACT_TITLE, ContactSheet, contactWaitText, useContactWait } from './ContactAdmin';
 import { FullPage } from './FullPage';
 import '../styles/dm.css';
 
@@ -19,6 +21,8 @@ interface Props {
 }
 
 export const SUPPORT_CLOSED_TEXT = 'This chat closed. Request again from Settings if you still need help';
+/** an admin's own Support thread holds only the game's notices */
+export const SUPPORT_NOTICES_TEXT = "Notices from the game show here. You can't reply";
 
 const timeOf = (iso: string) => new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 const dayOf = (iso: string) => new Date(iso).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' });
@@ -43,6 +47,15 @@ export function DmPage({ auth, friend, onClose, support }: Props) {
   const dmOff = !chatOn('dm', useAppSettings());
   // a closed support chat: the player reads it but can't write (admins always can)
   const closed = !!support && !support.open && auth.user?.role !== 'admin';
+  // my one Support thread ('support' is not an account): no reply box; a player writes through Contact admin, once a day
+  const supportThread = friend.id === SUPPORT_ID;
+  const contactWait = useContactWait(auth);
+  const [contactOpen, setContactOpen] = useState(false);
+  // the account is read afresh, so a message sent from another phone today counts here too
+  const refreshAccount = auth.refresh;
+  useEffect(() => {
+    if (supportThread) void refreshAccount();
+  }, [supportThread, refreshAccount]);
   /** my message whose delete button shows */
   const [picked, setPicked] = useState<string | null>(null);
   /** my message waiting for the delete confirm */
@@ -212,7 +225,7 @@ export function DmPage({ auth, friend, onClose, support }: Props) {
           </button>
         )}
         {loading && <p className="muted small dm-empty">Loading…</p>}
-        {!loading && messages.length === 0 && !error && <p className="muted small dm-empty">No messages yet. Say hi 👋</p>}
+        {!loading && messages.length === 0 && !error && <p className="muted small dm-empty">{supportThread ? 'No messages yet' : 'No messages yet. Say hi 👋'}</p>}
         {messages.map((m, i) => {
           const newDay = i === 0 || dayOf(messages[i - 1].at) !== dayOf(m.at);
           const mine = m.from === me;
@@ -236,7 +249,8 @@ export function DmPage({ auth, friend, onClose, support }: Props) {
                     : undefined
                 }
               >
-                <span className="dm-text" data-no-translate>{m.text}</span>
+                {/* a person's words stay as written; the game's own notice follows the app's language */}
+                <span className="dm-text" data-no-translate={isNotice(m) ? undefined : true}>{m.text}</span>
                 <span className="dm-time">{timeOf(m.at)}</span>
               </div>
               {mine && picked === m.id && (
@@ -250,7 +264,20 @@ export function DmPage({ auth, friend, onClose, support }: Props) {
         })}
         <div ref={endRef} />
       </div>
-      {closed ? (
+      {supportThread ? (
+        <div className="dm-compose dm-contact">
+          {error && <p className="form-error">{error}</p>}
+          {auth.user?.role === 'admin' ? (
+            <p className="muted small dm-closed">{SUPPORT_NOTICES_TEXT}</p>
+          ) : contactWait.waiting ? (
+            <p className="muted small dm-closed">{contactWaitText(contactWait.againAt)}</p>
+          ) : (
+            <button type="button" className="btn primary block" onClick={() => setContactOpen(true)}>
+              {CONTACT_TITLE}
+            </button>
+          )}
+        </div>
+      ) : closed ? (
         <p className="muted small dm-compose dm-closed">{SUPPORT_CLOSED_TEXT}</p>
       ) : (
         <form
@@ -286,6 +313,18 @@ export function DmPage({ auth, friend, onClose, support }: Props) {
           </div>
           {left < 40 && <p className={cx('muted small dm-left', left < 0 && 'over')}>{left} left</p>}
         </form>
+      )}
+      {contactOpen && (
+        <ContactSheet
+          auth={auth}
+          onClose={() => setContactOpen(false)}
+          onSent={(res) => {
+            const sent = res.message;
+            if (!sent) return;
+            stick.current = true;
+            setMessages((prev) => merge(prev, [sent]));
+          }}
+        />
       )}
       {deleting && (
         <ConfirmBox

@@ -1,20 +1,22 @@
-import { PASSWORD_REQUEST_TEXT, type PublicUser, type SupportChat } from '../types';
+import { LOGIN_ALERT_TEXT, PASSWORD_REQUEST_TEXT, SUPPORT_ID, SUPPORT_NAME, type PublicUser, type SupportChat } from '../types';
 import type { Auth } from '../useAuth';
 import { Backdrop } from './Overlays';
-import { PasswordRequestCard } from './PasswordAsk';
+import { ChangePasswordCard } from './ChangePasswordCard';
+import { ContactCard } from './ContactAdmin';
 import { ResetPasswordForm } from './ResetPasswordForm';
 import { SupportChats } from './SupportChats';
 
 // Dev only (?homePreview=1&supportPreview=card | asked | forgot | player | admin): the password ask and support chats
 // on made-up data, no server (sending answers "No connection" or similar)
+// since Contact admin: card and asked show the Change password and Contact admin cards, player the one Support chat
 
 const ago = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
 const msg = (from: string, to: string, text: string, h: number) => ({ id: `${from}${h}`, from, to, text, at: ago(h), read: false });
 
 /** what a player sees: two admins, one wrote back */
+// since the one Support thread: one chat, here with the game's login notice as its last line
 const PLAYER_CHATS: SupportChat[] = [
-  { id: 'a1', username: 'neha_admin', displayName: 'Neha', avatar: null, admin: true, last: msg('a1', 'me', 'Hi! Your code is on, check Settings', 1), unread: 1, passwordRequestAt: null, open: true },
-  { id: 'a2', username: 'arjun', displayName: 'Arjun', avatar: null, admin: true, last: msg('me', 'a2', PASSWORD_REQUEST_TEXT, 2), unread: 0, passwordRequestAt: null, open: true },
+  { id: SUPPORT_ID, username: SUPPORT_ID, displayName: SUPPORT_NAME, avatar: null, admin: true, last: msg(SUPPORT_ID, 'me', LOGIN_ALERT_TEXT, 1), unread: 1, passwordRequestAt: null, open: true },
 ];
 /** what an admin sees: two players asked */
 const ADMIN_CHATS: SupportChat[] = [
@@ -49,7 +51,8 @@ export function SupportPreview({ auth, mode }: { auth: Auth; mode: string }) {
     );
   return (
     <main className="screen" style={{ padding: 16 }}>
-      <PasswordRequestCard auth={fake} />
+      <ChangePasswordCard auth={fake} />
+      <ContactCard auth={fake} />
     </main>
   );
 }

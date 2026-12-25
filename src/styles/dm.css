@@ -67,6 +67,11 @@
   min-width: 36px;
   padding-inline: 8px;
 }
+/* my one Support chat is not an account: a lifebuoy where a face would be */
+.avatar.sm.support-avatar {
+  background: linear-gradient(145deg, #2f6f8f, #173a4d);
+  font-size: 17px;
+}
 .dm-closed {
   text-align: center;
 }

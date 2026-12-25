@@ -1,0 +1,17 @@
+/* the Rules and Privacy links: the sign-up line and the Settings row */
+.legal-line {
+  margin: 0;
+}
+
+.legal-line a {
+  /* a taller tap area that doesn't move the line */
+  padding: 8px 2px;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+/* Settings: each link is a full-size tap target */
+.legal-row a {
+  display: inline-block;
+  padding: 10px 8px;
+}

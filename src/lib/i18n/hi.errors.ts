@@ -61,6 +61,11 @@ export const D: Dict = {
   'Server is busy, try again later': 'सर्वर व्यस्त है, बाद में कोशिश करें',
   'Settings can only change in the lobby': 'सेटिंग्स सिर्फ़ लॉबी में बदल सकती हैं',
   'Slow down': 'धीरे',
+  'Too many messages. Wait a few seconds': 'बहुत ज़्यादा मैसेज। कुछ सेकंड रुकें',
+  'Too many changes. Wait a few seconds': 'बहुत ज़्यादा बदलाव। कुछ सेकंड रुकें',
+  'Too many new accounts from your network. Try again later': 'आपके नेटवर्क से बहुत ज़्यादा नए अकाउंट बने। बाद में कोशिश करें',
+  "You're asking friends too often. Try again in a few minutes": 'आप दोस्तों से बहुत बार पूछ रहे हैं। कुछ मिनट बाद कोशिश करें',
+  'This room was closed: the server is full and nobody had used it for a while': 'यह रूम बंद कर दिया गया: सर्वर भरा है और इसे काफ़ी देर से किसी ने इस्तेमाल नहीं किया था',
   'Chat is turned off for now': 'चैट अभी के लिए बंद है',
   'Quick chat is turned off for now': 'क्विक चैट अभी के लिए बंद है',
   'Private messages are turned off for now': 'निजी मैसेज अभी के लिए बंद हैं',
@@ -116,6 +121,8 @@ export const D: Dict = {
 
 export const P: Pattern[] = [
   [/^Room ([A-Z]{4}) not found$/, 'कमरा $1 नहीं मिला'],
+  [/^Too many wrong room codes\. Try again in (\d+) min$/, 'बहुत सारे गलत कमरा कोड। $1 मिनट बाद कोशिश करें'],
+  [/^Too many wrong PINs for this room\. Try again in (\d+) min$/, 'इस कमरे के लिए बहुत सारे गलत PIN। $1 मिनट बाद कोशिश करें'],
   [/^Room is full \(max (\d+)\)$/, 'कमरा भरा है (अधिकतम $1)'],
   [/^All (\d+) seats are taken$/, 'सारी $1 सीटें भरी हैं'],
   [/^(.+) is offline$/, '$1 ऑफ़लाइन हैं'],
