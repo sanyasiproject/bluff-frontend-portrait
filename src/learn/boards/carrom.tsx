@@ -1,12 +1,13 @@
 // Carrom's samples: the game's board, small, with bigger coins. Every shot runs on the game's own physics and the server's own rules for a shot
 import '../../styles/learn-carrom.css';
-import { memo, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { memo, useContext, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { CARROM, CARROM_SIDES, CarromSim, POCKETS, launchOf, startCoins, strikerFits, strikerSpot, type CarromCoin, type CarromSide } from '../../carrom';
 import { PULL_DEAD, PULL_FULL, SOFT_TOP, ShotOverlay, type Pt, type ShotAim, type ShotControls } from '../../games/carrom/shotKit';
 import { cx } from '../../lib/cards';
 import { reducedMotion } from '../../lib/motion';
 import { boardPoints, resolveShot, type CarromOutcome, type QueenState } from '../../offline/engine/games/carrom/rules';
 import type { CarromMode } from '../../types';
+import { Pace } from '../player';
 
 /** x 0..1 along the player's line, the direction (to the right, into the board) and the power 0..1. Plain numbers: every phone gets the same shot */
 export type Shot = [x: number, right: number, ahead: number, power: number];
@@ -275,13 +276,14 @@ function pulled(scene: CarromScene, k: number): Pt {
 function usePull(scene: CarromScene): number {
   const end = scene.cancel ? 0 : 1;
   const [k, setK] = useState(end);
+  const pace = useContext(Pace);
   useLayoutEffect(() => {
     setK(end);
     if (!scene.pull || reducedMotion()) return;
     let frame = 0;
     const began = performance.now();
     const go = (now: number) => {
-      const t = Math.min(1, Math.max(0, (now - began - 450) / 1300));
+      const t = Math.min(1, Math.max(0, ((now - began) * pace - 450) / 1300));
       const soft = t * t * (3 - 2 * t);
       setK(scene.cancel ? 1 - soft : soft);
       if (t < 1) frame = requestAnimationFrame(go);
@@ -289,7 +291,7 @@ function usePull(scene: CarromScene): number {
     setK(1 - end);
     frame = requestAnimationFrame(go);
     return () => cancelAnimationFrame(frame);
-  }, [scene, end]);
+  }, [scene, end, pace]);
   return k;
 }
 

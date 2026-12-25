@@ -1,6 +1,7 @@
 // What a sample draws over the board: rings, a finger that taps, water or pieces that run, and points that fly to a player's name
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
+import { useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { cx } from '../lib/cards';
+import { Pace } from './player';
 import type { LearnStep } from './types';
 
 interface Box {
@@ -35,6 +36,7 @@ const lineOf = (pts: Box[], off = 0) => pts.map((p, i) => `${i ? 'L' : 'M'}${(p.
 /** `early`: the finger is still tapping, so only it is drawn; `moved`: it has tapped and goes */
 export function Overlay({ root, board, step, id, early, moved }: { root: RefObject<HTMLDivElement>; board: RefObject<HTMLDivElement>; step: LearnStep<unknown>; id: string; early: boolean; moved: boolean }) {
   const [drawn, setDrawn] = useState<Drawn | null>(null);
+  const pace = useContext(Pace);
 
   useLayoutEffect(() => {
     const measure = () => {
@@ -78,7 +80,7 @@ export function Overlay({ root, board, step, id, early, moved }: { root: RefObje
               {run.icon && !still && (
                 <text className="lx-run-icon" textAnchor="middle" dominantBaseline="central">
                   {run.icon}
-                  <animateMotion dur="1.5s" begin={`${(i % 5) * 0.12}s`} repeatCount="indefinite" path={run.d} />
+                  <animateMotion dur={`${1.5 / pace}s`} begin={`${((i % 5) * 0.12) / pace}s`} repeatCount="indefinite" path={run.d} />
                 </text>
               )}
             </g>
@@ -104,6 +106,8 @@ export function Overlay({ root, board, step, id, early, moved }: { root: RefObje
 /** "+1" over a square; with a player it flies to their points */
 function Pop({ from, to, text, tone, order, still }: Drawn['pops'][number] & { order: number; still: boolean }) {
   const ref = useRef<HTMLSpanElement>(null);
+  const pace = useRef(1);
+  pace.current = useContext(Pace);
   useEffect(() => {
     const el = ref.current;
     if (!el || still || !to || typeof el.animate !== 'function') return;
@@ -117,6 +121,7 @@ function Pop({ from, to, text, tone, order, still }: Drawn['pops'][number] & { o
       ],
       { duration: 1500, delay: Math.min(order * 70, 700), easing: 'cubic-bezier(.45,.05,.35,1)', fill: 'both' },
     );
+    fly.playbackRate = pace.current;
     return () => fly.cancel();
   }, [from, to, order, still]);
   return (

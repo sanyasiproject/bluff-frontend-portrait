@@ -1,12 +1,13 @@
 // The sample table of the coin piles: the game's own coins, piles and take buttons (games/mindkit) on its felt. Nim here; Wythoff's sample uses it too
 import '../../styles/learn-nim.css';
-import { Fragment, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { Fragment, useContext, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { EDGE, FACE, PileSlot, PITCH, towersOf } from '../../games/mindkit/coins';
 import { CountDock } from '../../games/mindkit/Dock';
 import { TEAM_COLORS } from '../../games/mindkit/sides';
 import { cx } from '../../lib/cards';
 import { PARTY_COLORS } from '../../types';
 import { calmMotion } from '../Overlay';
+import { Pace } from '../player';
 
 export const NAMES = ['You', 'Asha', 'Ravi', 'Meera'];
 
@@ -82,11 +83,12 @@ const colorOf = (s: NimScene, seat: number): string => (s.teams ? TEAM_COLORS[se
 /** true for a moment after a take: its coins fly off (not when a case opens) */
 function useFresh(id: number): boolean {
   const [seen, setSeen] = useState(id);
+  const pace = useContext(Pace);
   useEffect(() => {
     if (id === seen) return;
-    const t = window.setTimeout(() => setSeen(id), calmMotion() ? 0 : 950);
+    const t = window.setTimeout(() => setSeen(id), calmMotion() ? 0 : 950 / pace);
     return () => window.clearTimeout(t);
-  }, [id, seen]);
+  }, [id, seen, pace]);
   return id > seen;
 }
 

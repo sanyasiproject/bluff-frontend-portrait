@@ -1,6 +1,48 @@
 // The clock of the samples: which case and step is on, how long a step stays, and moving on
-import { useCallback, useEffect, useState } from 'react';
+import { createContext, useCallback, useEffect, useState, type RefObject } from 'react';
+import { loadPref, savePref } from '../lib/storage';
 import type { LearnCase, LearnStep } from './types';
+
+export const SPEEDS = [1, 1.25, 1.5, 2];
+const PREF = 'learnSpeed';
+
+/** how fast the voice and the pictures go: one choice for every game, remembered on this phone */
+export function useSpeed(): [speed: number, choose: (x: number) => void] {
+  const [speed, setSpeed] = useState(() => SPEEDS.find((x) => String(x) === loadPref(PREF)) ?? 1);
+  const choose = useCallback((x: number) => {
+    savePref(PREF, String(x));
+    setSpeed(x);
+  }, []);
+  return [speed, choose];
+}
+
+/** the speed, for boards that count time themselves */
+export const Pace = createContext(1);
+
+/** all that moves in the player goes at this speed, also what starts a moment later; `when` changes with the picture */
+export function usePace(root: RefObject<HTMLElement>, speed: number, when: string): void {
+  useEffect(() => {
+    const el = root.current;
+    if (!el || typeof el.getAnimations !== 'function') return;
+    let frame = 0;
+    const set = () => {
+      frame = 0;
+      for (const a of el.getAnimations({ subtree: true })) if (a.playbackRate !== speed) a.playbackRate = speed;
+    };
+    set();
+    if (speed === 1) return;
+    const soon = () => {
+      frame ||= requestAnimationFrame(set);
+    };
+    el.addEventListener('animationstart', soon);
+    el.addEventListener('transitionrun', soon);
+    return () => {
+      cancelAnimationFrame(frame);
+      el.removeEventListener('animationstart', soon);
+      el.removeEventListener('transitionrun', soon);
+    };
+  }, [root, speed, when]);
+}
 
 /** long enough to read the line and see the move */
 export function stepMs(step: LearnStep<unknown>): number {
@@ -13,7 +55,7 @@ export interface Spot {
 }
 
 /** `told`: a voice explains the pictures and moves on by itself, so the clock rests */
-export function usePlayer(cases: LearnCase<unknown>[], start: Spot = { c: 0, s: 0 }, autoplay = true, told = false) {
+export function usePlayer(cases: LearnCase<unknown>[], start: Spot = { c: 0, s: 0 }, autoplay = true, told = false, speed = 1) {
   const [spot, setSpot] = useState<Spot>(start);
   const [playing, setPlaying] = useState(autoplay);
   /** cases seen to their last step */
@@ -55,9 +97,9 @@ export function usePlayer(cases: LearnCase<unknown>[], start: Spot = { c: 0, s: 
 
   useEffect(() => {
     if (!playing || told) return;
-    const id = window.setTimeout(next, stepMs(step));
+    const id = window.setTimeout(next, stepMs(step) / speed);
     return () => window.clearTimeout(id);
-  }, [playing, told, next, step]);
+  }, [playing, told, next, step, speed]);
 
   return { spot, now, step, card, playing, seen, next, back, open, setPlaying };
 }

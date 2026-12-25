@@ -22,6 +22,7 @@ export const D: Dict = {
   'Could not load this. Check your internet and open it again.': 'यह नहीं खुल पाया। इंटरनेट देखकर दोबारा खोलें।',
   Next: 'आगे',
   Pause: 'रोकें',
+  Speed: 'स्पीड',
   Play: 'चलाएँ',
   Sample: 'नमूना',
   // headings many games share

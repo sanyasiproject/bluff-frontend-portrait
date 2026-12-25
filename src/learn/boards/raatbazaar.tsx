@@ -1,11 +1,12 @@
 // Raat Bazaar's sample market: a small one, drawn by the game's own board. Every walk, opening and point follows the server's minute with the game's own functions (raatNextHop, raatPay)
 import '../../styles/learn-raatbazaar.css';
-import { useEffect, useLayoutEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useContext, useEffect, useLayoutEffect, useMemo, useState, type CSSProperties } from 'react';
 import { initialOf, planText, raatPlanOf, raatSeatColors, routeOf } from '../../games/raatbazaar/logic';
 import { MarketBoard } from '../../games/raatbazaar/MarketBoard';
 import { cx } from '../../lib/cards';
 import { contestTeamIndex, contestTeamSums, RAAT_MINUTES, RAAT_RUNNERS, RAAT_SETUP_MINUTES, raatDistances, raatNextHop, raatPay, type RaatBazaarView, type RaatNode, type RaatRunner, type RaatStall } from '../../types';
 import { calmMotion } from '../Overlay';
+import { Pace } from '../player';
 import type { LearnPop } from '../types';
 
 export const NAMES = ['You', 'Asha', 'Ravi', 'Meera', 'Kabir'];
@@ -170,12 +171,13 @@ function useFilm(scene: RaatScene): RaatScene {
   const frames = useMemo(() => [...(scene.film ?? []), scene], [scene]);
   const last = frames.length - 1;
   const [n, setN] = useState(() => (still() ? last : 0));
+  const pace = useContext(Pace);
   useLayoutEffect(() => setN(still() ? last : 0), [frames, last]);
   useEffect(() => {
     if (n >= last) return;
-    const t = window.setTimeout(() => setN(n + 1), MINUTE_MS);
+    const t = window.setTimeout(() => setN(n + 1), MINUTE_MS / pace);
     return () => window.clearTimeout(t);
-  }, [n, last]);
+  }, [n, last, pace]);
   return frames[Math.min(n, last)];
 }
 

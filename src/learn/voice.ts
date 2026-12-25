@@ -16,11 +16,14 @@ export const CARD_TALK: Record<'basics' | 'end', [en: string, hi: string]> = {
 /** the phone lists its voices and none speaks this language; an empty list only means they are not loaded yet */
 const missing = (lang: Lang) => !synth || (synth.getVoices().length > 0 && !teachVoice(lang));
 
+/** the rate to ask for: Safari and every iPhone browser speak 4 times as fast at 2 (measured with Apple's voices), so they get less */
+export const rateOf = (speed: number, vendor = navigator.vendor): number => (speed > 1 && /^Apple/.test(vendor) ? 1 + (speed - 1) / 3 : 0.95 * speed);
+
 /** kept here: Chrome forgets an utterance nobody holds, and then never says that it ended */
 let held: SpeechSynthesisUtterance[] = [];
 
 /** says a text sentence by sentence (Chrome cuts long ones off); `end(false)`: this phone stayed silent. Returns the stop */
-function say(text: string, lang: Lang, end: (said: boolean) => void): () => void {
+function say(text: string, lang: Lang, speed: number, end: (said: boolean) => void): () => void {
   if (!synth) return () => {};
   let live = true;
   let started = false;
@@ -37,13 +40,13 @@ function say(text: string, lang: Lang, end: (said: boolean) => void): () => void
     const u = new SpeechSynthesisUtterance(part.trim());
     if (v) u.voice = v;
     u.lang = v?.lang ?? (lang === 'hi' ? 'hi-IN' : 'en-IN');
-    u.rate = 0.95;
+    u.rate = rateOf(speed);
     u.onstart = () => {
       if (started || !live) return;
       started = true;
       // some phones never report the end
       window.clearTimeout(guard);
-      guard = window.setTimeout(() => finish(true), 4000 + text.length * 130);
+      guard = window.setTimeout(() => finish(true), 4000 + (text.length * 130) / speed);
     };
     u.onerror = () => finish(started);
     if (i === parts.length - 1) u.onend = () => finish(started);
@@ -94,8 +97,8 @@ export function useVoiceSwitch(): VoiceSwitch {
   return { lang, can: !missing(lang), on, toggle, silent };
 }
 
-/** says `text` while it is on; `next` comes when it is said and `least` ms (the picture's own moves) are over */
-export function useSaying(voice: VoiceSwitch, text: string | null, id: string, least: number, next: () => void): void {
+/** says `text` while it is on; `next` comes when it is said and `least` ms (the picture's own moves, at normal speed) are over */
+export function useSaying(voice: VoiceSwitch, text: string | null, id: string, least: number, speed: number, next: () => void): void {
   const { lang, silent } = voice;
   const go = useRef(next);
   go.current = next;
@@ -111,14 +114,14 @@ export function useSaying(voice: VoiceSwitch, text: string | null, id: string, l
     let stop = () => {};
     // a moment after the last stop, or some phones drop the new line
     let wait = window.setTimeout(() => {
-      stop = say(text, lang, (said) => {
+      stop = say(text, lang, speed, (said) => {
         if (!said) return silent();
-        wait = window.setTimeout(() => go.current(), Math.max(550, least - (Date.now() - from)));
+        wait = window.setTimeout(() => go.current(), Math.max(550 / speed, least / speed - (Date.now() - from)));
       });
     }, 150);
     return () => {
       window.clearTimeout(wait);
       stop();
     };
-  }, [text, id, lang, least, shown, silent]);
+  }, [text, id, lang, least, speed, shown, silent]);
 }

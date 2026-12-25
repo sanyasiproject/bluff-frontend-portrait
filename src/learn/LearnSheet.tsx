@@ -1,6 +1,6 @@
 // "See how to play": the game's real board plays short cases by itself, like a status: tap for the next picture. The list beside it opens any case
 import '../styles/learn.css';
-import { Suspense, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { Suspense, useContext, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { useBack } from '../lib/back';
 import { cx } from '../lib/cards';
@@ -9,7 +9,7 @@ import { hasLearn, loadLearn, loadTalk } from './index';
 import { boardStyles, hasPractice, OldHelp, Practice, RulesText } from './kit';
 import type { LearnProps } from './LearnButton';
 import { calmMotion, Overlay } from './Overlay';
-import { usePlayer, type Spot } from './player';
+import { Pace, SPEEDS, usePace, usePlayer, useSpeed, type Spot } from './player';
 import type { LearnGame, LearnSeat, Talk } from './types';
 import { CARD_TALK, useSaying, useVoiceSwitch, type VoiceSwitch } from './voice';
 
@@ -51,6 +51,7 @@ export function LearnSheet({ kind, config, onClose, onPlay, onPractice, start, s
   const [game, setGame] = useState<LearnGame | null>(null);
   const [talk, setTalk] = useState<Talk | null>(null);
   const voice = useVoiceSwitch();
+  const [speed, chooseSpeed] = useSpeed();
   const [failed, setFailed] = useState(false);
   const [text, setText] = useState(false);
   const info = gameInfo(kind);
@@ -109,7 +110,9 @@ export function LearnSheet({ kind, config, onClose, onPlay, onPractice, start, s
           </Suspense>
         </div>
       ) : game ? (
-        <Player game={game} talk={voice.can && voice.on ? talk : null} voice={voice} name={info.name} start={start ?? { c: Math.max(0, game.cases.findIndex((c) => c.id === (config && game.first?.(config)))), s: 0 }} still={still} onClose={onClose} onPlay={onPlay} onPractice={onPractice} onText={() => setText(true)} />
+        <Pace.Provider value={speed}>
+          <Player game={game} talk={voice.can && voice.on ? talk : null} voice={voice} chooseSpeed={chooseSpeed} name={info.name} start={start ?? { c: Math.max(0, game.cases.findIndex((c) => c.id === (config && game.first?.(config)))), s: 0 }} still={still} onClose={onClose} onPlay={onPlay} onPractice={onPractice} onText={() => setText(true)} />
+        </Pace.Provider>
       ) : (
         <p className="lx-wait">{failed ? 'Could not load this. Check your internet and open it again.' : 'Loading…'}</p>
       )}
@@ -138,9 +141,36 @@ function VoiceButton({ voice }: { voice: VoiceSwitch }) {
   );
 }
 
-function Player({ game, talk, voice, name, start, still, onClose, onPlay, onPractice, onText }: { game: LearnGame; talk: Talk | null; voice: VoiceSwitch; name: string; start?: Spot; still?: boolean; onClose: () => void; onPlay?: () => void; onPractice?: () => void; onText: () => void }) {
+/** how fast it goes: the button shows the speed, a tap shows all of them */
+function SpeedButton({ speed, choose }: { speed: number; choose: (x: number) => void }) {
+  const [open, setOpen] = useState(false);
+  const close = () => setOpen(false);
+  useBack(open ? close : undefined);
+  return (
+    <div className="lx-speed">
+      <button type="button" className={cx('lx-rate', speed !== 1 && 'on')} aria-expanded={open} onClick={() => setOpen(!open)}>
+        <small>Speed</small> <b>{speed}x</b>
+      </button>
+      {open && (
+        // a tap beside the choices only closes them
+        <div className="lx-shade" onClick={close}>
+          <div className="lx-rates">
+            {SPEEDS.map((x) => (
+              <button key={x} type="button" className={cx(x === speed && 'on')} aria-pressed={x === speed} onClick={() => choose(x)}>
+                {x}x
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Player({ game, talk, voice, chooseSpeed, name, start, still, onClose, onPlay, onPractice, onText }: { game: LearnGame; talk: Talk | null; voice: VoiceSwitch; chooseSpeed: (x: number) => void; name: string; start?: Spot; still?: boolean; onClose: () => void; onPlay?: () => void; onPractice?: () => void; onText: () => void }) {
   const { cases, Board, seats } = game;
-  const { spot, now, step, card, playing, seen, next, back, open, setPlaying } = usePlayer(cases, start, !still, !!talk);
+  const speed = useContext(Pace);
+  const { spot, now, step, card, playing, seen, next, back, open, setPlaying } = usePlayer(cases, start, !still, !!talk, speed);
   const root = useRef<HTMLDivElement>(null);
   const board = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -153,13 +183,16 @@ function Player({ game, talk, voice, name, start, still, onClose, onPlay, onPrac
   const early = !!step.tap && !!from && !still && !calmMotion() && tapped !== id;
   useEffect(() => {
     if (!early) return;
-    const t = window.setTimeout(() => setTapped(id), 1000);
+    const t = window.setTimeout(() => setTapped(id), 1000 / speed);
     return () => window.clearTimeout(t);
+    // a new speed counts from the next picture
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [early, id]);
+  usePace(root, speed, `${id}${early}`);
   // the finger, the flying points and a moment to look
   const least = (step.tap && from ? 1000 : 0) + (step.pops ? 2100 : 1500);
   const lines = card ? CARD_TALK[card] : talk?.[now.id]?.[spot.s];
-  useSaying(voice, talk && lines && !still && (playing || card) ? lines[voice.lang === 'hi' ? 1 : 0] : null, card ?? id, least, card ? () => {} : next);
+  useSaying(voice, talk && lines && !still && (playing || card) ? lines[voice.lang === 'hi' ? 1 : 0] : null, card ?? id, least, speed, card ? () => {} : next);
   const groups = useMemo(() => [...new Set(cases.map((c) => c.group))], [cases]);
 
   useKeys({ ArrowRight: next, ArrowLeft: back });
@@ -234,6 +267,7 @@ function Player({ game, talk, voice, name, start, still, onClose, onPlay, onPrac
         <button type="button" onClick={next} disabled={done} aria-label="Next">
           ›
         </button>
+        <SpeedButton speed={speed} choose={chooseSpeed} />
       </nav>
       <button type="button" className="lx-more" onClick={() => list.current?.scrollIntoView({ block: 'start', behavior: smooth() })}>
         <span>All examples</span> <small>{cases.length}</small> <i aria-hidden>▼</i>
@@ -275,11 +309,14 @@ const fmt = (n: number) => String(Math.round(n * 10) / 10).replace('-', '−');
 function Seat({ i, seat, id, now, before, wait }: { i: number; seat: LearnSeat; id: string; now: number; before?: number; wait: number }) {
   const from = before ?? now;
   const [shown, setShown] = useState(from);
+  const speed = useContext(Pace);
   useEffect(() => {
     setShown(wait ? from : now);
     if (!wait) return;
-    const t = window.setTimeout(() => setShown(now), wait);
+    const t = window.setTimeout(() => setShown(now), wait / speed);
     return () => window.clearTimeout(t);
+    // a new speed doesn't count them again
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, from, now, wait]);
   const change = Math.round((now - from) * 10) / 10;
   const moved = shown === now && change !== 0;
