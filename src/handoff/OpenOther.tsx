@@ -1,5 +1,4 @@
 import { useId, type MouseEvent } from 'react';
-import { cx } from '../lib/cards';
 import { isInstalled, isIos } from '../lib/install';
 import { useLang } from '../lib/i18n/lang';
 import { loadAuthToken, loadTabSession } from '../lib/storage';
@@ -32,10 +31,10 @@ function TurnPhone({ size = 20 }: { size?: number }) {
 
 /**
  * opens the other app (Wide ↔ Upright) with my login and, at a table, my seat.
- * pill: Home's top bar and the lobby's settings panel · icon: a lobby's top bar · row: Settings and the lobby page · menu: a button in the table's ⋯ menu ·
+ * pill: Home's top bar, the Wide lobby's dock and its settings panel · row: Settings and the lobby page · menu: a button in the table's ⋯ menu ·
  * title: beside that menu's title (a low Wide screen has no room for one more button)
  */
-export function OpenOther({ place }: { place: 'pill' | 'icon' | 'row' | 'menu' | 'title' }) {
+export function OpenOther({ place }: { place: 'pill' | 'row' | 'menu' | 'title' }) {
   // the link carries the language
   useLang();
   const name = APP_NAMES[OTHER];
@@ -60,19 +59,15 @@ export function OpenOther({ place }: { place: 'pill' | 'icon' | 'row' | 'menu' |
     onAuxClick: (e: MouseEvent<HTMLAnchorElement>) => e.button === 1 && go(e),
   };
 
-  if (place === 'pill' || place === 'icon') {
+  if (place === 'pill') {
     return (
-      <a {...link} className={cx(place === 'pill' ? 'other-pill' : 'icon-btn other-icon')} aria-label={`Open Game Baithak ${name}`}>
-        <TurnPhone size={place === 'pill' ? 20 : 24} />
-        {place === 'pill' && (
-          <>
-            <span aria-hidden data-no-translate>
-              {name}
-            </span>
-            {/* instead, where this app's own tag had to go: beside the logo the name alone would read as this app's */}
-            <span aria-hidden className="other-open">{`Open ${name}`}</span>
-          </>
-        )}
+      <a {...link} className="other-pill" aria-label={`Open Game Baithak ${name}`}>
+        <TurnPhone />
+        <span aria-hidden data-no-translate>
+          {name}
+        </span>
+        {/* instead, where this app's own tag had to go: beside the logo the name alone would read as this app's */}
+        <span aria-hidden className="other-open">{`Open ${name}`}</span>
       </a>
     );
   }

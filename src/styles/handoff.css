@@ -1,4 +1,4 @@
-/* opening the other app (src/handoff): Home's pill, the lobby's icon, the row in Settings, the table menu's button,
+/* opening the other app (src/handoff): Home's and the lobby's pill, the row in Settings, the table menu's button,
    and the card when this app is opened from the other one */
 .other-phone {
   flex: none;
@@ -39,12 +39,6 @@
 .other-pill:focus-visible {
   outline: 2px solid #3ee6ff;
   outline-offset: 2px;
-}
-a.other-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
 }
 /* the table menu's title, with the pill at its end */
 .other-title {
