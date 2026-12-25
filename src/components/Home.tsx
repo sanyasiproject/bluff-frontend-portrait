@@ -228,6 +228,75 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
       </p>
     ) : null;
 
+  // create or join: right under the top bar, so nobody has to scroll past the games to find it
+  const playCard = (
+    <section ref={createRef} key={picked ?? 'none'} className={cx('panel stack play-card', picked && 'create-picked')}>
+      <h2 className="section-title play-card-title">Play with friends</h2>
+      {picked && (
+        <p className="picked-game">
+          <span aria-hidden>{gameInfo(picked).emoji}</span>
+          <span className="grow">{`Picked: ${gameInfo(picked).name}`}</span>
+          <button
+            className="link-btn"
+            onClick={() => {
+              setPicked(null);
+              setPendingGame(null);
+            }}
+          >
+            Clear
+          </button>
+        </p>
+      )}
+      {picked && <PriceBox s={settings} kind={picked} coins={auth.user ? auth.user.coins : null} />}
+      {nameField}
+      <button
+        className="btn primary block shine"
+        disabled={!playName || !online || busy || maint || (!!picked && !gameOpen(picked, settings))}
+        onClick={() => go(() => actions.create(playName))}
+      >
+        {picked ? `Create a ${gameInfo(picked).name} room` : 'Create a room'}
+      </button>
+
+      <div className="divider">
+        <span>or join friends</span>
+      </div>
+
+      <div className="join-row">
+        <input
+          className="input code-input"
+          value={code}
+          placeholder="CODE"
+          aria-label="Room or cup code"
+          autoCapitalize="characters"
+          autoComplete="off"
+          spellCheck={false}
+          onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5))}
+        />
+        {/* 5 letters is a cup: its page opens (guests see the cup first; it waits through log in or sign up) */}
+        {code.length === 5 ? (
+          <button
+            className="btn"
+            disabled={busy}
+            onClick={() => openCup(code, { login: !auth.user })}
+          >
+            🏆 Open the cup
+          </button>
+        ) : (
+        <button
+          className="btn"
+          disabled={!playName || code.length !== 4 || !online || busy || maint}
+          onClick={() => {
+            setPendingGame(null);
+            void go(() => actions.join(code, playName));
+          }}
+        >
+          Join
+        </button>
+        )}
+      </div>
+    </section>
+  );
+
   return (
     <main className="screen home nt-home">
       {/* top bar: our mark on the left; coins, level and avatar (or Log in) on the right */}
@@ -253,6 +322,14 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
       <AppBannerBar settings={settings} />
       <BannerSpotlight banner={activeBanner(settings)} />
       <SeasonStrip season={settings?.season} />
+
+      {!pendingWatch && !locked && !invite && (
+        <>
+          {/* maintenance: no new rooms; Rejoin below still works */}
+          {settings && maint && <MaintenanceCard settings={settings} />}
+          {playCard}
+        </>
+      )}
 
       {/* the dock, at the top so no one has to scroll for it: a row of tiles that swipes sideways */}
       <nav className="home-dock home-dock-top" aria-label="More to do">
@@ -392,79 +469,10 @@ export function Home({ status, connectionId, actions, auth, onOpenAdmin, pending
             </button>
           )}
 
-          {/* maintenance: no new rooms; Rejoin above still works */}
-          {settings && maint && <MaintenanceCard settings={settings} />}
-
           {/* the featured game's big Play picks it and opens the create card */}
           <FeaturedGame key="featured" kind={featured} settings={settings} user={auth.user} onPlay={pickGame} />
 
           <GameHub key="hub" picked={picked} settings={settings} auth={auth} onPick={pickGame} />
-
-          <section ref={createRef} key={picked ?? 'none'} className={cx('panel stack play-card', picked && 'create-picked')}>
-            <h2 className="section-title play-card-title">Play with friends</h2>
-            {picked && (
-              <p className="picked-game">
-                <span aria-hidden>{gameInfo(picked).emoji}</span>
-                <span className="grow">{`Picked: ${gameInfo(picked).name}`}</span>
-                <button
-                  className="link-btn"
-                  onClick={() => {
-                    setPicked(null);
-                    setPendingGame(null);
-                  }}
-                >
-                  Clear
-                </button>
-              </p>
-            )}
-            {picked && <PriceBox s={settings} kind={picked} coins={auth.user ? auth.user.coins : null} />}
-            {nameField}
-            <button
-              className="btn primary block shine"
-              disabled={!playName || !online || busy || maint || (!!picked && !gameOpen(picked, settings))}
-              onClick={() => go(() => actions.create(playName))}
-            >
-              {picked ? `Create a ${gameInfo(picked).name} room` : 'Create a room'}
-            </button>
-
-            <div className="divider">
-              <span>or join friends</span>
-            </div>
-
-            <div className="join-row">
-              <input
-                className="input code-input"
-                value={code}
-                placeholder="CODE"
-                aria-label="Room or cup code"
-                autoCapitalize="characters"
-                autoComplete="off"
-                spellCheck={false}
-                onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5))}
-              />
-              {/* 5 letters is a cup: its page opens (guests see the cup first; it waits through log in or sign up) */}
-              {code.length === 5 ? (
-                <button
-                  className="btn"
-                  disabled={busy}
-                  onClick={() => openCup(code, { login: !auth.user })}
-                >
-                  🏆 Open the cup
-                </button>
-              ) : (
-              <button
-                className="btn"
-                disabled={!playName || code.length !== 4 || !online || busy || maint}
-                onClick={() => {
-                  setPendingGame(null);
-                  void go(() => actions.join(code, playName));
-                }}
-              >
-                Join
-              </button>
-              )}
-            </div>
-          </section>
         </>
       )}
 
