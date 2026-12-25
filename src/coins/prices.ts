@@ -13,6 +13,13 @@ export const guestMustLogIn = (s: PublicSettings | null | undefined, kind: GameK
 /** what each player pays when this room's next game starts: the game's price and the stake */
 export const startCost = (view: RoomView): number => (view.fee ?? 0) + view.config.stake;
 
+/** what I agree to pay by tapping Ready: the game's price and the stake (0: nothing; a guest who may play free pays no game price) */
+export function readyCost(view: RoomView): number {
+  const me = view.players.find((p) => p.id === view.meId);
+  if (!me || view.cupMatch) return 0;
+  return me.registered || view.config.stake > 0 ? startCost(view) : 0;
+}
+
 /** what this room's game price is made of while a paid choice is picked (Ludo with two dice); null: none is, or it costs nothing */
 export function feeParts(view: RoomView, s: PublicSettings | null | undefined): { game: number; choice: number } | null {
   if (view.cupMatch) return null;

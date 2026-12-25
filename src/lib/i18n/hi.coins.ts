@@ -10,6 +10,7 @@ export const D: Dict = {
   'Your wins, stats and coins are saved to your account. Guests can play only the free games.': 'आपकी जीत, आँकड़े और सिक्के आपके अकाउंट में सेव रहते हैं। मेहमान सिर्फ़ फ़्री गेम खेल सकते हैं।',
   'Log in to play it: it costs coins': 'इसमें सिक्के लगते हैं, खेलने के लिए लॉग इन करें',
   'No stake': 'कोई दांव नहीं',
+  "I'm ready to pay": 'सिक्के देने को तैयार हूँ',
   'The game price comes back only in the first minute': 'गेम की कीमत सिर्फ़ पहले मिनट में वापस मिलती है',
   'Nobody wins or loses. Everyone goes back to the lobby. What the game cost comes back only in its first minute.':
     'कोई जीतेगा-हारेगा नहीं। सब लॉबी में वापस जाएँगे। गेम में लगे सिक्के सिर्फ़ पहले मिनट में वापस आते हैं।',

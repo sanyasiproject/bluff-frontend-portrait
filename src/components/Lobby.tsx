@@ -13,8 +13,8 @@ import {
   type VoiceGender,
 } from '../lib/speech';
 import { formatCoins, compactCoins, stakeLabel } from '../lib/coins';
-import { feeGuests, feeParts, shortPlayers, startCost } from '../coins/prices';
-import { PriceTag } from '../coins/PriceTag';
+import { feeGuests, feeParts, readyCost, shortPlayers, startCost } from '../coins/prices';
+import { PriceTag, ReadyCoins } from '../coins/PriceTag';
 import { COIN_UI } from '../coins/text';
 import { paidTag, partsText, pickedNote } from '../fun/diceText';
 import { serverNow } from '../fun/kit';
@@ -538,6 +538,7 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
   // what the game itself costs each player now (the server says; 0: free), and that with the stake
   const fee = view.fee ?? 0;
   const cost = startCost(view);
+  const myCost = readyCost(view);
   const parts = feeParts(view, settings);
   const bots = view.players.filter((p) => p.bot);
   // house twists preset: Classic (both off), Chaos (both on), or neither when mixed
@@ -1287,15 +1288,21 @@ export function Lobby({ view, actions, auth, nudged }: { view: RoomView; actions
               {seated ? (
                 seated.ready ? (
                   // ready: tapping again asks everyone to wait a minute
-                  <button className="btn ready-btn grow" onClick={() => void actions.setReady(false)}>
-                    <span>✅ You're ready</span>
+                  <button className={cx('btn ready-btn grow', myCost > 0 && 'cn-costs')} onClick={() => void actions.setReady(false)}>
+                    <span className="cn-ready-line">
+                      <span>✅ You're ready</span>
+                      <ReadyCoins cost={myCost} />
+                    </span>
                     <small>Waiting for the host · tap to wait</small>
                   </button>
                 ) : (
-                  <button className={cx('btn primary grow shine ready-go', buzzed && 'nudged')} onClick={() => void actions.setReady(true)}>
-                    <span>👍 I'm ready</span>
+                  <button className={cx('btn primary grow shine ready-go', buzzed && 'nudged', myCost > 0 && 'cn-costs')} onClick={() => void actions.setReady(true)}>
+                    <span className="cn-ready-line">
+                      <span>{myCost > 0 ? COIN_UI.readyPay : "👍 I'm ready"}</span>
+                      <ReadyCoins cost={myCost} />
+                    </span>
                     {/* a game that costs coins says so here; a guest who may play for free pays nothing */}
-                    <small>{fee > 0 && seated.registered ? COIN_UI.whenStarts(cost) : payGuests.length > 0 ? COIN_UI.guest : 'Host starts when all are ready'}</small>
+                    {myCost === 0 && <small>{payGuests.length > 0 ? COIN_UI.guest : 'Host starts when all are ready'}</small>}
                   </button>
                 )
               ) : (

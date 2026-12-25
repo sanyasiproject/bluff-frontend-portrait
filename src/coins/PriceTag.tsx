@@ -1,6 +1,7 @@
 // Prices on the play screens: the tag on a game's picture, the Play panel's price box, and the small price heads in the chat tray. The same file in both apps.
 import { Coin } from '../cups/prize/Coin';
 import { cx } from '../lib/cards';
+import { formatCoins } from '../lib/coins';
 import type { GameKind, PublicSettings } from '../types';
 import { anyPriced, guestMustLogIn, priceOf, type TalkCost } from './prices';
 import { COIN_UI, tagCoins } from './text';
@@ -17,6 +18,18 @@ export function PriceTag({ s, kind, className }: { s: PublicSettings | null; kin
       <Coin size={13} />
       <b data-no-translate>{tagCoins(price)}</b>
     </span>
+  );
+}
+
+/** on the lobby's Ready button: the coins that tap agrees to, in full (10,00,000, never 10L) */
+export function ReadyCoins({ cost }: { cost: number }) {
+  if (cost === 0) return null;
+  return (
+    // keyed by the amount, so a change by the host pops once
+    <b key={cost} className="cn-ready" data-no-translate>
+      <Coin size={17} />
+      {formatCoins(cost)}
+    </b>
   );
 }
 

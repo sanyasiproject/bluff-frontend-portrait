@@ -34,6 +34,44 @@
   animation: none;
 }
 
+/* on the Ready button: the coins that tap agrees to, dark on the gold so nobody misses them */
+.btn.cn-costs {
+  padding: 6px 12px;
+}
+
+.cn-ready-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px 8px;
+}
+
+.cn-ready {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 10px 1px 4px;
+  border-radius: 999px;
+  background: #2a1450;
+  color: #ffe07a;
+  font-size: 1.06em;
+  font-variant-numeric: tabular-nums;
+  font-weight: 900;
+  line-height: 1.4;
+  white-space: nowrap;
+  animation: cn-pop 0.35s ease-out;
+}
+
+/* once I've said yes: smaller, beside the words */
+.ready-btn .cn-ready {
+  font-size: 0.86em;
+}
+
+.cn-ready svg {
+  flex: none;
+}
+
 /* on a picture: bottom left, clear of the star, New and Last played */
 .hub-art > .cn-tag,
 .cn-on-art {
@@ -55,7 +93,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cn-tag {
+  .cn-tag,
+  .cn-ready {
     animation: none;
   }
 }

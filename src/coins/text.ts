@@ -27,6 +27,8 @@ export const COIN_UI = {
   noStakeNote: (fee: number) => `Everyone pays only the game price, ${c(fee)}`,
   start: (players: number, cost: number) => `Start · ${players} players, ${c(cost)} each`,
   whenStarts: (cost: number) => `${c(cost)} when the game starts`,
+  /** the Ready button when the game takes coins; the amount follows it */
+  readyPay: "👍 I'm ready to pay",
   mustLogIn: (names: string) => `${names} must log in: this game costs coins`,
   /** a guest's own button there: they log in and keep the seat */
   logIn: 'Log in to play',
