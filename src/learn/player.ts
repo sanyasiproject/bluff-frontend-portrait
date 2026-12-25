@@ -12,7 +12,8 @@ export interface Spot {
   s: number;
 }
 
-export function usePlayer(cases: LearnCase<unknown>[], start: Spot = { c: 0, s: 0 }, autoplay = true) {
+/** `told`: a voice explains the pictures and moves on by itself, so the clock rests */
+export function usePlayer(cases: LearnCase<unknown>[], start: Spot = { c: 0, s: 0 }, autoplay = true, told = false) {
   const [spot, setSpot] = useState<Spot>(start);
   const [playing, setPlaying] = useState(autoplay);
   /** cases seen to their last step */
@@ -53,10 +54,10 @@ export function usePlayer(cases: LearnCase<unknown>[], start: Spot = { c: 0, s: 
   }, []);
 
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || told) return;
     const id = window.setTimeout(next, stepMs(step));
     return () => window.clearTimeout(id);
-  }, [playing, next, step]);
+  }, [playing, told, next, step]);
 
   return { spot, now, step, card, playing, seen, next, back, open, setPlaying };
 }

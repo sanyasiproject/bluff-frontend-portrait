@@ -22,6 +22,9 @@ export interface LearnRun {
   off?: number;
 }
 
+/** what the voice says: for every case its pictures in order, each in English and Hindi */
+export type Talk = Record<string, [en: string, hi: string][]>;
+
 /** one picture of a case: the board, what the finger taps, what the points do and one short line. at / tap / glow / path are CSS selectors inside the board */
 export interface LearnStep<S> {
   /** one short line in simple words */

@@ -5,12 +5,13 @@ import { createPortal } from 'react-dom';
 import { useBack } from '../lib/back';
 import { cx } from '../lib/cards';
 import { gameInfo } from '../types';
-import { hasLearn, loadLearn } from './index';
+import { hasLearn, loadLearn, loadTalk } from './index';
 import { boardStyles, hasPractice, OldHelp, Practice, RulesText } from './kit';
 import type { LearnProps } from './LearnButton';
 import { calmMotion, Overlay } from './Overlay';
 import { usePlayer, type Spot } from './player';
-import type { LearnGame, LearnSeat } from './types';
+import type { LearnGame, LearnSeat, Talk } from './types';
+import { CARD_TALK, useSaying, useVoiceSwitch, type VoiceSwitch } from './voice';
 
 /** what the ⓘ opens; the practice round of Bluff, Crazy 7 and Ludo takes its place and comes back to it */
 export function LearnScreen(props: LearnProps) {
@@ -48,6 +49,8 @@ interface Props extends LearnProps {
 
 export function LearnSheet({ kind, config, onClose, onPlay, onPractice, start, still }: Props) {
   const [game, setGame] = useState<LearnGame | null>(null);
+  const [talk, setTalk] = useState<Talk | null>(null);
+  const voice = useVoiceSwitch();
   const [failed, setFailed] = useState(false);
   const [text, setText] = useState(false);
   const info = gameInfo(kind);
@@ -68,8 +71,12 @@ export function LearnSheet({ kind, config, onClose, onPlay, onPractice, start, s
   useEffect(() => {
     let on = true;
     setFailed(false);
-    Promise.all([loadLearn(kind), boardStyles[kind]?.()]).then(
-      ([m]) => on && setGame(m.default),
+    Promise.all([loadLearn(kind), loadTalk(kind), boardStyles[kind]?.()]).then(
+      ([m, words]) => {
+        if (!on) return;
+        setTalk(words);
+        setGame(m.default);
+      },
       () => on && setFailed(true),
     );
     return () => {
@@ -86,6 +93,7 @@ export function LearnSheet({ kind, config, onClose, onPlay, onPractice, start, s
         <h2>
           <span aria-hidden>{info.emoji}</span> <span>{info.name}</span>
         </h2>
+        {game && talk && !text && voice.can && <VoiceButton voice={voice} />}
         {game && !text && (
           <p className="lx-goal">
             <b>🎯 Goal</b> <span>{game.goal}</span>
@@ -99,7 +107,7 @@ export function LearnSheet({ kind, config, onClose, onPlay, onPractice, start, s
           </Suspense>
         </div>
       ) : game ? (
-        <Player game={game} name={info.name} start={start ?? { c: Math.max(0, game.cases.findIndex((c) => c.id === (config && game.first?.(config)))), s: 0 }} still={still} onClose={onClose} onPlay={onPlay} onPractice={onPractice} onText={() => setText(true)} />
+        <Player game={game} talk={voice.can && voice.on ? talk : null} voice={voice} name={info.name} start={start ?? { c: Math.max(0, game.cases.findIndex((c) => c.id === (config && game.first?.(config)))), s: 0 }} still={still} onClose={onClose} onPlay={onPlay} onPractice={onPractice} onText={() => setText(true)} />
       ) : (
         <p className="lx-wait">{failed ? 'Could not load this. Check your internet and open it again.' : 'Loading…'}</p>
       )}
@@ -108,9 +116,29 @@ export function LearnSheet({ kind, config, onClose, onPlay, onPractice, start, s
   );
 }
 
-function Player({ game, name, start, still, onClose, onPlay, onPractice, onText }: { game: LearnGame; name: string; start?: Spot; still?: boolean; onClose: () => void; onPlay?: () => void; onPractice?: () => void; onText: () => void }) {
+/** the voice, on or off */
+function VoiceButton({ voice }: { voice: VoiceSwitch }) {
+  return (
+    <button type="button" className={cx('lx-voice', voice.on && 'on')} aria-pressed={voice.on} onClick={voice.toggle}>
+      <svg viewBox="0 0 24 24" aria-hidden>
+        <path className="cone" d="M3 9.6c0-.6.4-1 1-1h3l4.6-3.9c.7-.6 1.7-.1 1.7.8v13c0 .9-1 1.4-1.7.8L7 15.4H4c-.6 0-1-.4-1-1z" />
+        {voice.on ? (
+          <>
+            <path className="wave" d="M16.2 9.2a4 4 0 0 1 0 5.6" />
+            <path className="wave far" d="M18.7 6.7a7.5 7.5 0 0 1 0 10.6" />
+          </>
+        ) : (
+          <path className="wave" d="m16.4 9.4 5 5.2m0-5.2-5 5.2" />
+        )}
+      </svg>
+      <span>Voice</span>
+    </button>
+  );
+}
+
+function Player({ game, talk, voice, name, start, still, onClose, onPlay, onPractice, onText }: { game: LearnGame; talk: Talk | null; voice: VoiceSwitch; name: string; start?: Spot; still?: boolean; onClose: () => void; onPlay?: () => void; onPractice?: () => void; onText: () => void }) {
   const { cases, Board, seats } = game;
-  const { spot, now, step, card, playing, seen, next, back, open, setPlaying } = usePlayer(cases, start, !still);
+  const { spot, now, step, card, playing, seen, next, back, open, setPlaying } = usePlayer(cases, start, !still, !!talk);
   const root = useRef<HTMLDivElement>(null);
   const board = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -126,6 +154,10 @@ function Player({ game, name, start, still, onClose, onPlay, onPractice, onText 
     const t = window.setTimeout(() => setTapped(id), 1000);
     return () => window.clearTimeout(t);
   }, [early, id]);
+  // the finger, the flying points and a moment to look
+  const least = (step.tap && from ? 1000 : 0) + (step.pops ? 2100 : 1500);
+  const lines = card ? CARD_TALK[card] : talk?.[now.id]?.[spot.s];
+  useSaying(voice, talk && lines && !still && (playing || card) ? lines[voice.lang === 'hi' ? 1 : 0] : null, card ?? id, least, card ? () => {} : next);
   const groups = useMemo(() => [...new Set(cases.map((c) => c.group))], [cases]);
 
   useKeys({ ArrowRight: next, ArrowLeft: back });
@@ -175,7 +207,7 @@ function Player({ game, name, start, still, onClose, onPlay, onPractice, onText 
             </div>
           )}
         </div>
-        <div className="lx-words" aria-live="polite">
+        <div className="lx-words" aria-live={talk ? 'off' : 'polite'}>
           <p key={id} className={cx('lx-say', step.tone)}>
             {step.say}
           </p>

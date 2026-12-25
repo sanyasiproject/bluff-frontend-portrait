@@ -2,7 +2,7 @@
 import { getLang } from '../lib/i18n/lang';
 import type { Dict, Pattern } from '../lib/i18n/types';
 import type { GameKind } from '../types';
-import type { LearnGame } from './types';
+import type { LearnGame, Talk } from './types';
 
 type Load = [game: () => Promise<{ default: LearnGame }>, hindi: () => Promise<{ D: Dict; P: Pattern[] }>];
 
@@ -58,6 +58,18 @@ const LOAD: Partial<Record<GameKind, Load>> = {
   crazy7: [() => import('./games/crazy7'), () => import('../lib/i18n/hi.learn.crazy7')],
   rang: [() => import('./games/rang'), () => import('../lib/i18n/hi.learn.rang')],
 };
+
+/** the games with a voice that explains */
+const TALK: Partial<Record<GameKind, () => Promise<{ default: Talk }>>> = {
+  barsaat: () => import('./talk/barsaat'),
+};
+
+/** without internet just now the sample still plays, silently */
+export const loadTalk = (kind: GameKind): Promise<Talk | null> =>
+  TALK[kind]?.().then(
+    (m) => m.default,
+    () => null,
+  ) ?? Promise.resolve(null);
 
 export const hasLearn = (kind: GameKind): boolean => kind in LOAD;
 

@@ -61,7 +61,7 @@ export const D: Dict = {
   'Changed 3 times: rock': '3 बार बदला: पत्थर',
   'The dots show how often a square was changed. This one: 2 times.': 'बिंदु बताते हैं कि ख़ाना कितनी बार बदला। यह वाला: 2 बार।',
   'The 3rd change turns it to rock. Nobody can change it any more.': 'तीसरी बार बदलने पर यह पत्थर बन जाता है। अब इसे कोई नहीं बदल सकता।',
-  'So make the last change on a river yourself: then it stays yours.': 'इसलिए नदी पर आख़िरी बदलाव ख़ुद करो: फिर वह आपकी ही रहेगी।',
+  'So make the last change on your river yourself: then nobody can block it there.': 'इसलिए अपनी नदी पर आख़िरी बदलाव ख़ुद करो: फिर वहाँ उसे कोई नहीं रोक सकता।',
   'Lowest 0, highest 9': 'सबसे नीचे 0, सबसे ऊपर 9',
   'A square never goes below 0 or above 9. Mud on a 9 changes nothing.': 'कोई ख़ाना 0 से नीचे या 9 से ऊपर नहीं जाता। 9 पर मिट्टी डालने से कुछ नहीं बदलता।',
   '9 + 1 stays 9': '9 + 1 = 9 ही रहता है',

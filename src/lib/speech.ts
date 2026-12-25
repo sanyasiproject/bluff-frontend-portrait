@@ -80,6 +80,14 @@ if (synth) {
   };
 }
 
+/** the voice that explains a game: Hindi, or English with Indian English first */
+export function teachVoice(lang: 'en' | 'hi'): SpeechSynthesisVoice | null {
+  if (lang === 'hi') return hiVoice;
+  const rank = (v: SpeechSynthesisVoice) => langRank(v) * 10 + (NATURAL.test(v.name) ? 0 : 5) + (genderOf(v) === family() ? 0 : 1);
+  const english = (synth?.getVoices() ?? []).filter((v) => /^en/i.test(v.lang) && !NOVELTY.test(v.name));
+  return english.sort((a, b) => rank(a) - rank(b))[0] ?? null;
+}
+
 export const isSoundOn = () => enabled;
 
 export function setSoundOn(on: boolean): void {

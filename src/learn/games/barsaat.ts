@@ -170,7 +170,7 @@ const cases: LearnCase<BarsaatScene>[] = [
     steps: [
       { say: 'The dots show how often a square was changed. This one: 2 times.', scene: { h: { C5: 2 }, changes: { C5: 2 } }, glow: [sq('C5')] },
       { say: 'The 3rd change turns it to rock. Nobody can change it any more.', scene: { h: { C5: 1 }, changes: { C5: 3 } }, glow: [sq('C5')] },
-      { say: 'So make the last change on a river yourself: then it stays yours.', scene: { h: { C5: 1 }, changes: { C5: 3 } }, runs: [toYou], tone: 'good' },
+      { say: 'So make the last change on your river yourself: then nobody can block it there.', scene: { h: { C5: 1 }, changes: { C5: 3 } }, runs: [toYou], tone: 'good' },
     ],
   },
   {
