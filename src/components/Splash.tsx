@@ -11,6 +11,9 @@ function statusLine(sec: number, status: ConnStatus): string {
   return status === 'offline' ? 'Still trying… check your internet connection.' : 'Almost there…';
 }
 
+/** how long its own line stays before the usual ones */
+const LINE_SEC = 8;
+
 /** intro shown while the app starts and the server wakes up; index.html has the same markup for the first paint */
 export function Splash({ status, line }: { status: ConnStatus; /** said first, instead of the usual line */ line?: string }) {
   const [sec, setSec] = useState(0);
@@ -35,7 +38,7 @@ export function Splash({ status, line }: { status: ConnStatus; /** said first, i
         <i />
       </div>
       <p className="splash-status" aria-live="polite">
-        {line && sec < 3 ? line : statusLine(sec, status)}
+        {line && sec < LINE_SEC ? line : statusLine(sec, status)}
       </p>
       {sec >= 60 && (
         <button className="btn small" onClick={() => location.reload()}>

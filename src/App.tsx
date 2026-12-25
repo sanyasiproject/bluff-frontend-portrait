@@ -18,7 +18,7 @@ import { Toasts } from './components/Toasts';
 import { clearInvite } from './lib/invite';
 import { useLook } from './lib/look';
 import { autoPush } from './lib/push';
-import { loadName } from './lib/storage';
+import { loadName, loadTabSession } from './lib/storage';
 import { noteLastPlayed } from './lib/gamePick';
 import { GAME_UI } from './games/registry';
 import { prefetchGame, useIdlePrefetch } from './games/prefetch';
@@ -109,6 +109,9 @@ const homePreview = import.meta.env.DEV && new URLSearchParams(location.search).
 const CupsPreview = import.meta.env.DEV ? lazy(() => import('./cups/Preview').then((m) => ({ default: m.CupsPreview }))) : null;
 const cupsPreview = import.meta.env.DEV ? new URLSearchParams(location.search).get('cupsPreview') : null;
 
+/** the longest the intro waits for the seat in a room to come back; then Home shows, with Rejoin */
+const SEAT_WAIT_MS = 15_000;
+
 export default function App() {
   const { status, connectionId, view, notes, reactions, bubbles, flyers, invites, replaced, pendingWatch, nudged, rejoining, lost, pinAsk, actions } = useBluff();
   // shared seats: tables play for my side's seat (meId = view.seatId) and keep me as selfId; the lobby and room chrome get the room's view
@@ -151,9 +154,17 @@ export default function App() {
   }, []);
 
   // Home shows right after the intro; a sleeping server only holds it while it is already answering a saved login
+  // with a seat to come back to (after a reload, or just over from the other app) it also stays until the server has answered about it
+  const [seatRoom] = useState(() => loadTabSession()?.code ?? null);
+  const [seatLate, setSeatLate] = useState(false);
+  const seatDue = seatRoom !== null && !inRoom && !seatLate && (status === 'online' ? rejoining : navigator.onLine);
   useEffect(() => {
-    if (introShown && (status !== 'online' || !auth.checking)) setBooted(true);
-  }, [status, auth.checking, introShown]);
+    const t = setTimeout(() => setSeatLate(true), SEAT_WAIT_MS);
+    return () => clearTimeout(t);
+  }, []);
+  useEffect(() => {
+    if (introShown && !seatDue && (status !== 'online' || !auth.checking)) setBooted(true);
+  }, [status, auth.checking, introShown, seatDue]);
 
   // once inside a room the invite link has done its job
   useEffect(() => {
@@ -313,7 +324,7 @@ export default function App() {
       </Suspense>
     );
   } else if (!booted && !replaced && !homePreview) {
-    screen = <Splash status={status} />;
+    screen = <Splash status={status} line={seatRoom ? `Taking your seat in room ${seatRoom}…` : undefined} />;
   } else if (replaced) {
     screen = (
       <main className="screen center-screen">

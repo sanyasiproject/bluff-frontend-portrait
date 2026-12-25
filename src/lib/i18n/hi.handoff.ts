@@ -36,6 +36,7 @@ export const P: Pattern[] = [
   [/^Continue as (.+)\?$/, '$1 के नाम से जारी रखें?'],
   [/^Take your seat in room ([A-Z]{4})\?$/, 'रूम $1 में अपनी सीट लें?'],
   [/^You're logged in here as (.+)$/, 'यहाँ आप $1 के नाम से लॉग इन हैं'],
+  [/^Taking your seat in room ([A-Z]{4})…$/, 'रूम $1 में आपकी सीट ले रहे हैं…'],
   [/^Your seat in room ([A-Z]{4}) comes along$/, 'रूम $1 में आपकी सीट साथ आएगी'],
   [/^You leave the table in room ([A-Z]{4})$/, 'आप रूम $1 की टेबल से हट जाएँगे'],
   [/^(.+) leaves the table in room ([A-Z]{4})$/, '$1 रूम $2 की टेबल से हट जाएँगे'],
