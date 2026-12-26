@@ -52,7 +52,8 @@ export function DmPage({ auth, friend, onClose, support }: Props) {
   // since 2026-12-26: the reply box is back for players, CONTACT_PER_DAY messages a day (null on an older server: one a day)
   const contactWait = useContactWait(auth);
   const contactLeft = contactLeftOf(auth.user);
-  const player = auth.user?.role !== 'admin';
+  // (an admin's own Support chat works like a player's now)
+  const player = true;
   // the account is read afresh, so a message sent from another phone today counts here too
   const refreshAccount = auth.refresh;
   useEffect(() => {

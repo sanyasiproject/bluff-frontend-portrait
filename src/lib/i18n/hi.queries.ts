@@ -4,6 +4,7 @@ import type { Dict, Pattern } from './types';
 // the Support chat), and the admin page's 📨 Queries tab with its thread
 
 export const D: Dict = {
+  'This is your own message. Another admin can answer it': 'यह आपका अपना मैसेज है। कोई दूसरा एडमिन इसका जवाब दे सकता है',
   // Profile → Settings: the request card and the contact card
   '🔑 Request password change': '🔑 पासवर्ड बदलने की माँग',
   'Forgot it or want a new one? Ask the admins. They send you a reset code.': 'पासवर्ड भूल गए या नया चाहिए? एडमिन से कहो। वो आपको रीसेट कोड भेजेंगे।',

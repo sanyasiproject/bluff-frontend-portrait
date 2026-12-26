@@ -131,7 +131,8 @@ export function ContactCard({ auth }: { auth: Auth }) {
   const { againAt, waiting } = useContactWait(auth);
   const user = auth.user;
   // the admins are the ones who get these
-  if (!user || user.role === 'admin') return null;
+  // since 2026-12-26 admins get this too: their message goes to the other admins and shows in Queries
+  if (!user) return null;
   const left = contactLeftOf(user);
   return (
     <section id={CONTACT_CARD_ID} className="panel stack-tight contact-card">

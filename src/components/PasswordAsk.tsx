@@ -32,7 +32,8 @@ export function PasswordRequestCard({ auth }: { auth: Auth }) {
   const user = auth.user;
   // an admin turned a reset code on: the Change password card shows instead
   // the admins are the ones who get these
-  if (!user || user.resetCodeOn || user.role === 'admin') return null;
+  // since 2026-12-26 admins get this too: their message goes to the other admins and shows in Queries
+  if (!user || user.resetCodeOn) return null;
 
   // null on an older server: one message a day
   const left = contactLeftOf(user);
