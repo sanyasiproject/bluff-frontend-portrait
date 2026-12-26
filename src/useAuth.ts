@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, useRef } from 'react';
 import { clearInviter, getInviter } from './bring/from';
 import { onMyCoins, setMyCoins } from './coins/wallet';
 import { api, ApiError, serverStatus } from './lib/api';
@@ -58,7 +58,10 @@ export function useAuth() {
   useEffect(() => setMyCoins(user?.coins ?? null), [user]);
   useEffect(() => onMyCoins((n) => n !== null && setUser((u) => (u && u.coins !== n ? { ...u, coins: n } : u))), []);
 
+  /** when the account was last asked for, so the app's start doesn't ask twice */
+  const refreshedAt = useRef(0);
   const refresh = useCallback(async () => {
+    refreshedAt.current = Date.now();
     const saved = loadAuthToken();
     if (!saved) {
       setUser(null);
@@ -106,7 +109,8 @@ export function useAuth() {
     // a sleeping or restarting server can fail the first check; look again whenever the game reconnects
     const onConnect = () => {
       void check();
-      void refresh();
+      // the app's start asked a moment ago: the first connection doesn't ask again
+      if (Date.now() - refreshedAt.current > 3000) void refresh();
     };
     // someone sent, accepted or removed a friend request: update the red count right away
     const onFriends = () => void refresh();
