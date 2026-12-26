@@ -15,6 +15,13 @@ interface State {
   key?: string;
 }
 
+/** one short line saying what broke and where, so a photo of this screen is enough to find the cause */
+const detailOf = (where: string | undefined, error: Error): string => {
+  const at = /([\w.-]+\.js):(\d+):(\d+)/.exec(error.stack ?? '');
+  return [where ?? 'app', `${error.name}: ${error.message}`.slice(0, 220), at ? `${at[1]}:${at[2]}:${at[3]}` : ''].filter(Boolean).join(' · ');
+};
+const DETAIL_STYLE = { fontSize: 12, opacity: 0.7, userSelect: 'text', wordBreak: 'break-word', maxWidth: 520 } as const;
+
 /** shows "Something went wrong" instead of a blank app when a screen throws */
 export class ErrorBoundary extends Component<Props, State> {
   state: State = { error: null, key: this.props.resetKey };
@@ -49,12 +56,12 @@ export class ErrorBoundary extends Component<Props, State> {
 
   render() {
     if (!this.state.error) return this.props.children;
-    return <CrashCard onReload={() => location.reload()} onHome={this.home} />;
+    return <CrashCard onReload={() => location.reload()} onHome={this.home} detail={detailOf(this.props.where, this.state.error)} />;
   }
 }
 
 /** the error screen's card */
-export function CrashCard({ onReload, onHome }: { onReload: () => void; onHome: () => void }) {
+export function CrashCard({ onReload, onHome, detail }: { onReload: () => void; onHome: () => void; detail?: string }) {
   return (
     <main className="screen center-screen crash-screen" role="alert">
       <div className="crash-card">
@@ -63,6 +70,11 @@ export function CrashCard({ onReload, onHome }: { onReload: () => void; onHome: 
         </div>
         <h2>Something went wrong</h2>
         <p className="muted">This screen hit a problem. Reload to try again.</p>
+        {detail && (
+          <p className="crash-detail" style={DETAIL_STYLE} data-no-translate>
+            {detail}
+          </p>
+        )}
         <div className="crash-actions">
           <button className="btn primary" onClick={onReload}>
             Reload
