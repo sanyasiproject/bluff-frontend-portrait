@@ -7,6 +7,7 @@ import { unlockAudio } from './lib/sounds';
 import { unlockSpeech } from './lib/speech';
 import { startI18n } from './lib/i18n/dom';
 import { wasOpen } from './offline/save';
+import { watchBuild } from './lib/freshBuild';
 import { startAppSettings } from './lib/appSettings';
 import { countNewBuild } from './usage/newBuild';
 import './styles.css';
@@ -42,6 +43,8 @@ import './styles/polish6.css';
 import './styles/offline-home.css';
 import './styles/private-rooms.css';
 import './styles/priced-play.css';
+// Royal card club: Cinzel on titles, buttons and win lines
+import './styles/royal-type.css';
 
 for (const type of ['click', 'touchend'] as const) {
   window.addEventListener(type, unlockSpeech, { once: true, capture: true });
@@ -50,19 +53,9 @@ for (const type of ['click', 'touchend'] as const) {
 window.addEventListener('pointerdown', unlockAudio, { capture: true, passive: true });
 
 // a new deploy removed an old lazy chunk this open page still asks for: load the new app, at most once a minute
-window.addEventListener('vite:preloadError', (e) => {
-  // no internet (or playing offline): a reload can't fetch anything new and would only drop the game on screen
-  if (!navigator.onLine || wasOpen()) return;
-  try {
-    const last = Number(sessionStorage.getItem('bluff.chunkReload')) || 0;
-    if (Date.now() - last < 60_000) return;
-    sessionStorage.setItem('bluff.chunkReload', String(Date.now()));
-  } catch {
-    return;
-  }
-  e.preventDefault();
-  location.reload();
-});
+// no internet (or playing offline): a reload can't fetch anything new and would only drop the game on screen
+// (lib/freshBuild.ts since 2026-12-26: "Getting the new version…" in place of the error screen, and a new build is picked up by itself)
+watchBuild(wasOpen);
 
 // service worker only in production builds so it never caches the dev server
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

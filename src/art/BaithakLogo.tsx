@@ -124,6 +124,8 @@ export function BaithakLogo({ size = 64, className, title, variant = APP_VARIANT
 }
 
 const TAG: Record<AppVariant, string> = { wide: 'WIDE', upright: 'UPRIGHT' };
+/** the wordmark's letters: the title font of styles/royal-type.css, then the art font */
+const WORD_FONT = `'Baithak Royal', ${ART_FONT}`;
 
 export function BaithakWordmark({ size = 40, className, title = 'Game Baithak', variant = APP_VARIANT, showVariant = false }: LogoProps & { showVariant?: boolean }) {
   const id = useArtIds();
@@ -151,7 +153,7 @@ export function BaithakWordmark({ size = 40, className, title = 'Game Baithak', 
           </feMerge>
         </filter>
       </defs>
-      <g filter={url(id('glow'))} fontFamily={ART_FONT} fontWeight="900" fontSize="52" textAnchor="middle">
+      <g filter={url(id('glow'))} fontFamily={WORD_FONT} fontWeight="900" fontSize="52" textAnchor="middle">
         <text x="211" y="55" textLength="396" lengthAdjust="spacingAndGlyphs" fill="#4a0d22" stroke="#4a0d22" strokeWidth="8" strokeLinejoin="round">
           Game Baithak
         </text>
