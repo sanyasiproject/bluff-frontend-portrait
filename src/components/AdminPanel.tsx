@@ -21,6 +21,8 @@ import { AdminUsage, useUsageWarnings } from "../usage/AdminUsage";
 import "../styles/admin-ops.css";
 import { AdminCups } from "./AdminCups";
 import { AdminRooms, takeBackToRooms } from "./AdminRooms";
+import { AdminQueries } from "./AdminQueries";
+import { useQueriesInbox } from "../lib/adminQueries";
 import { AdminUserPage } from "./AdminUserPage";
 import { BackButton } from "./BackButton";
 import { ConfirmBox } from "./ConfirmBox";
@@ -31,7 +33,7 @@ import { DAY_MS } from '../lib/common';
 
 type SwitchKey = "guestsAllowed" | "pushInvites";
 
-type AdminTab = "stats" | "users" | "switches" | "games" | "economy" | "rooms" | "cups" | "usage";
+type AdminTab = "stats" | "users" | "switches" | "games" | "economy" | "rooms" | "cups" | "usage" | "queries";
 const ADMIN_TABS: { id: AdminTab; icon: string; label: string }[] = [
   { id: "stats", icon: "📊", label: "Stats" },
   { id: "users", icon: "👥", label: "Users" },
@@ -41,6 +43,7 @@ const ADMIN_TABS: { id: AdminTab; icon: string; label: string }[] = [
   { id: "rooms", icon: "🚪", label: "Rooms" },
   { id: "cups", icon: "🏆", label: "Cups" },
   { id: "usage", icon: "📈", label: "Usage" },
+  { id: "queries", icon: "📨", label: "Queries" },
 ];
 
 /** which day of the season it is (day 1 is the day it started); null when the server doesn't know */
@@ -320,6 +323,9 @@ export function AdminPanel({
   const [openId, setOpenId] = useState<string | null>(null);
   /** Stats first; Users is the search; back from watching a room, Rooms */
   const warnings = useUsageWarnings(auth.token);
+  /** what players wrote to the admins: read when the panel opens and on the server's event; its count is the Queries tab's badge */
+  const inbox = useQueriesInbox(auth.token);
+  const waiting = inbox.first?.waiting ?? 0;
   const [tab, setTab] = useState<AdminTab>(() => (takeBackToRooms() ? "rooms" : "stats"));
   useBack(onBack);
 
@@ -356,7 +362,7 @@ export function AdminPanel({
         <span className="muted small">{total === 1 ? "1 user" : `${total} users`}</span>
       </header>
 
-      <div className="admin-tabs admin-tabs-5" role="tablist" aria-label="Admin">
+      <div className="admin-tabs admin-tabs-5 admin-tabs-9" role="tablist" aria-label="Admin">
         {ADMIN_TABS.map((t) => (
           <button
             key={t.id}
@@ -368,6 +374,8 @@ export function AdminPanel({
             <span aria-hidden>{t.icon}</span>
             <span>{t.label}</span>
             {t.id === "usage" && warnings > 0 && <span className="hu-mark" data-no-translate>{warnings}</span>}
+            {/* threads waiting for an answer */}
+            {t.id === "queries" && waiting > 0 && <span className="hu-mark aq-mark" data-no-translate>{waiting}</span>}
           </button>
         ))}
       </div>
@@ -379,6 +387,7 @@ export function AdminPanel({
       {tab === "rooms" && <AdminRooms auth={auth} onWatch={onWatch} />}
       {tab === "cups" && <AdminCups auth={auth} onLeave={onBack} />}
       {tab === "usage" && <AdminUsage token={auth.token} />}
+      {tab === "queries" && <AdminQueries auth={auth} inbox={inbox} onOpenUser={setOpenId} userOpen={openId !== null} />}
 
       {tab === "users" && (
         <>

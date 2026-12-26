@@ -2,12 +2,14 @@ import { LOGIN_ALERT_TEXT, PASSWORD_REQUEST_TEXT, SUPPORT_ID, SUPPORT_NAME, type
 import type { Auth } from '../useAuth';
 import { Backdrop } from './Overlays';
 import { ContactCard } from './ContactAdmin';
+import { PasswordRequestCard } from './PasswordAsk';
 import { ResetPasswordForm } from './ResetPasswordForm';
 import { SupportChats } from './SupportChats';
 
 // Dev only (?homePreview=1&supportPreview=card | asked | forgot | player | admin): the password ask and support chats
 // on made-up data, no server (sending answers "No connection" or similar)
 // since Contact admin: card and asked show the Change password and Contact admin cards, player the one Support chat
+// since 2026-12-26: card has 3 of today's messages left, limit has none, asked is an older server (one a day); the request card shows above
 
 const ago = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
 const msg = (from: string, to: string, text: string, h: number) => ({ id: `${from}${h}`, from, to, text, at: ago(h), read: false });
@@ -32,6 +34,7 @@ export function SupportPreview({ auth, mode }: { auth: Auth; mode: string }) {
     role: mode === 'admin' ? 'admin' : 'player',
     resetCodeOn: false,
     passwordRequestAt: mode === 'asked' ? ago(2) : null,
+    contactLeft: mode === 'asked' ? undefined : mode === 'limit' ? 0 : 3,
   } as PublicUser;
   const fake = { ...auth, user } as Auth;
   const back = () => history.back();
@@ -50,6 +53,7 @@ export function SupportPreview({ auth, mode }: { auth: Auth; mode: string }) {
     );
   return (
     <main className="screen" style={{ padding: 16 }}>
+      <PasswordRequestCard auth={fake} />
       <ContactCard auth={fake} />
     </main>
   );

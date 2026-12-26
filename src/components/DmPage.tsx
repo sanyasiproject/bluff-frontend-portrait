@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { api, errorText } from '../lib/api';
+import { ApiError, api, errorText } from '../lib/api';
 import { chatOn, useAppSettings } from '../lib/appSettings';
 import { cx } from '../lib/cards';
 import { refreshUnread } from '../lib/dm';
 import { socket } from '../lib/socket';
-import { isNotice } from '../lib/support';
-import { DM_MAX_LENGTH, SUPPORT_ID, type DirectMessage, type DmClearedEvent, type DmDeletedEvent, type DmHistoryResponse, type DmReadEvent } from '../types';
+import { contactLeftOf, contactLeftText, isNotice } from '../lib/support';
+import { CONTACT_LIMIT_TEXT, DM_MAX_LENGTH, SUPPORT_ID, type DirectMessage, type DmClearedEvent, type DmDeletedEvent, type DmHistoryResponse, type DmReadEvent } from '../types';
 import type { Auth } from '../useAuth';
 import { ConfirmBox } from './ConfirmBox';
-import { CONTACT_TITLE, ContactSheet, contactWaitText, useContactWait } from './ContactAdmin';
+import { contactWaitText, useContactWait } from './ContactAdmin';
 import { FullPage } from './FullPage';
 import '../styles/dm.css';
 
@@ -49,8 +49,10 @@ export function DmPage({ auth, friend, onClose, support }: Props) {
   const closed = !!support && !support.open && auth.user?.role !== 'admin';
   // my one Support thread ('support' is not an account): no reply box; a player writes through Contact admin, once a day
   const supportThread = friend.id === SUPPORT_ID;
+  // since 2026-12-26: the reply box is back for players, CONTACT_PER_DAY messages a day (null on an older server: one a day)
   const contactWait = useContactWait(auth);
-  const [contactOpen, setContactOpen] = useState(false);
+  const contactLeft = contactLeftOf(auth.user);
+  const player = auth.user?.role !== 'admin';
   // the account is read afresh, so a message sent from another phone today counts here too
   const refreshAccount = auth.refresh;
   useEffect(() => {
@@ -191,8 +193,15 @@ export function DmPage({ auth, friend, onClose, support }: Props) {
       stick.current = true;
       setMessages((prev) => merge(prev, [res.message]));
       setText('');
+      // a reply in my Support chat is one of today's messages to the admins
+      if (supportThread && auth.user) {
+        if (contactLeft !== null) auth.takeUser({ ...auth.user, contactLeft: Math.max(0, contactLeft - 1) });
+        void refreshAccount();
+      }
     } catch (err) {
       setError(errorText(err));
+      // today's messages went from another phone: the account knows
+      if (supportThread && err instanceof ApiError && err.status === 429) void refreshAccount();
     } finally {
       setSending(false);
     }
@@ -264,20 +273,18 @@ export function DmPage({ auth, friend, onClose, support }: Props) {
         })}
         <div ref={endRef} />
       </div>
-      {supportThread ? (
+      {supportThread && (!player || contactLeft === 0 || (contactLeft === null && contactWait.waiting)) ? (
         <div className="dm-compose dm-contact">
           {error && <p className="form-error">{error}</p>}
-          {auth.user?.role === 'admin' ? (
+          {!player ? (
             <p className="muted small dm-closed">{SUPPORT_NOTICES_TEXT}</p>
-          ) : contactWait.waiting ? (
-            <p className="muted small dm-closed">{contactWaitText(contactWait.againAt)}</p>
+          ) : contactLeft === 0 ? (
+            <p className="muted small dm-closed dm-limit">{CONTACT_LIMIT_TEXT}</p>
           ) : (
-            <button type="button" className="btn primary block" onClick={() => setContactOpen(true)}>
-              {CONTACT_TITLE}
-            </button>
+            <p className="muted small dm-closed">{contactWaitText(contactWait.againAt)}</p>
           )}
         </div>
-      ) : closed ? (
+      ) : closed && !supportThread ? (
         <p className="muted small dm-compose dm-closed">{SUPPORT_CLOSED_TEXT}</p>
       ) : (
         <form
@@ -312,19 +319,9 @@ export function DmPage({ auth, friend, onClose, support }: Props) {
             </button>
           </div>
           {left < 40 && <p className={cx('muted small dm-left', left < 0 && 'over')}>{left} left</p>}
+          {/* my Support chat: how many messages to the admins are left today */}
+          {supportThread && contactLeft !== null && <p className="muted small dm-quota">{contactLeftText(contactLeft)}</p>}
         </form>
-      )}
-      {contactOpen && (
-        <ContactSheet
-          auth={auth}
-          onClose={() => setContactOpen(false)}
-          onSent={(res) => {
-            const sent = res.message;
-            if (!sent) return;
-            stick.current = true;
-            setMessages((prev) => merge(prev, [sent]));
-          }}
-        />
       )}
       {deleting && (
         <ConfirmBox

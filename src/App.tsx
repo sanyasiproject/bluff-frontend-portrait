@@ -67,7 +67,7 @@ const partyPreview = import.meta.env.DEV ? (['darts', 'dots', 'colorwar'] as con
 // dev only: ?lobbyPreview=player|watch shows the lobby as a non-host, no server (components/LobbyPreview.tsx)
 const LobbyPreview = import.meta.env.DEV ? lazy(() => import('./components/LobbyPreview').then((m) => ({ default: m.LobbyPreview }))) : null;
 const lobbyPreview = import.meta.env.DEV ? new URLSearchParams(location.search).get('lobbyPreview') : null;
-// dev only: ?supportPreview=card|asked|forgot|player|admin shows the password ask and support chats on made-up data
+// dev only: ?supportPreview=card|limit|asked|forgot|player|admin shows the password ask and support chats on made-up data
 const SupportPreview = import.meta.env.DEV ? lazy(() => import('./components/SupportPreview').then((m) => ({ default: m.SupportPreview }))) : null;
 const supportPreview = import.meta.env.DEV ? new URLSearchParams(location.search).get('supportPreview') : null;
 // dev only: ?art=1 shows the night-theme art gallery

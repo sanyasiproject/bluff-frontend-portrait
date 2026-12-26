@@ -1,6 +1,7 @@
 /* ---------- Contact admin (Profile → Settings, and the sheet in the Support chat) ---------- */
 
 /* the three choices: side by side where they fit, one per row on a narrow phone */
+/* since 2026-12-26: two choices (a password request has its own card) */
 .contact-kinds {
   display: flex;
   flex-wrap: wrap;
@@ -45,8 +46,36 @@
 }
 
 /* the Support chat's foot: the Contact admin button, or when the next message may go */
+/* since 2026-12-26: the day's limit in place of the reply box (the button is gone) */
 .dm-contact {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+/* how many messages to the admins are left today (the contact card, the request card) */
+.contact-left {
+  margin: 0;
+  color: var(--gold);
+  font-size: 13px;
+  font-weight: 700;
+}
+/* today's messages are used up */
+.contact-limit {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.07);
+  text-align: center;
+}
+
+/* the Profile header's way to the Contact admin card: a full-size tap target */
+.link-btn.contact-link {
+  min-height: 36px;
+  padding: 6px 10px;
+}
+
+/* my Support chat: the same count under the reply box */
+.dm-quota {
+  margin: 4px 0 0;
+  text-align: center;
 }

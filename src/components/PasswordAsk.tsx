@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { api } from '../lib/api';
-import { askErrorText } from '../lib/support';
-import { PASSWORD_REQUEST_EVERY_H, type PasswordRequestResponse } from '../types';
+import { ApiError, api, errorText } from '../lib/api';
+import { askErrorText, CONTACT_SENT_TEXT, contactAgainAt, contactLeftOf, contactLeftText, tookContact } from '../lib/support';
+import { CONTACT_LIMIT_TEXT, type ContactBody, type ContactResponse, type PasswordRequestResponse } from '../types';
 import type { Auth } from '../useAuth';
 import { ConfirmBox } from './ConfirmBox';
 
@@ -9,6 +9,7 @@ import { ConfirmBox } from './ConfirmBox';
 // Logged in: Profile → Settings (shown while no reset code is on; then PasswordCard takes over). Logged out: under the
 // Forgot password form, by username (the answer never says whether the account exists)
 // since Contact admin (ContactAdmin.tsx): Settings shows that card in place of PasswordRequestCard; the logged-out ask is unchanged
+// since 2026-12-26: PasswordRequestCard is back in Settings, above the Contact admin card
 
 const timeOf = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 const dayKey = (ms: number) => new Date(ms).toDateString();
@@ -21,34 +22,37 @@ export function whenText(ms: number): string {
   return `on ${new Date(ms).toLocaleDateString([], { day: 'numeric', month: 'short' })}`;
 }
 
-export const ASK_SENT_TEXT = 'Sent ✓ An admin will message you in 💬 Messages.';
-
 /** Profile → Settings: one tap (and a confirm) asks every admin; once a day at most */
+// since 2026-12-26: its own card again; it goes as a Contact admin message of kind 'password' and counts in the day's CONTACT_PER_DAY
 export function PasswordRequestCard({ auth }: { auth: Auth }) {
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
-  const [nextAt, setNextAt] = useState<number | null>(null);
   const [error, setError] = useState('');
   const user = auth.user;
   // an admin turned a reset code on: the Change password card shows instead
-  if (!user || user.resetCodeOn) return null;
+  // the admins are the ones who get these
+  if (!user || user.resetCodeOn || user.role === 'admin') return null;
 
+  // null on an older server: one message a day
+  const left = contactLeftOf(user);
   const askedAt = user.passwordRequestAt ? Date.parse(user.passwordRequestAt) : null;
-  const againAt = nextAt ?? (askedAt !== null ? askedAt + PASSWORD_REQUEST_EVERY_H * 3_600_000 : 0);
-  const waiting = againAt > Date.now();
+  const againAt = contactAgainAt(user);
+  const waiting = left === null && againAt > Date.now();
+  const full = left === 0;
 
   const send = async () => {
     setConfirm(false);
     setBusy(true);
     setError('');
     try {
-      const res = await api<PasswordRequestResponse>('/me/password-request', { method: 'POST', token: auth.token });
-      if (res.nextAt) setNextAt(Date.parse(res.nextAt));
+      const res = await api<ContactResponse>('/me/contact', { body: { kind: 'password' } satisfies ContactBody, token: auth.token });
+      tookContact(auth, res);
       setSent(true);
-      void auth.refresh();
     } catch (err) {
-      setError(askErrorText(err));
+      setError(errorText(err));
+      // today's messages went from another phone: the account knows
+      if (err instanceof ApiError && err.status === 429) void auth.refresh();
     } finally {
       setBusy(false);
     }
@@ -56,11 +60,12 @@ export function PasswordRequestCard({ auth }: { auth: Auth }) {
 
   return (
     <section className="panel stack-tight pw-ask">
-      <h3 className="section-title">🔑 Password</h3>
-      {sent ? <p className="form-note">{ASK_SENT_TEXT}</p> : <p className="muted small">Forgot or want to change your password? Ask the admins.</p>}
+      <h3 className="section-title">🔑 Request password change</h3>
+      {sent ? <p className="form-note">{CONTACT_SENT_TEXT}</p> : <p className="muted small">Forgot it or want a new one? Ask the admins. They send you a reset code.</p>}
       {waiting && askedAt !== null && <p className="muted small">{`Asked at ${timeOf(askedAt)} · you can ask again ${whenText(againAt)}`}</p>}
+      {full ? <p className="muted small contact-limit">{CONTACT_LIMIT_TEXT}</p> : left !== null && <p className="contact-left">{contactLeftText(left)}</p>}
       {error && <p className="form-error">{error}</p>}
-      <button type="button" className="btn block" disabled={busy || waiting} onClick={() => setConfirm(true)}>
+      <button type="button" className="btn block" disabled={busy || waiting || full} onClick={() => setConfirm(true)}>
         {busy ? 'Please wait…' : 'Request password change'}
       </button>
       {confirm && (
@@ -68,6 +73,7 @@ export function PasswordRequestCard({ auth }: { auth: Auth }) {
           title="Ask the admins for a password change?"
           body="Every admin gets a message from you. They'll reply in 💬 Messages with a code."
           action="Send"
+          danger={false}
           onCancel={() => setConfirm(false)}
           onConfirm={() => void send()}
         />

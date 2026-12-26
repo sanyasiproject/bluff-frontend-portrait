@@ -22,7 +22,8 @@ import { RivalsList } from './Rivals';
 import { NameCard } from './NameCard';
 import { NotifyRow } from './NotifyRow';
 import { PasswordCard } from './PasswordCard';
-import { ContactCard } from './ContactAdmin';
+import { CONTACT_CARD_ID, CONTACT_TITLE, ContactCard } from './ContactAdmin';
+import { PasswordRequestCard } from './PasswordAsk';
 import { LangRow } from './LangRow';
 import { OpenOther } from '../handoff/OpenOther';
 import { VoiceSettings } from './VoiceSettings';
@@ -69,6 +70,11 @@ export function ProfilePage({ auth, onClose, onOpenAdmin, roomCode, onInvite, on
   const [badgesOpen, setBadgesOpen] = useState(false);
   /** Stats · Social · Looks · Settings; the last one used on this phone */
   const [tab, setTab] = useProfileTab();
+  /** counts taps on the Contact admin link: each one opens Settings and scrolls to the card */
+  const [toContact, setToContact] = useState(0);
+  useEffect(() => {
+    if (toContact) document.getElementById(CONTACT_CARD_ID)?.scrollIntoView({ block: 'center' });
+  }, [toContact]);
 
   useEffect(() => {
     void auth.refresh();
@@ -142,6 +148,19 @@ export function ProfilePage({ auth, onClose, onOpenAdmin, roomCode, onInvite, on
         <button className="link-btn" onClick={() => setGuideOpen(true)}>
           How to earn XP ›
         </button>
+        {/* players: the way to the admins, on every tab (the card is in Settings) */}
+        {user.role !== 'admin' && (
+          <button
+            type="button"
+            className="link-btn contact-link"
+            onClick={() => {
+              setTab('settings');
+              setToContact((n) => n + 1);
+            }}
+          >
+            {CONTACT_TITLE}
+          </button>
+        )}
       </section>
 
       <ProfileTabs tab={tab} onPick={setTab} requests={auth.friendRequests} />
@@ -329,6 +348,8 @@ export function ProfilePage({ auth, onClose, onOpenAdmin, roomCode, onInvite, on
           <PasswordCard auth={auth} />
           {/* no reset code on: ask the admins for one */}
           {/* since Contact admin: my own password with the current one, then one message a day to the admins (not for admins) */}
+          {/* since 2026-12-26: the password request has its own card again, then Contact admin for everything else */}
+          <PasswordRequestCard auth={auth} />
           <ContactCard auth={auth} />
           <NotifyRow auth={auth} />
           <FriendAlertsRow auth={auth} />

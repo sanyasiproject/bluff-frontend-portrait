@@ -1,25 +1,28 @@
 import { useState } from 'react';
 import { ApiError, api, errorText } from '../lib/api';
 import { cx } from '../lib/cards';
-import { contactAgainAt } from '../lib/support';
+import { CONTACT_SENT_TEXT, contactAgainAt, contactLeftOf, contactLeftText, tookContact } from '../lib/support';
 import { useNow } from '../lib/useNow';
-import { CONTACT_KINDS, CONTACT_MIN_LENGTH, CONTACT_TEXT, DM_MAX_LENGTH, PASSWORD_REQUEST_EVERY_H, type ContactBody, type ContactKind, type ContactResponse } from '../types';
+import { CONTACT_KINDS, CONTACT_LIMIT_TEXT, CONTACT_MIN_LENGTH, CONTACT_TEXT, DM_MAX_LENGTH, type ContactBody, type ContactKind, type ContactResponse } from '../types';
 import type { Auth } from '../useAuth';
 import { ConfirmBox } from './ConfirmBox';
-import { Backdrop } from './Overlays';
 import { whenText } from './PasswordAsk';
 import '../styles/contact.css';
 
 // Contact admin: a player's one message a day to the admins, whatever it is about (POST /api/me/contact). Profile → Settings
 // has the card; the Support chat opens the same form in a sheet. The admins answer in the player's Support chat, never by name
+// since 2026-12-26: CONTACT_PER_DAY messages a day (user.contactLeft), a password request has its own card (PasswordAsk.tsx), and the Support chat has its reply box back, so the sheet is gone
 
 export const CONTACT_TITLE = '✉️ Contact admin';
-export const CONTACT_SENT_TEXT = 'Sent ✓ The admins will answer in 💬 Messages';
+/** the card's id: the Profile page's Contact admin link scrolls to it */
+export const CONTACT_CARD_ID = 'contact-admin';
 export const CONTACT_WROTE_TEXT = 'You wrote to the admins. They will answer in 💬 Messages';
 
+/** the form's choices: a password request has its own card */
+type FormKind = Exclude<ContactKind, 'password'>;
+const FORM_KINDS = CONTACT_KINDS.filter((k): k is FormKind => k !== 'password');
 /** each choice's button and what its text box asks for */
-const KINDS: Record<ContactKind, { label: string; hint: string }> = {
-  password: { label: '🔑 Password help', hint: 'What do you need? You can leave this empty' },
+const KINDS: Record<FormKind, { label: string; hint: string }> = {
   report: { label: '🚩 Report a player', hint: 'Who is it, and what happened?' },
   other: { label: '💬 Something else', hint: 'Write your message' },
 };
@@ -36,7 +39,7 @@ export function useContactWait(auth: Auth): { againAt: number; waiting: boolean 
 
 /** the form: what it is about, the words with a count, Send with a confirm; onSent gets the server's answer */
 export function ContactForm({ auth, onSent }: { auth: Auth; onSent?: (res: ContactResponse) => void }) {
-  const [kind, setKind] = useState<ContactKind | null>(null);
+  const [kind, setKind] = useState<FormKind | null>(null);
   const [text, setText] = useState('');
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -44,7 +47,10 @@ export function ContactForm({ auth, onSent }: { auth: Auth; onSent?: (res: Conta
   const body = text.trim();
   const count = [...body].length;
   // password help may go without words
-  const short = count < CONTACT_MIN_LENGTH && !(kind === 'password' && count === 0);
+  // since its own card: this form always needs words
+  const short = count < CONTACT_MIN_LENGTH;
+  // null on an older server: one message a day
+  const left = contactLeftOf(auth.user);
   const ready = kind !== null && !short && count <= DM_MAX_LENGTH && !busy;
 
   const send = async () => {
@@ -56,9 +62,11 @@ export function ContactForm({ auth, onSent }: { auth: Auth; onSent?: (res: Conta
     try {
       const res = await api<ContactResponse>('/me/contact', { body: { kind, ...(body && { text: body }) } satisfies ContactBody, token: auth.token });
       // the account says so at once: every screen shows when the next message may go
-      auth.takeUser({ ...user, passwordRequestAt: new Date(Date.parse(res.nextAt) - PASSWORD_REQUEST_EVERY_H * 3_600_000).toISOString() });
+      tookContact(auth, res);
+      // ready for the next message
+      setText('');
+      setKind(null);
       onSent?.(res);
-      void auth.refresh();
     } catch (err) {
       setError(errorText(err));
       // today's message went from another phone: the account knows the time
@@ -70,9 +78,16 @@ export function ContactForm({ auth, onSent }: { auth: Auth; onSent?: (res: Conta
 
   return (
     <>
-      <p className="muted small">Your message goes to the admins. You can write once a day.</p>
+      {left === null ? (
+        <p className="muted small">Your message goes to the admins. You can write once a day.</p>
+      ) : (
+        <>
+          <p className="muted small">Your message goes to the admins. They answer in 💬 Messages.</p>
+          <p className="contact-left">{contactLeftText(left)}</p>
+        </>
+      )}
       <div className="contact-kinds" role="group" aria-label="What is it about?">
-        {CONTACT_KINDS.map((k) => (
+        {FORM_KINDS.map((k) => (
           <button key={k} type="button" className={cx('option', kind === k && 'on')} aria-pressed={kind === k} onClick={() => (setKind(k), setError(''))}>
             <b>{KINDS[k].label}</b>
           </button>
@@ -99,7 +114,7 @@ export function ContactForm({ auth, onSent }: { auth: Auth; onSent?: (res: Conta
       {confirm && (
         <ConfirmBox
           title="Send this to the admins?"
-          body="You can write only once a day."
+          body={left === null ? 'You can write only once a day.' : contactLeftText(left)}
           action="Send"
           danger={false}
           onCancel={() => setConfirm(false)}
@@ -117,10 +132,17 @@ export function ContactCard({ auth }: { auth: Auth }) {
   const user = auth.user;
   // the admins are the ones who get these
   if (!user || user.role === 'admin') return null;
+  const left = contactLeftOf(user);
   return (
-    <section className="panel stack-tight contact-card">
+    <section id={CONTACT_CARD_ID} className="panel stack-tight contact-card">
       <h3 className="section-title">{CONTACT_TITLE}</h3>
-      {waiting ? (
+      {left !== null ? (
+        <>
+          {sent && <p className="form-note">{CONTACT_SENT_TEXT}</p>}
+          {/* today's messages are used up: the limit in the server's own words */}
+          {left > 0 ? <ContactForm auth={auth} onSent={() => setSent(true)} /> : <p className="muted small contact-limit">{CONTACT_LIMIT_TEXT}</p>}
+        </>
+      ) : waiting ? (
         <>
           <p className={sent ? 'form-note' : 'muted small'}>{sent ? CONTACT_SENT_TEXT : CONTACT_WROTE_TEXT}</p>
           <p className="muted small">{contactWaitText(againAt)}</p>
@@ -129,21 +151,5 @@ export function ContactCard({ auth }: { auth: Auth }) {
         <ContactForm auth={auth} onSent={() => setSent(true)} />
       )}
     </section>
-  );
-}
-
-/** the same form in a sheet, opened from the Support chat; it closes once the message has gone */
-export function ContactSheet({ auth, onClose, onSent }: { auth: Auth; onClose: () => void; onSent?: (res: ContactResponse) => void }) {
-  return (
-    <Backdrop onClose={onClose}>
-      <h3>{CONTACT_TITLE}</h3>
-      <ContactForm
-        auth={auth}
-        onSent={(res) => {
-          onSent?.(res);
-          onClose();
-        }}
-      />
-    </Backdrop>
   );
 }
